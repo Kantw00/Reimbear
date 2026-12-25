@@ -4,3 +4,9 @@ packages:
 
 # Dependencies are added at an exact version, never as a range.
 savePrefix: ''
+
+# No dependency runs an install script. These three come with testcontainers, which works without them.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
