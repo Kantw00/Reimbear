@@ -6,3 +6,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local folders kept out of file sync.
+*.nosync/
