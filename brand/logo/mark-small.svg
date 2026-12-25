@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 6 112 108" role="img">
+<title>Reimbear small mark, for light backgrounds</title>
+<rect x="28" y="44" width="64" height="48" fill="#FFC53D"/>
+<g fill="#2A1710">
+<circle cx="27" cy="28" r="18"/><circle cx="93" cy="28" r="18"/>
+<path fill-rule="evenodd" d="M14 62C14 35 33 20 60 20S106 35 106 62V109L90.67 93L75.33 109L60 93L44.67 109L29.33 93L14 109ZM30 54a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM76 54a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM37 76a23 15.5 0 1 0 46 0a23 15.5 0 1 0 -46 0Z"/>
+<ellipse cx="60" cy="72" rx="11" ry="7.5"/>
+</g>
+</svg>

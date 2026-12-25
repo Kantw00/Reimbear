@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 6 112 108" role="img">
+<title>Reimbear mark, for a honey background</title>
+<rect x="30" y="46" width="60" height="46" fill="#FFFFFF"/>
+<circle cx="22.5" cy="25" r="7" fill="#C98A1E"/><circle cx="97.5" cy="25" r="7" fill="#C98A1E"/>
+<g fill="#2A1710">
+<path fill-rule="evenodd" d="M9.5 29a17.5 17.5 0 1 0 35 0a17.5 17.5 0 1 0 -35 0ZM16 25a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z"/>
+<path fill-rule="evenodd" d="M75.5 29a17.5 17.5 0 1 0 35 0a17.5 17.5 0 1 0 -35 0ZM91 25a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z"/>
+<path fill-rule="evenodd" d="M14 62C14 35 33 20 60 20S106 35 106 62V109L96.8 98L87.6 109L78.4 98L69.2 109L60 98L50.8 109L41.6 98L32.4 109L23.2 98L14 109ZM34 57a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM76 57a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM39 75a21 15.5 0 1 0 42 0a21 15.5 0 1 0 -42 0Z"/>
+<ellipse cx="60" cy="69" rx="8.5" ry="5.8"/>
+</g>
+<path d="M60 73V79M51 79.5Q55.5 84 60 79Q64.5 84 69 79.5" fill="none" stroke="#2A1710" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
