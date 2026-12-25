@@ -16,6 +16,7 @@ The name and the logo are not covered by the code licence: read the [trademark p
 | `logo/favicon.svg` | Browser tab icon |
 | `logo/png/` | Ready-made PNG exports |
 | `tokens.json` | Colours, corner radius and typeface of the default theme |
+| `tools/` | The script that builds the logo files |
 
 The SVG files have no fixed size and contain only shapes: the name is drawn as outlines, so no font is needed to show them.
 
