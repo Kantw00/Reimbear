@@ -20,7 +20,9 @@
 - Web meets WCAG 2.2 AA. All colours come from `packages/theme`; this milestone uses a neutral theme, not a brand direction.
 - SSO is available to every company, with no licence check.
 - SAML goes through `@better-auth/sso`; no home-made XML or signature code.
-- Versions are pinned exactly in the lockfile.
+- Versions are pinned exactly in the lockfile; container images are pinned by digest.
+- Secrets are read from files (`*_FILE`), and never logged.
+- Only the proxy publishes a port. No container mounts the Docker socket.
 
 ## Prerequisites
 
@@ -48,7 +50,8 @@ apps/api/src/jobs/                pg-boss and email sending
 apps/web/src/                     pages, components, i18n
 packages/core/src/roles.ts        roles and permissions
 packages/theme/src/               tokens and CSS variables
-infra/                            Dockerfile, compose files, backup scripts
+apps/api/src/security/            headers, request protection, alerts
+infra/                            Dockerfile, Caddyfile, compose files, backup scripts
 e2e/                              Playwright tests
 ```
 
@@ -164,7 +167,7 @@ test('the app role cannot read identity tables', async () => {
 
 **Interfaces:**
 - Consumes: `withCompany`, `Config.secretKey`
-- Produces: `encryptSecret(key: Buffer, plain: string): string`; `decryptSecret(key: Buffer, stored: string): string`; `encryptedText(key: Buffer)`, a Drizzle column type; `recordEvent(tx: Tx, event: { companyId: string; actorId: string | null; action: string; targetId?: string; data?: Record<string, unknown> }): Promise<void>`; `verifyLog(tx: Tx): Promise<{ ok: true } | { ok: false; brokenAt: number }>`
+- Produces: `companyKey(tx: Tx, masterKey: Buffer, companyId: string): Promise<Buffer>`; `encryptSecret(key: Buffer, plain: string): string`; `decryptSecret(key: Buffer, stored: string): string`; `encryptedText(key: Buffer)`, a Drizzle column type; `recordEvent(tx: Tx, event: { companyId: string; actorId: string | null; action: string; targetId?: string; data?: Record<string, unknown> }): Promise<void>`; `verifyLog(tx: Tx): Promise<{ ok: true } | { ok: false; brokenAt: number }>`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -174,6 +177,11 @@ test('the same secret encrypts differently and decrypts', () => {
   expect(a).not.toBe(b)
   expect(a).toMatch(/^v1\./)
   expect(decryptSecret(key, a)).toBe('CH93')
+})
+test('each company has its own key, stored only in encrypted form', async () => {
+  const [a, b] = [await keyOf(A), await keyOf(B)]
+  expect(a.equals(b)).toBe(false)
+  expect(await rawCompanyKeyRow(A)).not.toContain(a.toString('base64url'))
 })
 test('an altered secret is refused', () => expect(() => decryptSecret(key, alterLastByte(stored))).toThrow())
 test('the app cannot update or delete events', async () => {
@@ -190,7 +198,7 @@ test('20 concurrent events form one unbroken chain', async () => {
 ```
 
 - [ ] **Step 2:** Run `pnpm --filter api test secrets audit`. Expected: FAIL.
-- [ ] **Step 3:** Encrypt with AES-256-GCM from `node:crypto`, a random 12-byte nonce, stored as `v1.<base64url>`.
+- [ ] **Step 3:** Encrypt with AES-256-GCM from `node:crypto`, a random 12-byte nonce, stored as `v1.<base64url>`. `companyKey` creates a random 32-byte key at first use and stores it in `app.company_key`, encrypted with the master key. SSO secrets live in identity tables read before a company is known, so they use the master key.
 - [ ] **Step 4:** Each event stores `seq`, `prev_hash` and `hash = sha256(prev_hash + canonical JSON of the event)`. Take a transaction-level advisory lock per company before reading the last event. Grant `reimbear_app` only `SELECT` and `INSERT`.
 - [ ] **Step 5:** Run again. Expected: PASS.
 - [ ] **Step 6:** Commit `feat(api): encrypt stored secrets and add activity log`.
@@ -347,24 +355,62 @@ test('components contain no fixed colours', async () => expect(await hexColoursI
 - [ ] **Step 5:** Run again. Expected: PASS.
 - [ ] **Step 6:** Commit `feat(web): add foundation screens with a neutral theme`.
 
-### Task 9: One-command installation, backup and restore
+### Task 9: Application protection and alerts
 
 **Files:**
-- Create: `infra/Dockerfile`, `compose.yaml`, `compose.dev.yaml`, `.env.example`, `infra/{backup,restore,smoke}.sh`, `docs/self-hosting.md`
+- Create: `apps/api/src/security/{headers,request-guard,alerts}.ts`, a migration for `app.alert`
+- Modify: `apps/api/src/server.ts`, `apps/api/src/auth/sso-routes.ts`, `apps/api/src/companies/service.ts`
+- Test: `apps/api/test/security.test.ts`
+
+**Interfaces:**
+- Consumes: `enqueueEmail`, `recordEvent`, `requireMember`
+- Produces: `registerSecurity(app: FastifyInstance, config: Config): Promise<void>`; `raiseAlert(tx: Tx, alert: { companyId: string; kind: 'admin-added' | 'sso-changed' | 'emergency-access' | 'repeated-failures'; actorId: string | null }): Promise<void>`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('pages forbid inline scripts and framing', async () => {
+  const csp = (await app.inject('/')).headers['content-security-policy']
+  expect(csp).toContain("script-src 'self'"); expect(csp).toContain("frame-ancestors 'none'")
+  expect(csp).not.toContain('unsafe-inline')
+})
+test('session cookies are protected', async () => expect(await sessionCookie()).toMatch(/HttpOnly.*Secure.*SameSite=Lax/i))
+test('a change sent from another site is refused', async () => expect((await patchFrom('https://evil.test')).statusCode).toBe(403))
+test('a body over 1 MB is refused', async () => expect((await postBytes(1_048_577)).statusCode).toBe(413))
+test('every route declares its access', () => expect(routesWithoutAccessRule(app)).toEqual([]))
+test('logs contain no secret', async () => expect(await logsAfterSignInAndSsoSetup()).not.toMatch(secretsUsed))
+test('all administrators are told about a new administrator', async () => {
+  await setRoles(admin, employee.memberId, ['admin'])
+  await expect.poll(() => mailbox.subjectsFor(otherAdmin.email)).toContain('New administrator in Acme')
+})
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test security`. Expected: FAIL.
+- [ ] **Step 3:** Use `@fastify/helmet` for headers and check `Origin` on every state-changing request. Exempt only the SAML response endpoint, which receives a cross-site POST by design and is protected by its signature and request identifier.
+- [ ] **Step 4:** Each route declares `config.access` as `'public'` or a `Permission`; the server refuses to start if one is missing. Trust proxy headers only from the configured proxy.
+- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 6:** Commit `feat(api): add request protection and security alerts`.
+
+### Task 10: One-command installation, backup and restore
+
+**Files:**
+- Create: `infra/Dockerfile`, `infra/Caddyfile`, `SECURITY.md`, `compose.yaml`, `compose.dev.yaml`, `.env.example`, `infra/{backup,restore,smoke}.sh`, `docs/self-hosting.md`
 - Modify: `README.md`, `.github/workflows/ci.yml`
-- Test: `infra/smoke.sh`
+- Test: `infra/smoke.sh`, `infra/hardening.sh`
 
 **Interfaces:**
 - Consumes: `migrate`, `buildServer`, the built web app
 - Produces: image `reimbear` for `linux/amd64` and `linux/arm64`; `backup.sh <file>`; `restore.sh <file>`
 
 - [ ] **Step 1:** Write `smoke.sh`: start a fresh installation, create a company, back up, delete all volumes, restore, sign in, and check that `verifyLog` returns `{ ok: true }`. It exits non-zero on any failure and always removes its own containers.
-- [ ] **Step 2:** Run `bash infra/smoke.sh`. Expected: FAIL, no image.
-- [ ] **Step 3:** Build a multi-stage image that runs as a non-root user. `compose.yaml` contains only the app and PostgreSQL. Migrations run at start under an advisory lock. Missing secrets stop the start with the exact command that generates them.
-- [ ] **Step 4:** `restore.sh` refuses a non-empty database. Backups exclude `SECRET_KEY`, and the guide says to store it separately, since encrypted data is lost without it.
-- [ ] **Step 5:** Write `docs/self-hosting.md`: install, HTTPS behind a reverse proxy, email, SSO, update, backup, restore. Update the README status.
-- [ ] **Step 6:** Run `bash infra/smoke.sh` and add it as a CI job. Expected: PASS.
-- [ ] **Step 7:** Commit `feat: add Docker installation, backup and restore`.
+- [ ] **Step 2:** Write `hardening.sh`, which fails unless: only the proxy publishes a port; the database cannot reach the internet; every container has a read-only root, `cap_drop: ALL` (the proxy may add `NET_BIND_SERVICE`), `no-new-privileges`, and memory and process limits; the app runs as non-root; no container mounts the Docker socket; `docker inspect` shows no secret; and a backup contains no readable company name.
+- [ ] **Step 3:** Run both scripts. Expected: FAIL, no image.
+- [ ] **Step 4:** Build a multi-stage image that runs as a non-root user. `compose.yaml` contains Caddy, the app and PostgreSQL on two networks: `edge` (Caddy and app) and `data` (app and PostgreSQL, `internal: true`). An `external-proxy` profile replaces Caddy for companies that have their own. Migrations run at start under an advisory lock. Missing secrets stop the start with the exact command that generates them.
+- [ ] **Step 5:** `restore.sh` refuses a non-empty database. Backups are encrypted with `age` for a public key chosen by the administrator. They exclude `SECRET_KEY`, and the guide says to store it separately, since encrypted data is lost without it.
+- [ ] **Step 6:** CI scans dependencies and the image with Trivy, code with CodeQL and history with Gitleaks. Release images are signed with cosign and carry a component list.
+- [ ] **Step 7:** Write `docs/self-hosting.md`: install, HTTPS with Caddy or an existing proxy, email, SSO, update, backup, restore. Update the README status.
+- [ ] **Step 8:** Run both scripts and add them as CI jobs. Expected: PASS.
+- [ ] **Step 9:** Commit `feat: add Docker installation, backup and restore`.
 
 ## Manual check before closing the milestone
 

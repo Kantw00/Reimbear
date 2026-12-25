@@ -146,6 +146,26 @@ packages/theme      Default look and customisation: web, app, emails, PDFs
 
 Rejected: a mobile website only (apps are required), two separate native apps (double the work), microservices (too heavy to self-host).
 
+## Security layers
+
+Each layer assumes the one before it has failed.
+
+| Layer | What it does |
+|---|---|
+| **Entry** | A Caddy proxy is the only container reachable from outside. It provides HTTPS with automatic certificates. A company can use its own proxy instead |
+| **Networks** | The database and the receipt reader sit on internal networks with no internet access. The database publishes no port |
+| **Containers** | Non-root user, read-only file system, no Linux capabilities, no privilege escalation, memory and process limits. Nothing has access to the Docker socket |
+| **Application** | Strict content security policy, protected cookies, cross-site request protection, request size and rate limits, permissions checked on every route |
+| **Files** | Type checked from the content, size and page limits, never executed or displayed as a web page. Optional ClamAV antivirus container |
+| **Data** | Company isolation in PostgreSQL. Receipts, IBANs, API keys and SSO secrets encrypted with one key per company, itself protected by the installation's master key. Encrypted backups |
+| **Secrets** | Read from files, never from the image, the logs or the database |
+| **Supply chain** | Images pinned by digest, signed, with a list of components. Dependency, image, code and secret scans block a release on a known high-severity flaw with an available fix |
+| **Detection** | Tamper-evident log, and alerts to administrators for a new administrator, an SSO change, emergency access, repeated failures or a changed IBAN |
+
+- **Payments:** a changed IBAN is flagged in the next payment batch until an accountant confirms it.
+- **Limit:** whoever controls the server and its master key can read the data. Encryption protects a stolen database, disk or backup, not a compromised server.
+- **Before opening (milestone 7):** an independent penetration test, and a published `SECURITY.md` with a private reporting channel.
+
 ## Connectors after v1
 
 v1 covers every accounting package through files. Connectors follow one at a time on a common interface: accounts and VAT codes read from the package, entries and receipts sent to it, and nothing sent twice even after an interruption.
@@ -164,7 +184,7 @@ v1 covers every accounting package through files. Connectors follow one at a tim
 
 ## General requirements
 
-- **Security:** encryption in transit, IBANs and API keys encrypted in the database, permissions checked on the server, a log of every sensitive action.
+- **Security:** see "Security layers".
 - **Privacy:** GDPR and Swiss FADP, data export and deletion within legal retention limits, no telemetry by default, hosting in Switzerland or the EU.
 - **Languages:** French, German and English in v1; texts ready for Italian.
 - **Accessibility:** WCAG 2.2 AA on the web.
@@ -186,7 +206,7 @@ Each milestone is usable and tested before the next.
 4. **Accounting:** exports and pain.001 files.
 5. **Receipt reading:** local service, API option, comparison test.
 6. **Mobile app:** photo, offline, approval, server connection by QR code.
-7. **Opening:** documentation, trial with 2 or 3 companies, review by accountants, store release and hosted version.
+7. **Opening:** documentation, independent penetration test, trial with 2 or 3 companies, review by accountants, store release and hosted version.
 
 ## Verification
 
@@ -196,6 +216,7 @@ Each milestone is usable and tested before the next.
 - SSO tested automatically with Keycloak, then with real Entra ID and Google Workspace accounts; forged, expired or replayed SAML responses are refused.
 - Customisation: contrast checked automatically with extreme colours; screenshots compared on the web, the app, an email and a PDF; one company's theme never appears in another.
 - Full workflow automated on a fresh Docker installation, then by hand on an iPhone and an Android phone.
+- Security: only the proxy is reachable from outside, containers run with the restrictions above, and a stolen database or backup reveals no receipt or IBAN.
 - A real restore from a backup.
 
 ## Main sources
