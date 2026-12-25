@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="4 6 112 108" role="img">
-<title>Reimbear mark, for light backgrounds</title>
-<rect x="30" y="46" width="60" height="46" fill="#FFFFFF"/>
+<title>Reimbear mark, for paper and white backgrounds</title>
+<rect x="30" y="46" width="60" height="46" fill="#FFC53D"/>
 <circle cx="22.5" cy="25" r="7" fill="#FFC53D"/><circle cx="97.5" cy="25" r="7" fill="#FFC53D"/>
 <g fill="#2A1710">
 <path fill-rule="evenodd" d="M9.5 29a17.5 17.5 0 1 0 35 0a17.5 17.5 0 1 0 -35 0ZM16 25a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z"/>
