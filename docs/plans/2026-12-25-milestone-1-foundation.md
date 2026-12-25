@@ -229,7 +229,8 @@ test('each company has its own key, stored only in wrapped form', async () => {
   const [a, b] = [await keyOf(A), await keyOf(B)]
   expect(a.equals(b)).toBe(false)
   expect(await rawCompanyKeyRow(A)).not.toContain(a.toString('base64url'))
-  expect((await Promise.all([keyOf(C), keyOf(C)])).map((k) => k.toString('hex'))).toEqual([expect.any(String), expect.any(String)].fill((await keyOf(C)).toString('hex')))
+  const [first, second] = await Promise.all([keyOf(C), keyOf(C)])
+  expect(first.equals(second)).toBe(true)
 })
 test('the app cannot update or delete events', async () => {
   await expect(withCompany(db, A, (tx) => tx.delete(auditEvent))).rejects.toMatchObject({ cause: { code: '42501' } })
