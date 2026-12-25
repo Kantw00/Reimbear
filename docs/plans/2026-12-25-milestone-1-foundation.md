@@ -17,7 +17,9 @@
 - Every business table has `company_id` and an enforced row-level security policy.
 - Nobody approves their own expenses; roles can be combined.
 - All interface and email text exists in English, French, German and Italian.
-- Web meets WCAG 2.2 AA. All colours come from `packages/theme`; this milestone uses a neutral theme, not a brand direction.
+- Web meets WCAG 2.2 AA. All colours come from `packages/theme`, whose default is the approved Reimbear theme in `brand/tokens.json`.
+- Pages load nothing from other sites: fonts and scripts are bundled.
+- Package names are `@reimbear/<folder>`. All repository content is in English.
 - SSO is available to every company, with no licence check.
 - SAML goes through `@better-auth/sso`; no home-made XML or signature code.
 - Versions are pinned exactly in the lockfile; container images are pinned by digest.
@@ -76,6 +78,10 @@ test('refuses a secret key that is not 32 bytes', () => {
   expect(() => loadConfig({ ...valid, SECRET_KEY: 'short' })).toThrow('SECRET_KEY must be 32 bytes, base64 encoded')
 })
 test('closes sign-ups by default', () => expect(loadConfig(valid).signups).toBe('closed'))
+test('reads a secret from a file, and refuses both forms at once', () => {
+  expect(loadConfig({ ...withoutSecretKey, SECRET_KEY_FILE: keyFile }).secretKey).toEqual(key)
+  expect(() => loadConfig({ ...valid, SECRET_KEY_FILE: keyFile })).toThrow('Set SECRET_KEY or SECRET_KEY_FILE, not both')
+})
 test('health and OpenAPI respond', async () => {
   const app = await buildServer(loadConfig(valid))
   expect((await app.inject('/api/health')).json()).toEqual({ status: 'ok' })
@@ -84,8 +90,8 @@ test('health and OpenAPI respond', async () => {
 ```
 
 - [ ] **Step 2:** Run `pnpm --filter api test`. Expected: FAIL, modules not found.
-- [ ] **Step 3:** Implement both functions, using zod for `loadConfig` and `@fastify/swagger` for the document. Root scripts: `lint`, `typecheck`, `test`, `build`, `e2e`.
-- [ ] **Step 4:** CI runs lint, typecheck, unit tests and integration tests as four parallel jobs on pull requests and on `main`.
+- [ ] **Step 3:** Implement both functions, using zod for `loadConfig` and `@fastify/swagger` for the document. Environment variables: `PUBLIC_URL`, `DATABASE_URL`, `AUTH_DATABASE_URL`, `OWNER_DATABASE_URL`, `SECRET_KEY`, `SETUP_TOKEN`, `SMTP_URL`, `MAIL_FROM`, `SIGNUPS` (default `closed`), `PORT` (default `3000`). The three database URLs, `SECRET_KEY`, `SETUP_TOKEN` and `SMTP_URL` can each be given instead as `<NAME>_FILE`, the path of a file holding the value. Error messages name the variable and never include its value. Root scripts: `lint`, `typecheck`, `test`, `build` (`e2e` arrives with Task 8).
+- [ ] **Step 4:** CI runs four parallel jobs on pull requests and on `main`: `lint`, `typecheck`, `unit` (every package except the API) and `integration` (the API package, whose tests may start containers). Third-party actions are pinned to a full commit SHA, with the version in a comment. Workflow permissions are read-only.
 - [ ] **Step 5:** Run `pnpm lint && pnpm typecheck && pnpm test`. Expected: PASS.
 - [ ] **Step 6:** Commit `chore: set up workspace, API skeleton and CI`.
 
@@ -325,22 +331,24 @@ test('client secrets are not readable in the database', async () => expect(await
 - [ ] **Step 6:** Run again. Expected: PASS. If a SAML attack is accepted, stop and report it instead of patching the library locally.
 - [ ] **Step 7:** Commit `feat(api): add SAML and OpenID Connect sign-in`.
 
-### Task 8: Neutral theme and web application
+### Task 8: Reimbear theme and web application
 
 **Files:**
 - Create: `packages/theme/src/{tokens,css}.ts`, `apps/web/src/{main,router,api}.tsx`, `apps/web/src/i18n/{en,fr,de,it}.json`, `apps/web/src/pages/{Setup,SignIn,SecondFactor,AcceptInvitation,Members,CompanySettings,SsoSettings,ActivityLog}.tsx`
 - Test: `packages/theme/test/contrast.test.ts`, `apps/web/test/i18n.test.ts`, `e2e/foundation.spec.ts`
 
 **Interfaces:**
-- Consumes: routes from Tasks 5 to 7, through types generated from `/api/openapi.json`
-- Produces: `type Theme = { name: string; logo: { light: string; dark: string }; colors: { light: ColorTokens; dark: ColorTokens }; radius: number; fontFamily: string }`; `neutralTheme: Theme`; `themeToCss(theme: Theme): string`; `contrast(a: string, b: string): number`
+- Consumes: routes from Tasks 5 to 7, through types generated from `/api/openapi.json`; `brand/tokens.json` and `brand/logo/*.svg`
+- Produces: `type Theme = { name: string; logo: { light: string; dark: string }; colors: { light: ColorTokens; dark: ColorTokens }; radius: number; fontFamily: string }`; `type ColorTokens = Record<'background' | 'panel' | 'text' | 'textMuted' | 'border' | 'primary' | 'onPrimary' | 'link' | 'success' | 'successBackground' | 'warning' | 'warningBackground' | 'danger' | 'dangerBackground', string>`; `reimbearTheme: Theme`, built from `brand/tokens.json`; `themeToCss(theme: Theme): string`; `contrast(a: string, b: string): number`
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 test.each(['light', 'dark'] as const)('%s text and buttons are readable', (mode) => {
-  const c = neutralTheme.colors[mode]
+  const c = reimbearTheme.colors[mode]
   expect(contrast(c.text, c.background)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(c.textMuted, c.panel)).toBeGreaterThanOrEqual(4.5)
+  for (const k of ['success', 'warning', 'danger'] as const) expect(contrast(c[k], c[`${k}Background`])).toBeGreaterThanOrEqual(4.5)
   expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5)
 })
 test('all languages have the same keys', () => {
@@ -351,9 +359,9 @@ test('components contain no fixed colours', async () => expect(await hexColoursI
 
 - [ ] **Step 2:** Write `e2e/foundation.spec.ts`: set up a company, enrol the second factor, invite an employee, accept in a second browser, change a role, configure Keycloak SSO, sign in through it, and find each action in the activity log. Run `axe` on every page and expect no violations; repeat at 390 px width and expect no horizontal scroll.
 - [ ] **Step 3:** Run `pnpm test && pnpm e2e`. Expected: FAIL.
-- [ ] **Step 4:** Implement the theme and pages. Language follows the user's setting, then the browser. Errors state what happened and what to do next.
+- [ ] **Step 4:** Implement the theme and pages, following `brand/README.md`. Bundle Gabarito with `@fontsource-variable/gabarito`. Language follows the user's setting, then the browser. Errors state what happened and what to do next.
 - [ ] **Step 5:** Run again. Expected: PASS.
-- [ ] **Step 6:** Commit `feat(web): add foundation screens with a neutral theme`.
+- [ ] **Step 6:** Commit `feat(web): add foundation screens with the Reimbear theme`.
 
 ### Task 9: Application protection and alerts
 

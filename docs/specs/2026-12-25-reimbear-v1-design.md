@@ -65,7 +65,7 @@ This work runs alongside milestone 1. **Nothing is adopted without the project o
 - **Delivery after approval:** SVG and PNG logos in `brand/`; the values go to `packages/theme` and become the default look.
 - **Rights:** original vector artwork and openly licensed fonts. Before step 3, search for similar bear logos in finance and software.
 - **Trademark:** the code is AGPL, but the name and logo stay protected by a trademark policy (`TRADEMARK.md`), so a modified copy cannot present itself as Reimbear.
-- **Dependency:** milestone 1 uses a neutral theme. Final screens in milestone 2 wait for the approved guidelines.
+- **Status:** direction, logo and guidelines approved on 2026-12-25. Milestone 1 uses them from its first screen.
 
 ## Visual customisation
 
@@ -200,8 +200,8 @@ v1 covers every accounting package through files. Connectors follow one at a tim
 
 Each milestone is usable and tested before the next.
 
-1. **Foundation:** monorepo, CI, Docker, companies, accounts, roles, isolation, SSO (SAML and OpenID Connect), neutral theme. **In parallel: brand guidelines and logo.**
-2. **Web workflow:** approved guidelines applied, manual expense with receipt, report, approval, review, log, visual customisation.
+1. **Foundation:** monorepo, CI, Docker, companies, accounts, roles, isolation, SSO (SAML and OpenID Connect), Reimbear theme and brand files.
+2. **Web workflow:** manual expense with receipt, report, approval, review, log, visual customisation.
 3. **Switzerland and France:** VAT, mileage, rules, currencies.
 4. **Accounting:** exports and pain.001 files.
 5. **Receipt reading:** local service, API option, comparison test.
