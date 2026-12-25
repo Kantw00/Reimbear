@@ -1,0 +1,215 @@
+# Reimbear v1: product specification
+
+Status: approved on 2026-12-25. No application code exists yet.
+
+## Context
+
+Reimbear is an open source alternative to Expensify. Companies host it themselves, or we host it for them. A quick search found no self-hostable tool that covers the whole path from receipt to approval to reimbursement: existing projects target general accounting or personal budgets.
+
+**Decided by the project owner**
+
+- Europe, starting with Switzerland and France.
+- Accounting works on the web. Employees use the web (desktop) and an Android and iOS app.
+- v1 includes automatic receipt reading, mileage, spending rules and batch payments.
+- SSO/SAML in v1.
+- A default Reimbear look that any company can customise.
+- Reimbear's brand guidelines and logo are created alongside development and approved by the project owner.
+- Every feature is open. Revenue comes from hosting and support.
+
+**Proposed, open to correction**
+
+- First target: companies of 10 to 50 employees that still use Excel.
+- AGPL-3.0 licence, and every technical choice below.
+
+## Goal and limits
+
+**v1 succeeds when** a Swiss or French company installs Reimbear, an employee sends a receipt from their phone, the manager approves it, and accounting exports the entries and reimburses through a bank file, without Excel.
+
+**Not in v1:** company cards, bank connections, travel booking, payroll, other countries, direct connectors to accounting software (see "Connectors after v1").
+
+**Never:** hold or move money; make a paid service mandatory; reserve features for the hosted version.
+
+## Users
+
+| Role | Where | What they do |
+|---|---|---|
+| Employee | App and web | Photographs, completes, submits, follows reimbursements |
+| Manager | App and web | Approves, rejects with a reason, asks for a correction |
+| Accountant | Web | Reviews, corrects VAT and account, exports, prepares payments |
+| Administrator | Web | Users, categories, rules, countries, receipt reading |
+
+One person can hold several roles, but nobody approves their own expenses.
+
+## Workflow and features
+
+**Report states:** draft → submitted → approved → reviewed → exported → reimbursed. A rejection returns the report to draft with a reason. After review a report can no longer be edited; it is corrected by a reversing entry.
+
+1. **Expense:** photo, PDF or manual entry; date, merchant, amount, currency, VAT per rate, category, project, and attendees for a meal. The app keeps photos offline and sends them when the network returns.
+2. **Automatic reading:** prefills fields and flags uncertain ones. The employee always confirms. A reading failure never blocks entry.
+3. **Mileage:** start, end, entered distance, vehicle. Calculated per country, with a yearly running total in France. No map or GPS in v1.
+4. **Rules:** limit per category, required receipt, maximum delay, probable duplicate (same date, amount and merchant, or same file). Each rule warns or blocks.
+5. **Approval:** one manager per employee, a substitute during absence, and an optional second level above an amount.
+6. **Export:** configurable and FEC-compatible CSV for France; configurable CSV for Switzerland; ZIP archive of receipts.
+7. **Payments:** a pain.001 file to import into the bank, SEPA in EUR and the Swiss SPS standard in CHF. The accountant then marks the batch as reimbursed.
+8. **Notifications:** email and in-app. Push is postponed: on self-hosted servers it needs a relay run by the app's publisher.
+
+## Reimbear brand and logo
+
+This work runs alongside milestone 1. **Nothing is adopted without the project owner's approval** at each of three steps:
+
+1. **Directions:** three genuinely different routes, each with a logo, a palette, typography and the same sample screen. One is chosen, or another set is requested.
+2. **Logo:** the chosen route is refined: bear alone, bear with name, one-colour version, app icon, readable at 16 px and on light or dark backgrounds.
+3. **Guidelines:** light and dark colours, typefaces, icons, bear illustrations, motion, tone of voice, emails and PDFs, dos and don'ts.
+
+- **Presentation:** one private page per step, in English.
+- **Delivery after approval:** SVG and PNG logos in `brand/`; the values go to `packages/theme` and become the default look.
+- **Rights:** original vector artwork and openly licensed fonts. Before step 3, search for similar bear logos in finance and software.
+- **Trademark:** the code is AGPL, but the name and logo stay protected by a trademark policy (`TRADEMARK.md`), so a modified copy cannot present itself as Reimbear.
+- **Dependency:** milestone 1 uses a neutral theme. Final screens in milestone 2 wait for the approved guidelines.
+
+## Visual customisation
+
+With no setup, a company gets the full Reimbear look. An administrator can change it on the web, preview before publishing, and return to the default in one click.
+
+| Customisable | Where it applies |
+|---|---|
+| Display name, light and dark logo, site icon | Web, sign-in page, app after sign-in |
+| Main colour and accent colour | Buttons, links and charts, in light and dark themes |
+| Welcome image and message | Sign-in page |
+| Logo, colours and footer | Emails and PDFs |
+| Bear and illustrations, shown or hidden | Web and app |
+
+- **Guaranteed legibility:** shades are computed from the chosen colours, and a colour with too little contrast is adjusted. Error and success colours do not change.
+- **App store limit:** the app's icon and name on the phone remain "Reimbear". A company that wants its own app can build and publish it itself.
+- **No custom CSS in v1:** it would break with each update and create a security risk.
+- Free for everyone. A custom web address is possible when self-hosting; on the hosted version it comes after v1.
+- All colours and images go through one shared theme (`packages/theme`) from the first screen.
+
+## Receipt reading: no AI API required
+
+The administrator chooses a mode. All three return the same fields.
+
+| Mode | Data | Cost | Expected quality |
+|---|---|---|---|
+| **Local (self-hosted default):** PaddleOCR and extraction rules | Stays on the server | No cost per receipt | Good on clean receipts, weaker on crumpled ones |
+| **AI API (optional):** Claude Haiku 5.5, with the company's own key | Image sent to the provider | About $0.001 per receipt, or $1 per 1,000 | Expected to be better on difficult photos |
+| **Off** | Not analysed | 0 | Manual entry |
+
+- Cost estimate: at most 4,784 image tokens, about 1,000 prompt tokens and 1,000 output tokens, at $0.10 and $0.50 per million.
+- The hosted version's default will be set after testing both modes on at least 100 real, anonymised Swiss and French receipts.
+- The reading interface is generic, so other providers or a local model can be added.
+
+## Country rules
+
+Each country is an isolated module with dated rates: an expense uses the rate in force on its date. Companies can adjust them.
+
+| Topic | Switzerland | France |
+|---|---|---|
+| Currency | CHF | EUR |
+| VAT | 8.1%, 3.8% accommodation, 2.6% reduced | 20%, 10%, 5.5%, 2.1% |
+| Recovery | Depends on VAT registration and reporting method | Restaurants: yes, under conditions. Hotels and passenger transport: no |
+| Mileage | CHF 0.75/km by car since 2026 | Tax scale by engine power and distance band, +20% for electric, unchanged in 2026 |
+| Notable threshold | Swiss Tax Conference model expense policy | Invoice in the company's name above €150 excluding VAT |
+| Retention | 10 years | At least 6 years; 10 years by default in Reimbear |
+
+**Legal value of photos.** French rules require a faithful copy: PDF or PDF/A-3, lossless compression, no image processing, a digital fingerprint, a timestamp, and a seal or signature from a qualified certificate.
+
+- v1 keeps the original file untouched, with its SHA-256 fingerprint, its timestamp and a tamper-evident log. The image cropped for reading is a separate copy.
+- **v1 does not claim evidential value and asks users to keep the paper.** A certificate-based seal comes later, as an option.
+
+**To be confirmed by a Swiss fiduciary and a French chartered accountant before release:** VAT recovery (including fuel), export format, retention, and destruction of paper. Some sources consulted are secondary.
+
+## Architecture
+
+One TypeScript codebase in a pnpm monorepo.
+
+```
+apps/api        Fastify, API described with OpenAPI, background jobs
+apps/web        React + Vite
+apps/mobile     Expo (React Native), Android and iOS
+services/ocr    Python + PaddleOCR, optional container
+packages/core   States, rules, calculations; no network or database access
+packages/countries/{ch,fr}
+packages/payments   pain.001
+packages/theme      Default look and customisation: web, app, emails, PDFs
+```
+
+- **Data:** PostgreSQL, including the job queue (pg-boss), so no Redis. Files on disk or S3-compatible storage.
+- **Company isolation:** a company identifier on every table, enforced by PostgreSQL row-level security. A private installation is simply an instance with one company.
+- **Amounts:** integers in cents, never floating point. The exchange rate and its source are stored with the expense.
+- **Sign-in:** email and password with a second factor, or company SSO with SAML 2.0 and OpenID Connect (Microsoft Entra ID, Google Workspace, Okta, Keycloak).
+  - Per-company settings: verified domain, account creation at first sign-in, SSO mandatory or not. An emergency administrator access remains possible.
+  - The mobile app opens SSO in the phone's browser. SAML relies on a proven library, never on home-made code.
+  - SSO is free for everyone. Automatic user provisioning (SCIM) comes after v1.
+- **Mobile app:** one published app. At first launch the user chooses the hosted version or scans their server's QR code. The API stays compatible with older app versions.
+- **Installation:** `docker compose up`, automatic migrations, documented backup and restore.
+
+Rejected: a mobile website only (apps are required), two separate native apps (double the work), microservices (too heavy to self-host).
+
+## Connectors after v1
+
+v1 covers every accounting package through files. Connectors follow one at a time on a common interface: accounts and VAT codes read from the package, entries and receipts sent to it, and nothing sent twice even after an interruption.
+
+| Order | Connector | Why | What we know about access |
+|---|---|---|---|
+| 1 | **bexio** (Switzerland) | Serves small Swiss companies, our first target | API with OAuth 2.0, manual entries and files |
+| 2 | **Pennylane** (France) | French counterpart | Documented API, entries and attachments, OAuth required for partners |
+| 3 | **Odoo** (both) | Same audience, open source minded | Online, the external API requires the Custom plan |
+| 4 | **Dolibarr** (France) | Open source, self-hosting community | API to be checked |
+| 5 | **Cegid Loop and Sage** (France) | Widely used by accountants | Cegid Loop: import API. Sage: access to be checked. Files are enough at first |
+| 6 | **Abacus** (Switzerland) | Larger companies | Access to be requested; Abacus sells its own expense module |
+
+- Beyond accounting, in order: public API and webhooks, SCIM, approval from Slack and Microsoft Teams, invoices received by email.
+- The order will be reviewed against the software used by the 2 or 3 pilot companies.
+
+## General requirements
+
+- **Security:** encryption in transit, IBANs and API keys encrypted in the database, permissions checked on the server, a log of every sensitive action.
+- **Privacy:** GDPR and Swiss FADP, data export and deletion within legal retention limits, no telemetry by default, hosting in Switzerland or the EU.
+- **Languages:** French, German and English in v1; texts ready for Italian.
+- **Accessibility:** WCAG 2.2 AA on the web.
+- **Design:** a polished, animated interface that follows the approved guidelines, quieter on the accounting side. Mock-ups approved before screens are built.
+
+## Licence and business model
+
+- AGPL-3.0 for all code. Revenue: hosting, backups, updates, support.
+- **To settle before the first outside contribution:** the AGPL fits poorly with App Store terms. A licence exception for the stores or a contributor agreement (CLA) is needed.
+- Check the "Reimbear" trademark in Switzerland (IPI) and the EU (EUIPO).
+
+## Milestones
+
+Each milestone is usable and tested before the next.
+
+1. **Foundation:** monorepo, CI, Docker, companies, accounts, roles, isolation, SSO (SAML and OpenID Connect), neutral theme. **In parallel: brand guidelines and logo.**
+2. **Web workflow:** approved guidelines applied, manual expense with receipt, report, approval, review, log, visual customisation.
+3. **Switzerland and France:** VAT, mileage, rules, currencies.
+4. **Accounting:** exports and pain.001 files.
+5. **Receipt reading:** local service, API option, comparison test.
+6. **Mobile app:** photo, offline, approval, server connection by QR code.
+7. **Opening:** documentation, trial with 2 or 3 companies, review by accountants, store release and hosted version.
+
+## Verification
+
+- Unit tests for calculations: VAT, rounding, mileage bands, rate change on a given date.
+- Isolation tests: a company can read nothing that belongs to another, files included.
+- pain.001 files validated against the official schemas, then tried in the test environments of a Swiss and a French bank. Structured addresses, mandatory in Switzerland since 20 November 2026.
+- SSO tested automatically with Keycloak, then with real Entra ID and Google Workspace accounts; forged, expired or replayed SAML responses are refused.
+- Customisation: contrast checked automatically with extreme colours; screenshots compared on the web, the app, an email and a PDF; one company's theme never appears in another.
+- Full workflow automated on a fresh Docker installation, then by hand on an iPhone and an Android phone.
+- A real restore from a backup.
+
+## Main sources
+
+- Switzerland, 2026 expenses: <https://www.estv.admin.ch/dam/estv/fr/dokumente/dbst/rundschreiben/dbst-rs-2-215-d-2025-fr.pdf.download.pdf/dbst-rs-2-215-d-2025-fr.pdf>
+- Switzerland, payments: <https://www.six-group.com/en/products-services/banking-services/payment-standardization/swiss-payments.html>
+- Switzerland, retention: <https://www.kmu.admin.ch/kmu/fr/home/actuel/interviews/2022/la-conservation-de-factures-et-pieces-comptables-electroniques-doit-respecter-des-regles-strictes.html>
+- France, mileage: <https://www.service-public.gouv.fr/particuliers/actualites/A14686?lang=fr>
+- France, VAT: <https://www.legifiscal.fr/tva/tva-regles-declarations/tva-recuperable-frais-restauration.html>
+- France, digital copies (2019 article): <https://www.legisocial.fr/actualites-sociales/3343-pieces-dematerialisees-cas-controle-urssaf.html>
+- bexio: <https://docs.bexio.com/>
+- Pennylane: <https://pennylane.readme.io/docs/supplier-invoicing> and <https://pennylane.readme.io/docs/v2-scopes>
+- Odoo: <https://www.odoo.com/pricing>
+- Cegid Loop: <https://developers.cegid.com/docreference/BusinessUnits/Loop-Api-Management-Docs/EcritureComptableImportPerso.html>
+- Abacus expense module: <https://www.ABACUS.ch/fileadmin/ablage/02_dokumente/01_flyer/fr/flyer_abacus_gestion-des-notes-de-frais_fr.pdf>
+- Local reading: <https://imagetotable.ai/references/traditional-ocr-vs-document-parsing-vlm>
+- Claude Haiku 5.5: <https://platform.claude.com/docs/en/models/haiku-5-5/overview>
