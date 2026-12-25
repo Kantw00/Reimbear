@@ -6,3 +6,7 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Secret files made by infra/init-secrets.sh, and the scratch folder of infra/smoke.sh.
+secrets/
+.smoke/
