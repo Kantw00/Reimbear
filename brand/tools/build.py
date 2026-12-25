@@ -31,6 +31,7 @@ VARIANTS = {
     "-on-comb": dict(fill=BARK, muzzle=PAPER, ear=HONEY),
     "-on-honey": dict(fill=BARK, muzzle=PAPER, ear=EAR_ON_HONEY),
     "-dark": dict(fill=HONEY),
+    "-bark": dict(fill=BARK),
     "-black": dict(fill=BLACK),
     "-white": dict(fill=PAPER),
 }
@@ -39,11 +40,20 @@ GROUNDS = {
     "-on-comb": "a comb background",
     "-on-honey": "a honey background",
     "-dark": "dark backgrounds",
+    "-bark": "one colour, bark",
     "-black": "one colour, black",
     "-white": "one colour, white",
 }
-# The logo with the name exists for these grounds only.
-LOGO_VARIANTS = ("", "-on-honey", "-dark", "-black", "-white")
+# The small bear for paper and white is also the one for comb.
+SMALL_GROUNDS = {"": "paper, white and comb backgrounds"}
+# Every suffix has these four files, except the suffixes in FEWER_FILES.
+ALL_FILES = ("mark", "mark-small", "logo-horizontal", "logo-stacked")
+FEWER_FILES = {
+    # On comb the small bear is mark-small.svg, and no approved design shows the name on comb.
+    "-on-comb": ("mark",),
+    # The approved designs show the bark logo in one place: the top of a PDF.
+    "-bark": ("logo-horizontal",),
+}
 
 # The bear is drawn in a square of 112 units whose top left corner is at (4, 4).
 SQUARE = 112
@@ -191,12 +201,15 @@ def svg_files(wordmark):
     files = {}
     for suffix, colours in VARIANTS.items():
         ground = GROUNDS[suffix]
-        files[f"mark{suffix}.svg"] = svg(MARK_BOX, f"Reimbear mark, for {ground}", mark(**colours))
-        files[f"mark-small{suffix}.svg"] = svg(
-            MARK_BOX, f"Reimbear small mark, for {ground}", mark(small=True, **colours)
-        )
-        if suffix in LOGO_VARIANTS:
-            for layout, (box, path) in layouts.items():
+        wanted = FEWER_FILES.get(suffix, ALL_FILES)
+        if "mark" in wanted:
+            files[f"mark{suffix}.svg"] = svg(MARK_BOX, f"Reimbear mark, for {ground}", mark(**colours))
+        if "mark-small" in wanted:
+            files[f"mark-small{suffix}.svg"] = svg(
+                MARK_BOX, f"Reimbear small mark, for {SMALL_GROUNDS.get(suffix, ground)}", mark(small=True, **colours)
+            )
+        for layout, (box, path) in layouts.items():
+            if f"logo-{layout}" in wanted:
                 files[f"logo-{layout}{suffix}.svg"] = svg(
                     " ".join(num(v) for v in box),
                     f"Reimbear logo, {layout}, for {ground}",
