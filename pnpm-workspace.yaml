@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependencies are added at an exact version, never as a range.
+savePrefix: ''
