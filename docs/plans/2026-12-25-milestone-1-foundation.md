@@ -1,0 +1,371 @@
+# Milestone 1: Foundation Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** A company can install Reimbear with one command, invite its people, give them roles, and sign in by password with a second factor or by company SSO, with no access to any other company's data.
+
+**Architecture:** One Fastify server exposes an OpenAPI-described API and serves the built React app. Better Auth owns identity (users, sessions, companies, members, SSO). Business tables are reached only through `withCompany`, which sets the company for one transaction; PostgreSQL row-level security enforces it.
+
+**Tech Stack:** Node 26, TypeScript 7.1, pnpm 12, Fastify 5.12, Better Auth 1.7 with `@better-auth/sso`, Drizzle ORM 0.45, PostgreSQL 18, pg-boss 12, React 19 and Vite 8, Vitest 5, Playwright 1.66, Biome 2.6.
+
+**Spec:** `docs/specs/2026-12-25-reimbear-v1-design.md`
+
+## Global Constraints
+
+- Licence AGPL-3.0; every dependency must have a compatible open licence.
+- PostgreSQL only: no Redis, no mandatory paid service, no telemetry.
+- Every business table has `company_id` and an enforced row-level security policy.
+- Nobody approves their own expenses; roles can be combined.
+- All interface and email text exists in French, German and English.
+- Web meets WCAG 2.2 AA. All colours come from `packages/theme`; this milestone uses a neutral theme, not a brand direction.
+- SSO is available to every company, with no licence check.
+- SAML goes through `@better-auth/sso`; no home-made XML or signature code.
+- Versions are pinned exactly in the lockfile.
+
+## Prerequisites
+
+`pnpm` and a Docker-compatible engine are needed on the development machine. Integration tests use real PostgreSQL and Keycloak containers, never mocks.
+
+## Review Focus
+
+1. A person belongs to two companies and switches while a request is running: each request keeps the company it started with (Task 3).
+2. An administrator makes SSO mandatory with a broken configuration: the emergency administrator can still sign in by password and second factor (Task 7).
+3. The last administrator is removed or loses the role: the change is refused (Task 5).
+4. An SSO email matches an existing password account in an unverified domain: accounts are not linked (Task 7).
+5. The server restarts during an email send: the invitation is still delivered (Task 5).
+
+## File Structure
+
+```
+apps/api/src/config.ts            environment parsing
+apps/api/src/server.ts            buildServer, plugins, static web files
+apps/api/src/db/                  client, roles, schema, migrations, withCompany
+apps/api/src/crypto/secrets.ts    encryption of stored secrets
+apps/api/src/audit/log.ts         tamper-evident log
+apps/api/src/auth/                Better Auth setup, request guard, SSO policy
+apps/api/src/companies/           setup, invitations, members, settings
+apps/api/src/jobs/                pg-boss and email sending
+apps/web/src/                     pages, components, i18n
+packages/core/src/roles.ts        roles and permissions
+packages/theme/src/               tokens and CSS variables
+infra/                            Dockerfile, compose files, backup scripts
+e2e/                              Playwright tests
+```
+
+**Identity tables exception:** `user`, `session`, `account`, `verification`, `organization`, `member`, `invitation`, `two_factor` and `sso_provider` belong to Better Auth, because a person can exist before joining a company. They are reachable only by the `reimbear_auth` database role. Business code uses `reimbear_app`, which cannot read them.
+
+---
+
+### Task 1: Workspace, server skeleton and CI
+
+**Files:**
+- Create: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`, `.github/workflows/ci.yml`, `apps/api/src/config.ts`, `apps/api/src/server.ts`, `apps/api/src/main.ts`
+- Test: `apps/api/test/config.test.ts`, `apps/api/test/health.test.ts`
+
+**Interfaces:**
+- Produces: `loadConfig(env: NodeJS.ProcessEnv): Config`; `buildServer(config: Config): Promise<FastifyInstance>`
+- `Config`: `{ publicUrl: URL; databaseUrl: string; authDatabaseUrl: string; ownerDatabaseUrl: string; secretKey: Buffer; setupToken: string; smtpUrl: string; mailFrom: string; signups: 'closed' | 'open'; port: number }`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('refuses a secret key that is not 32 bytes', () => {
+  expect(() => loadConfig({ ...valid, SECRET_KEY: 'short' })).toThrow('SECRET_KEY must be 32 bytes, base64 encoded')
+})
+test('closes sign-ups by default', () => expect(loadConfig(valid).signups).toBe('closed'))
+test('health and OpenAPI respond', async () => {
+  const app = await buildServer(loadConfig(valid))
+  expect((await app.inject('/api/health')).json()).toEqual({ status: 'ok' })
+  expect((await app.inject('/api/openapi.json')).json().openapi).toMatch(/^3\.1/)
+})
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test`. Expected: FAIL, modules not found.
+- [ ] **Step 3:** Implement both functions, using zod for `loadConfig` and `@fastify/swagger` for the document. Root scripts: `lint`, `typecheck`, `test`, `build`, `e2e`.
+- [ ] **Step 4:** CI runs lint, typecheck, unit tests and integration tests as four parallel jobs on pull requests and on `main`.
+- [ ] **Step 5:** Run `pnpm lint && pnpm typecheck && pnpm test`. Expected: PASS.
+- [ ] **Step 6:** Commit `chore: set up workspace, API skeleton and CI`.
+
+### Task 2: Roles and permissions
+
+**Files:**
+- Create: `packages/core/src/roles.ts`, `packages/core/src/index.ts`
+- Test: `packages/core/test/roles.test.ts`
+
+**Interfaces:**
+- Produces: `type Role = 'employee' | 'manager' | 'accountant' | 'admin'`; `type Permission = 'expense.create' | 'report.approve' | 'report.review' | 'export.create' | 'payment.prepare' | 'member.manage' | 'settings.manage' | 'audit.read'`; `can(roles: readonly Role[], permission: Permission): boolean`; `canApprove(input: { roles: readonly Role[]; actorId: string; ownerId: string }): boolean`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test.each([
+  ['employee', ['expense.create']],
+  ['manager', ['expense.create', 'report.approve']],
+  ['accountant', ['expense.create', 'report.review', 'export.create', 'payment.prepare', 'audit.read']],
+  ['admin', ['expense.create', 'member.manage', 'settings.manage', 'audit.read']],
+] as const)('%s has exactly its permissions', (role, expected) => {
+  expect(ALL_PERMISSIONS.filter((p) => can([role], p)).sort()).toEqual([...expected].sort())
+})
+test('roles combine', () => expect(can(['employee', 'accountant'], 'export.create')).toBe(true))
+test('nobody approves their own expenses', () =>
+  expect(canApprove({ roles: ['manager', 'admin'], actorId: 'a', ownerId: 'a' })).toBe(false))
+```
+
+- [ ] **Step 2:** Run `pnpm --filter core test`. Expected: FAIL.
+- [ ] **Step 3:** Implement, also exporting `ALL_PERMISSIONS: readonly Permission[]`.
+- [ ] **Step 4:** Run again. Expected: PASS.
+- [ ] **Step 5:** Commit `feat(core): add roles and permissions`.
+
+### Task 3: Database and company isolation
+
+**Files:**
+- Create: `apps/api/src/db/{client,schema,with-company,migrate}.ts`, `apps/api/src/db/migrations/`, `apps/api/test/support/postgres.ts`
+- Test: `apps/api/test/isolation.test.ts`
+
+**Interfaces:**
+- Consumes: `Config`
+- Produces: `migrate(ownerUrl: string): Promise<void>`; `createDb(url: string): Db`; `withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => Promise<T>): Promise<T>`; table `companySettings` (`companyId` primary key, `country: 'CH' | 'FR'`, `currency: 'CHF' | 'EUR'`, `locale: 'fr' | 'de' | 'en'`, `ssoRequired: boolean`)
+
+- [ ] **Step 1: Write the failing tests** against a PostgreSQL container with companies A and B
+
+```ts
+test('a query without a company returns nothing', async () => {
+  expect(await db.select().from(companySettings)).toEqual([])
+})
+test('company A cannot read or write company B', async () => {
+  const rows = await withCompany(db, A, (tx) => tx.select().from(companySettings))
+  expect(rows.map((r) => r.companyId)).toEqual([A])
+  await expect(withCompany(db, A, (tx) => tx.insert(companySettings).values({ ...defaults, companyId: B }))).rejects.toThrow()
+})
+test('concurrent requests keep their own company', async () => {
+  const ids = await Promise.all(Array.from({ length: 50 }, (_, i) =>
+    withCompany(db, i % 2 ? A : B, async (tx) => (await tx.select().from(companySettings))[0].companyId)))
+  ids.forEach((id, i) => expect(id).toBe(i % 2 ? A : B))
+})
+test('every business table enforces isolation', async () => {
+  expect(await tablesWithoutForcedRls(ownerDb)).toEqual([])
+})
+test('the app role cannot read identity tables', async () => {
+  await expect(db.execute(sql`select * from auth."user"`)).rejects.toThrow()
+})
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test isolation`. Expected: FAIL.
+- [ ] **Step 3:** Migrations create schemas `auth` and `app`, plus roles `reimbear_auth` and `reimbear_app` (`NOBYPASSRLS`, not table owners). Each `app` table gets `FORCE ROW LEVEL SECURITY` and a policy, for reads and writes, on `company_id = nullif(current_setting('app.company_id', true), '')::uuid`.
+- [ ] **Step 4:** `withCompany` opens a transaction and calls `set_config('app.company_id', companyId, true)`, so pooled connections never carry a company over.
+- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 6:** Commit `feat(api): add database with enforced company isolation`.
+
+### Task 4: Stored secrets and tamper-evident log
+
+**Files:**
+- Create: `apps/api/src/crypto/secrets.ts`, `apps/api/src/audit/log.ts`, a migration for `app.audit_event`
+- Test: `apps/api/test/secrets.test.ts`, `apps/api/test/audit.test.ts`
+
+**Interfaces:**
+- Consumes: `withCompany`, `Config.secretKey`
+- Produces: `encryptSecret(key: Buffer, plain: string): string`; `decryptSecret(key: Buffer, stored: string): string`; `encryptedText(key: Buffer)`, a Drizzle column type; `recordEvent(tx: Tx, event: { companyId: string; actorId: string | null; action: string; targetId?: string; data?: Record<string, unknown> }): Promise<void>`; `verifyLog(tx: Tx): Promise<{ ok: true } | { ok: false; brokenAt: number }>`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('the same secret encrypts differently and decrypts', () => {
+  const [a, b] = [encryptSecret(key, 'CH93'), encryptSecret(key, 'CH93')]
+  expect(a).not.toBe(b)
+  expect(a).toMatch(/^v1\./)
+  expect(decryptSecret(key, a)).toBe('CH93')
+})
+test('an altered secret is refused', () => expect(() => decryptSecret(key, alterLastByte(stored))).toThrow())
+test('the app cannot update or delete events', async () => {
+  await expect(withCompany(db, A, (tx) => tx.delete(auditEvent))).rejects.toThrow('permission denied')
+})
+test('an event changed by the owner is detected', async () => {
+  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${A} and seq = 2`)
+  expect(await withCompany(db, A, verifyLog)).toEqual({ ok: false, brokenAt: 2 })
+})
+test('20 concurrent events form one unbroken chain', async () => {
+  await Promise.all(Array.from({ length: 20 }, () => withCompany(db, B, (tx) => recordEvent(tx, eventB))))
+  expect(await withCompany(db, B, verifyLog)).toEqual({ ok: true })
+})
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test secrets audit`. Expected: FAIL.
+- [ ] **Step 3:** Encrypt with AES-256-GCM from `node:crypto`, a random 12-byte nonce, stored as `v1.<base64url>`.
+- [ ] **Step 4:** Each event stores `seq`, `prev_hash` and `hash = sha256(prev_hash + canonical JSON of the event)`. Take a transaction-level advisory lock per company before reading the last event. Grant `reimbear_app` only `SELECT` and `INSERT`.
+- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 6:** Commit `feat(api): encrypt stored secrets and add activity log`.
+
+### Task 5: Accounts, companies and invitations
+
+**Files:**
+- Create: `apps/api/src/auth/auth.ts`, `apps/api/src/auth/guard.ts`, `apps/api/src/companies/{routes,service}.ts`, `apps/api/src/jobs/{queue,email}.ts`, `apps/api/src/jobs/templates/{fr,de,en}.ts`
+- Test: `apps/api/test/companies.test.ts`, `apps/api/test/email-jobs.test.ts`
+
+**Interfaces:**
+- Consumes: `can`, `withCompany`, `recordEvent`, `Config`
+- Produces: `createAuth(deps: { config: Config; authDb: Db; queue: Queue }): Auth`; `requireMember(permission?: Permission): preHandlerHookHandler`, which sets `request.member: { userId: string; companyId: string; roles: Role[] }`; `enqueueEmail(message: { to: string; locale: 'fr' | 'de' | 'en'; template: 'invitation' | 'verify-email' | 'reset-password'; data: Record<string, string> }): Promise<void>`
+- Routes: `POST /api/setup`, `GET /api/companies/current`, `PATCH /api/companies/current`, `GET /api/members`, `PATCH /api/members/:id`, `DELETE /api/members/:id`, `POST /api/invitations`, `GET /api/audit-events`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('setup needs the token and works once', async () => {
+  expect((await setup({ token: 'wrong' })).statusCode).toBe(403)
+  expect((await setup({ token })).statusCode).toBe(201)
+  expect((await setup({ token })).statusCode).toBe(409)
+})
+test('an employee cannot invite', async () => expect((await invite(employee, 'x@example.com')).statusCode).toBe(403))
+test('an invitation works once, for its own address', async () => {
+  expect((await accept(link, 'other@example.com')).statusCode).toBe(403)
+  expect((await accept(link, 'x@example.com')).statusCode).toBe(200)
+  expect((await accept(link, 'x@example.com')).statusCode).toBe(410)
+})
+test('the last administrator stays', async () => {
+  expect((await setRoles(admin, admin.memberId, ['employee'])).json().code).toBe('LAST_ADMIN')
+  expect((await removeMember(admin, admin.memberId)).json().code).toBe('LAST_ADMIN')
+})
+test('a member of A cannot act on a member of B', async () => expect((await setRoles(adminA, memberB, ['admin'])).statusCode).toBe(404))
+test('an email survives a restart', async () => {
+  await enqueueEmail(message); await restartQueue()
+  await expect.poll(() => mailbox.count(message.to)).toBe(1)
+})
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test companies email-jobs`. Expected: FAIL.
+- [ ] **Step 3:** Use Better Auth's `organization` plugin on the `auth` schema; a company is an organization, and roles are stored as a list. Invitations expire after 7 days. Email addresses must be verified.
+- [ ] **Step 4:** Implement routes and the queue. Lock the company's member rows before a role change or removal, so two simultaneous changes cannot remove the last administrator. Every change calls `recordEvent`. pg-boss retries an email 5 times with increasing delay.
+- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 6:** Commit `feat(api): add companies, members and invitations`.
+
+### Task 6: Password sign-in and second factor
+
+**Files:**
+- Modify: `apps/api/src/auth/auth.ts`, `apps/api/src/auth/guard.ts`
+- Test: `apps/api/test/sign-in.test.ts`
+
+**Interfaces:**
+- Consumes: `createAuth`, `requireMember`
+- Produces: error codes `SECOND_FACTOR_SETUP_REQUIRED` and `RATE_LIMITED`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('a password account must set up a second factor before company data', async () => {
+  const res = await get('/api/companies/current', passwordOnlySession)
+  expect([res.statusCode, res.json().code]).toEqual([403, 'SECOND_FACTOR_SETUP_REQUIRED'])
+})
+test('a code and a recovery code each work once', async () => {
+  expect(await signInWith(code)).toBe(200); expect(await signInWith(code)).toBe(401)
+  expect(await signInWith(recovery)).toBe(200); expect(await signInWith(recovery)).toBe(401)
+})
+test('unknown and known addresses get the same answer', async () => {
+  expect(await failedSignIn('nobody@example.com')).toEqual(await failedSignIn('known@example.com'))
+})
+test('the sixth failure in a minute is refused', async () => expect((await failTimes(6)).code).toBe('RATE_LIMITED'))
+test('a password reset ends other sessions', async () => expect((await resetThenUse(oldSession)).statusCode).toBe(401))
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test sign-in`. Expected: FAIL.
+- [ ] **Step 3:** Configure the `twoFactor` plugin with TOTP and 10 recovery codes, passwords of at least 12 characters, and rate limits stored in PostgreSQL. If the plugin accepts a TOTP code twice, store the last accepted time step per user.
+- [ ] **Step 4:** Run again. Expected: PASS.
+- [ ] **Step 5:** Commit `feat(api): require a second factor for password accounts`.
+
+### Task 7: SSO with SAML and OpenID Connect
+
+**Files:**
+- Create: `apps/api/src/auth/sso.ts`, `apps/api/src/auth/sso-routes.ts`, `apps/api/test/support/{keycloak,saml-idp}.ts`
+- Modify: `apps/api/src/auth/auth.ts`, `apps/api/src/db/schema.ts`
+- Test: `apps/api/test/sso.test.ts`, `apps/api/test/saml-attacks.test.ts`
+
+**Interfaces:**
+- Consumes: `createAuth`, `encryptedText`, `companySettings.ssoRequired`, `recordEvent`
+- Produces: `ssoOptions(config: Config): SSOOptions`; `isPasswordAllowed(input: { ssoRequired: boolean; isEmergencyAdmin: boolean }): boolean`; `member.emergencyAccess: boolean`
+- Routes: `GET|POST /api/sso/providers`, `DELETE /api/sso/providers/:id`, `POST /api/sso/providers/:id/verify-domain`, `POST /api/sso/providers/:id/test`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test.each(['saml', 'oidc'])('%s creates an employee at first sign-in', async (kind) => {
+  expect((await signInThroughKeycloak(kind, 'new@acme.test')).roles).toEqual(['employee'])
+})
+test.each([
+  'unsigned', 'signed by another key', 'expired', 'without timestamps', 'wrong audience',
+  'replayed', 'unsolicited', 'signature wrapping', 'SHA-1 signature', "another company's provider",
+])('refuses a SAML response: %s', async (attack) => {
+  const res = await postSaml(attack)
+  expect(res.statusCode).toBeGreaterThanOrEqual(400)
+  expect(await sessionCount()).toBe(0)
+})
+test('an unverified domain never links to an existing account', async () => {
+  expect(await signInUnverified('known@example.com')).toMatchObject({ linked: false, session: null })
+})
+test('mandatory SSO blocks passwords except emergency access', () => {
+  expect(isPasswordAllowed({ ssoRequired: true, isEmergencyAdmin: false })).toBe(false)
+  expect(isPasswordAllowed({ ssoRequired: true, isEmergencyAdmin: true })).toBe(true)
+})
+test('SSO cannot become mandatory without a successful test and an emergency administrator', async () => {
+  expect((await requireSso(untested)).json().code).toBe('SSO_NOT_TESTED')
+  expect((await requireSso(noEmergencyAdmin)).json().code).toBe('EMERGENCY_ADMIN_REQUIRED')
+})
+test('client secrets are not readable in the database', async () => expect(await rawProviderRow()).not.toContain(clientSecret))
+```
+
+- [ ] **Step 2:** Run `pnpm --filter api test sso saml-attacks`. Expected: FAIL.
+- [ ] **Step 3:** Set `domainVerification.enabled: true` and `saml: { enableInResponseToValidation: true, allowIdpInitiated: false, requireTimestamps: true, clockSkew: 120000, algorithms: { onDeprecated: 'reject' } }`. The timestamp default in 1.7.32 is `false`, so it must be explicit.
+- [ ] **Step 4:** Store `oidc_config` and `saml_config` with `encryptedText`. Block provider URLs that resolve to private addresses unless `SSO_ALLOW_PRIVATE_NETWORK=true`, needed when a self-hosted Keycloak is on the same network. Only an administrator of the company can manage its providers.
+- [ ] **Step 5:** SSO users skip Reimbear's second factor, which their identity provider handles. Emergency access requires password, second factor and an audit event at each use.
+- [ ] **Step 6:** Run again. Expected: PASS. If a SAML attack is accepted, stop and report it instead of patching the library locally.
+- [ ] **Step 7:** Commit `feat(api): add SAML and OpenID Connect sign-in`.
+
+### Task 8: Neutral theme and web application
+
+**Files:**
+- Create: `packages/theme/src/{tokens,css}.ts`, `apps/web/src/{main,router,api}.tsx`, `apps/web/src/i18n/{fr,de,en}.json`, `apps/web/src/pages/{Setup,SignIn,SecondFactor,AcceptInvitation,Members,CompanySettings,SsoSettings,ActivityLog}.tsx`
+- Test: `packages/theme/test/contrast.test.ts`, `apps/web/test/i18n.test.ts`, `e2e/foundation.spec.ts`
+
+**Interfaces:**
+- Consumes: routes from Tasks 5 to 7, through types generated from `/api/openapi.json`
+- Produces: `type Theme = { name: string; logo: { light: string; dark: string }; colors: { light: ColorTokens; dark: ColorTokens }; radius: number; fontFamily: string }`; `neutralTheme: Theme`; `themeToCss(theme: Theme): string`; `contrast(a: string, b: string): number`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test.each(['light', 'dark'] as const)('%s text and buttons are readable', (mode) => {
+  const c = neutralTheme.colors[mode]
+  expect(contrast(c.text, c.background)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5)
+})
+test('all languages have the same keys', () => {
+  expect(keys(fr)).toEqual(keys(en)); expect(keys(de)).toEqual(keys(en))
+})
+test('components contain no fixed colours', async () => expect(await hexColoursIn('apps/web/src')).toEqual([]))
+```
+
+- [ ] **Step 2:** Write `e2e/foundation.spec.ts`: set up a company, enrol the second factor, invite an employee, accept in a second browser, change a role, configure Keycloak SSO, sign in through it, and find each action in the activity log. Run `axe` on every page and expect no violations; repeat at 390 px width and expect no horizontal scroll.
+- [ ] **Step 3:** Run `pnpm test && pnpm e2e`. Expected: FAIL.
+- [ ] **Step 4:** Implement the theme and pages. Language follows the user's setting, then the browser. Errors state what happened and what to do next.
+- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 6:** Commit `feat(web): add foundation screens with a neutral theme`.
+
+### Task 9: One-command installation, backup and restore
+
+**Files:**
+- Create: `infra/Dockerfile`, `compose.yaml`, `compose.dev.yaml`, `.env.example`, `infra/{backup,restore,smoke}.sh`, `docs/self-hosting.md`
+- Modify: `README.md`, `.github/workflows/ci.yml`
+- Test: `infra/smoke.sh`
+
+**Interfaces:**
+- Consumes: `migrate`, `buildServer`, the built web app
+- Produces: image `reimbear` for `linux/amd64` and `linux/arm64`; `backup.sh <file>`; `restore.sh <file>`
+
+- [ ] **Step 1:** Write `smoke.sh`: start a fresh installation, create a company, back up, delete all volumes, restore, sign in, and check that `verifyLog` returns `{ ok: true }`. It exits non-zero on any failure and always removes its own containers.
+- [ ] **Step 2:** Run `bash infra/smoke.sh`. Expected: FAIL, no image.
+- [ ] **Step 3:** Build a multi-stage image that runs as a non-root user. `compose.yaml` contains only the app and PostgreSQL. Migrations run at start under an advisory lock. Missing secrets stop the start with the exact command that generates them.
+- [ ] **Step 4:** `restore.sh` refuses a non-empty database. Backups exclude `SECRET_KEY`, and the guide says to store it separately, since encrypted data is lost without it.
+- [ ] **Step 5:** Write `docs/self-hosting.md`: install, HTTPS behind a reverse proxy, email, SSO, update, backup, restore. Update the README status.
+- [ ] **Step 6:** Run `bash infra/smoke.sh` and add it as a CI job. Expected: PASS.
+- [ ] **Step 7:** Commit `feat: add Docker installation, backup and restore`.
+
+## Manual check before closing the milestone
+
+Sign in with a real Microsoft Entra ID account and a real Google Workspace account. This needs access to both services and cannot run in CI.
