@@ -153,3 +153,84 @@ test('validates a value read from a file, without repeating it', () => {
   expect(message).toContain('SECRET_KEY must be 32 bytes, base64 encoded')
   expect(message).not.toContain('not-a-32-byte-key')
 })
+
+const fileBacked = [
+  'DATABASE_URL',
+  'AUTH_DATABASE_URL',
+  'OWNER_DATABASE_URL',
+  'SECRET_KEY',
+  'SETUP_TOKEN',
+  'SMTP_URL',
+] as const
+
+const BYTE_ORDER_MARK = '\uFEFF'
+
+/** The whole message when the configuration has exactly one problem. */
+function only(problem: string): string {
+  return `Invalid configuration:\n- ${problem}`
+}
+
+function fromFile(name: (typeof fileBacked)[number], content: string): NodeJS.ProcessEnv {
+  return { ...without(name), [`${name}_FILE`]: writeSecretFile(`${name}_content`, content) }
+}
+
+test.each(fileBacked)('refuses %s with whitespace around it, without repeating it', (name) => {
+  for (const value of [` ${valid[name]}`, `${valid[name]} `, `\t${valid[name]}`, `${valid[name]}\n`]) {
+    const message = errorMessage({ ...valid, [name]: value })
+    expect(message).toBe(only(`${name} must not start or end with whitespace`))
+    expect(message).not.toContain(valid[name])
+  }
+})
+
+test.each(fileBacked)('refuses %s made of whitespace only', (name) => {
+  expect(errorMessage({ ...valid, [name]: ' ' })).toBe(only(`${name} must not start or end with whitespace`))
+})
+
+test.each(fileBacked)('removes one trailing line break from the file of %s, and no more', (name) => {
+  expect(loadConfig(fromFile(name, valid[name]))).toEqual(loadConfig(valid))
+  expect(loadConfig(fromFile(name, `${valid[name]}\n`))).toEqual(loadConfig(valid))
+  expect(loadConfig(fromFile(name, `${valid[name]}\r\n`))).toEqual(loadConfig(valid))
+  for (const content of [`${valid[name]}\n\n`, `${valid[name]} \n`, ` ${valid[name]}\n`, `${valid[name]}\r\n\r\n`]) {
+    const message = errorMessage(fromFile(name, content))
+    expect(message).toBe(only(`${name} must not start or end with whitespace`))
+    expect(message).not.toContain(valid[name])
+  }
+})
+
+test.each(fileBacked)('refuses a byte order mark in %s', (name) => {
+  const expected = only(`${name} must not contain a byte order mark`)
+  expect(errorMessage({ ...valid, [name]: `${BYTE_ORDER_MARK}${valid[name]}` })).toBe(expected)
+  expect(errorMessage(fromFile(name, `${BYTE_ORDER_MARK}${valid[name]}\n`))).toBe(expected)
+})
+
+test.each([
+  ['a null character', '\u0000'],
+  ['a tab', '\t'],
+  ['a line break', '\n'],
+  ['a carriage return', '\r'],
+  ['an escape character', '\u001B'],
+  ['a delete character', '\u007F'],
+  ['a next-line character', '\u0085'],
+])('refuses %s inside a secret', (_, character) => {
+  const expected = only('SETUP_TOKEN must not contain control characters')
+  expect(errorMessage({ ...valid, SETUP_TOKEN: `setup${character}token` })).toBe(expected)
+  expect(errorMessage(fromFile('SETUP_TOKEN', `setup${character}token\n`))).toBe(expected)
+})
+
+test('refuses a control character that URL parsing would ignore', () => {
+  const url = 'postgres://reimbear_app:app-\tpassword@db.internal:5432/reimbear'
+  expect(errorMessage({ ...valid, DATABASE_URL: url })).toBe(only('DATABASE_URL must not contain control characters'))
+})
+
+test.each([' ', ' \n', '\n\n', '\r\n', ' \t \n', `${BYTE_ORDER_MARK}\n`])(
+  'treats a secret file that holds only whitespace as empty (%j)',
+  (content) => {
+    expect(errorMessage(fromFile('SETUP_TOKEN', content))).toBe(only('SETUP_TOKEN_FILE is empty'))
+  },
+)
+
+test('keeps whitespace and other characters inside a secret', () => {
+  const token = 'setup token: caf\u00E9 \u{1F43B}'
+  expect(loadConfig({ ...valid, SETUP_TOKEN: token }).setupToken).toBe(token)
+  expect(loadConfig(fromFile('SETUP_TOKEN', `${token}\n`)).setupToken).toBe(token)
+})
