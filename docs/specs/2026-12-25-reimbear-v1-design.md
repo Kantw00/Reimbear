@@ -208,6 +208,8 @@ Each milestone is usable and tested before the next.
 6. **Mobile app:** photo, offline, approval, server connection by QR code.
 7. **Opening:** documentation, independent penetration test, trial with 2 or 3 companies, review by accountants, store release and hosted version.
 
+**After v1:** the public website, built once v1 is complete, with the approved brand guidelines.
+
 ## Verification
 
 - Unit tests for calculations: VAT, rounding, mileage bands, rate change on a given date.
