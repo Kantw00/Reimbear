@@ -1,16 +1,24 @@
-import { expect, test } from 'vitest'
+import type { FastifyInstance } from 'fastify'
+import { expect, onTestFinished, test } from 'vitest'
 import { loadConfig } from '../src/config.ts'
 import { buildServer } from '../src/server.ts'
-import { valid } from './valid-env.ts'
+import { quiet } from './valid-env.ts'
+
+/** Builds a server that is closed when the current test ends. */
+async function start(env: NodeJS.ProcessEnv = quiet): Promise<FastifyInstance> {
+  const app = await buildServer(loadConfig(env))
+  onTestFinished(() => app.close())
+  return app
+}
 
 test('health and OpenAPI respond', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   expect((await app.inject('/api/health')).json()).toEqual({ status: 'ok' })
   expect((await app.inject('/api/openapi.json')).json().openapi).toMatch(/^3\.1/)
 })
 
 test('the OpenAPI document describes the API at its public URL', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   const document = (await app.inject('/api/openapi.json')).json()
   expect(document.servers).toEqual([{ url: 'https://reimbear.example' }])
   expect(Object.keys(document.paths)).toEqual(['/api/health'])
@@ -31,7 +39,7 @@ function errorWithStatus(statusCode: number, message: string): Error {
 }
 
 test('answers an unexpected error with 500 and none of its detail', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   app.get('/throws', async () => {
     throw new Error(MARKER)
   })
@@ -42,11 +50,12 @@ test('answers an unexpected error with 500 and none of its detail', async () => 
     statusCode: 500,
     error: 'Internal Server Error',
     message: 'The server could not complete the request',
+    requestId: expect.any(String),
   })
 })
 
 test('hides the detail of an error whatever is thrown', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   const thrown: unknown[] = [
     Object.assign(new Error(MARKER), { code: MARKER, headers: { 'x-detail': MARKER } }),
     errorWithStatus(200, MARKER),
@@ -70,7 +79,7 @@ test('hides the detail of an error whatever is thrown', async () => {
 })
 
 test('hides the detail of an error thrown after the route chose a client error status', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   app.get('/throws', async (_request, reply) => {
     reply.code(400)
     throw new Error(MARKER)
@@ -81,7 +90,7 @@ test('hides the detail of an error thrown after the route chose a client error s
 })
 
 test('keeps the status of a server error that names one, without its detail', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   app.get('/unavailable', async () => {
     throw Object.assign(errorWithStatus(503, MARKER), { headers: { 'x-detail': MARKER } })
   })
@@ -92,11 +101,12 @@ test('keeps the status of a server error that names one, without its detail', as
     statusCode: 503,
     error: 'Service Unavailable',
     message: 'The server could not complete the request',
+    requestId: expect.any(String),
   })
 })
 
 test('hides the detail of an error thrown by a plugin registered later', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   await app.register(async (plugin) => {
     plugin.get('/plugin/throws', async () => {
       throw new Error(MARKER)
@@ -108,7 +118,7 @@ test('hides the detail of an error thrown by a plugin registered later', async (
 })
 
 test('keeps the detail of a validation error', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   app.get(
     '/validated',
     {
@@ -129,7 +139,7 @@ test('keeps the detail of a validation error', async () => {
 })
 
 test('keeps the detail and the headers of a client error', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   app.get('/missing', async () => {
     throw errorWithStatus(404, 'This report does not exist')
   })
@@ -146,8 +156,41 @@ test('keeps the detail and the headers of a client error', async () => {
 })
 
 test('answers an unknown route with 404', async () => {
-  const app = await buildServer(loadConfig(valid))
+  const app = await start()
   const response = await app.inject('/api/unknown')
   expect(response.statusCode).toBe(404)
   expect(response.json()).toMatchObject({ statusCode: 404, error: 'Not Found' })
+})
+
+/** The address that the server takes as the client's, for a request that arrives from `remoteAddress`. */
+async function clientAddress(env: NodeJS.ProcessEnv, remoteAddress: string, forwardedFor: string): Promise<string> {
+  const app = await start(env)
+  app.get('/address', async (request) => ({ address: request.ip }))
+  const response = await app.inject({ url: '/address', remoteAddress, headers: { 'x-forwarded-for': forwardedFor } })
+  return response.json().address
+}
+
+const behindProxy = { ...quiet, TRUSTED_PROXIES: '10.0.0.0/8' }
+
+test('takes the client address from X-Forwarded-For when a trusted proxy sends the request', async () => {
+  expect(await clientAddress(behindProxy, '10.1.2.3', '203.0.113.9')).toBe('203.0.113.9')
+})
+
+test('keeps the address that the trusted proxy saw, whatever the client put in X-Forwarded-For', async () => {
+  expect(await clientAddress(behindProxy, '10.1.2.3', '198.51.100.7, 203.0.113.9')).toBe('203.0.113.9')
+})
+
+test('ignores X-Forwarded-For when the request does not come from a trusted proxy', async () => {
+  expect(await clientAddress(behindProxy, '192.0.2.1', '203.0.113.9')).toBe('192.0.2.1')
+})
+
+test.each(['10.1.2.3', '10.1.2.3/32', '0.0.0.0/1', '::ffff:10.1.2.3', '::ffff:10.1.2.3/128'])(
+  'trusts a proxy named as %s',
+  async (proxy) => {
+    expect(await clientAddress({ ...quiet, TRUSTED_PROXIES: proxy }, '10.1.2.3', '203.0.113.9')).toBe('203.0.113.9')
+  },
+)
+
+test('ignores X-Forwarded-For when no proxy is trusted', async () => {
+  expect(await clientAddress(quiet, '10.1.2.3', '203.0.113.9')).toBe('10.1.2.3')
 })
