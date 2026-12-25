@@ -25,10 +25,12 @@
 - Versions are pinned exactly in the lockfile; container images are pinned by digest.
 - Secrets are read from files (`*_FILE`), and never logged.
 - Only the proxy publishes a port. No container mounts the Docker socket.
+- Container images used by tests are pinned by digest too, in `apps/api/test/support/images.ts`.
+- Tests that expect a PostgreSQL refusal assert the error code (`cause.code`), not the message.
 
 ## Prerequisites
 
-`pnpm` and a Docker-compatible engine are needed on the development machine. Integration tests use real PostgreSQL and Keycloak containers, never mocks.
+`pnpm` and a Docker-compatible engine are needed on the development machine. Integration tests use real PostgreSQL and Keycloak containers, never mocks. With Colima, the test setup points testcontainers at Colima's socket by itself (`useLocalDockerSocket`), so no variable has to be exported.
 
 ## Review Focus
 
@@ -128,14 +130,25 @@ test('nobody approves their own expenses', () =>
 ### Task 3: Database and company isolation
 
 **Files:**
-- Create: `apps/api/src/db/{client,schema,with-company,migrate}.ts`, `apps/api/src/db/migrations/`, `apps/api/test/support/postgres.ts`
+- Create: `apps/api/src/db/{client,schema,with-company,migrate}.ts`, `apps/api/src/db/migrations/0001_foundation.sql`, `apps/api/vitest.config.ts`, `apps/api/test/global-setup.ts`, `apps/api/test/support/{docker,images,postgres}.ts`
+- Modify: `apps/api/package.json` (the build copies `src/db/migrations/*.sql` to `dist/db/migrations/`)
 - Test: `apps/api/test/isolation.test.ts`
 
 **Interfaces:**
-- Consumes: `Config`
-- Produces: `migrate(ownerUrl: string): Promise<void>`; `createDb(url: string): Db`; `withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => Promise<T>): Promise<T>`; table `companySettings` (`companyId` primary key, `country: 'CH' | 'FR'`, `currency: 'CHF' | 'EUR'`, `locale: 'en' | 'fr' | 'de' | 'it'`, `ssoRequired: boolean`)
+- Produces: `type RoleName = 'reimbear_auth' | 'reimbear_app' | 'reimbear_jobs'`; `migrate(ownerUrl: string, roles: readonly { name: RoleName; password: string }[]): Promise<void>`; `createDb(url: string): Db`, with `type Db = NodePgDatabase<Schema> & { $client: pg.Pool }`; `type Tx = PgTransaction<NodePgQueryResultHKT, Schema, ExtractTablesWithRelations<Schema>>`; `withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => Promise<T>): Promise<T>`; table `companySettings` (`companyId` uuid primary key, `country: 'CH' | 'FR'`, `currency: 'CHF' | 'EUR'`, `locale: 'en' | 'fr' | 'de' | 'it'`, `ssoRequired: boolean`)
+- Test support, used by every later API test: `createTestDatabase(): Promise<{ ownerUrl: string; appUrl: string; authUrl: string; jobsUrl: string; drop(): Promise<void> }>`; `tablesWithoutForcedRls(ownerDb: Db): Promise<string[]>`; `useLocalDockerSocket(): void`
 
-- [ ] **Step 1: Write the failing tests** against a PostgreSQL container with companies A and B
+**Decisions, verified by experiment (see the database research notes):**
+- Driver `pg` with `drizzle-orm/node-postgres`. `OWNER_DATABASE_URL` must be a superuser or have BYPASSRLS, because the owner of a table under FORCE ROW LEVEL SECURITY sees no row otherwise.
+- `migrate` takes a session advisory lock, creates or alters the three roles in code (LOGIN, NOBYPASSRLS, password from its argument, safely quoted, and tolerating "already exists"), then applies the SQL files in order, each in a transaction, recording them in `public.schema_migration`. SQL files never contain a password.
+- Hand-written SQL is the source of truth for schemas, grants and policies; `schema.ts` only describes tables for types. The first file creates schemas `auth`, `app` and `pgboss` (the last owned by `reimbear_jobs`), revokes everything from PUBLIC, and gives `reimbear_app` usage on `app` only. No default privileges: every table gets explicit grants.
+- Every `app` table: `ENABLE` and `FORCE ROW LEVEL SECURITY`, and one policy `FOR ALL TO reimbear_app USING (company_id = nullif(current_setting('app.company_id', true), '')::uuid) WITH CHECK (the same)`.
+- `withCompany` refuses an id that is not a UUID and any handle that is not the pool-backed `Db` (a nested call would become a savepoint and leak its company), then opens a transaction and calls `set_config('app.company_id', companyId, true)`. A session-level `SET app.company_id` must never appear in the code base.
+- `reimbear_app` gets `idle_in_transaction_session_timeout = '30s'`.
+- Enable Biome's rule against floating promises for the API package if version 2.6 has it: a query that is not awaited can run after commit, in another company's transaction.
+- Tests: Vitest `globalSetup` calls `useLocalDockerSocket()`, starts one PostgreSQL 18 container (image pinned by digest in `test/support/images.ts`, tmpfs at `/var/lib/postgresql`), runs `migrate` once into a template database, and each test file clones it with `createTestDatabase()`.
+
+- [ ] **Step 1: Write the failing tests** against companies A and B, inserted by the owner
 
 ```ts
 test('a query without a company returns nothing', async () => {
@@ -144,69 +157,105 @@ test('a query without a company returns nothing', async () => {
 test('company A cannot read or write company B', async () => {
   const rows = await withCompany(db, A, (tx) => tx.select().from(companySettings))
   expect(rows.map((r) => r.companyId)).toEqual([A])
-  await expect(withCompany(db, A, (tx) => tx.insert(companySettings).values({ ...defaults, companyId: B }))).rejects.toThrow()
+  await expect(withCompany(db, A, (tx) => tx.insert(companySettings).values({ ...defaults, companyId: B })))
+    .rejects.toMatchObject({ cause: { code: '42501' } })
+  await expect(withCompany(db, A, (tx) => tx.update(companySettings).set({ companyId: B })))
+    .rejects.toMatchObject({ cause: { code: '42501' } })
 })
 test('concurrent requests keep their own company', async () => {
   const ids = await Promise.all(Array.from({ length: 50 }, (_, i) =>
-    withCompany(db, i % 2 ? A : B, async (tx) => (await tx.select().from(companySettings))[0].companyId)))
+    withCompany(db, i % 2 ? A : B, async (tx) => (await tx.select().from(companySettings))[0]?.companyId)))
   ids.forEach((id, i) => expect(id).toBe(i % 2 ? A : B))
+})
+test('a pooled connection never carries a company over', async () => {
+  await withCompany(oneConnectionDb, A, (tx) => tx.select().from(companySettings))
+  expect(await oneConnectionDb.select().from(companySettings)).toEqual([])
+})
+test('withCompany refuses a transaction and a malformed id', async () => {
+  await expect(withCompany(db, A, (tx) => withCompany(tx as unknown as Db, B, async () => 1)))
+    .rejects.toThrow('withCompany needs the database handle, not a transaction')
+  await expect(withCompany(db, "x' or '1'='1", async () => 1)).rejects.toThrow('The company id must be a UUID')
 })
 test('every business table enforces isolation', async () => {
   expect(await tablesWithoutForcedRls(ownerDb)).toEqual([])
 })
-test('the app role cannot read identity tables', async () => {
-  await expect(db.execute(sql`select * from auth."user"`)).rejects.toThrow()
+test('the app role cannot reach the identity or job schemas', async () => {
+  await expect(db.execute(sql`select * from auth."user"`)).rejects.toMatchObject({ cause: { code: '42501' } })
+  await expect(db.execute(sql`select * from pgboss.job`)).rejects.toMatchObject({ cause: { code: '42501' } })
+})
+test('migrate is safe to repeat and to run twice at once', async () => {
+  await Promise.all([migrate(ownerUrl, roles), migrate(ownerUrl, roles)])
+  await migrate(ownerUrl, roles)
 })
 ```
 
-- [ ] **Step 2:** Run `pnpm --filter api test isolation`. Expected: FAIL.
-- [ ] **Step 3:** Migrations create schemas `auth` and `app`, plus roles `reimbear_auth` and `reimbear_app` (`NOBYPASSRLS`, not table owners). Each `app` table gets `FORCE ROW LEVEL SECURITY` and a policy, for reads and writes, on `company_id = nullif(current_setting('app.company_id', true), '')::uuid`.
-- [ ] **Step 4:** `withCompany` opens a transaction and calls `set_config('app.company_id', companyId, true)`, so pooled connections never carry a company over.
-- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 2:** Run `pnpm --filter @reimbear/api test isolation`. Expected: FAIL.
+- [ ] **Step 3:** Implement `migrate`, the first SQL file, `createDb` and `withCompany` as decided above.
+- [ ] **Step 4:** Implement the test support and the global setup. Prove `tablesWithoutForcedRls` works by creating a table without a policy in one test and expecting its name.
+- [ ] **Step 5:** Run again, then `pnpm lint && pnpm typecheck && pnpm build`. Expected: PASS, and `dist/db/migrations/0001_foundation.sql` exists.
 - [ ] **Step 6:** Commit `feat(api): add database with enforced company isolation`.
 
 ### Task 4: Stored secrets and tamper-evident log
 
 **Files:**
-- Create: `apps/api/src/crypto/secrets.ts`, `apps/api/src/audit/log.ts`, a migration for `app.audit_event`
+- Create: `apps/api/src/crypto/secrets.ts`, `apps/api/src/audit/log.ts`, `apps/api/src/db/migrations/0002_secrets_and_audit.sql`
+- Modify: `apps/api/src/db/schema.ts`
 - Test: `apps/api/test/secrets.test.ts`, `apps/api/test/audit.test.ts`
 
 **Interfaces:**
-- Consumes: `withCompany`, `Config.secretKey`
-- Produces: `companyKey(tx: Tx, masterKey: Buffer, companyId: string): Promise<Buffer>`; `encryptSecret(key: Buffer, plain: string): string`; `decryptSecret(key: Buffer, stored: string): string`; `encryptedText(key: Buffer)`, a Drizzle column type; `recordEvent(tx: Tx, event: { companyId: string; actorId: string | null; action: string; targetId?: string; data?: Record<string, unknown> }): Promise<void>`; `verifyLog(tx: Tx): Promise<{ ok: true } | { ok: false; brokenAt: number }>`
+- Consumes: `withCompany`, `Db`, `Tx`, `createTestDatabase`, `Config.secretKey` (the master key)
+- Produces: `deriveKey(masterKey: Buffer, label: string): Buffer` (HKDF-SHA256, 32 bytes); `encryptSecret(key: Buffer, plain: string, context: string): string`; `decryptSecret(key: Buffer, stored: string, context: string): string`; `companyKey(tx: Tx, masterKey: Buffer, companyId: string): Promise<Buffer>`; `encryptedText(getKey: () => Buffer, context: string)`, a Drizzle column type for master-key columns only; `createAuditLog(masterKey: Buffer): { recordEvent(tx: Tx, event: AuditEvent): Promise<void>; verifyLog(tx: Tx): Promise<{ ok: true } | { ok: false; brokenAt: number }> }` with `type AuditEvent = { companyId: string; actorId: string | null; action: string; targetId?: string; data?: Record<string, unknown> }`
+
+**Decisions, verified by experiment (see the database research notes, sections 3 and 4):**
+- Secrets: AES-256-GCM from `node:crypto`, a random 12-byte nonce, stored as `v1.<base64url of nonce, ciphertext and tag>`. The `context` string is authenticated with the ciphertext, so a value copied to another row or column does not decrypt.
+- `companyKey` creates a random 32-byte key at first use and stores it in `app.company_key`, wrapped with a key derived from the master key (label `company-key`, context the company id). The table allows `SELECT` and `INSERT` only. Two concurrent first uses must return the same key.
+- `encryptedText` reads its key when a value is written or read, never when the table is declared. A column of this type cannot be used in an equality filter.
+- Log: table `app.audit_event` with primary key `(company_id, seq)`, `occurred_at timestamptz(3)` set by the application, `prev_hash` and `hash`. `reimbear_app` may only `SELECT` and `INSERT`. Before reading the last event, take `pg_advisory_xact_lock` on the company. Keep READ COMMITTED.
+- `hash = HMAC-SHA256(auditKey, prev_hash + "\n" + canonical JSON of { v: 1, companyId, seq, occurredAt, actorId, action, targetId, data })`, hex, where `auditKey = deriveKey(masterKey, 'audit-log')` and canonical JSON has sorted keys and no spaces. The first `prev_hash` is 64 zeros. With a keyed hash, someone who can write to the database but does not hold the master key cannot rewrite history.
+- Known limit, to state in the code and the self-hosting guide: removing the most recent events is not detected without an anchor outside the database.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 test('the same secret encrypts differently and decrypts', () => {
-  const [a, b] = [encryptSecret(key, 'CH93'), encryptSecret(key, 'CH93')]
+  const [a, b] = [encryptSecret(key, 'CH93', 'iban:1'), encryptSecret(key, 'CH93', 'iban:1')]
   expect(a).not.toBe(b)
   expect(a).toMatch(/^v1\./)
-  expect(decryptSecret(key, a)).toBe('CH93')
+  expect(decryptSecret(key, a, 'iban:1')).toBe('CH93')
 })
-test('each company has its own key, stored only in encrypted form', async () => {
+test('an altered secret is refused', () => expect(() => decryptSecret(key, flipOneByte(stored), 'iban:1')).toThrow())
+test('a secret moved to another context is refused', () => expect(() => decryptSecret(key, stored, 'iban:2')).toThrow())
+test('each company has its own key, stored only in wrapped form', async () => {
   const [a, b] = [await keyOf(A), await keyOf(B)]
   expect(a.equals(b)).toBe(false)
   expect(await rawCompanyKeyRow(A)).not.toContain(a.toString('base64url'))
+  expect((await Promise.all([keyOf(C), keyOf(C)])).map((k) => k.toString('hex'))).toEqual([expect.any(String), expect.any(String)].fill((await keyOf(C)).toString('hex')))
 })
-test('an altered secret is refused', () => expect(() => decryptSecret(key, alterLastByte(stored))).toThrow())
 test('the app cannot update or delete events', async () => {
-  await expect(withCompany(db, A, (tx) => tx.delete(auditEvent))).rejects.toThrow('permission denied')
+  await expect(withCompany(db, A, (tx) => tx.delete(auditEvent))).rejects.toMatchObject({ cause: { code: '42501' } })
+  await expect(withCompany(db, A, (tx) => tx.update(auditEvent).set({ action: 'x' }))).rejects.toMatchObject({ cause: { code: '42501' } })
 })
 test('an event changed by the owner is detected', async () => {
   await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${A} and seq = 2`)
-  expect(await withCompany(db, A, verifyLog)).toEqual({ ok: false, brokenAt: 2 })
+  expect(await withCompany(db, A, (tx) => audit.verifyLog(tx))).toEqual({ ok: false, brokenAt: 2 })
+})
+test('an event rewritten with a plain SHA-256 chain is detected', async () => {
+  await rewriteWithUnkeyedHashes(ownerDb, B, 1)
+  expect(await withCompany(db, B, (tx) => audit.verifyLog(tx))).toEqual({ ok: false, brokenAt: 1 })
 })
 test('20 concurrent events form one unbroken chain', async () => {
-  await Promise.all(Array.from({ length: 20 }, () => withCompany(db, B, (tx) => recordEvent(tx, eventB))))
-  expect(await withCompany(db, B, verifyLog)).toEqual({ ok: true })
+  await Promise.all(Array.from({ length: 20 }, () => withCompany(db, C, (tx) => audit.recordEvent(tx, eventC))))
+  expect(await withCompany(db, C, (tx) => audit.verifyLog(tx))).toEqual({ ok: true })
+})
+test('a company sees only its own events', async () => {
+  expect((await withCompany(db, A, (tx) => tx.select().from(auditEvent))).every((e) => e.companyId === A)).toBe(true)
 })
 ```
 
-- [ ] **Step 2:** Run `pnpm --filter api test secrets audit`. Expected: FAIL.
-- [ ] **Step 3:** Encrypt with AES-256-GCM from `node:crypto`, a random 12-byte nonce, stored as `v1.<base64url>`. `companyKey` creates a random 32-byte key at first use and stores it in `app.company_key`, encrypted with the master key. SSO secrets live in identity tables read before a company is known, so they use the master key.
-- [ ] **Step 4:** Each event stores `seq`, `prev_hash` and `hash = sha256(prev_hash + canonical JSON of the event)`. Take a transaction-level advisory lock per company before reading the last event. Grant `reimbear_app` only `SELECT` and `INSERT`.
-- [ ] **Step 5:** Run again. Expected: PASS.
+- [ ] **Step 2:** Run `pnpm --filter @reimbear/api test secrets audit`. Expected: FAIL.
+- [ ] **Step 3:** Implement `secrets.ts` and the migration for `app.company_key`.
+- [ ] **Step 4:** Implement `log.ts` and the migration for `app.audit_event`. `tablesWithoutForcedRls` must still return nothing.
+- [ ] **Step 5:** Run again, then `pnpm lint && pnpm typecheck`. Expected: PASS.
 - [ ] **Step 6:** Commit `feat(api): encrypt stored secrets and add activity log`.
 
 ### Task 5: Accounts, companies and invitations
