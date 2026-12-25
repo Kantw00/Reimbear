@@ -16,7 +16,7 @@
 - PostgreSQL only: no Redis, no mandatory paid service, no telemetry.
 - Every business table has `company_id` and an enforced row-level security policy.
 - Nobody approves their own expenses; roles can be combined.
-- All interface and email text exists in French, German and English.
+- All interface and email text exists in English, French, German and Italian.
 - Web meets WCAG 2.2 AA. All colours come from `packages/theme`; this milestone uses a neutral theme, not a brand direction.
 - SSO is available to every company, with no licence check.
 - SAML goes through `@better-auth/sso`; no home-made XML or signature code.
@@ -127,7 +127,7 @@ test('nobody approves their own expenses', () =>
 
 **Interfaces:**
 - Consumes: `Config`
-- Produces: `migrate(ownerUrl: string): Promise<void>`; `createDb(url: string): Db`; `withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => Promise<T>): Promise<T>`; table `companySettings` (`companyId` primary key, `country: 'CH' | 'FR'`, `currency: 'CHF' | 'EUR'`, `locale: 'fr' | 'de' | 'en'`, `ssoRequired: boolean`)
+- Produces: `migrate(ownerUrl: string): Promise<void>`; `createDb(url: string): Db`; `withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => Promise<T>): Promise<T>`; table `companySettings` (`companyId` primary key, `country: 'CH' | 'FR'`, `currency: 'CHF' | 'EUR'`, `locale: 'en' | 'fr' | 'de' | 'it'`, `ssoRequired: boolean`)
 
 - [ ] **Step 1: Write the failing tests** against a PostgreSQL container with companies A and B
 
@@ -206,12 +206,12 @@ test('20 concurrent events form one unbroken chain', async () => {
 ### Task 5: Accounts, companies and invitations
 
 **Files:**
-- Create: `apps/api/src/auth/auth.ts`, `apps/api/src/auth/guard.ts`, `apps/api/src/companies/{routes,service}.ts`, `apps/api/src/jobs/{queue,email}.ts`, `apps/api/src/jobs/templates/{fr,de,en}.ts`
+- Create: `apps/api/src/auth/auth.ts`, `apps/api/src/auth/guard.ts`, `apps/api/src/companies/{routes,service}.ts`, `apps/api/src/jobs/{queue,email}.ts`, `apps/api/src/jobs/templates/{en,fr,de,it}.ts`
 - Test: `apps/api/test/companies.test.ts`, `apps/api/test/email-jobs.test.ts`
 
 **Interfaces:**
 - Consumes: `can`, `withCompany`, `recordEvent`, `Config`
-- Produces: `createAuth(deps: { config: Config; authDb: Db; queue: Queue }): Auth`; `requireMember(permission?: Permission): preHandlerHookHandler`, which sets `request.member: { userId: string; companyId: string; roles: Role[] }`; `enqueueEmail(message: { to: string; locale: 'fr' | 'de' | 'en'; template: 'invitation' | 'verify-email' | 'reset-password'; data: Record<string, string> }): Promise<void>`
+- Produces: `createAuth(deps: { config: Config; authDb: Db; queue: Queue }): Auth`; `requireMember(permission?: Permission): preHandlerHookHandler`, which sets `request.member: { userId: string; companyId: string; roles: Role[] }`; `enqueueEmail(message: { to: string; locale: 'en' | 'fr' | 'de' | 'it'; template: 'invitation' | 'verify-email' | 'reset-password'; data: Record<string, string> }): Promise<void>`
 - Routes: `POST /api/setup`, `GET /api/companies/current`, `PATCH /api/companies/current`, `GET /api/members`, `PATCH /api/members/:id`, `DELETE /api/members/:id`, `POST /api/invitations`, `GET /api/audit-events`
 
 - [ ] **Step 1: Write the failing tests**
@@ -328,7 +328,7 @@ test('client secrets are not readable in the database', async () => expect(await
 ### Task 8: Neutral theme and web application
 
 **Files:**
-- Create: `packages/theme/src/{tokens,css}.ts`, `apps/web/src/{main,router,api}.tsx`, `apps/web/src/i18n/{fr,de,en}.json`, `apps/web/src/pages/{Setup,SignIn,SecondFactor,AcceptInvitation,Members,CompanySettings,SsoSettings,ActivityLog}.tsx`
+- Create: `packages/theme/src/{tokens,css}.ts`, `apps/web/src/{main,router,api}.tsx`, `apps/web/src/i18n/{en,fr,de,it}.json`, `apps/web/src/pages/{Setup,SignIn,SecondFactor,AcceptInvitation,Members,CompanySettings,SsoSettings,ActivityLog}.tsx`
 - Test: `packages/theme/test/contrast.test.ts`, `apps/web/test/i18n.test.ts`, `e2e/foundation.spec.ts`
 
 **Interfaces:**
@@ -344,7 +344,7 @@ test.each(['light', 'dark'] as const)('%s text and buttons are readable', (mode)
   expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5)
 })
 test('all languages have the same keys', () => {
-  expect(keys(fr)).toEqual(keys(en)); expect(keys(de)).toEqual(keys(en))
+  for (const messages of [fr, de, italian]) expect(keys(messages)).toEqual(keys(en))
 })
 test('components contain no fixed colours', async () => expect(await hexColoursIn('apps/web/src')).toEqual([]))
 ```

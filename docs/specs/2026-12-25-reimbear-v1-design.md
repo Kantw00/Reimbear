@@ -186,7 +186,7 @@ v1 covers every accounting package through files. Connectors follow one at a tim
 
 - **Security:** see "Security layers".
 - **Privacy:** GDPR and Swiss FADP, data export and deletion within legal retention limits, no telemetry by default, hosting in Switzerland or the EU.
-- **Languages:** French, German and English in v1; texts ready for Italian.
+- **Languages:** English, French, German and Italian in v1.
 - **Accessibility:** WCAG 2.2 AA on the web.
 - **Design:** a polished, animated interface that follows the approved guidelines, quieter on the accounting side. Mock-ups approved before screens are built.
 
