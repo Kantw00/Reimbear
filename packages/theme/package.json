@@ -1,0 +1,20 @@
+{
+  "name": "@reimbear/theme",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reimbear theme: the colours, corner radius and typeface of the product",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "sync-brand": "node scripts/sync-brand.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
