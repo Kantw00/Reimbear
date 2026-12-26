@@ -212,7 +212,7 @@ test('migrate is safe to repeat and to run twice at once', async () => {
 - `encryptedText` reads its key when a value is written or read, never when the table is declared. A column of this type cannot be used in an equality filter.
 - Log: table `app.audit_event` with primary key `(company_id, seq)`, `occurred_at timestamptz(3)` set by the application, `prev_hash` and `hash`. `reimbear_app` may only `SELECT` and `INSERT`. Before reading the last event, take `pg_advisory_xact_lock` on the company. Keep READ COMMITTED.
 - `hash = HMAC-SHA256(auditKey, prev_hash + "\n" + canonical JSON of { v: 1, companyId, seq, occurredAt, actorId, action, targetId, data })`, hex, where `auditKey = deriveKey(masterKey, 'audit-log')` and canonical JSON has sorted keys and no spaces. The first `prev_hash` is 64 zeros. With a keyed hash, someone who can write to the database but does not hold the master key cannot rewrite history.
-- Known limit, to state in the code and the self-hosting guide: removing the most recent events is not detected without an anchor outside the database.
+- Known limit, to state in the code and the self-hosting guide: removing the most recent events is not detected without an anchor outside the database. The guide is written by Task 10: the text it must carry is in Task 10, step 7a.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -467,6 +467,9 @@ test('all administrators are told about a new administrator', async () => {
 - [ ] **Step 5:** `restore.sh` refuses a non-empty database. Backups are encrypted with `age` for a public key chosen by the administrator. They exclude `SECRET_KEY`, and the guide says to store it separately, since encrypted data is lost without it.
 - [ ] **Step 6:** CI scans dependencies and the image with Trivy, code with CodeQL and history with Gitleaks. Release images are signed with cosign and carry a component list.
 - [ ] **Step 7:** Write `docs/self-hosting.md`: install, HTTPS with Caddy or an existing proxy, email, SSO, update, backup, restore. Update the README status.
+- [ ] **Step 7a (owed to Task 4):** `docs/self-hosting.md` must state the known limit of the activity log, which Task 4 states in `apps/api/src/audit/log.ts` and could not write in the guide, because the guide did not exist in its lane. Task 4 is not complete until the guide says this, in a section on the activity log:
+
+  > The activity log detects a change made in the database by someone who does not hold the secret key: an event that was changed, added, moved, or removed from the middle of the log. It does not detect the removal of the most recent events, however many, up to the whole log: what remains is a shorter log that still verifies, an emptied log verifies like the log of a company that has done nothing yet, and nothing outside the database records how long the log was. Someone who holds both the secret key and write access to the database can rewrite the whole log.
 - [ ] **Step 8:** Run both scripts and add them as CI jobs. Expected: PASS.
 - [ ] **Step 9:** Commit `feat: add Docker installation, backup and restore`.
 
