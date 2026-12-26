@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto'
 import { STATUS_CODES } from 'node:http'
 import swagger from '@fastify/swagger'
-import Fastify, { type FastifyInstance } from 'fastify'
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import type { Config } from './config.ts'
+import { loggerOptions, RequestLogController } from './logging.ts'
 
 /** The version of the API contract, which changes independently of the package version. */
 const API_VERSION = '0.0.0'
@@ -21,25 +23,51 @@ function statusOf(thrown: unknown): number {
   return 500
 }
 
-/** Builds the server without starting it: the caller decides when it listens. */
-export async function buildServer(config: Config): Promise<FastifyInstance> {
-  const app = Fastify()
+/**
+ * Answers a request that failed. The message of an unexpected error can hold connection details or other secrets,
+ * so a server error is logged, and answered with a fixed body and the id of the request, which finds the error in
+ * the log. A client error (validation, not found...) is written for the client and keeps its detail.
+ */
+function answerError(error: unknown, request: FastifyRequest, reply: FastifyReply): void {
+  const statusCode = statusOf(error)
+  reply.code(statusCode)
+  if (statusCode < 500) {
+    reply.send(error)
+    return
+  }
 
-  // The message of an unexpected error can hold connection details or other secrets, so a server error is answered
-  // with a fixed body. A client error (validation, not found...) is written for the client and keeps its detail.
-  // This handler is set before any route or plugin, so that all of them inherit it.
-  app.setErrorHandler((error, request, reply) => {
-    const statusCode = statusOf(error)
-    reply.code(statusCode)
-    if (statusCode < 500) return reply.send(error)
-
-    request.log.error({ err: error }, 'The request failed')
-    return reply.send({
-      statusCode,
-      error: STATUS_CODES[statusCode] ?? STATUS_CODES[500],
-      message: 'The server could not complete the request',
-    })
+  request.log.error({ err: error }, 'The request failed')
+  reply.send({
+    statusCode,
+    error: STATUS_CODES[statusCode] ?? STATUS_CODES[500],
+    message: 'The server could not complete the request',
+    requestId: request.id,
   })
+}
+
+/** Builds the server without starting it: the caller decides when it listens. */
+export async function buildServer(
+  config: Config,
+  options: { logStream?: NodeJS.WritableStream } = {},
+): Promise<FastifyInstance> {
+  const requestLog = new RequestLogController()
+  const app = Fastify({
+    logger: loggerOptions(config.logLevel, options.logStream),
+    logController: requestLog,
+    // A client quotes this id to report a server error, so it names one request, even after a restart.
+    genReqId: () => randomUUID(),
+    // X-Forwarded-For names the client only when one of these addresses sent the request.
+    ...(config.trustedProxies.length > 0 ? { trustProxy: config.trustedProxies } : {}),
+    // A request that the router refuses, such as one whose URL cannot be decoded, reaches no route and no hook.
+    // It is answered and logged like any other.
+    frameworkErrors: (error, request, reply) => {
+      reply.raw.once('finish', () => requestLog.requestCompleted(null, request, reply))
+      answerError(error, request, reply)
+    },
+  })
+
+  // This handler is set before any route or plugin, so that all of them inherit it.
+  app.setErrorHandler(answerError)
 
   await app.register(swagger, {
     openapi: {
