@@ -481,8 +481,10 @@ Then get the new code, rebuild and restart:
 
 ```sh
 (umask 022 && git pull)
-docker compose up --detach --build --wait
+docker compose up --detach --build --wait --force-recreate
 ```
+
+`--force-recreate` replaces every container, so Reimbear is away for a moment. Do not leave it out: Docker Compose 2.37.0 to 2.38.2 can otherwise build the new version and keep the old one running, without saying so.
 
 The container `migrate` brings the database to the new version before the new application starts. Each migration is applied as a whole or not at all.
 
@@ -506,7 +508,7 @@ If `migrate` fails, the new application does not start, and the old one has alre
 
    ```sh
    (umask 022 && git checkout <version>)
-   docker compose up --detach --build --wait
+   docker compose up --detach --build --wait --force-recreate
    ```
 
    The migration that failed left nothing behind. If others of the same update came before it, the old application may not work with them: then [restore](#restore) the backup that you made before the update, with the old version of the code.

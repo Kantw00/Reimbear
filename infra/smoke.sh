@@ -551,10 +551,15 @@ updated=$root/$scratch/updated
 mkdir -p "$updated/infra"
 cp compose.yaml "$updated/"
 cp infra/Caddyfile "$updated/infra/"
-# The command of the guide, for the proxy alone.
+# The command that people run, for the proxy alone: its options are read from the guide. Without --force-recreate, some
+# versions of Docker Compose build the new image and keep the old container, once a command has run that changed nothing.
+# That is why the first of these updates changes nothing.
+update_options=$(sed -n '/^(umask 022 && git pull)$/{n;s/^docker compose up //p;}' docs/self-hosting.md)
+[ -n "$update_options" ] || fail 'docs/self-hosting.md no longer says how to update'
 update_proxy() {
+  # shellcheck disable=SC2086 # These are several options.
   SECRETS_DIR=$root/$SECRETS_DIR docker compose --project-directory "$updated" --file "$updated/compose.yaml" \
-    up --detach --build --wait --wait-timeout 60 --no-deps proxy && wait_for_health
+    up $update_options --wait-timeout 60 --no-deps proxy && wait_for_health
 }
 has_new_header() {
   local answer
