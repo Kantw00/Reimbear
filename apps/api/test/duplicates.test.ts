@@ -121,17 +121,25 @@ test('a trip whose way changes is no longer the same as another', async () => {
 })
 
 describe('a report of 500 expenses with 20,000 equal ones around it', () => {
-  /** How long the only thread was busy with this work, without the time that it waited for the database. */
-  async function busyMs(work: () => Promise<unknown>): Promise<number> {
+  /**
+   * How long the only thread was busy with the reading of a report, without the time that it waited for the database. Each
+   * of its 500 expenses names ten others.
+   */
+  async function busyMs(reader: Buyer, reportId: string): Promise<number> {
     const before = performance.eventLoopUtilization()
-    await work()
-    return performance.eventLoopUtilization(before).active
+    const { status, body } = await reader.send('GET', `/reports/${reportId}`)
+    const { active } = performance.eventLoopUtilization(before)
+    expect([status, body.expenses.length]).toEqual([200, 500])
+    expect(body.expenses.every((each: { findings: [] }) => othersIn({ body: each }).length === 10)).toBe(true)
+    return active
   }
 
-  test('keeps the thread that every company shares for less than 100 ms', { timeout: 120_000 }, async () => {
-    const { first: ada } = await buyersIn(server, superDb, 'CH')
-    const reportId = await ada.newReport()
-    const { body: own } = await ada.buy({ ...lunch, reportId })
+  test('keeps the thread that every company shares hardly longer than a report with few', {
+    timeout: 120_000,
+  }, async () => {
+    const { first: ada, second: ben } = await buyersIn(server, superDb, 'CH', ['Ada', 'Ben'])
+    const many = await ada.newReport()
+    const { body: own } = await ada.buy({ ...lunch, reportId: many })
     await copies(own.id, 499)
     // Half of them were sent, and half have only the day and the amount, or only the receipt.
     const sent = { report_id: null, locked_at: new Date().toISOString() }
@@ -141,17 +149,20 @@ describe('a report of 500 expenses with 20,000 equal ones around it', () => {
     await copies(own.id, 5_000, { report_id: null, spent_on: '2026-11-30' })
     expect(await superDb.$count(expense, eq(expense.ownerId, ada.id))).toBe(20_500)
 
-    // The shortest of a few, because a machine that is busy with other work makes any of them longer.
-    const times: number[] = []
-    for (let time = 0; time < 3; time++) {
-      times.push(
-        await busyMs(async () => {
-          const { status, body } = await ada.send('GET', `/reports/${reportId}`)
-          expect([status, body.expenses.length]).toEqual([200, 500])
-          expect(body.expenses.every((each: { findings: [] }) => othersIn({ body: each }).length === 10)).toBe(true)
-        }),
-      )
+    // Each of these is equal to 19 others, and to no other.
+    const few = await ben.newReport()
+    for (let amount = 1_001; amount <= 1_025; amount++) {
+      const { body } = await ben.buy({ ...lunch, amount, lines: [{ vatRate: 810, gross: amount }], reportId: few })
+      await copies(body.id, 19)
     }
-    expect(Math.min(...times)).toBeLessThan(100)
+
+    // The two are compared with each other, and not with a number of milliseconds, which would measure the machine. The
+    // shortest of a few counts, because a machine that is busy with other work makes any of them longer.
+    const times: Record<'few' | 'many', number[]> = { few: [], many: [] }
+    for (let time = 0; time < 5; time++) {
+      times.few.push(await busyMs(ben, few))
+      times.many.push(await busyMs(ada, many))
+    }
+    expect(Math.min(...times.many) / Math.min(...times.few)).toBeLessThan(2)
   })
 })
