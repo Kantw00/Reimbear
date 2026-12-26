@@ -164,21 +164,23 @@ volumes:
   proxy_data:
   db_data:
 
-# Each container is given only the secrets it needs, as read-only files under /run/secrets.
+# Each container is given only the secrets it needs, as read-only files under /run/secrets. The folder is required
+# at the top of this file, which gives the message. The form used here only keeps Compose from adding a warning
+# for each file when the folder is not set.
 secrets:
   secret_key:
-    file: ${SECRETS_DIR}/secret_key
+    file: ${SECRETS_DIR-}/secret_key
   setup_token:
-    file: ${SECRETS_DIR}/setup_token
+    file: ${SECRETS_DIR-}/setup_token
   postgres_password:
-    file: ${SECRETS_DIR}/postgres_password
+    file: ${SECRETS_DIR-}/postgres_password
   database_url:
-    file: ${SECRETS_DIR}/database_url
+    file: ${SECRETS_DIR-}/database_url
   auth_database_url:
-    file: ${SECRETS_DIR}/auth_database_url
+    file: ${SECRETS_DIR-}/auth_database_url
   owner_database_url:
-    file: ${SECRETS_DIR}/owner_database_url
+    file: ${SECRETS_DIR-}/owner_database_url
   jobs_database_url:
-    file: ${SECRETS_DIR}/jobs_database_url
+    file: ${SECRETS_DIR-}/jobs_database_url
   smtp_url:
-    file: ${SECRETS_DIR}/smtp_url
+    file: ${SECRETS_DIR-}/smtp_url
