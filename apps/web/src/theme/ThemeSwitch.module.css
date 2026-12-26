@@ -1,0 +1,58 @@
+/* Three choices side by side, in the shape of a button. */
+.switch {
+  display: inline-flex;
+  padding: 2px;
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: calc(var(--rb-control-height) / 2);
+  background: var(--rb-background);
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: var(--rb-target-size);
+  min-height: var(--rb-target-size);
+  padding: 0 var(--rb-space-4);
+  border-radius: calc(var(--rb-target-size) / 2);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--rb-duration) var(--rb-ease),
+    color var(--rb-duration) var(--rb-ease);
+}
+
+.option:has(:checked) {
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+}
+
+.option:has(:focus-visible) {
+  outline: var(--rb-focus-ring);
+  outline-offset: var(--rb-focus-offset);
+}
+
+.option:hover:not(:has(:checked)) {
+  background: var(--rb-highlight);
+}
+
+/* The radio button itself covers its option and shows nothing: the option is its picture. */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
