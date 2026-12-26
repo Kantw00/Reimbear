@@ -19,7 +19,9 @@ test.each([
 test('an avatar shows the initials and is named by the whole name', () => {
   render(<Avatar name="Mia Keller" />)
   const avatar = screen.getByRole('img', { name: 'Mia Keller' })
-  expect(avatar).toHaveTextContent('MK')
+  // The style sheet draws the initials from this attribute.
+  expect(avatar).toHaveAttribute('data-initials', 'MK')
+  expect(avatar).toBeEmptyDOMElement()
 })
 
 test('beside the name, an avatar is only a picture', () => {
@@ -29,7 +31,7 @@ test('beside the name, an avatar is only a picture', () => {
     </p>,
   )
   expect(screen.queryByRole('img')).not.toBeInTheDocument()
-  expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('MK')
+  expect(container.querySelector('[aria-hidden="true"]')).toHaveAttribute('data-initials', 'MK')
 })
 
 test('an avatar has three sizes', () => {

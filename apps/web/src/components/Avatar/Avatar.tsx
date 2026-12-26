@@ -18,14 +18,17 @@ type AvatarProps = {
   className?: string | undefined
 }
 
-/** A person, shown by their initials in a circle. */
+/**
+ * A person, shown by their initials in a circle. The initials are a picture of the person, not a text of the page:
+ * the style sheet draws them. A button that holds an avatar is then named by its words alone, and what it shows
+ * agrees with its name.
+ */
 export function Avatar({ name, size = 'medium', decorative = false, className }: AvatarProps) {
   return (
     <span
       className={classNames(styles.avatar, styles[size], className)}
+      data-initials={initials(name)}
       {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name })}
-    >
-      {initials(name)}
-    </span>
+    />
   )
 }

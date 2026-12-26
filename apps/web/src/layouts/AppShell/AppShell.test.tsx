@@ -58,7 +58,10 @@ test('on a wide screen the banner holds the logo, the company, the switches and 
   expect(within(banner).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
   expect(within(banner).queryByRole('button', { name: 'Open the menu' })).not.toBeInTheDocument()
 
-  await user.click(within(banner).getByRole('button', { name: 'Account of Mia Keller' }))
+  // What the button shows, the name, is part of what a screen reader calls it.
+  const account = within(banner).getByRole('button', { name: 'Account of Mia Keller' })
+  expect(account).toHaveTextContent(/^Mia Keller$/)
+  await user.click(account)
   await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
   expect(signOut).toHaveBeenCalledTimes(1)
 })
