@@ -80,3 +80,102 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @reimbear/api test
+
+  # Builds the image, then looks for known flaws in everything it holds: system packages and dependencies.
+  image:
+    name: Image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --file infra/Dockerfile --tag reimbear:ci .
+      # The job fails on a flaw of high or critical severity for which a fix exists.
+      - name: Scan the image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: reimbear:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  # Looks for secrets in every commit, not only in the files as they are now.
+  secrets-scan:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The Gitleaks command-line tool (MIT), checked against the SHA-256 sum of its release. The Gitleaks action
+      # is not used: its licence is not an open one.
+      - name: Install Gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/gitleaks.tar.gz" --directory "$RUNNER_TEMP" gitleaks
+      - name: Scan the whole history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner'
+
+  # Static analysis of the code and of these workflows. Findings appear in the Security tab of the repository.
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # to record the findings
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - javascript-typescript
+          - actions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+
+  # Starts the Docker installation and checks it: first its hardening, then a backup and a restore from nothing.
+  containers:
+    name: Containers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HTTP_PORT: 18080
+      HTTPS_PORT: 18443
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create the secrets
+        run: infra/init-secrets.sh
+      - name: Start the stack
+        run: docker compose up --detach --build --wait --wait-timeout 180
+      - name: Check the hardening
+        run: infra/hardening.sh
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs --no-color
+      # The smoke test starts a stack of its own on the same ports, so this one has to go first.
+      - name: Remove the stack
+        if: always()
+        run: docker compose down --volumes
+      - name: Run the smoke test
+        run: infra/smoke.sh
