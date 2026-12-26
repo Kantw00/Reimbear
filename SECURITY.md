@@ -1,0 +1,43 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please do not open a public issue, and do not describe the problem in a discussion or a pull request.
+
+Report it privately on GitHub: open the [Security tab](https://github.com/Kantw00/Reimbear/security) of the repository and choose **Report a vulnerability**, or go straight to the [report form](https://github.com/Kantw00/Reimbear/security/advisories/new). You need a GitHub account. Only the maintainers can read what you send.
+
+## What to include
+
+- What the problem is, and what an attacker could do with it.
+- The version or the commit you tested, and how Reimbear is installed: with the Compose file of this repository as it is, behind your own proxy, or changed in some other way.
+- The steps to reproduce it, or a proof of concept.
+- What you already know about the cause or a possible fix, if anything.
+- Whether someone else already knows about it.
+- The name to thank in the advisory, if you want to be named.
+
+Remove every secret and every personal detail first. Never send the content of the `secrets` folder, a backup, or data about real people.
+
+## What to expect
+
+- We confirm that we have your report within 7 days.
+- We tell you whether we can reproduce the problem, and we keep you informed while we work on a fix.
+- When the fix is published, we publish a security advisory that describes the problem and thanks you, unless you prefer not to be named.
+- We ask you to keep the problem private until then. If we have no fix after 90 days, you are free to publish.
+
+There is no bug bounty.
+
+## Supported versions
+
+Reimbear has no release yet. Until the first one, fixes go to the `main` branch only.
+
+## What is in scope
+
+Everything in this repository: the application, the container image, the Compose files and the scripts in `infra`.
+
+Test on your own installation only, never on one that holds other people's data.
+
+These are not vulnerabilities:
+
+- Someone who controls the server and holds the secret key can read the data. This is a known limit, described in the [self-hosting guide](docs/self-hosting.md#the-limit-of-this-protection).
+- A weakness that only exists after the hardening settings of the Compose file were removed.
+- A flaw in software that Reimbear uses, when Reimbear's use of it cannot be exploited. Report it to that project. Tell us too if a version pinned in this repository has to change.

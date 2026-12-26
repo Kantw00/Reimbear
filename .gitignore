@@ -10,3 +10,6 @@ coverage/
 # Secret files made by infra/init-secrets.sh, and the scratch folder of infra/smoke.sh.
 secrets/
 .smoke/
+
+# Local changes to the Compose file of an installation, for example to run behind another proxy.
+compose.override.yaml
