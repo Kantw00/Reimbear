@@ -8,7 +8,7 @@
 # The stack is the Compose project named by COMPOSE_PROJECT_NAME (default: reimbear). Nothing in it is changed.
 # To test the network from the Docker host, short-lived containers are started from the database image.
 #
-# Needs: Docker, and the usual shell tools (awk, grep, gzip, od, tar).
+# Needs: Docker, and the usual shell tools (awk, grep, gzip, od, sort, tar).
 
 set -euo pipefail
 
@@ -86,6 +86,23 @@ count_secrets() {
   LC_ALL=C grep --text --count --fixed-strings --file <(printf '%s\n' "$secrets") || true
 }
 
+# --- Docker sockets ------------------------------------------------------------------------------------------------
+
+# Prints the paths where the socket of a Docker daemon is: the usual ones, and the one that the docker command of
+# this machine talks to, which is elsewhere with rootless Docker, Docker Desktop or Colima.
+daemon_socket_paths() {
+  local endpoint context
+  context=$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null || true)
+  printf '%s\n' /var/run/docker.sock /run/docker.sock
+  for endpoint in "${DOCKER_HOST:-}" "$context"; do
+    case $endpoint in
+      unix://*) printf '%s\n' "${endpoint#unix://}" ;;
+    esac
+  done
+}
+
+daemon_sockets=$(daemon_socket_paths | sort -u)
+
 # --- Checks on one container ---------------------------------------------------------------------------------------
 
 is_running() { [ "$(field "$1" '{{.State.Running}}')" = true ]; }
@@ -147,10 +164,74 @@ runs_as_non_root() {
   [ -n "$user" ] && [ "$user" != root ] && [ "$user" != 0 ] && [ -n "$uid" ] && [ "$uid" -ne 0 ]
 }
 
-has_no_docker_socket() {
-  local mounts
-  mounts=$(field "$1" '{{range .Mounts}}{{println .Source .Destination}}{{end}}')
-  ! grep --quiet 'docker\.sock' <<<"$mounts"
+# Prints four lines for every mount of the container: its type, the name of its volume (empty for anything but a
+# volume), where it comes from on the Docker host, and where it is in the container.
+mounts() {
+  field "$1" '{{range .Mounts}}{{println .Type}}{{println .Name}}{{println .Source}}{{println .Destination}}{{end}}'
+}
+
+# The path is the socket of a Docker daemon, or a folder that such a socket is in: "/", "/run", "/var/run" and so
+# on. A container that is given such a folder is given the socket with it.
+holds_daemon_socket() {
+  local path=$1 socket
+  case $path in
+    /*) ;;
+    *) return 1 ;;
+  esac
+  while [ "$path" != / ] && [ "${path%/}" != "$path" ]; do path=${path%/}; done
+  [ "$path" != / ] || return 0
+  while IFS= read -r socket; do
+    case $socket in
+      "$path" | "$path"/*) return 0 ;;
+    esac
+  done <<<"$daemon_sockets"
+  return 1
+}
+
+# Prints the folder of the host that a volume is an alias for, or nothing for a volume that Docker keeps itself.
+volume_device() {
+  docker volume inspect --format '{{with .Options}}{{index . "device"}}{{end}}' "$1" </dev/null
+}
+
+# No mount comes from the socket of a Docker daemon or from a folder above it, and none has the name of the socket.
+# A volume counts too: it can be an alias for a folder of the host, which is then looked at.
+mounts_no_docker_socket() {
+  local id=$1 list type name source destination device
+  list=$(mounts "$id") || return 1
+  while IFS= read -r type && IFS= read -r name && IFS= read -r source && IFS= read -r destination; do
+    case "$source $destination" in
+      *docker.sock*) return 1 ;;
+    esac
+    ! holds_daemon_socket "$source" || return 1
+    if [ "$type" = volume ] && [ -n "$name" ]; then
+      device=$(volume_device "$name") || return 1
+      case $device in
+        *docker.sock*) return 1 ;;
+      esac
+      ! holds_daemon_socket "$device" || return 1
+    fi
+  done <<<"$list"
+}
+
+# Prints the sockets, and the files with the name of the Docker socket, that the container sees under a path.
+search_for_sockets() {
+  docker exec "$1" find "$2" '(' -type s -o -name 'docker.sock*' ')' </dev/null 2>/dev/null
+}
+
+# Nothing that is mounted in the container holds a socket, or a file with the name of the Docker socket. The search
+# runs in the container, as its user, so it sees what the container sees, wherever the mount comes from. A folder
+# that this user cannot open is not searched: the container cannot reach what is in it either. Temporary file
+# systems are left out, because what they hold was made by the container itself.
+mounts_hold_no_socket() {
+  local id=$1 list type name source destination found
+  list=$(mounts "$id") || return 1
+  while IFS= read -r type && IFS= read -r name && IFS= read -r source && IFS= read -r destination; do
+    [ "$type" != tmpfs ] || continue
+    # First a search that cannot fail unless the container, the "find" command or the mount is missing.
+    [ "$(docker exec "$id" find "$destination" -prune </dev/null 2>/dev/null)" = "$destination" ] || return 1
+    found=$(search_for_sockets "$id" "$destination" || true)
+    [ -z "$found" ] || return 1
+  done <<<"$list"
 }
 
 # Prints "<host address> <container port>" for every port that the container publishes.
@@ -192,7 +273,8 @@ check_container() {
   check "$service: has a memory limit" has_memory_limit "$id"
   check "$service: has a process limit" has_process_limit "$id"
   check "$service: runs as a non-root user" runs_as_non_root "$id"
-  check "$service: does not mount the Docker socket" has_no_docker_socket "$id"
+  check "$service: mounts neither the Docker socket nor a folder that holds it" mounts_no_docker_socket "$id"
+  check "$service: nothing that is mounted holds a socket" mounts_hold_no_socket "$id"
   # Only the proxy publishes ports. A stack that runs behind another proxy has no proxy container: its
   # application is then published, on the loopback address only.
   if [ "$service" = proxy ]; then
