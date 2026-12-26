@@ -1,0 +1,32 @@
+# The proxy in front of Reimbear. It ends TLS and passes every request to the application.
+#
+# SITE_ADDRESS is the name people type to reach Reimbear. For a public name, Caddy gets a certificate from
+# Let's Encrypt by itself. For "localhost", it signs one with its own certificate authority.
+{
+	# The configuration is this file only: no administration endpoint, and no saved copy of the configuration.
+	admin off
+	persist_config off
+
+	# The container cannot write to the system trust store, and nothing in it needs to trust the local authority.
+	skip_install_trust
+
+	# Only TCP ports are published, so HTTP/3, which needs UDP, is not offered.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_ADDRESS:localhost} {
+	# Browsers that have reached the site once only use HTTPS for a year. Subdomains are left alone: they may
+	# belong to other services of the company.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# The largest request accepted: enough for the photo or the PDF of a receipt.
+	request_body {
+		max_size 25MB
+	}
+
+	# Caddy is the first proxy, so it trusts no forwarding header of the request: X-Forwarded-For is replaced by
+	# the address of the client, which the application reads.
+	reverse_proxy app:3000
+}

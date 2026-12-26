@@ -22,7 +22,8 @@ scratch=.smoke
 url=https://localhost:18443
 
 # Nothing comes from the environment of the caller or from a local .env file.
-unset MAIL_FROM SIGNUPS LOG_LEVEL TRUSTED_PROXIES BACKUP_RECIPIENT BACKUP_IDENTITY_FILE
+unset COMPOSE_FILE COMPOSE_PROFILES MAIL_FROM SIGNUPS LOG_LEVEL TRUSTED_PROXIES APP_MEMORY DB_MEMORY
+unset BACKUP_RECIPIENT BACKUP_IDENTITY_FILE
 export COMPOSE_PROJECT_NAME=reimbear-infra-test
 export COMPOSE_ENV_FILES=$scratch/compose.env
 export SECRETS_DIR=$scratch/secrets
@@ -31,8 +32,7 @@ export SITE_ADDRESS=localhost
 export PUBLIC_URL=$url
 export HTTP_PORT=18080
 export HTTPS_PORT=18443
-export EDGE_SUBNET=10.213.87.0/29
-export PROXY_ADDRESS=10.213.87.2
+export EDGE_PREFIX=10.213.87
 
 step() { printf '\n== %s\n' "$1"; }
 fail() {
@@ -86,9 +86,10 @@ health() {
 }
 
 wait_for_health() {
-  local attempt
-  for attempt in $(seq 1 45); do
+  local attempts=45
+  while [ "$attempts" -gt 0 ]; do
     if [ "$(health)" = '{"status":"ok"}' ]; then return 0; fi
+    attempts=$((attempts - 1))
     sleep 2
   done
   return 1

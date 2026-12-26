@@ -155,40 +155,53 @@ has_no_docker_socket() {
 
 # Prints "<host address> <container port>" for every port that the container publishes.
 published_ports() {
+  # shellcheck disable=SC2016 # The variables belong to the template, not to the shell.
   field "$1" '{{range $port, $bindings := .HostConfig.PortBindings}}{{range $bindings}}{{println .HostIp $port}}{{end}}{{end}}'
 }
 
-# Only the proxy publishes ports. A stack that runs behind another proxy has no proxy container: its application
-# may then be published, on the loopback address only.
-publishes_only_what_it_may() {
-  local id=$1 service=$2 ports
-  [ "$(field "$id" '{{.HostConfig.NetworkMode}}')" != host ] || return 1
-  [ "$(field "$id" '{{.HostConfig.PublishAllPorts}}')" = false ] || return 1
-  [ "$service" != proxy ] || return 0
-  ports=$(published_ports "$id")
+# The container has a network of its own, and publishes nothing but the ports listed for it.
+publishes_listed_ports_only() {
+  [ "$(field "$1" '{{.HostConfig.NetworkMode}}')" != host ] &&
+    [ "$(field "$1" '{{.HostConfig.PublishAllPorts}}')" = false ]
+}
+
+publishes_no_port() { publishes_listed_ports_only "$1" && [ -z "$(published_ports "$1")" ]; }
+
+publishes_on_loopback_only() {
+  local ports
+  ports=$(published_ports "$1")
+  publishes_listed_ports_only "$1" || return 1
   [ -n "$ports" ] || return 0
-  [ "$service" = app ] && [ -z "$proxy" ] || return 1
   ! grep --quiet --invert-match --extended-regexp '^(127\.0\.0\.1|::1) ' <<<"$ports"
 }
 
 shows_no_secret() { [ "$(docker inspect "$1" | count_secrets)" -eq 0 ]; }
 
 check_container() {
-  local id=$1 service
+  local id=$1 service capability='no capability'
   service=$(field "$id" '{{index .Config.Labels "com.docker.compose.service"}}')
+  if [ "$service" = proxy ]; then capability='no capability but NET_BIND_SERVICE'; fi
 
   check "$service: is running" is_running "$id"
   check "$service: root file system is read-only" has_read_only_root "$id"
   check "$service: is not privileged" is_unprivileged "$id"
   check "$service: drops all capabilities" drops_all_capabilities "$id"
-  check "$service: is given no capability (the proxy: NET_BIND_SERVICE only)" adds_no_capability "$id" "$service"
-  check "$service: main process holds no capability (the proxy: NET_BIND_SERVICE only)" holds_no_capability "$id" "$service"
+  check "$service: is given $capability" adds_no_capability "$id" "$service"
+  check "$service: main process holds $capability" holds_no_capability "$id" "$service"
   check "$service: cannot gain new privileges" forbids_new_privileges "$id"
   check "$service: has a memory limit" has_memory_limit "$id"
   check "$service: has a process limit" has_process_limit "$id"
   check "$service: runs as a non-root user" runs_as_non_root "$id"
   check "$service: does not mount the Docker socket" has_no_docker_socket "$id"
-  check "$service: publishes no port (only the proxy may)" publishes_only_what_it_may "$id" "$service"
+  # Only the proxy publishes ports. A stack that runs behind another proxy has no proxy container: its
+  # application is then published, on the loopback address only.
+  if [ "$service" = proxy ]; then
+    check 'proxy: publishes nothing but the ports listed for it' publishes_listed_ports_only "$id"
+  elif [ "$service" = app ] && [ -z "$proxy" ]; then
+    check 'app: is published on the loopback address only (the stack has no proxy container)' publishes_on_loopback_only "$id"
+  else
+    check "$service: publishes no port" publishes_no_port "$id"
+  fi
   if [ -n "$secrets" ]; then
     check "$service: docker inspect shows no secret value" shows_no_secret "$id"
   fi
@@ -198,6 +211,7 @@ check_container() {
 
 db_networks_are_internal() {
   local network networks
+  # shellcheck disable=SC2016 # The variables belong to the template, not to the shell.
   networks=$(field "$db" '{{range $name, $network := .NetworkSettings.Networks}}{{println $name}}{{end}}')
   [ -n "$networks" ] || return 1
   for network in $networks; do
@@ -243,17 +257,18 @@ db_cannot_be_reached_from_host() {
 # --- Check on the image --------------------------------------------------------------------------------------------
 
 # Looks for the secret values in every layer of the application image, in its configuration and in its build
-# history. Layers are searched as they are stored, so a file removed by a later layer is found too.
+# history. Layers are searched as they are stored, so a file removed by a later layer is found too. A layer is
+# stored plain or compressed with gzip. One compressed with zstd cannot be read here, so it fails the check.
 image_holds_no_secret() {
   local file found
   scratch=$(mktemp -d)
   docker save "$(field "$app" '{{.Image}}')" | tar -x -f - -C "$scratch" || return 1
   while IFS= read -r file; do
-    if [ "$(od -A n -t x1 -N 2 "$file" | tr -d ' \n')" = 1f8b ]; then
-      found=$(gzip --decompress --stdout "$file" | count_secrets)
-    else
-      found=$(count_secrets <"$file")
-    fi
+    case $(od -A n -t x1 -N 4 "$file" | tr -d ' \n') in
+      1f8b*) found=$(gzip --decompress --stdout "$file" | count_secrets) ;;
+      28b52ffd) return 1 ;;
+      *) found=$(count_secrets <"$file") ;;
+    esac
     [ "$found" -eq 0 ] || return 1
   done < <(find "$scratch" -type f)
 }
