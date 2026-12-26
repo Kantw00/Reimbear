@@ -1,0 +1,136 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { afterEach, expect, test, vi } from 'vitest'
+import { axeViolations } from '../../../test/axe.ts'
+import { stubSystemTheme } from '../../../test/system-theme.ts'
+import { PeopleIcon, RulesIcon, SecurityIcon } from '../../icons/index.ts'
+import { ThemeProvider } from '../../theme/ThemeProvider.tsx'
+import { AppShell } from './AppShell.tsx'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  window.innerWidth = 1024
+})
+
+const signOut = vi.fn()
+
+function renderShell(options: { width?: number; at?: string } = {}) {
+  window.innerWidth = options.width ?? 1280
+  stubSystemTheme('light')
+  return render(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={[options.at ?? '/members']}>
+        <AppShell
+          navigation={[
+            { to: '/members', label: 'Members', icon: <PeopleIcon /> },
+            { to: '/settings', label: 'Company settings', icon: <RulesIcon /> },
+            { to: '/sso', label: 'Single sign-on', icon: <SecurityIcon /> },
+          ]}
+          companySwitcher={<p>Alpenblick AG</p>}
+          account={{ name: 'Mia Keller', items: [{ id: 'sign-out', label: 'Sign out', onSelect: signOut }] }}
+        >
+          <h1>Members</h1>
+        </AppShell>
+      </MemoryRouter>
+    </ThemeProvider>,
+  )
+}
+
+test('the first Tab stop is a link that skips to the content', async () => {
+  const user = userEvent.setup()
+  renderShell()
+  await user.tab()
+  const skip = screen.getByRole('link', { name: 'Skip to main content' })
+  expect(skip).toHaveFocus()
+  expect(skip).toHaveAttribute('href', '#main')
+  expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+  expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Members' })).toBeInTheDocument()
+})
+
+test('on a wide screen the banner holds the logo, the company, the switches and the account menu', async () => {
+  const user = userEvent.setup()
+  renderShell()
+  const banner = screen.getByRole('banner')
+  expect(within(banner).getByRole('link', { name: 'Reimbear, home page' })).toHaveAttribute('href', '/')
+  expect(within(banner).getByText('Alpenblick AG')).toBeInTheDocument()
+  expect(within(banner).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+  expect(within(banner).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
+  expect(within(banner).queryByRole('button', { name: 'Open the menu' })).not.toBeInTheDocument()
+
+  await user.click(within(banner).getByRole('button', { name: 'Account of Mia Keller' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
+  expect(signOut).toHaveBeenCalledTimes(1)
+})
+
+test('the navigation is a named landmark that marks the current page', () => {
+  renderShell({ at: '/settings' })
+  const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
+  expect(
+    within(navigation)
+      .getAllByRole('link')
+      .map((link) => link.textContent),
+  ).toEqual(['Members', 'Company settings', 'Single sign-on'])
+  expect(within(navigation).getByRole('link', { name: 'Company settings' })).toHaveAttribute('aria-current', 'page')
+  expect(within(navigation).getByRole('link', { name: 'Members' })).not.toHaveAttribute('aria-current')
+})
+
+test('under 720 px the navigation and the switches wait in a drawer', async () => {
+  const user = userEvent.setup()
+  renderShell({ width: 390 })
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  expect(screen.queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument()
+  // The account menu stays in the banner.
+  expect(screen.getByRole('button', { name: 'Account of Mia Keller' })).toBeInTheDocument()
+
+  const open = screen.getByRole('button', { name: 'Open the menu' })
+  expect(open).toHaveAttribute('aria-expanded', 'false')
+  await user.click(open)
+
+  const drawer = screen.getByRole('dialog', { name: 'Menu' })
+  expect(within(drawer).getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+  expect(within(drawer).getByText('Alpenblick AG')).toBeInTheDocument()
+  expect(within(drawer).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+  expect(within(drawer).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
+})
+
+test('the drawer keeps the focus, closes with Escape and returns the focus to its button', async () => {
+  const user = userEvent.setup()
+  renderShell({ width: 390 })
+  const open = screen.getByRole('button', { name: 'Open the menu' })
+  await user.click(open)
+  const drawer = screen.getByRole('dialog', { name: 'Menu' })
+  expect(drawer).toContainElement(document.activeElement as HTMLElement)
+
+  for (let press = 0; press < 12; press++) {
+    await user.tab()
+    expect(drawer).toContainElement(document.activeElement as HTMLElement)
+  }
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(open).toHaveFocus()
+})
+
+test('the drawer closes with its button and when a page is chosen', async () => {
+  const user = userEvent.setup()
+  renderShell({ width: 390 })
+  await user.click(screen.getByRole('button', { name: 'Open the menu' }))
+  await user.click(screen.getByRole('button', { name: 'Close the menu' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Open the menu' }))
+  await user.click(screen.getByRole('link', { name: 'Single sign-on' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('the shell passes the accessibility rules, wide, narrow and with the drawer open', async () => {
+  const wide = renderShell()
+  expect(await axeViolations(wide.container)).toEqual([])
+  wide.unmount()
+
+  const user = userEvent.setup()
+  renderShell({ width: 390 })
+  expect(await axeViolations(document.body)).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'Open the menu' }))
+  expect(await axeViolations(document.body)).toEqual([])
+})

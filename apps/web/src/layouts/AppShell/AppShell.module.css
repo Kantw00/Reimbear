@@ -1,0 +1,223 @@
+/* Narrow screens: the banner, then the page. The navigation waits in the drawer. */
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--rb-space-3);
+  align-items: center;
+  min-height: 4rem;
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-background);
+}
+
+/* The logo is a link to the home page. Its target is 44 px high; the logo keeps its free space inside it. */
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+  padding-inline: var(--rb-space-2);
+  border-radius: var(--rb-radius-small);
+}
+
+.logo {
+  display: block;
+  height: 2.125rem;
+}
+
+.company {
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.language {
+  width: 9.5rem;
+}
+
+/* Under 720 px the account button shows the initials alone. Its name for screen readers says whose account it is. */
+.accountName {
+  display: none;
+}
+
+.menuButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rb-text);
+  cursor: pointer;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.menuButton:hover {
+  background: var(--rb-highlight);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  min-height: var(--rb-target-size);
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border-radius: var(--rb-radius-small);
+  color: var(--rb-text);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.link svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The current page: a ground, bold, and a mark for those who do not see the ground. */
+.link[aria-current="page"] {
+  background: var(--rb-highlight);
+  font-weight: 700;
+}
+
+.link:hover {
+  background: var(--rb-highlight);
+}
+
+.main {
+  min-width: 0;
+  padding: var(--rb-space-5) var(--rb-space-4) var(--rb-space-8);
+}
+
+/* The main part takes the focus when the skip link is followed. It is not a control, so it shows no ring. */
+.main:focus {
+  outline: none;
+}
+
+/* The drawer and the veil over the page behind it. */
+:global(html):has(.backdrop) {
+  overflow: hidden;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--rb-scrim);
+  opacity: 0.6;
+  animation: veil var(--rb-duration) var(--rb-ease) both;
+}
+
+.drawer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  width: min(100% - 3rem, 21rem);
+  padding: var(--rb-space-3) var(--rb-space-3) var(--rb-space-5);
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--rb-border);
+  background: var(--rb-background);
+  animation: slide 260ms var(--rb-ease) both;
+}
+
+.drawer:focus {
+  outline: none;
+}
+
+.drawer .company {
+  padding-inline: var(--rb-space-2);
+}
+
+.drawerTools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  align-items: flex-start;
+  margin-top: auto;
+  padding: var(--rb-space-5) var(--rb-space-2) 0;
+  border-top: 1px solid var(--rb-border);
+}
+
+.drawerTools > :first-child {
+  align-self: stretch;
+}
+
+/* From 720 px: the navigation stands beside the page. */
+@media (min-width: 45rem) {
+  .shell {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+
+  .header {
+    gap: var(--rb-space-4);
+    min-height: 4.5rem;
+    padding-inline: var(--rb-space-4) var(--rb-space-5);
+  }
+
+  .rail {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    align-self: start;
+    height: calc(100dvh - 4.5rem);
+    padding: var(--rb-space-5) var(--rb-space-4);
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--rb-border);
+  }
+
+  .main {
+    padding: var(--rb-space-6) clamp(var(--rb-space-5), 4vw, var(--rb-space-7)) var(--rb-space-8);
+  }
+}
+
+/* With more room, the account button shows the name too. */
+@media (min-width: 64rem) {
+  .accountName {
+    display: inline;
+  }
+}
+
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+}

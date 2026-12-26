@@ -27,6 +27,11 @@
     color var(--rb-duration) var(--rb-ease);
 }
 
+/* Icons alone: each choice is a round target. */
+.compact .option {
+  padding: 0;
+}
+
 .option:has(:checked) {
   background: var(--rb-primary);
   color: var(--rb-on-primary);
