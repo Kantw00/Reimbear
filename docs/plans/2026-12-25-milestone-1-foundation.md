@@ -1,6 +1,6 @@
 # Milestone 1: Foundation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Status on 2026-12-26.** Built and reviewed: Tasks 1 to 4, the theme package and the web shell (part of Task 8), and the containers, hardening checks and CI security jobs (part of Task 10). Tasks 5 to 9 are being rewritten. Three designs of the identity layer were built as experiments and compared; accounts, sessions, companies and SSO will be built on our own tables and routes, with `@node-saml/node-saml` and `openid-client` for the protocols, instead of Better Auth. The text of Tasks 5 to 10 below is the earlier draft and will be replaced.
 
 **Goal:** A company can install Reimbear with one command, invite its people, give them roles, and sign in by password with a second factor or by company SSO, with no access to any other company's data.
 
