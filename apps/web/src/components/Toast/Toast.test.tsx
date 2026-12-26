@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
 import { i18n } from '../../i18n/index.ts'
+import { Dialog } from '../Dialog/Dialog.tsx'
 import { ToastProvider, useToast } from './Toast.tsx'
 
 afterEach(() => vi.useRealTimers())
@@ -132,6 +133,111 @@ test('the texts of the region follow the language', async () => {
   expect(screen.getByRole('button', { name: 'Chiudere' })).toBeInTheDocument()
 })
 
+/** A page whose dialog raises messages while it is open, as a form does when the server refuses it. */
+function PageWithDialog() {
+  const toast = useToast()
+  return (
+    <>
+      <main>
+        <a href="/members">Members</a>
+      </main>
+      <Dialog
+        open
+        onClose={() => {}}
+        title="Invite a member"
+        actions={
+          <>
+            <button type="button" onClick={() => toast.show({ kind: 'success', message: 'Invitation sent.' })}>
+              Send
+            </button>
+            <button type="button" onClick={() => toast.show({ kind: 'danger', message: 'The server did not answer.' })}>
+              Send again
+            </button>
+          </>
+        }
+      />
+    </>
+  )
+}
+
+function renderPageWithDialog() {
+  return render(
+    <ToastProvider>
+      <PageWithDialog />
+    </ToastProvider>,
+  )
+}
+
+test('the region is a part of the page of its own, beside the app', () => {
+  const { container } = renderPage()
+  const region = screen.getByRole('region', { name: 'Notifications' })
+  expect(region.parentElement).toBe(document.body)
+  expect(container).not.toContainElement(region)
+})
+
+test('the region leaves the page with its provider', () => {
+  const { unmount } = renderPage()
+  unmount()
+  expect(screen.queryByRole('region', { name: 'Notifications' })).not.toBeInTheDocument()
+})
+
+test('a message shown while a dialog is open is not in a part of the page that is set aside', async () => {
+  const user = userEvent.setup()
+  const { container } = renderPageWithDialog()
+  // The dialog has set the app aside.
+  expect(container).toHaveAttribute('inert')
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+
+  const region = screen.getByRole('region', { name: 'Notifications' })
+  expect(region.closest('[inert]')).toBeNull()
+  expect(within(region).getByRole('status')).toHaveTextContent('SuccessInvitation sent.')
+  expect(within(region).getByRole('listitem')).toHaveTextContent('Invitation sent.')
+
+  // Its button can be pressed while the dialog is still open.
+  await user.click(within(region).getByRole('button', { name: 'Dismiss' }))
+  expect(within(region).queryByRole('listitem')).not.toBeInTheDocument()
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+test('with a dialog open, the Tab key goes round the dialog and the messages', async () => {
+  const user = userEvent.setup()
+  renderPageWithDialog()
+  const send = screen.getByRole('button', { name: 'Send' })
+  const sendAgain = screen.getByRole('button', { name: 'Send again' })
+  const close = screen.getByRole('button', { name: 'Close' })
+  expect(send).toHaveFocus()
+  await user.keyboard('{Enter}')
+  await user.tab()
+  await user.keyboard('{Enter}')
+  const [first, second] = screen.getAllByRole('button', { name: 'Dismiss' }) as [HTMLElement, HTMLElement]
+
+  await user.tab()
+  expect(close).toHaveFocus()
+  await user.tab()
+  expect(first).toHaveFocus()
+  await user.tab()
+  expect(second).toHaveFocus()
+  await user.tab()
+  expect(send).toHaveFocus()
+
+  await user.tab({ shift: true })
+  expect(second).toHaveFocus()
+  await user.tab({ shift: true })
+  expect(first).toHaveFocus()
+  await user.tab({ shift: true })
+  expect(close).toHaveFocus()
+
+  // Once the last message is dismissed, the Tab key stays in the dialog as before.
+  await user.tab()
+  await user.keyboard('{Enter}')
+  await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+  sendAgain.focus()
+  await user.tab()
+  expect(close).toHaveFocus()
+  await user.tab()
+  expect(send).toHaveFocus()
+})
+
 test('a component outside the provider is told what it needs', () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
   expect(() => render(<Page />)).toThrow('useToast needs a ToastProvider above it')
@@ -140,9 +246,17 @@ test('a component outside the provider is told what it needs', () => {
 
 test('the region passes the accessibility rules, empty and with messages', async () => {
   const user = userEvent.setup()
-  const { container } = renderPage()
-  expect(await axeViolations(container)).toEqual([])
+  renderPage()
+  expect(await axeViolations(document.body)).toEqual([])
   await user.click(screen.getByRole('button', { name: 'Invite' }))
   await user.click(screen.getByRole('button', { name: 'Save' }))
-  expect(await axeViolations(container)).toEqual([])
+  expect(await axeViolations(document.body)).toEqual([])
+})
+
+test('messages beside an open dialog pass the accessibility rules', async () => {
+  const user = userEvent.setup()
+  renderPageWithDialog()
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  await user.click(screen.getByRole('button', { name: 'Send again' }))
+  expect(await axeViolations(document.body)).toEqual([])
 })

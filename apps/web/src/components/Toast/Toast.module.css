@@ -1,9 +1,12 @@
-/* The region floats above the page at its lower edge and lets presses through, except on the messages. */
+/*
+ * The region floats above the page at its lower edge and lets presses through, except on the messages. It lies over
+ * the veil of a dialog or of the drawer (100), whose messages it shows, and under the skip link (200).
+ */
 .region {
   position: fixed;
   inset-block-end: 0;
   inset-inline: 0;
-  z-index: 50;
+  z-index: 150;
   display: flex;
   justify-content: flex-end;
   padding: var(--rb-space-4);

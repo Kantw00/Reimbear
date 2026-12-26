@@ -9,9 +9,11 @@ import {
   useRef,
   useState,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from '../../i18n/index.ts'
 import { ApproveIcon, CloseIcon, InfoIcon, RefuseIcon, WarningIcon } from '../../icons/index.ts'
 import { classNames } from '../classNames.ts'
+import { OVER_MODAL } from '../Dialog/useModal.ts'
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.tsx'
 import styles from './Toast.module.css'
 
@@ -48,6 +50,9 @@ const interrupts = (kind: Kind) => kind === 'warning' || kind === 'danger'
  * Holds the region where short messages about what just happened appear, at the edge of the screen. The region is on
  * the page from the start, with two places that screen readers watch: one that waits for them to finish speaking,
  * and one that interrupts, for warnings and errors. Put it once around the app, and call `useToast().show()`.
+ *
+ * The region is a child of the body of its own, beside the app and above dialogs: a dialog sets the app aside, and a
+ * message that it raises still has to be seen, announced and dismissed.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -94,21 +99,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={api}>
       {children}
-      <section aria-label={t('toast.region')} className={styles.region}>
-        {toasts.length > 0 && (
-          <ol className={styles.list}>
-            {toasts.map((toast) => (
-              <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
-            ))}
-          </ol>
-        )}
-        <div role="status" className={styles.announcer}>
-          {announced.filter((toast) => !interrupts(toast.kind)).map(announcement)}
-        </div>
-        <div role="alert" className={styles.announcer}>
-          {announced.filter((toast) => interrupts(toast.kind)).map(announcement)}
-        </div>
-      </section>
+      {createPortal(
+        <section aria-label={t('toast.region')} className={styles.region} {...{ [OVER_MODAL]: '' }}>
+          {toasts.length > 0 && (
+            <ol className={styles.list}>
+              {toasts.map((toast) => (
+                <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
+              ))}
+            </ol>
+          )}
+          <div role="status" className={styles.announcer}>
+            {announced.filter((toast) => !interrupts(toast.kind)).map(announcement)}
+          </div>
+          <div role="alert" className={styles.announcer}>
+            {announced.filter((toast) => interrupts(toast.kind)).map(announcement)}
+          </div>
+        </section>,
+        document.body,
+      )}
     </ToastContext>
   )
 }
