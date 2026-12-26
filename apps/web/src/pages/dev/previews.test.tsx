@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -33,9 +33,16 @@ function renderAt(address: string, width = 1280) {
   )
 }
 
+// The bear prints on the first sign-in screen of a launch, and a stamp waits until it is out.
+function finishPrint(container: HTMLElement) {
+  const printing = container.querySelector('[data-printing]')
+  if (printing) fireEvent.animationEnd(printing)
+}
+
 test('the sample sign-in screen shows the stamp once its form is sent', async () => {
   const user = userEvent.setup()
   const { container } = renderAt('/dev/layouts/auth')
+  finishPrint(container)
   expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
   expect(container.querySelector('[data-stamp]')).not.toBeInTheDocument()
 
@@ -47,7 +54,9 @@ test('the sample sign-in screen shows the stamp once its form is sent', async ()
 
 test('the sample sign-in screen can start in its success state', () => {
   const { container } = renderAt('/dev/layouts/auth?stamped')
+  finishPrint(container)
   expect(container.querySelector('[data-stamp]')).toBeInTheDocument()
+  expect(screen.getByText('You are signed in. Your company is opening.')).toBeInTheDocument()
 })
 
 test('the sample members screen sits in the shell, and its invitation ends with a message', async () => {

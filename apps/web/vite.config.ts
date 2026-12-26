@@ -13,6 +13,7 @@ export default defineConfig({
     // One page per worker instead of one per file. The files still run apart, and the suite is faster.
     pool: 'vmThreads',
     include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.ts'],
-    setupFiles: ['test/setup.ts'],
+    // The first file completes the test environment and has to run before React is loaded, which the second does.
+    setupFiles: ['test/environment.ts', 'test/setup.ts'],
   },
 })

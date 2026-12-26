@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
@@ -89,21 +89,42 @@ test('the bear prints once per launch: a second screen shows it already printed'
   expect(second.container.querySelector('[data-brand-panel] svg')).toBeInTheDocument()
 })
 
+const signedIn = () => (
+  <ThemeProvider>
+    <AuthLayout title="Sign in" stamped>
+      <p>You are signed in.</p>
+    </AuthLayout>
+  </ThemeProvider>
+)
+
 test('a stamp lands beside the bear when the screen says that something went well', () => {
   const { container, rerender } = renderLayout()
+  fireEvent.animationEnd(container.querySelector('[data-printing]') as Element)
   expect(container.querySelector('[data-stamp]')).not.toBeInTheDocument()
 
-  rerender(
-    <ThemeProvider>
-      <AuthLayout title="Sign in" stamped>
-        <p>You are signed in.</p>
-      </AuthLayout>
-    </ThemeProvider>,
-  )
+  rerender(signedIn())
   expect(container.querySelector('[data-brand-panel] [data-stamp]')).toBeInTheDocument()
+})
+
+test('a stamp that comes while the bear is printing waits until the bear is out', () => {
+  const { container, rerender } = renderLayout()
+  rerender(signedIn())
+  expect(container.querySelector('[data-stamp]')).not.toBeInTheDocument()
+
+  fireEvent.animationEnd(container.querySelector('[data-printing]') as Element)
+  expect(container.querySelector('[data-stamp]')).toBeInTheDocument()
+})
+
+test('on a later screen of the same launch the bear is out, and the stamp lands at once', () => {
+  renderLayout().unmount()
+  stubSystemTheme('light')
+  const { container } = render(signedIn())
+  expect(container.querySelector('[data-stamp]')).toBeInTheDocument()
 })
 
 test('the screen passes the accessibility rules', async () => {
   const { container } = renderLayout({ stamped: true })
+  fireEvent.animationEnd(container.querySelector('[data-printing]') as Element)
+  expect(container.querySelector('[data-stamp]')).toBeInTheDocument()
   expect(await axeViolations(container)).toEqual([])
 })

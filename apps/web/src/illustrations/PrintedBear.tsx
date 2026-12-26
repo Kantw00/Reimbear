@@ -8,6 +8,8 @@ type PrintedBearProps = {
   tone: 'honey' | 'bark'
   /** Plays the print: the bear comes out of the slot like a receipt, once. Without it, the bear is already out. */
   printing?: boolean
+  /** Called when the bear is all the way out. */
+  onPrinted?: (() => void) | undefined
   /** What lands beside the bear, such as a stamp. It never covers the torn edge. */
   children?: ReactNode
 }
@@ -18,7 +20,7 @@ const ear = (x: number, side: 1 | -1) => ellipse(x, 29, 17.5, 17.5) + ellipse(x 
  * The bear below the slot of a till, on a ground that fills the place it is given. It is the picture of the screens
  * that open the app. The ground belongs to the picture, as in the four scenes.
  */
-export function PrintedBear({ tone, printing = false, children }: PrintedBearProps) {
+export function PrintedBear({ tone, printing = false, onPrinted, children }: PrintedBearProps) {
   const clip = useId()
   const onHoney = tone === 'honey'
   const colour = onHoney ? BARK : HONEY
@@ -30,9 +32,12 @@ export function PrintedBear({ tone, printing = false, children }: PrintedBearPro
             {/* Paper shows from the middle of the slot down. */}
             <rect x="0" y="8" width="290" height="224" />
           </clipPath>
-          <rect x="0" y="0" width="290" height="16" rx="8" fill={onHoney ? BARK : PAPER} />
           <g clipPath={`url(#${clip})`}>
-            <g className={printing ? styles.printing : undefined} data-printing={printing || undefined}>
+            <g
+              className={printing ? styles.printing : undefined}
+              data-printing={printing || undefined}
+              onAnimationEnd={onPrinted}
+            >
               <svg data-bear aria-hidden="true" x="30" y="8" width="230" height="221.8" viewBox="4 6 112 108">
                 {onHoney && (
                   <>
@@ -57,6 +62,8 @@ export function PrintedBear({ tone, printing = false, children }: PrintedBearPro
               </svg>
             </g>
           </g>
+          {/* The slot is drawn last: the paper comes out from under its lip. */}
+          <rect x="0" y="0" width="290" height="16" rx="8" fill={onHoney ? BARK : PAPER} />
         </svg>
         {children}
       </div>

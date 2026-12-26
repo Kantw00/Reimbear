@@ -31,6 +31,8 @@ type AuthLayoutProps = {
 export function AuthLayout({ title, intro, stamped = false, children }: AuthLayoutProps) {
   const { mode } = useTheme()
   const [printing] = useState(() => !printed)
+  // A stamp that comes while the bear is still printing waits until the bear is out.
+  const [out, setOut] = useState(!printing)
   useEffect(() => {
     printed = true
   }, [])
@@ -40,8 +42,8 @@ export function AuthLayout({ title, intro, stamped = false, children }: AuthLayo
       <SkipLink />
       <div className={styles.brand} aria-hidden="true" data-brand-panel>
         {/* The bear is honey on bark in dark mode: the bark bear never stands on a dark colour. */}
-        <PrintedBear tone={mode === 'dark' ? 'bark' : 'honey'} printing={printing}>
-          {stamped && <Stamp className={styles.stamp} />}
+        <PrintedBear tone={mode === 'dark' ? 'bark' : 'honey'} printing={printing} onPrinted={() => setOut(true)}>
+          {stamped && out && <Stamp className={styles.stamp} />}
         </PrintedBear>
       </div>
       <div className={styles.panel}>
