@@ -1,0 +1,54 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  margin-bottom: var(--rb-space-2);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.hiddenLabel {
+  composes: hidden from "../VisuallyHidden/VisuallyHidden.module.css";
+}
+
+.optional {
+  color: var(--rb-text-muted);
+  font-weight: 400;
+}
+
+.hint {
+  margin-top: calc(var(--rb-space-1) * -1);
+  margin-bottom: var(--rb-space-2);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* The danger colour is read on its own ground, with an icon: an error never relies on its colour. */
+.message {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: flex-start;
+  margin-top: var(--rb-space-2);
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-danger-background);
+  color: var(--rb-danger);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  line-height: 1.4;
+  animation: arrive 240ms var(--rb-ease) both;
+}
+
+.message svg {
+  margin-top: 0.05em;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}

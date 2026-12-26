@@ -1,0 +1,104 @@
+.code {
+  position: relative;
+  width: 100%;
+  max-width: 21rem;
+}
+
+.cells {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--rb-space-2);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  height: 3.75rem;
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-background);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    border-color var(--rb-duration) var(--rb-ease),
+    background-color var(--rb-duration) var(--rb-ease),
+    transform var(--rb-duration) var(--rb-ease);
+}
+
+/* A digit lands in its cell. */
+.filled {
+  background: var(--rb-highlight);
+  animation: land 180ms var(--rb-ease);
+}
+
+/* The cell that takes the next digit carries the focus ring of the field and a caret. */
+.active {
+  border-color: var(--rb-link);
+  outline: var(--rb-focus-ring);
+  outline-offset: var(--rb-focus-offset);
+}
+
+.active:not(.filled)::after {
+  content: "";
+  width: var(--rb-line-width);
+  height: 1.75rem;
+  border-radius: 1px;
+  background: var(--rb-text);
+  animation: caret 1.1s steps(1) 6;
+}
+
+.invalid .cell {
+  border-color: var(--rb-danger);
+}
+
+.disabled .cell {
+  border-color: var(--rb-border);
+  background: var(--rb-panel);
+  color: var(--rb-text-muted);
+}
+
+/*
+ * The real field lies over the cells and shows nothing itself: no text, no caret, no outline. The cells draw all of
+ * that. It stays a single ordinary input, so that typing, pasting, the code offered by a phone, password managers
+ * and screen readers all work as they do in any text field.
+ */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rb-radius-control);
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: var(--rb-font-size-body);
+  appearance: none;
+  cursor: text;
+}
+
+.input::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes land {
+  from {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
