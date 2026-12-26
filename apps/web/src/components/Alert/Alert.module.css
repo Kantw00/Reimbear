@@ -1,0 +1,50 @@
+/* Each status colour is read on its own ground. The text itself stays in the colour of all text. */
+.alert {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+  padding: var(--rb-space-4);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-accent-background);
+  line-height: 1.45;
+}
+
+.icon,
+.title {
+  color: var(--rb-link);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+  min-width: 0;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.success {
+  background: var(--rb-success-background);
+}
+
+.success :is(.icon, .title) {
+  color: var(--rb-success);
+}
+
+.warning {
+  background: var(--rb-warning-background);
+}
+
+.warning :is(.icon, .title) {
+  color: var(--rb-warning);
+}
+
+.danger {
+  background: var(--rb-danger-background);
+}
+
+.danger :is(.icon, .title) {
+  color: var(--rb-danger);
+}

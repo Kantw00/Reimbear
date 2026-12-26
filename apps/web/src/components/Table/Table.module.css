@@ -1,0 +1,131 @@
+/* The table answers to the room it has, not to the width of the screen. */
+.wrap {
+  container-type: inline-size;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.caption {
+  padding-bottom: var(--rb-space-3);
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-align: start;
+}
+
+/* Off the screen and still read by screen readers. */
+.hiddenCaption,
+.columnName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.heading,
+.rowName,
+.cell {
+  padding: var(--rb-space-3) 0.625rem;
+  border-bottom: 1px solid var(--rb-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.heading {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+}
+
+.rowName {
+  font-weight: 500;
+}
+
+.heading[data-align="end"],
+.cell[data-align="end"] {
+  text-align: end;
+}
+
+.footer > * {
+  font-weight: 700;
+}
+
+/* The selected row has a ground and, for those who do not see colours well, a line at its start. */
+.row[aria-current="true"] > * {
+  background: var(--rb-highlight);
+}
+
+.row[aria-current="true"] > .rowName {
+  box-shadow: inset 3px 0 0 var(--rb-link);
+}
+
+/* Too little room for columns: each row is a block, and each value says which column it belongs to. */
+@container (max-width: 32rem) {
+  .head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--rb-space-1);
+    padding: var(--rb-space-3) 0.625rem;
+    border-bottom: 1px solid var(--rb-border);
+  }
+
+  .rowName,
+  .cell {
+    padding: 0;
+    border: 0;
+  }
+
+  .rowName {
+    padding-bottom: var(--rb-space-1);
+  }
+
+  .cell {
+    display: flex;
+    gap: var(--rb-space-4);
+    align-items: baseline;
+    justify-content: space-between;
+    text-align: end;
+  }
+
+  .cell[data-empty] {
+    display: none;
+  }
+
+  .columnName {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    color: var(--rb-text-muted);
+    font-size: var(--rb-font-size-small);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  .row[aria-current="true"] {
+    background: var(--rb-highlight);
+    box-shadow: inset 3px 0 0 var(--rb-link);
+  }
+
+  .row[aria-current="true"] > .rowName {
+    box-shadow: none;
+  }
+}

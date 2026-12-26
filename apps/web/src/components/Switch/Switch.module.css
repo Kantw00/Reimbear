@@ -1,0 +1,133 @@
+.field {
+  display: flex;
+  gap: var(--rb-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+  min-width: 0;
+  padding-block: calc((var(--rb-target-size) - 1.5rem) / 2);
+}
+
+.label {
+  font-weight: 500;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.field:has(:disabled) .label {
+  color: var(--rb-text-muted);
+  cursor: not-allowed;
+}
+
+.hint {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* The track is 32 px high. The control over it is as high as a finger needs. */
+.track {
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  margin-block: calc((var(--rb-target-size) - 2rem) / 2);
+}
+
+.input {
+  position: absolute;
+  inset: calc((2rem - var(--rb-target-size)) / 2) 0;
+  width: 100%;
+  height: var(--rb-target-size);
+  border: 0;
+  border-radius: 1.375rem;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.rail {
+  position: absolute;
+  inset: 0;
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: 1rem;
+  background: var(--rb-background);
+  pointer-events: none;
+  transition:
+    background-color var(--rb-duration) var(--rb-ease),
+    border-color var(--rb-duration) var(--rb-ease);
+}
+
+/* On is never told by colour alone: the knob moves to the other side and shows a tick. */
+.knob {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--rb-text);
+  color: transparent;
+  transition:
+    transform 200ms var(--rb-ease),
+    background-color var(--rb-duration) var(--rb-ease),
+    color var(--rb-duration) var(--rb-ease);
+}
+
+.knob svg {
+  stroke-width: 3.5;
+}
+
+/* The focus ring goes around the track, not around the taller control. */
+.input:focus-visible {
+  outline: none;
+}
+
+.input:focus-visible + .rail {
+  outline: var(--rb-focus-ring);
+  outline-offset: var(--rb-focus-offset);
+}
+
+.input:checked + .rail {
+  border-color: var(--rb-primary);
+  background: var(--rb-primary);
+}
+
+.input:checked + .rail .knob {
+  background: var(--rb-on-primary);
+  color: var(--rb-primary);
+  transform: translateX(1.25rem);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input:disabled + .rail {
+  border-color: var(--rb-border);
+  background: var(--rb-panel);
+}
+
+.input:disabled + .rail .knob {
+  background: var(--rb-text-muted);
+}
+
+.input:disabled:checked + .rail {
+  border-color: var(--rb-text-muted);
+  background: var(--rb-text-muted);
+}
+
+.input:disabled:checked + .rail .knob {
+  background: var(--rb-background);
+  color: var(--rb-text-muted);
+}
+
+.input:dir(rtl):checked + .rail .knob {
+  transform: translateX(-1.25rem);
+}

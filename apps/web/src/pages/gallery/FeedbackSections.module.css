@@ -1,0 +1,20 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2);
+  align-items: center;
+}
+
+.saving {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+}
+
+/* The outline of a row of a list that is on its way: a picture, then two lines. */
+.member {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--rb-space-3);
+  align-items: center;
+}

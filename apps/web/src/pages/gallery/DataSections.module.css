@@ -1,0 +1,4 @@
+/* The room a phone gives, to show what a component does with little of it. */
+.narrow {
+  max-width: 20rem;
+}

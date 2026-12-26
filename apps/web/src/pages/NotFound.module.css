@@ -1,0 +1,15 @@
+.page {
+  display: grid;
+  align-content: center;
+  min-height: 100dvh;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: var(--rb-space-5);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+  font-weight: 500;
+}

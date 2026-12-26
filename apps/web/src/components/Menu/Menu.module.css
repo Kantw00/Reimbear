@@ -1,0 +1,93 @@
+.menu {
+  position: relative;
+  display: inline-block;
+}
+
+.button {
+  display: inline-flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+  min-width: var(--rb-target-size);
+  min-height: var(--rb-target-size);
+  padding: var(--rb-space-1) var(--rb-space-3);
+  border: 0;
+  border-radius: calc(var(--rb-target-size) / 2);
+  background: transparent;
+  color: var(--rb-text);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.button:hover,
+.button[aria-expanded="true"] {
+  background: var(--rb-highlight);
+}
+
+.arrow {
+  transition: transform var(--rb-duration) var(--rb-ease);
+}
+
+.button[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
+}
+
+/* The list has a line in the colour of the text around it, as fields have: nothing here casts a shadow. */
+.list {
+  position: absolute;
+  inset-block-start: calc(100% + var(--rb-space-2));
+  inset-inline-start: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: max(100%, 13rem);
+  padding: var(--rb-space-2);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-background);
+  transform-origin: top;
+  animation: unfold var(--rb-duration) var(--rb-ease) both;
+}
+
+.end {
+  inset-inline: auto 0;
+}
+
+.item {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  min-height: var(--rb-target-size);
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border: 0;
+  border-radius: var(--rb-radius-small);
+  background: transparent;
+  color: var(--rb-text);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The focus moves with the arrow keys, so the item in focus is shown as the pointer would show it. */
+.item:hover,
+.item:focus-visible {
+  background: var(--rb-highlight);
+}
+
+.item:focus-visible {
+  outline-offset: -3px;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scaleY(0.96);
+  }
+}

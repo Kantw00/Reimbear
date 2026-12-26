@@ -1,0 +1,41 @@
+/* Still on purpose: working screens do not move, and nothing loops. */
+.skeleton {
+  display: block;
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-highlight);
+  animation: appear 240ms var(--rb-ease) both;
+}
+
+.text {
+  width: 100%;
+  height: 0.75em;
+  margin-block: 0.375em;
+  border-radius: 0.375em;
+}
+
+.block {
+  width: 100%;
+  height: var(--rb-control-height);
+  border-radius: var(--rb-radius-control);
+}
+
+.circle {
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  border-radius: 50%;
+}
+
+.lines {
+  display: block;
+}
+
+/* The last line of a paragraph is shorter. */
+.lines > :last-child:not(:first-child) {
+  width: 62%;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

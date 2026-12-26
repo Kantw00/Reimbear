@@ -1,0 +1,22 @@
+.wrap {
+  position: relative;
+}
+
+/* Room on the right for the arrow, which replaces the one of the browser. */
+.select {
+  composes: input from "../TextField/TextField.module.css";
+  padding-inline-end: calc(var(--rb-space-4) + 1.5rem + var(--rb-space-2));
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.arrow {
+  position: absolute;
+  inset-block-start: calc((var(--rb-control-height) - 1.5rem) / 2);
+  inset-inline-end: var(--rb-space-4);
+  pointer-events: none;
+}
+
+.select:disabled + .arrow {
+  color: var(--rb-text-muted);
+}

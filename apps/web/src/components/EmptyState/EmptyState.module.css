@@ -1,0 +1,48 @@
+/* The layout answers to the room the empty state has, not to the width of the screen. */
+.wrap {
+  container-type: inline-size;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  align-items: flex-start;
+}
+
+/* The scene keeps its proportions and its whole ground, so the torn edge of the bear is never cut. */
+.scene {
+  width: min(100%, 20rem);
+  height: auto;
+  border-radius: var(--rb-radius);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+  max-width: 26rem;
+}
+
+.title {
+  font-size: var(--rb-font-size-section-title);
+}
+
+.action {
+  margin-top: var(--rb-space-2);
+}
+
+/* With room, the scene stands beside the words. */
+@container (min-width: 40rem) {
+  .state {
+    flex-direction: row;
+    gap: var(--rb-space-6);
+    align-items: center;
+  }
+
+  .scene {
+    flex: none;
+    width: 20rem;
+  }
+}

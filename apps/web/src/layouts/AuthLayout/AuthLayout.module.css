@@ -1,0 +1,110 @@
+/* Narrow screens: the brand panel is a band above the form. */
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+/*
+ * The brand panel is a rounded field set into the page. Its ground comes with the picture of the bear, and the
+ * picture is always whole: the torn lower edge is never cut by the panel.
+ */
+.brand {
+  --rb-printed-bear-width: 9.5rem;
+
+  margin: var(--rb-space-3) var(--rb-space-3) 0;
+  overflow: hidden;
+  border-radius: calc(var(--rb-radius) + 0.375rem);
+}
+
+/* The stamp lands beside the bear, at the height of its cheek, clear of the torn edge. */
+.brand .stamp {
+  position: absolute;
+  inset-block-start: 46%;
+  inset-inline-start: 86%;
+  width: 31%;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-6);
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: var(--rb-space-5) var(--rb-space-5) var(--rb-space-4);
+}
+
+/* At least 34 px high, with a quarter of the bear's width free around it. */
+.logo {
+  display: block;
+  height: 2.25rem;
+  margin: 0.5625rem;
+  margin-inline-start: 0;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+}
+
+/* The main part takes the focus when the skip link is followed. It is not a control, so it shows no ring. */
+.main:focus {
+  outline: none;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.intro p {
+  color: var(--rb-text-muted);
+  font-size: 1.0625rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--rb-space-4);
+  border-top: 1px solid var(--rb-border);
+}
+
+.language {
+  width: 11rem;
+}
+
+/* Wide screens: the brand panel stands beside the form and stays in sight while the form scrolls. */
+@media (min-width: 56rem) {
+  .layout {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .brand {
+    --rb-printed-bear-width: clamp(14rem, 26vw, 24rem);
+
+    position: sticky;
+    inset-block-start: var(--rb-space-3);
+    height: calc(100dvh - 2 * var(--rb-space-3));
+    margin: var(--rb-space-3);
+    margin-inline-end: 0;
+  }
+
+  .panel {
+    justify-content: center;
+    min-height: 100dvh;
+    padding-block: var(--rb-space-6) var(--rb-space-5);
+  }
+
+  .main {
+    flex: none;
+    padding-block: var(--rb-space-6);
+  }
+}

@@ -1,0 +1,44 @@
+/*
+ * The look of every control that takes text. The line around it is in the colour of the text: the border colour of
+ * the theme is too light to be the only sign of a field.
+ */
+.input {
+  width: 100%;
+  min-width: 0;
+  height: var(--rb-control-height);
+  padding: 0 var(--rb-space-4);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  font-size: var(--rb-font-size-body);
+  line-height: 1.3;
+  appearance: none;
+  transition:
+    border-color var(--rb-duration) var(--rb-ease),
+    background-color var(--rb-duration) var(--rb-ease);
+}
+
+.input::placeholder {
+  color: var(--rb-text-muted);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  border-color: var(--rb-link);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--rb-danger);
+}
+
+.input:disabled {
+  border-color: var(--rb-border);
+  background: var(--rb-panel);
+  color: var(--rb-text-muted);
+  cursor: not-allowed;
+}
+
+.input:hover:not(:disabled, :focus) {
+  background: var(--rb-highlight);
+}

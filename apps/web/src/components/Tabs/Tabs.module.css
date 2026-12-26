@@ -1,0 +1,71 @@
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+}
+
+/* The tabs stand on one line. Where they do not all fit, the line scrolls sideways. */
+.list {
+  display: flex;
+  gap: var(--rb-space-2);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rb-border);
+  scrollbar-width: none;
+}
+
+.tab {
+  position: relative;
+  flex: none;
+  min-height: var(--rb-target-size);
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border: 0;
+  background: transparent;
+  color: var(--rb-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--rb-duration) var(--rb-ease);
+}
+
+/* The line under the selected tab grows from its middle. Its place is always there, so nothing moves. */
+.tab::after {
+  position: absolute;
+  inset-inline: var(--rb-space-3);
+  inset-block-end: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--rb-link);
+  content: "";
+  transform: scaleX(0);
+  transition: transform var(--rb-duration) var(--rb-ease);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--rb-text);
+}
+
+.tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+/* The ring stays inside the tab: the line of tabs cuts what goes beyond it. */
+.tab:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--rb-radius-small);
+}
+
+.tab:hover {
+  color: var(--rb-text);
+}
+
+.panel {
+  border-radius: var(--rb-radius-small);
+  animation: arrive 200ms var(--rb-ease) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}

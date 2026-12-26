@@ -1,0 +1,22 @@
+/* Above the screen until the Tab key reaches it, then at its top corner, drawn like the main button. */
+.skip {
+  position: fixed;
+  inset-block-start: var(--rb-space-3);
+  inset-inline-start: var(--rb-space-3);
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+  padding: 0 var(--rb-space-5);
+  border-radius: calc(var(--rb-target-size) / 2);
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--rb-space-5)));
+  transition: transform var(--rb-duration) var(--rb-ease);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
