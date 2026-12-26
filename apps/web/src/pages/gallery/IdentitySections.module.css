@@ -1,0 +1,39 @@
+.person {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  font-weight: 500;
+}
+
+.stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-5);
+  align-items: center;
+}
+
+/* The icons on tiles, as the guidelines show them, each with its name in the code. */
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--rb-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 6.5rem;
+  padding: var(--rb-space-3) var(--rb-space-1);
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

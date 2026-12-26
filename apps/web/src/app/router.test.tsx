@@ -14,6 +14,7 @@ test('an address without a page says so and offers the way home', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
   expect(document.title).toBe('This page does not exist – Reimbear')
+  expect(screen.getByRole('img', { name: 'Sleeping bear above an empty tray' })).toBeInTheDocument()
   expect(await axeViolations(container)).toEqual([])
 })
 
@@ -24,8 +25,11 @@ test('the page follows the language', async () => {
   expect(document.title).toBe('Diese Seite gibt es nicht – Reimbear')
 })
 
-test('the component gallery is not an address outside development', () => {
-  expect(routes.map((route) => route.path)).toEqual(['*'])
-  renderAt('/dev/components')
-  expect(screen.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeInTheDocument()
-})
+test.each(['/dev/components', '/dev/layouts/auth', '/dev/layouts/app/members'])(
+  '%s is not an address outside development',
+  (address) => {
+    expect(routes.map((route) => route.path)).toEqual(['*'])
+    renderAt(address)
+    expect(screen.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeInTheDocument()
+  },
+)

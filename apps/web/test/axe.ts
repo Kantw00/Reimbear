@@ -8,6 +8,8 @@ import axe from 'axe-core'
 export async function axeViolations(container: Element): Promise<string[]> {
   const { violations } = await axe.run(container, {
     rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+    // The test environment loads no page into a frame, so there is nothing to check inside one.
+    iframes: false,
   })
   return violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.target.join(' ')}`))
 }

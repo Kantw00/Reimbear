@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../test/axe.ts'
 import { stubSystemTheme } from '../../test/system-theme.ts'
+import { ToastProvider } from '../components/Toast/Toast.tsx'
 import en from '../i18n/en.json' with { type: 'json' }
 import { LANGUAGES } from '../i18n/index.ts'
 import { ThemeProvider } from '../theme/ThemeProvider.tsx'
@@ -23,7 +24,9 @@ function renderGallery() {
   stubSystemTheme('light')
   return render(
     <ThemeProvider>
-      <ComponentGallery />
+      <ToastProvider>
+        <ComponentGallery />
+      </ToastProvider>
     </ThemeProvider>,
   )
 }
@@ -35,6 +38,8 @@ test('the gallery has a section for each component', () => {
     expect.arrayContaining([
       ...['Button', 'TextField', 'PasswordField', 'CodeField', 'Select', 'FormField', 'Checkbox', 'Switch'],
       ...['Alert', 'Badge', 'Card', 'Spinner', 'Skeleton'],
+      ...['Table', 'Tabs', 'Pagination', 'Dialog', 'Menu', 'Toast', 'Avatar', 'EmptyState', 'Stamp', 'Icons'],
+      ...['AuthLayout', 'AppShell'],
     ]),
   )
   expect(document.title).toBe('Component gallery – Reimbear')
@@ -61,4 +66,32 @@ test('the gallery lets a reviewer change the language and the mode', async () =>
   expect(screen.getByRole('heading', { level: 1, name: 'Komponentengalerie' })).toBeInTheDocument()
   await user.click(screen.getByRole('radio', { name: 'Dunkel' }))
   expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+})
+
+test('the gallery shows each layout as a page of its own, at the width of a phone too', () => {
+  renderGallery()
+  const frames = [...document.querySelectorAll('iframe')].map((frame) => [frame.title, frame.getAttribute('src')])
+  expect(frames).toEqual([
+    ['AuthLayout: Default, Full width', '/dev/layouts/auth'],
+    ['AuthLayout: Default, 390 px wide', '/dev/layouts/auth'],
+    ['AuthLayout: After a success, Full width', '/dev/layouts/auth?stamped'],
+    ['AuthLayout: After a success, 390 px wide', '/dev/layouts/auth?stamped'],
+    ['AppShell: Default, Full width', '/dev/layouts/app/members'],
+    ['AppShell: Default, 390 px wide', '/dev/layouts/app/members'],
+    ['AppShell: Empty page, Full width', '/dev/layouts/app/activity'],
+    ['AppShell: Empty page, 390 px wide', '/dev/layouts/app/activity'],
+  ])
+})
+
+test('the gallery opens a dialog and shows a message', async () => {
+  const user = userEvent.setup()
+  renderGallery()
+  // The first of these buttons is the one of the Dialog section.
+  await user.click(screen.getAllByRole('button', { name: 'Invite a member' })[0] as HTMLElement)
+  expect(screen.getByRole('dialog', { name: 'Invite a member' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Send the invitation' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+  await user.click(screen.getAllByRole('button', { name: 'Show the message' })[1] as HTMLElement)
+  expect(screen.getByRole('region', { name: 'Notifications' })).toHaveTextContent('Invitation sent')
 })

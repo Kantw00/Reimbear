@@ -5,12 +5,16 @@ import styles from './ComponentGallery.module.css'
 import { ButtonSection } from './gallery/ButtonSection.tsx'
 import { CardSection } from './gallery/CardSection.tsx'
 import { ChoiceSections } from './gallery/ChoiceSections.tsx'
+import { DataSections } from './gallery/DataSections.tsx'
 import { FeedbackSections } from './gallery/FeedbackSections.tsx'
 import { FieldSections } from './gallery/FieldSections.tsx'
+import { IdentitySections } from './gallery/IdentitySections.tsx'
+import { LayoutSections } from './gallery/LayoutSections.tsx'
+import { OverlaySections } from './gallery/OverlaySections.tsx'
 
 /**
- * Every component in each of its states: the reference for visual review, in the four languages and in both modes.
- * Development builds only.
+ * Every component and both layouts in each of their states: the reference for visual review, in the four languages
+ * and in both modes. Development builds only. It needs a ToastProvider above it.
  */
 export function ComponentGallery() {
   const { t } = useTranslation()
@@ -35,6 +39,10 @@ export function ComponentGallery() {
         <ChoiceSections />
         <FeedbackSections />
         <CardSection />
+        <DataSections />
+        <OverlaySections />
+        <IdentitySections />
+        <LayoutSections />
       </main>
     </>
   )

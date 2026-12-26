@@ -47,13 +47,15 @@ test('the built app bundles its tab icon', async () => {
   expect(await scriptsIn(dist)).toMatch(/assets\/favicon[\w-]*\.svg/)
 })
 
-test('the component gallery is in development builds only', async () => {
+test('the component gallery and the layout pages are in development builds only', async () => {
   expect(await scriptsIn(dist)).not.toContain('dev/components')
+  expect(await scriptsIn(dist)).not.toContain('dev/layouts')
 
   const development = await mkdtemp(join(tmpdir(), 'reimbear-web-'))
   try {
     await build('--mode', 'development', '--outDir', development, '--emptyOutDir')
     expect(await scriptsIn(development)).toContain('dev/components')
+    expect(await scriptsIn(development)).toContain('dev/layouts')
     expect(await outsideUrlsIn(development)).toEqual([])
   } finally {
     await rm(development, { recursive: true, force: true })

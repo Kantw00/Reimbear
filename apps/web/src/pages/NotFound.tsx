@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { EmptyState } from '../components/EmptyState/EmptyState.tsx'
 import { useTranslation } from '../i18n/index.ts'
 import styles from './NotFound.module.css'
 
@@ -8,11 +9,17 @@ export function NotFound() {
   return (
     <main className={styles.page}>
       <title>{t('common.documentTitle', { page: t('notFound.title') })}</title>
-      <h1>{t('notFound.title')}</h1>
-      <p>{t('notFound.text')}</p>
-      <Link to="/" className={styles.link}>
-        {t('notFound.action')}
-      </Link>
+      <EmptyState
+        titleLevel={1}
+        title={t('notFound.title')}
+        action={
+          <Link to="/" className={styles.link}>
+            {t('notFound.action')}
+          </Link>
+        }
+      >
+        {t('notFound.text')}
+      </EmptyState>
     </main>
   )
 }

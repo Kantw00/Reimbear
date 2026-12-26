@@ -40,12 +40,12 @@
 
 /* Wide screens: the name of the component stays in sight on the left while its examples scroll. */
 @media (min-width: 64rem) {
-  .section {
+  .section:not(.stacked) {
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: var(--rb-space-6);
   }
 
-  .name {
+  .section:not(.stacked) .name {
     position: sticky;
     top: var(--rb-space-5);
     align-self: start;
