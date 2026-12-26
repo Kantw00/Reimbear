@@ -412,7 +412,8 @@ export async function providerRoutes(app: FastifyInstance, deps: Deps): Promise<
   app.post<OfProvider & { Body: { domain: string } }>(
     '/api/sso/providers/:id/verify-domain',
     {
-      config: access,
+      // Each asks a server of somebody else. A record can take a while to appear, so a person tries several times.
+      config: { ...access, rateLimit: { max: 30, windowSeconds: 600, counts: 'all' } },
       schema: {
         summary: 'Looks for the record of a domain in the DNS, which proves that the company owns it',
         params: paramsOf(),
@@ -421,6 +422,7 @@ export async function providerRoutes(app: FastifyInstance, deps: Deps): Promise<
           200: answer('The domain is verified', { verified: { type: 'boolean', enum: [true] } }),
           ...NOT_FOUND,
           409: refusal('DOMAIN_RECORD_NOT_FOUND'),
+          429: refusal('RATE_LIMITED'),
         },
       },
     },

@@ -176,7 +176,7 @@ describe('formatAmount', () => {
     ['it', '12.842,50 CHF'],
     ['de-CH', 'CHF 12’842.50'],
   ])('in %s', (language, text) => {
-    expect(plainSpaces(formatAmount(1_284_250, 'CHF', language)).replace("'", '’')).toBe(text)
+    expect(plainSpaces(formatAmount(1_284_250, 'CHF', language)).replaceAll("'", '’')).toBe(text)
   })
 
   test('with the decimals of the currency', () => {

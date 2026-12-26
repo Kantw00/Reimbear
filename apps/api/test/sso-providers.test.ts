@@ -410,7 +410,7 @@ test.each(['login.microsoftonline.com', 'sts.windows.net', 'login.windows.net'])
         `https://${host}/%20${tenant}%20/v2.0`,
         `https://${host}/%2F${tenant}/v2.0`,
         `https://${host}/${tenant[0]}${escaped}${tenant.slice(2)}`,
-        `https://${host}/${tenant[0]}${escaped.replace('%', '%25')}${tenant.slice(2)}`,
+        `https://${host}/${tenant[0]}${escaped.replaceAll('%', '%25')}${tenant.slice(2)}`,
         `https:\\\\${host}\\${tenant}`,
       ]) {
         expect(isMultiTenantIssuer(issuer), issuer).toBe(true)

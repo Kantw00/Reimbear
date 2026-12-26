@@ -3,9 +3,12 @@ import { randomUUID } from 'node:crypto'
 import { createSocket } from 'node:dgram'
 import type { LookupAddress } from 'node:dns'
 import { lookup as systemLookup } from 'node:dns/promises'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createServer, type RequestListener, type Server, type ServerResponse } from 'node:http'
 import { createServer as createTlsServer } from 'node:https'
 import net, { type AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { createDnsLookup, createGuardedFetch, isPublicAddress, type Lookup } from '../src/auth/sso/net-guard.ts'
@@ -214,17 +217,21 @@ describe('addresses', () => {
 
   test('refuses the self-signed certificate of a listed origin', async () => {
     // The key and the certificate are made here, so that no key is in the repository.
-    const pem = execFileSync(
+    const folder = mkdtempSync(join(tmpdir(), 'reimbear-certificate-'))
+    onTestFinished(() => rmSync(folder, { recursive: true }))
+    const [keyFile, certificateFile] = [join(folder, 'key.pem'), join(folder, 'certificate.pem')]
+    execFileSync(
       'openssl',
       [
         ...['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=127.0.0.1'],
-        ...['-addext', 'subjectAltName=IP:127.0.0.1', '-keyout', '/dev/stdout', '-out', '/dev/stdout'],
+        ...['-addext', 'subjectAltName=IP:127.0.0.1', '-keyout', keyFile, '-out', certificateFile],
       ],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+      { stdio: 'ignore' },
     )
+    const [key, cert] = [readFileSync(keyFile), readFileSync(certificateFile)]
     let requests = 0
     const port = await listen(
-      createTlsServer({ key: pem, cert: pem }, (_request, response) => {
+      createTlsServer({ key, cert }, (_request, response) => {
         requests += 1
         response.end()
       }),

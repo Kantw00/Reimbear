@@ -7,5 +7,5 @@
   "DELETE /api/sso/providers/:id/certificates/:certificateId | settings.manage | -",
   "POST /api/sso/providers/:id/domains | settings.manage | -",
   "DELETE /api/sso/providers/:id/domains/:domainId | settings.manage | -",
-  "POST /api/sso/providers/:id/verify-domain | settings.manage | -"
+  "POST /api/sso/providers/:id/verify-domain | settings.manage | 30/600 all"
 ]
