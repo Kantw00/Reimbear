@@ -159,8 +159,10 @@
   flex-direction: column;
   gap: var(--rb-space-5);
   width: min(100% - 3rem, 21rem);
-  padding: var(--rb-space-3) var(--rb-space-3) var(--rb-space-5);
+  /* Messages float over the drawer at the lower edge of the screen: what the drawer holds ends above them. */
+  padding: var(--rb-space-3) var(--rb-space-3) calc(var(--rb-space-5) + var(--rb-covered-bottom, 0px));
   overflow-y: auto;
+  scroll-padding-block-end: var(--rb-covered-bottom, 0px);
   border-inline-end: 1px solid var(--rb-border);
   background: var(--rb-background);
   animation: slide 260ms var(--rb-ease) both;
@@ -201,14 +203,15 @@
     padding-inline: var(--rb-space-4) var(--rb-space-5);
   }
 
+  /* The rail stays below the banner, whose height the shell measures (4.5rem until it has). */
   .rail {
     position: sticky;
-    inset-block-start: 4.5rem;
+    inset-block-start: var(--rb-covered-top, 4.5rem);
     display: flex;
     flex-direction: column;
     gap: var(--rb-space-5);
     align-self: start;
-    height: calc(100dvh - 4.5rem);
+    height: calc(100dvh - var(--rb-covered-top, 4.5rem));
     padding: var(--rb-space-5) var(--rb-space-4);
     overflow-y: auto;
     border-inline-end: 1px solid var(--rb-border);

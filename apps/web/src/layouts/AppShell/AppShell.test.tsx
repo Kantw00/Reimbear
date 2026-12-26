@@ -10,8 +10,16 @@ import { AppShell } from './AppShell.tsx'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   window.innerWidth = 1024
 })
+
+/** Gives the banner a height, which the test environment does not lay out. */
+function layOutBanner(height: number) {
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.tagName === 'HEADER' ? height : 0
+  })
+}
 
 const signOut = vi.fn()
 
@@ -97,6 +105,14 @@ test('from 1024 px the switches are in the banner and nowhere else', () => {
   expect(screen.getAllByRole('combobox', { name: 'Language' })).toHaveLength(1)
   expect(screen.getAllByRole('radiogroup', { name: 'Appearance' })).toHaveLength(1)
   expect(screen.queryByRole('region', { name: 'Language and appearance' })).not.toBeInTheDocument()
+})
+
+test('the page keeps the height of the banner clear when it scrolls to a control, for as long as the shell is there', () => {
+  layOutBanner(72)
+  const { unmount } = renderShell()
+  expect(document.documentElement.style.getPropertyValue('--rb-covered-top')).toBe('72px')
+  unmount()
+  expect(document.documentElement.style.getPropertyValue('--rb-covered-top')).toBe('')
 })
 
 test('the navigation is a named landmark that marks the current page', () => {

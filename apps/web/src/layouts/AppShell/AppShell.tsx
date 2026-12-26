@@ -5,6 +5,7 @@ import { Avatar } from '../../components/Avatar/Avatar.tsx'
 import { classNames } from '../../components/classNames.ts'
 import { useModal } from '../../components/Dialog/useModal.ts'
 import { Menu, type MenuItem } from '../../components/Menu/Menu.tsx'
+import { useCoveredEdge } from '../../components/useCoveredEdge.ts'
 import { VisuallyHidden } from '../../components/VisuallyHidden/VisuallyHidden.tsx'
 import { useTranslation } from '../../i18n/index.ts'
 import { LanguageSwitch } from '../../i18n/LanguageSwitch.tsx'
@@ -46,6 +47,9 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
   const wide = useIsWide()
   const bannerHasRoom = useBannerHasRoom()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  // The banner stays at the top of the screen: the page keeps its height clear when it scrolls to a control.
+  const banner = useRef<HTMLElement>(null)
+  useCoveredEdge('top', banner)
   // A screen that becomes wide has no drawer: it must not come back open when the screen narrows again.
   if (wide && drawerOpen) setDrawerOpen(false)
 
@@ -68,7 +72,7 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
   return (
     <div className={styles.shell}>
       <SkipLink />
-      <header className={styles.header}>
+      <header ref={banner} className={styles.header}>
         {!wide && (
           <button
             type="button"

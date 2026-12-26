@@ -3,14 +3,22 @@
   overflow: hidden;
 }
 
+/*
+ * Messages float over the dialog at the lower edge of the screen (--rb-covered-bottom says how high they stand, see
+ * useCoveredEdge). The dialog keeps clear of them, so that a message never lies on its actions.
+ */
 .backdrop {
+  --rb-dialog-margin: var(--rb-space-4);
+
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
   place-items: center;
-  padding: var(--rb-space-4);
+  padding: var(--rb-dialog-margin);
+  padding-block-end: calc(var(--rb-dialog-margin) + var(--rb-covered-bottom, 0px));
   overflow-y: auto;
+  transition: padding-block-end var(--rb-duration) var(--rb-ease);
 }
 
 /* The veil over the page. It is a layer of its own, so that its opacity does not reach the dialog. */
@@ -89,8 +97,9 @@
 /* On a phone the dialog sits at the bottom, where the thumb is, and each action takes the whole width. */
 @media (max-width: 30rem) {
   .backdrop {
+    --rb-dialog-margin: var(--rb-space-2);
+
     place-items: end center;
-    padding: var(--rb-space-2);
   }
 
   .dialog {

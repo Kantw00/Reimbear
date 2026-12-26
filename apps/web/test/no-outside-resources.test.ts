@@ -49,6 +49,15 @@ test('the build leaves to the browser what depends on the mode of the theme', as
   expect(styles.join('\n')).not.toContain('--lightningcss')
 })
 
+test('the built page keeps clear what its banner and its messages cover', async () => {
+  // The shell and the message region say how much of the upper and lower edge they cover (useCoveredEdge). The page
+  // has to use both when it scrolls to a control that takes the focus, or the control is hidden under them.
+  const files = (await readdir(dist, { recursive: true })).filter((file) => file.endsWith('.css'))
+  const styles = (await Promise.all(files.map((file) => readFile(join(dist, file), 'utf8')))).join('\n')
+  const [, padding = ''] = /html\s*\{[^}]*scroll-padding-block:([^;}]*)/.exec(styles) ?? []
+  expect(padding).toMatch(/var\(--rb-covered-top,\s*0(?:px)?\).*var\(--rb-covered-bottom,\s*0(?:px)?\)/s)
+})
+
 test('the built app bundles its tab icon', async () => {
   const files = await readdir(dist, { recursive: true })
   expect(files.filter((file) => /favicon.*\.svg$/.test(file))).toHaveLength(1)

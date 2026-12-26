@@ -14,6 +14,7 @@ import { useTranslation } from '../../i18n/index.ts'
 import { ApproveIcon, CloseIcon, InfoIcon, RefuseIcon, WarningIcon } from '../../icons/index.ts'
 import { classNames } from '../classNames.ts'
 import { OVER_MODAL } from '../Dialog/useModal.ts'
+import { useCoveredEdge } from '../useCoveredEdge.ts'
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.tsx'
 import styles from './Toast.module.css'
 
@@ -61,6 +62,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const [announced, setAnnounced] = useState<Toast[]>([])
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  // Messages float over the lower edge of the screen: the page keeps their height clear when it scrolls to a control.
+  const region = useRef<HTMLElement>(null)
+  useCoveredEdge('bottom', region, toasts.length > 0)
 
   // Nothing is left waiting when the region goes.
   useEffect(() => {
@@ -100,7 +104,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={api}>
       {children}
       {createPortal(
-        <section aria-label={t('toast.region')} className={styles.region} {...{ [OVER_MODAL]: '' }}>
+        <section ref={region} aria-label={t('toast.region')} className={styles.region} {...{ [OVER_MODAL]: '' }}>
           {toasts.length > 0 && (
             <ol className={styles.list}>
               {toasts.map((toast) => (

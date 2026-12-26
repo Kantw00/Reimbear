@@ -6,7 +6,10 @@ import { i18n } from '../../i18n/index.ts'
 import { Dialog } from '../Dialog/Dialog.tsx'
 import { ToastProvider, useToast } from './Toast.tsx'
 
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 function Page() {
   const toast = useToast()
@@ -236,6 +239,26 @@ test('with a dialog open, the Tab key goes round the dialog and the messages', a
   expect(close).toHaveFocus()
   await user.tab()
   expect(send).toHaveFocus()
+})
+
+test('the page keeps the height of the messages clear when it scrolls to a control, while there are some', async () => {
+  // The test environment lays nothing out: the region is given a height.
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.getAttribute('aria-label') === 'Notifications' ? 96 : 0
+  })
+  const covered = () => document.documentElement.style.getPropertyValue('--rb-covered-bottom')
+  const user = userEvent.setup()
+  const { unmount } = renderPage()
+  expect(covered()).toBe('')
+
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(covered()).toBe('96px')
+  await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+  expect(covered()).toBe('')
+
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  unmount()
+  expect(covered()).toBe('')
 })
 
 test('a component outside the provider is told what it needs', () => {
