@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -193,6 +195,8 @@ test('a message shown while a dialog is open is not in a part of the page that i
 
   const region = screen.getByRole('region', { name: 'Notifications' })
   expect(region.closest('[inert]')).toBeNull()
+  // Nor does the dialog hide it from screen readers, as `aria-modal="true"` would hide all that is outside it.
+  expect(document.querySelector('[aria-modal="true"]')).toBeNull()
   expect(within(region).getByRole('status')).toHaveTextContent('SuccessInvitation sent.')
   expect(within(region).getByRole('listitem')).toHaveTextContent('Invitation sent.')
 
@@ -200,6 +204,20 @@ test('a message shown while a dialog is open is not in a part of the page that i
   await user.click(within(region).getByRole('button', { name: 'Dismiss' }))
   expect(within(region).queryByRole('listitem')).not.toBeInTheDocument()
   expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+/** The layer of a class in a style sheet of the app, as its `z-index` says. */
+function layer(file: string, name: string): number {
+  const styles = readFileSync(join(import.meta.dirname, '../..', file), 'utf8')
+  const [, value] = new RegExp(`\\.${name}\\s*\\{[^}]*z-index:\\s*(\\d+)`).exec(styles) ?? []
+  return Number(value)
+}
+
+test('the region lies over the veil of a dialog and of the drawer', () => {
+  // The test environment lays nothing out: the layers are read from the style sheets.
+  const region = layer('components/Toast/Toast.module.css', 'region')
+  expect(region).toBeGreaterThan(layer('components/Dialog/Dialog.module.css', 'backdrop'))
+  expect(region).toBeGreaterThan(layer('layouts/AppShell/AppShell.module.css', 'backdrop'))
 })
 
 test('with a dialog open, the Tab key goes round the dialog and the messages', async () => {

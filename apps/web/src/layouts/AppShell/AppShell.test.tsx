@@ -1,9 +1,11 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { type ReactNode, useEffect } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
 import { stubSystemTheme } from '../../../test/system-theme.ts'
+import { ToastProvider, useToast } from '../../components/Toast/Toast.tsx'
 import { PeopleIcon, RulesIcon, SecurityIcon } from '../../icons/index.ts'
 import { ThemeProvider } from '../../theme/ThemeProvider.tsx'
 import { AppShell } from './AppShell.tsx'
@@ -23,24 +25,26 @@ function layOutBanner(height: number) {
 
 const signOut = vi.fn()
 
-function renderShell(options: { width?: number; at?: string } = {}) {
+function renderShell(options: { width?: number; at?: string; page?: ReactNode } = {}) {
   window.innerWidth = options.width ?? 1280
   stubSystemTheme('light')
   return render(
     <ThemeProvider>
-      <MemoryRouter initialEntries={[options.at ?? '/members']}>
-        <AppShell
-          navigation={[
-            { to: '/members', label: 'Members', icon: <PeopleIcon /> },
-            { to: '/settings', label: 'Company settings', icon: <RulesIcon /> },
-            { to: '/sso', label: 'Single sign-on', icon: <SecurityIcon /> },
-          ]}
-          companySwitcher={<p>Alpenblick AG</p>}
-          account={{ name: 'Mia Keller', items: [{ id: 'sign-out', label: 'Sign out', onSelect: signOut }] }}
-        >
-          <h1>Members</h1>
-        </AppShell>
-      </MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter initialEntries={[options.at ?? '/members']}>
+          <AppShell
+            navigation={[
+              { to: '/members', label: 'Members', icon: <PeopleIcon /> },
+              { to: '/settings', label: 'Company settings', icon: <RulesIcon /> },
+              { to: '/sso', label: 'Single sign-on', icon: <SecurityIcon /> },
+            ]}
+            companySwitcher={<p>Alpenblick AG</p>}
+            account={{ name: 'Mia Keller', items: [{ id: 'sign-out', label: 'Sign out', onSelect: signOut }] }}
+          >
+            {options.page ?? <h1>Members</h1>}
+          </AppShell>
+        </MemoryRouter>
+      </ToastProvider>
     </ThemeProvider>,
   )
 }
@@ -161,6 +165,40 @@ test('the drawer keeps the focus, closes with Escape and returns the focus to it
   await user.keyboard('{Escape}')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(open).toHaveFocus()
+})
+
+const answer = { arrives: () => {} }
+
+/** A page that raises a message when an answer arrives, whatever is open by then. */
+function PageThatWaits() {
+  const toast = useToast()
+  useEffect(() => {
+    answer.arrives = () => void toast.show({ kind: 'success', message: 'Invitation sent.' })
+  }, [toast])
+  return <h1>Members</h1>
+}
+
+test('a message raised while the drawer is open is not in a part of the page that is set aside', async () => {
+  const user = userEvent.setup()
+  const { container } = renderShell({ width: 390, page: <PageThatWaits /> })
+  await user.click(screen.getByRole('button', { name: 'Open the menu' }))
+  const drawer = screen.getByRole('dialog', { name: 'Menu' })
+  expect(container).toHaveAttribute('inert')
+  act(() => answer.arrives())
+
+  const region = screen.getByRole('region', { name: 'Notifications' })
+  expect(region.closest('[inert]')).toBeNull()
+  // Nor does the drawer hide it from screen readers, as `aria-modal="true"` would hide all that is outside it.
+  expect(drawer).not.toHaveAttribute('aria-modal')
+  expect(within(region).getByRole('status')).toHaveTextContent('SuccessInvitation sent.')
+
+  // Its button can be reached with the Tab key and pressed while the drawer is still open.
+  const dismiss = within(region).getByRole('button', { name: 'Dismiss' })
+  await user.tab({ shift: true })
+  expect(dismiss).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(within(region).queryByRole('listitem')).not.toBeInTheDocument()
+  expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
 })
 
 test('the drawer closes with its button and when a page is chosen', async () => {

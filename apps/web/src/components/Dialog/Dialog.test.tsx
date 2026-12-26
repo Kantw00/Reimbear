@@ -69,13 +69,12 @@ test('the dialog keeps and returns focus', async () => {
   expect(opener).toHaveFocus()
 })
 
-test('the dialog is modal, named by its title and described by its sentence', async () => {
+test('the dialog is named by its title and described by its sentence', async () => {
   const user = userEvent.setup()
   render(<RemoveMember />)
   await user.click(screen.getByRole('button', { name: 'Remove member' }))
 
   const dialog = screen.getByRole('dialog')
-  expect(dialog).toHaveAttribute('aria-modal', 'true')
   expect(dialog).toHaveAccessibleName('Remove Luc Morel?')
   expect(dialog).toHaveAccessibleDescription('Luc will no longer be able to sign in.')
   expect(screen.getByRole('heading', { level: 2, name: 'Remove Luc Morel?' })).toBeInTheDocument()
@@ -92,6 +91,16 @@ test('the rest of the page cannot be reached while the dialog is open', async ()
 
   await user.click(screen.getByRole('button', { name: 'Close' }))
   expect(container).not.toHaveAttribute('inert')
+})
+
+test('the dialog leaves it to `inert` to set the rest of the page aside', async () => {
+  const user = userEvent.setup()
+  const { container } = render(<RemoveMember />)
+  await user.click(screen.getByRole('button', { name: 'Remove member' }))
+  expect(container).toHaveAttribute('inert')
+  // With `aria-modal="true"` a browser hides from screen readers all that is outside the dialog, and the message
+  // region with it: a message raised by the dialog would be neither announced nor found.
+  expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-modal')
 })
 
 test('the close button and the actions work', async () => {

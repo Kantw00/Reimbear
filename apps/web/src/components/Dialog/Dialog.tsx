@@ -38,10 +38,10 @@ function OpenDialog({ onClose, title, description, children, actions }: Omit<Dia
   const descriptionId = useId()
   return (
     <div className={styles.backdrop}>
+      {/* No `aria-modal`: `useModal` sets the rest of the page aside, and says why that attribute would be wrong. */}
       <div
         ref={dialog}
         role="dialog"
-        aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}

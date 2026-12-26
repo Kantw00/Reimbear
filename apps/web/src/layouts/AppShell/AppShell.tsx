@@ -146,10 +146,10 @@ function Drawer({ onClose, companySwitcher, children }: DrawerProps) {
     <div className={styles.backdrop}>
       {/* A press beside the drawer closes it. The close button does the same for the keyboard. */}
       <div className={styles.veil} onClick={onClose} aria-hidden="true" />
+      {/* No `aria-modal`: `useModal` sets the rest of the page aside, and says why that attribute would be wrong. */}
       <div
         ref={drawer}
         role="dialog"
-        aria-modal="true"
         aria-label={t('shell.menu')}
         tabIndex={-1}
         className={styles.drawer}

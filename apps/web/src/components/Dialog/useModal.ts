@@ -36,6 +36,10 @@ function stopsOverModal(): HTMLElement[] {
  *
  * A part marked with `OVER_MODAL` is not set aside. The Tab key goes round the modal element and then round the
  * controls of such parts, so that a message shown over a dialog can be dismissed from the keyboard.
+ *
+ * The element must not have `aria-modal="true"`. With it a browser hides from screen readers all that is outside
+ * the element, the marked parts too: a message raised while a dialog is open would be neither announced nor found.
+ * `inert` on the rest of the page already says what that attribute says, and leaves the marked parts out.
  */
 export function useModal(modal: RefObject<HTMLElement | null>, onClose: () => void) {
   useLayoutEffect(() => {
