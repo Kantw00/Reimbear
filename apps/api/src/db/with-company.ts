@@ -1,8 +1,7 @@
 import { sql } from 'drizzle-orm'
 import pg from 'pg'
 import { createTx, type Db, type Tx } from './client.ts'
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { canonicalUuid } from './uuid.ts'
 
 const QUERY_AFTER_END = 'This query was made after its withCompany call had ended'
 
@@ -24,7 +23,7 @@ export async function withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => 
   // A transaction would also be accepted by the code below, as a savepoint. The company set inside a savepoint
   // stays after it is released, so the outer transaction would go on with the wrong company.
   if (!(db.$client instanceof pg.Pool)) throw new Error('withCompany needs the database handle, not a transaction')
-  if (!UUID.test(companyId)) throw new Error('The company id must be a UUID')
+  const company = canonicalUuid(companyId, 'The company id')
   const client = await db.$client.connect()
   let connectionLost = false
   // The server can close a connection between two queries, as it does to a transaction left idle too long. The
@@ -44,7 +43,7 @@ export async function withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => 
   try {
     await control.execute(sql`begin`)
     try {
-      await control.execute(sql`select set_config('app.company_id', ${companyId}, true)`)
+      await control.execute(sql`select set_config('app.company_id', ${company}, true)`)
       const result = await fn(createTx(db, untilEnded))
       ended = true
       await control.execute(sql`commit`)
