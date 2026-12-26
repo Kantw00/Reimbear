@@ -8,8 +8,31 @@ export type RoleLogin = { name: RoleName; password: string }
 
 const ROLE_NAMES: readonly RoleName[] = ['reimbear_auth', 'reimbear_app', 'reimbear_jobs']
 
-/** What every role is, whatever it was before. None may bypass row-level security. */
+/** What every role is. None may bypass row-level security. */
 const ROLE_ATTRIBUTES = 'LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT'
+
+/**
+ * Stated again at every start, whatever the role was before. PostgreSQL lets only a role that has BYPASSRLS name
+ * that attribute for another role, and the owner has it.
+ */
+const ATTRIBUTES_ALWAYS_RESET = 'LOGIN NOBYPASSRLS'
+
+/**
+ * Attributes that no role may have, by their column in `pg_roles`, and what takes each away. An owner that is not
+ * a superuser may not name some of them at all, not even to take them away: SUPERUSER, and CREATEDB or REPLICATION
+ * unless it has them itself. Each is therefore named only where a role has it. An owner that cannot take it away
+ * is then refused and the start fails, which is right for a role that became a superuser.
+ */
+const ATTRIBUTES_RESET_IF_SET = {
+  rolsuper: 'NOSUPERUSER',
+  rolcreatedb: 'NOCREATEDB',
+  rolcreaterole: 'NOCREATEROLE',
+  rolreplication: 'NOREPLICATION',
+  rolinherit: 'NOINHERIT',
+} as const
+
+/** The role that owns a schema. The owner of the database must be allowed to act as it to hand the schema over. */
+const SCHEMA_OWNING_ROLE: RoleName = 'reimbear_jobs'
 
 /** A request that stops answering must not keep its connection and its locks. */
 const APP_ROLE_SETTING = "idle_in_transaction_session_timeout = '30s'"
@@ -27,8 +50,11 @@ const LOCK_KEY = 7_233_901_554
  * Safe to call at every start, and by several servers at once: a lock lets one caller work while the others wait
  * and then find nothing left to do. Calling it again is also how a changed password reaches the database.
  *
- * `ownerUrl` must connect as a superuser. It creates roles, resets their attributes and gives a schema to one of
- * them, and it owns tables whose row-level security is forced, which an ordinary owner cannot read.
+ * `ownerUrl` must connect as a superuser, or as a role that owns the database and has both BYPASSRLS, because it
+ * owns tables whose row-level security is forced, which an ordinary owner cannot read, and CREATEROLE, because it
+ * creates the three roles. If the roles exist already, such an owner also needs the ADMIN option on each of them,
+ * which it has for the roles it created. It becomes a member of `reimbear_jobs`, with the right to act as that role
+ * and without inheriting from it: PostgreSQL asks for that right before a schema can be given to the role.
  */
 export async function migrate(ownerUrl: string, roles: readonly RoleLogin[]): Promise<void> {
   for (const role of roles) {
@@ -90,12 +116,21 @@ const ROLE_ATTEMPTS = 8
  */
 async function ensureRole(client: pg.Client, role: RoleLogin): Promise<void> {
   const name = pg.escapeIdentifier(role.name)
-  const definition = `ROLE ${name} ${ROLE_ATTRIBUTES} PASSWORD ${pg.escapeLiteral(scramVerifier(role.password))}`
+  const password = `PASSWORD ${pg.escapeLiteral(scramVerifier(role.password))}`
   for (let attempt = 1; ; attempt++) {
     try {
-      const existing = await client.query('select from pg_roles where rolname = $1', [role.name])
-      await client.query(`${existing.rowCount ? 'ALTER' : 'CREATE'} ${definition}`)
+      const columns = Object.keys(ATTRIBUTES_RESET_IF_SET).join(', ')
+      const existing = (await client.query(`select ${columns} from pg_roles where rolname = $1`, [role.name])).rows[0]
+      if (existing) {
+        const unwanted = Object.entries(ATTRIBUTES_RESET_IF_SET).flatMap(([column, reset]) =>
+          existing[column] ? [reset] : [],
+        )
+        await client.query(`ALTER ROLE ${name} ${[ATTRIBUTES_ALWAYS_RESET, ...unwanted].join(' ')} ${password}`)
+      } else {
+        await client.query(`CREATE ROLE ${name} ${ROLE_ATTRIBUTES} ${password}`)
+      }
       if (role.name === 'reimbear_app') await client.query(`ALTER ROLE ${name} SET ${APP_ROLE_SETTING}`)
+      if (role.name === SCHEMA_OWNING_ROLE) await allowActingAs(client, role.name)
       return
     } catch (error) {
       const code = error instanceof pg.DatabaseError ? error.code : undefined
@@ -104,6 +139,16 @@ async function ensureRole(client: pg.Client, role: RoleLogin): Promise<void> {
       await sleep(Math.random() * 100 * attempt)
     }
   }
+}
+
+/**
+ * Lets the owner act as the role, which PostgreSQL requires before it gives the role a schema. A superuser can
+ * already, and so can an owner that went through here before: nothing is granted then.
+ */
+async function allowActingAs(client: pg.Client, roleName: RoleName): Promise<void> {
+  const able = await client.query("select pg_has_role(current_user, $1, 'SET') as able", [roleName])
+  if (able.rows[0]?.able) return
+  await client.query(`GRANT ${pg.escapeIdentifier(roleName)} TO CURRENT_USER WITH SET TRUE, INHERIT FALSE`)
 }
 
 /**

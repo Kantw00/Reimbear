@@ -13,11 +13,13 @@ $$;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 
 -- Identity (users, sessions, members) for reimbear_auth, business data for reimbear_app, and the job queue for
--- reimbear_jobs, which owns its schema because the queue library creates and upgrades its own tables.
+-- reimbear_jobs, which owns its schema because the queue library creates and upgrades its own tables. The schema
+-- is handed over last: an owner of the database that is not a superuser can change nothing in it afterwards.
 CREATE SCHEMA auth;
 CREATE SCHEMA app;
-CREATE SCHEMA pgboss AUTHORIZATION reimbear_jobs;
+CREATE SCHEMA pgboss;
 REVOKE ALL ON SCHEMA auth, app, pgboss FROM PUBLIC;
+ALTER SCHEMA pgboss OWNER TO reimbear_jobs;
 GRANT USAGE ON SCHEMA auth TO reimbear_auth;
 GRANT USAGE ON SCHEMA app TO reimbear_app;
 
