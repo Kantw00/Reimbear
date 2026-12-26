@@ -101,7 +101,7 @@ export function registerGuard(app: FastifyInstance, deps: Deps): void {
       reply.header('cache-control', 'no-store')
     }
     if (request.is404) refuse(404, 'NOT_FOUND')
-    const { access, crossSite } = request.routeOptions.config
+    const { access, crossSite, personLimit } = request.routeOptions.config
     if (access === undefined) throw new Error('The route does not declare its access')
 
     if (changesState(request.method) && !crossSite && !isFromOrigin(request, config.publicUrl.origin)) {
@@ -125,6 +125,10 @@ export function registerGuard(app: FastifyInstance, deps: Deps): void {
     const member = await enterCompany(deps, session, requestedCompany(request))
     if (access !== 'member' && !can(member.roles, access)) refuse(403, 'FORBIDDEN')
     request.member = member
+    if (personLimit && changesState(request.method)) {
+      const { allowed, retryAfter } = await limiter.hit(personLimit, `${member.companyId}|${member.userId}`)
+      if (!allowed) refuse(429, 'RATE_LIMITED', { retryAfter })
+    }
   })
 
   // Before the answer is sent, so that whoever has it can count on it. An answer without an attempt is not held up.

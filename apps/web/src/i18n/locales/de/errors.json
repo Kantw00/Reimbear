@@ -6,7 +6,7 @@
   "UNSUPPORTED_MEDIA_TYPE": "Der Server nimmt diese Art von Inhalt nicht an. Laden Sie die Seite neu und versuchen Sie es erneut.",
   "NOT_FOUND": "Das gibt es nicht mehr, oder Sie haben keinen Zugriff darauf. Laden Sie die Seite neu.",
   "CROSS_SITE_REQUEST": "Die Anfrage kam nicht von der Adresse von Reimbear. Öffnen Sie Reimbear unter der üblichen Adresse und versuchen Sie es erneut.",
-  "RATE_LIMITED": "Es gab zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
+  "RATE_LIMITED": "Es gab zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es erneut. Nach sehr vielen kann es bis zu einer Stunde dauern.",
   "UNAUTHENTICATED": "Ihre Sitzung ist beendet. Melden Sie sich erneut an.",
   "SESSION_CHANGED": "In diesem Browser ist jetzt eine andere Person angemeldet, daher wurde diese Seite angehalten. Prüfen Sie, wer angemeldet ist, und versuchen Sie es erneut.",
   "PASSWORD_NOT_NEEDED": "Mit diesem Konto können Sie sich bereits anmelden. Melden Sie sich an und öffnen Sie die Einladung erneut.",

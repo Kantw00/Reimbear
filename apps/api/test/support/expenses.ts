@@ -11,13 +11,16 @@ import {
   expense,
   expenseLine,
   expenseTax,
+  type MeasuredTrip,
   mileageTrip,
+  mileageWay,
   personSettings,
   report,
   reportStep,
   reportSubmission,
   vehicle,
 } from '../../src/db/expense-schema.ts'
+import { merchantSha256 } from '../../src/expenses/duplicates.ts'
 import { insertMember, insertPerson } from './identity-rows.ts'
 
 // Rows of the expense workflow for tests, written without the product. Each function takes a handle made from
@@ -53,6 +56,8 @@ export type ExpenseInput = Partial<Omit<typeof expense.$inferInsert, 'companyId'
   tripMetres?: number
 }
 
+const WAY = { fromPlace: 'Geneva', toPlace: 'Lausanne' }
+
 /** Adds a complete expense in no report, unless `reportId` names a draft: a lunch of CHF 46.50. Returns its id. */
 export async function seedExpense(
   superDb: Db,
@@ -73,6 +78,10 @@ export async function seedExpense(
     companyAmount: amount,
     rate: '1',
     rateSource: 'same',
+    merchantSha256: merchantSha256(
+      columns.merchant === undefined ? 'Café du Port' : columns.merchant,
+      tripMetres === undefined ? null : WAY,
+    ),
     ...columns,
     id,
     companyId,
@@ -96,8 +105,7 @@ export async function seedExpense(
       companyId,
       ownerId,
       vehicleId,
-      fromPlace: 'Geneva',
-      toPlace: 'Lausanne',
+      ...WAY,
       metres: tripMetres,
       year: 2026,
       ruleSource: 'country',
@@ -114,6 +122,43 @@ export async function seedVehicle(superDb: Db, companyId: string, ownerId: strin
     .insert(vehicle)
     .values({ id, companyId, ownerId, name: 'My car', registration: 'GE 123456', kind: 'car' })
   return id
+}
+
+/** What a trip keeps of the way of `seedWay`. */
+export const MEASURED: MeasuredTrip = {
+  bothWays: false,
+  metres: 63_400,
+  provider: 'Geoapify',
+  measuredAt: '2026-12-26T10:00:00.000Z',
+}
+
+/** Adds a way from Geneva to Lausanne by car, which a provider measured, and returns its id. */
+export async function seedWay(
+  superDb: Db,
+  companyId: string,
+  ownerId: string,
+  input: Partial<typeof mileageWay.$inferInsert> = {},
+): Promise<string> {
+  const id = randomUUID()
+  await superDb.insert(mileageWay).values({
+    ...{ id, companyId, ownerId, vehicleKind: 'car' },
+    ...{ fromPlace: 'Geneva', fromLat: 46.20222, fromLon: 6.14569 },
+    ...{ toPlace: 'Lausanne', toLat: 46.5196, toLon: 6.63227 },
+    ...{ metres: MEASURED.metres, minutes: 48, hasFerry: false, hasToll: false, provider: MEASURED.provider },
+    ...input,
+  })
+  return id
+}
+
+/** Lets the distance of a trip that nobody sent yet come from a way, whose places it takes. */
+export async function putOnWay(superDb: Db, expenseId: string, wayId: string): Promise<void> {
+  const [way] = await superDb.select().from(mileageWay).where(eq(mileageWay.id, wayId))
+  if (!way) throw new Error('The way was not found')
+  const { fromPlace, toPlace, metres } = way
+  await superDb
+    .update(mileageTrip)
+    .set({ wayId, measured: { ...MEASURED, metres }, fromPlace, toPlace })
+    .where(eq(mileageTrip.expenseId, expenseId))
 }
 
 /** Gives a person a manager, new unless `managerId` names a member, and returns the manager's id. */

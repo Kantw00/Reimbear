@@ -326,6 +326,8 @@ if [ "$with_files" = true ]; then
   decrypt files | restore_files || die 'The restore of the files failed.'
 fi
 decrypt database | restore_database || die 'The restore of the database failed.'
+# A restored table has no statistics yet, and PostgreSQL then reads it in slow ways until it counts by itself.
+ask 'analyze' || echo 'The statistics of the database could not be made. PostgreSQL makes them by itself within minutes.' >&2
 if [ "$with_files" = true ]; then
   unmark || echo 'The mark of this restore could not be removed. It goes when the list of the files is confirmed.' >&2
 fi

@@ -91,7 +91,7 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
         }
       : null,
     trip && { name: t('reports.facts.way'), value: `${trip.from} – ${trip.to}` },
-    trip && { name: t('reports.facts.distance'), value: words.kilometres(trip.metres) },
+    trip && { name: t('reports.facts.distance'), value: words.kilometres(trip.metres), fields: ['distance'] },
     { name: t('reports.facts.date'), value: expense.spentOn && words.dayOf(expense.spentOn), fields: ['spentOn'] },
     {
       name: t('reports.facts.category'),
@@ -140,6 +140,7 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
         const kinds = [...new Set(marks.map(({ kind }) => kind))]
         // The first field is enough: an amount says its currency.
         const changed = marks.find(({ kind }) => kind === 'differs-from-reading')
+        const measured = marks.find(({ kind }) => kind === 'distance-changed')?.read
         return (
           <div key={fact.name}>
             <dt>{fact.name}</dt>
@@ -155,6 +156,7 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
               {changed && (
                 <small>{t('reports.facts.wasRead', { value: writeRead(changed.field, changed.read ?? '') })}</small>
               )}
+              {measured && <small>{t('reports.facts.measured', { value: words.kilometres(measured) })}</small>}
               {corrected && (
                 <small>
                   {t('reports.facts.corrected', {

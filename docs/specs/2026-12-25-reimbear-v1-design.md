@@ -4,7 +4,7 @@ Status: approved on 2026-12-25, changed on 2026-12-26: v1 covers the whole Europ
 
 ## Context
 
-Reimbear is an open source alternative to Expensify. Companies host it themselves, or we host it for them. A quick search found no self-hostable tool that covers the whole path from receipt to approval to reimbursement: existing projects target general accounting or personal budgets.
+Reimbear is an open source alternative to Expensify. Companies host it themselves, or [ask the project to host it](https://reimbear.com/#prices). A quick search found no self-hostable tool that covers the whole path from receipt to approval to reimbursement: existing projects target general accounting or personal budgets.
 
 **Decided by the project owner**
 
@@ -45,7 +45,7 @@ One person can hold several roles, but nobody approves their own expenses.
 
 1. **Expense:** photo, PDF or manual entry; date, merchant, country of purchase, amount, any currency of the world, taxes per rate, category, project, and attendees for a meal. The app keeps photos offline and sends them when the network returns.
 2. **Automatic reading with AI:** prefills fields and flags uncertain ones. The employee always confirms, and can change every field. Whoever approves sees what was changed or typed by hand. A reading failure never blocks entry.
-3. **Mileage:** start, end, entered distance, vehicle. Calculated by the company's own rate if it has set one, else by the country's official rate or scale, with a yearly running total where the scale needs one, as in France. An administrator, an accountant or a manager sets the company's rate; every change is logged and told to the others. No map or GPS in v1.
+3. **Mileage:** start, end, distance, vehicle. With a key of Geoapify, addresses are proposed and the usual road between them is measured. The person can change the distance, and whoever approves sees both; without the service it is typed. Calculated by the company's own rate if it has set one, else by the country's official rate or scale, with a yearly running total where the scale needs one, as in France. An administrator, an accountant or a manager sets the company's rate; every change is logged and told to the others. No drawn map and no GPS in v1.
 4. **Rules:** limit per category, required receipt, maximum delay, probable duplicate (same date, amount and merchant, or same file). Each rule warns or blocks.
 5. **Approval:** one manager per employee, a substitute during absence, and an optional second level above an amount. People can be grouped in teams: a team has a manager, and someone who is invited into a team needs no other setting.
 6. **Export:** configurable CSV in every country, FEC-compatible for France; ZIP archive of receipts.
@@ -88,6 +88,16 @@ Reimbear reads every receipt through an AI provider. No reading engine runs on t
 - The AI is Claude Haiku 5.5. The reading interface is generic, so others can be added.
 - Cost estimate: at most 4,784 image tokens, about 3,000 prompt tokens and 300 output tokens, at $0.10 and $0.50 per million.
 - Before it opens, reading is tested on at least 100 real, anonymised receipts from all continents.
+
+## The distance of trips
+
+- **A provider measures it:** Geoapify, on its servers in the European Union, with the data of OpenStreetMap. The interface is generic, so others can be added.
+- **The key** is that of the company, tested, stored encrypted and never shown again, or one of the installation, with a number of requests a day for each company. One free account of Geoapify is for one company: whoever hosts several gives each its own key, or asks Geoapify before sharing one.
+- **What leaves the server:** the text that is typed or two points, the language, the country of the company and the kind of vehicle. No name, no day, no company.
+- **Nobody can forge a measure:** the server keeps each way for the person that it was measured for, and a trip that names one has its very addresses and its kind of vehicle. A changed or typed distance is told to whoever approves.
+- **A measure is the length of the usual road,** and no proof that the trip took place. When the road takes a ferry, the crossing can be counted in the kilometres.
+- **An impossible measure is refused:** under 100 metres, over 20,000 kilometres, or shorter than the straight line between the two addresses. The distance is then typed.
+- **Nothing is blocked** when the provider cannot be reached. The trip is paid by its distance, wherever that comes from.
 
 ## Country rules
 
@@ -160,7 +170,7 @@ Each layer assumes the one before it has failed.
 | **Networks** | The database sits on an internal network with no internet access and publishes no port |
 | **Containers** | Non-root user, read-only file system, no Linux capabilities, no privilege escalation, memory and process limits. Nothing has access to the Docker socket |
 | **Application** | Strict content security policy, protected cookies, cross-site request protection, request size and rate limits. Every route declares its access rule and one guard checks it; the server does not start otherwise |
-| **Files** | Type checked from the content, size and page limits, never executed or displayed as a web page. Optional ClamAV antivirus container |
+| **Files** | Type checked from the content, size and page limits, never executed or displayed as a web page. Opened only in a container of their own, without network, secret or data. No antivirus: a file is stored encrypted and is not scanned |
 | **Data** | Company isolation in PostgreSQL, for business data and for memberships. Receipts, IBANs, API keys and SSO secrets encrypted with one key per company, itself protected by the installation's master key. Session, invitation and reset tokens stored as hashes only. Encrypted and authenticated backups |
 | **Secrets** | Read from files, never from the image, the logs or the database. The application never holds the password of the database's owner or superuser: migrations run in their own container |
 | **Supply chain** | Images pinned by digest, signed, with a list of components. Dependency, image, code and secret scans block a release on a known high-severity flaw with an available fix |

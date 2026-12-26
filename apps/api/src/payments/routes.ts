@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { PAYMENTS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import { paymentBatch } from '../db/accounting-schema.ts'
 import type { Deps } from '../deps.ts'
@@ -10,7 +11,7 @@ import { listBatches } from './list.ts'
 import { readyPayments } from './ready.ts'
 import { batchFile, cancelBatch, createBatch, markReimbursed } from './service.ts'
 
-const PAYERS = { access: 'payment.prepare' } as const
+const PAYERS = { access: 'payment.prepare', personLimit: PAYMENTS } as const
 
 const whole = { type: 'integer' } as const
 const money = { ...whole, description: 'In the smallest unit of `currency`' }

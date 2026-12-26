@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { CORRECTIONS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import { expense, report, ruleFinding } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
@@ -181,7 +182,7 @@ export async function reviewRoutes(app: FastifyInstance, deps: Deps): Promise<vo
   app.patch<IdParams & { Body: Correction }>(
     '/api/review/expenses/:id',
     {
-      config,
+      config: { ...config, personLimit: CORRECTIONS },
       schema: {
         summary: 'Changes how an expense of an approved report is booked, and never its amount',
         params: idParams,

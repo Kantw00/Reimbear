@@ -30,6 +30,7 @@ const PREFERENCES = Object.entries({
   ...{ 'bank-account-entered': 'always', 'bank-account-changed': 'always', 'bank-account-refused': 'always' },
   ...{ 'batch-cancelled': 'always', 'approval-rules-changed': 'always', 'mileage-rate-changed': 'on' },
   ...{ 'reading-key-changed': 'always', 'reading-budget': 'on', 'reading-stopped': 'always' },
+  ...{ 'maps-key-changed': 'always', 'maps-stopped': 'always' },
 }).map(([kind, rule]) => ({ kind, email: rule !== 'off', always: rule === 'always' }))
 
 const ELENA = { userId: 'elena', name: 'Elena Bianchi' }
@@ -315,6 +316,8 @@ test.each<[Role, string[], string[]]>([
       'A payment batch is cancelled after its file was downloaded',
       'The key for receipt reading is set or replaced',
       'Receipt reading stops',
+      'The key for measuring distances is set or replaced',
+      'Distances are no longer measured',
     ],
   ],
 ])(

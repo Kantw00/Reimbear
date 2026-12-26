@@ -5,6 +5,7 @@
   "NEWER_ACCOUNT_WAITS": "A newer account was entered meanwhile, and it is decided on first. Load the page again, then confirm or refuse the newer one.",
   "REASON_REQUIRED": "A reason is missing. Write what is wrong, so that the person knows what to correct.",
   "NAME_TAKEN": "Your company already uses this name. Choose another one.",
+  "LIMIT_REACHED": "There are as many of these as there can be, archived ones included. Change one that is no longer used instead of adding another.",
   "MANAGER_NOT_ALLOWED": "This person cannot be the manager here. Choose someone else who is active and has the right to approve.",
   "SUBSTITUTE_NOT_ALLOWED": "This person cannot approve in your place. Choose a colleague who is active and has the right to approve.",
   "APPROVER_NOT_ALLOWED": "This person cannot give the second approval. Choose someone who is active and has the right to approve.",
@@ -23,6 +24,8 @@
   "HEIC_NOT_SUPPORTED": "Reimbear cannot open photos in the HEIC format. Save the photo as JPEG, then add it again.",
   "FILE_EMPTY": "This file is empty. Check that it opens on your device, then choose it again.",
   "TOO_MANY_LOOSE_RECEIPTS": "Too many of your receipts are not used in any expense. Use some of them or delete them, then add this one.",
+  "TOO_MANY_UNSENT_EXPENSES": "You have 2,000 expenses that were never sent, and there can be no more. Send some or delete those that you do not need, then add this one.",
+  "TOO_MANY_NEW_EXPENSES": "You added 300 expenses within an hour, and there can be no more. Wait for the next hour, then add the others.",
   "STORAGE_FULL": "The server has no room left, so the file was not saved. Keep it, and tell the person who runs Reimbear.",
   "COMPANY_STORAGE_FULL": "Your company has used all its room for files, so this one was not saved. Keep it, and tell an administrator of your company.",
   "RECEIPT_LOCKED": "This receipt was already sent, so it has to be kept. Take it out of the expense if it is the wrong one, and add the right one.",
@@ -41,11 +44,21 @@
   "UNKNOWN_VEHICLE": "This vehicle no longer exists. Load the page again, then choose another one or add it.",
   "MILEAGE_OPTION_UNKNOWN": "Your country has no such class for this kind of vehicle. Choose one from the list.",
   "MILEAGE_RATE_MISSING": "There is no mileage rate for this vehicle on that day. Check the vehicle and the date, or ask your manager to set a rate for your company.",
+  "UNKNOWN_PLACE": "These addresses were chosen too long ago to be measured. Choose both again from the list, or enter the distance yourself.",
+  "UNKNOWN_WAY": "The measured distance is no longer known. Choose both addresses again from the list, or enter the distance yourself.",
+  "NO_WAY": "There is no road between these two addresses for this vehicle. Check them, or enter the distance yourself.",
+  "MAPS_OFF": "Distances are not measured in your company at the moment. Enter the distance yourself.",
+  "MAPS_DOWN": "The provider does not answer, so the key could not be tested. Test it again in a few minutes.",
+  "MAPS_LIMIT": "This key has used up its requests for today. Test it again tomorrow.",
+  "MAPS_KEY_REFUSED": "The provider refuses this key. Copy it whole from your project at the provider, or create a new one there.",
+  "MAPS_KEY_MISSING": "There is no key any more. Load the page again, then add one.",
+  "MAPS_KEY_OF_INSTALLATION": "The key comes from whoever runs this installation. Ask there if it has to change.",
   "EXPENSE_IN_REPORT": "One of these expenses is already in a report. Load the page again to see which ones are free.",
   "REPORT_FULL": "A report holds at most 500 expenses. Put the others in a second report.",
   "REPORT_NOT_DRAFT": "This was already sent, so it cannot be changed. Withdraw it while nobody has decided, or ask for it to be sent back to you.",
   "REPORT_WAS_SUBMITTED": "This report was sent before, so it is kept and cannot be deleted. Take its expenses out instead.",
   "COMMENTS_CLOSED": "These expenses are reimbursed, so comments are closed. Write to the person directly.",
+  "COMMENTS_FULL": "There are 500 comments here, and there can be no more. Write to the person directly.",
   "REPORT_IS_SINGLE": "This expense was sent on its own, so no other can join it. Put them all in a new report instead.",
   "REPORT_EMPTY": "This report has no expense yet. Add at least one, then send it.",
   "EXPENSES_INCOMPLETE": "Something is still missing. Complete what is marked, then send again.",
@@ -143,7 +156,9 @@
     "vehicle-changed": "The details of this vehicle changed since an earlier trip, and the rate with them. Check the vehicle and its registration.",
     "mileage-limit": "With this trip, the distance passes the limit that the country sets for a month or a year. Check the distance and whether the rate still applies.",
     "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right.",
-    "mileage-year-set-right": "A trip of this vehicle was taken back or changed after others were paid. So this trip is paid what the scale gives for the whole year, less what the others were paid: far from what it is worth alone, or even less than nothing. Check that the trip belongs to this vehicle and this year."
+    "mileage-year-set-right": "A trip of this vehicle was taken back or changed after others were paid. So this trip is paid what the scale gives for the whole year, less what the others were paid: far from what it is worth alone, or even less than nothing. Check that the trip belongs to this vehicle and this year.",
+    "distance-changed": "The distance is not the one that was measured between the two addresses. Compare both, and look for a reason, such as a detour.",
+    "distance-not-measured": "This distance was typed by hand and not measured. Check that it fits the two places."
   },
   "places": {
     "proof": {
@@ -171,6 +186,11 @@
       "UNKNOWN_EXPENSE": "This expense no longer exists. It was deleted or taken back, perhaps in another window.",
       "EXPENSE_IN_REPORT": "This expense is already in a report. It is sent together with that report.",
       "COMMENTS_CLOSED": "This expense is reimbursed, so comments are closed. Write to the person directly."
+    },
+    "trip": {
+      "MAPS_DOWN": "The service that measures distances does not answer. Enter the distance yourself.",
+      "MAPS_LIMIT": "Your company has reached the limit of today for addresses and distances. Enter the distance yourself.",
+      "RATE_LIMITED": "Too many addresses were asked for in a short time. Wait a few minutes, or enter the distance yourself."
     },
     "payment": {
       "TOO_MANY": "This is too much for one payment: it takes at most {{reports}} reports. Choose fewer people, then make a second payment."

@@ -1,4 +1,5 @@
 import { Resolver } from 'node:dns/promises'
+import { createGeoapifyMaps, type Maps } from '@reimbear/maps'
 import { createClaudeReader, type ReceiptReader } from '@reimbear/reading'
 import { type AuditLog, createAuditLog } from './audit/log.ts'
 import { createRateLimiter, type RateLimiter } from './auth/rate-limit.ts'
@@ -29,6 +30,8 @@ export type Deps = {
   renderer: Renderer
   /** What reads receipts with a key, on the account that the key belongs to. */
   readerFor: (settings: { apiKey: string }) => ReceiptReader
+  /** What finds addresses and measures ways with a key, on the account that the key belongs to. */
+  mapsFor: (settings: { apiKey: string }) => Maps
   /** Reads the TXT records of a name, which prove that a company owns a domain. */
   resolveTxt: (name: string) => Promise<string[][]>
   /** Finds the addresses of an identity provider. */
@@ -61,6 +64,7 @@ export function createDeps(
     files: createDiskStore(config.filesDir),
     renderer: createRenderer({ socket: config.previewSocket }),
     readerFor: createClaudeReader,
+    mapsFor: createGeoapifyMaps,
     resolveTxt: options.resolveTxt ?? ((name) => new Resolver(DNS_LIMITS).resolveTxt(name)),
     lookup: options.lookup ?? createDnsLookup(),
     log,

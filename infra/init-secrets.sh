@@ -20,7 +20,7 @@
 # The password of the owner of the database is in two files, owner_password and owner_database_url. When only the
 # address is there, the password is taken from it. When the two disagree, the script stops and changes no file.
 #
-# Needs: the usual shell tools only (awk, base64, cut, grep, head, ls, od, sed, tr).
+# Needs: the usual shell tools only (awk, base64, cut, head, ls, od, sed, tail, tr).
 
 set -euo pipefail
 
@@ -133,10 +133,14 @@ for name in "${names[@]}"; do
   fi
 done
 
-if [ -e "$path/owner_database_url" ] &&
-  grep --quiet --extended-regexp '^postgres(ql)?://postgres[:@]' "$path/owner_database_url"; then
-  echo 'owner_database_url still names the superuser. This installation predates the owner role: remove its volumes and its secret files, then install again.' >&2
-  exit 1
+if [ -e "$path/owner_database_url" ]; then
+  owner_database_url=$(cat "$path/owner_database_url")
+  case $owner_database_url in
+    postgres://postgres[:@]* | postgresql://postgres[:@]*)
+      echo 'owner_database_url still names the superuser. This installation predates the owner role: remove its volumes and its secret files, then install again.' >&2
+      exit 1
+      ;;
+  esac
 fi
 
 # The database container creates the owner with owner_password, and the migrations sign in with owner_database_url. A

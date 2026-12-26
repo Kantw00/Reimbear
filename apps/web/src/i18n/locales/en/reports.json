@@ -105,6 +105,8 @@
     "mileage-limit": "Above the distance limit",
     "rate-set-by-driver": "Own mileage rate",
     "mileage-year-set-right": "Sets the year right",
+    "distance-changed": "Distance changed",
+    "distance-not-measured": "Distance not measured",
     "other": "To check"
   },
   "missing": {
@@ -146,6 +148,7 @@
       "typed": "typed by hand"
     },
     "wasRead": "Read on the receipt: {{value}}",
+    "measured": "Measured: {{value}}",
     "notRead": "Not read on the receipt",
     "corrected": "{{name}} in accounting changed this on {{day}}. Before: {{value}}"
   },

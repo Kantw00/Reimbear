@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Checks the hardening of a running Reimbear stack. Every check prints one line. The script exits non-zero when
-# at least one check fails. A check that cannot be made on this machine prints "not checked" and does not fail.
+# at least one check fails. A check that would prove nothing on this machine prints "not checked" and does not fail. One
+# that could not look, because a command failed, says so and fails.
 #
 # Usage: infra/hardening.sh [<backup>]
 #
@@ -12,7 +13,8 @@
 # To test the network from the Docker host and to read the mode of the secrets folder there, short-lived containers
 # are started from the database image.
 #
-# Needs: Docker, and the usual shell tools (awk, grep, gzip, od, sort, tar).
+# Needs: Docker, and the usual shell tools (awk, find, grep, gzip, head, mktemp, od, sed, sort, tar, tr, wc). Those of
+# BusyBox are enough, so only the short options that they share with the GNU ones are used here.
 
 set -euo pipefail
 
@@ -43,11 +45,30 @@ fail() {
   failures=$((failures + 1))
 }
 
+# What a check returns when it could not look. It is also what grep returns for an error.
+could_not_look=2
+
 # Reports one check: the description, then the command whose success means that the check holds.
 check() {
-  local description=$1
+  local description=$1 status=0
   shift
-  if "$@"; then ok "$description"; else fail "$description"; fi
+  "$@" || status=$?
+  case $status in
+    0) ok "$description" ;;
+    "$could_not_look") fail "$description: this could not be checked, because a command failed" ;;
+    *) fail "$description" ;;
+  esac
+}
+
+# No line of standard input matches, for the given options of grep. An error of grep is not "no match".
+has_no_line() {
+  local status=0
+  grep -q "$@" || status=$?
+  case $status in
+    0) return 1 ;;
+    1) return 0 ;;
+    *) return "$could_not_look" ;;
+  esac
 }
 
 field() { docker inspect --format "$2" "$1"; }
@@ -102,10 +123,21 @@ secrets=$(awk 'length($0) >= 8' <<<"$all_secrets")
 
 no_secret_is_short() { [ -n "$all_secrets" ] && [ "$secrets" = "$all_secrets" ]; }
 
-# Counts the lines of standard input that hold a secret value. The whole input is read, on purpose: a reader that
-# stops at the first match would break the pipe, and the failure could be mistaken for "no match".
-count_secrets() {
-  LC_ALL=C grep --text --count --fixed-strings --file <(printf '%s\n' "$secrets") || true
+# Counts the lines of standard input that hold one of the given texts, which are one on each line. The whole input is
+# read, on purpose: a reader that stops at the first match would break the pipe, and the failure could be mistaken for
+# "no match". A null byte ends a line here: the grep of BusyBox does not read what comes after it in the same line.
+count_lines_with() {
+  local ended=(0 0)
+  LC_ALL=C tr '\000' '\n' | LC_ALL=C grep -a -c -F -f <(printf '%s\n' "$1") || ended=("${PIPESTATUS[@]}")
+  # 1 is the answer of grep when no line matches.
+  [ "${ended[0]}" -eq 0 ] && [ "${ended[1]}" -le 1 ] || return "$could_not_look"
+}
+
+# Standard input holds none of the given texts.
+holds_none_of() {
+  local found
+  found=$(count_lines_with "$1") || return "$could_not_look"
+  [ "$found" -eq 0 ]
 }
 
 # --- Docker sockets ------------------------------------------------------------------------------------------------
@@ -138,13 +170,14 @@ is_unprivileged() { [ "$(field "$1" '{{.HostConfig.Privileged}}')" = false ]; }
 drops_all_capabilities() {
   local dropped
   dropped=$(field "$1" '{{range .HostConfig.CapDrop}}{{println .}}{{end}}')
-  grep --quiet --ignore-case --line-regexp 'ALL' <<<"$dropped"
+  grep -q -i -x 'ALL' <<<"$dropped"
 }
 
 # Only the proxy may be given a capability, and only the one that lets it listen on ports under 1024.
 adds_no_capability() {
   local id=$1 service=$2 added
-  added=$(field "$id" '{{range .HostConfig.CapAdd}}{{println .}}{{end}}' | sed 's/^CAP_//' | tr '[:lower:]' '[:upper:]')
+  added=$(field "$id" '{{range .HostConfig.CapAdd}}{{println .}}{{end}}' | sed 's/^CAP_//' | tr '[:lower:]' '[:upper:]') ||
+    return "$could_not_look"
   [ -z "$added" ] || { [ "$service" = proxy ] && [ "$added" = NET_BIND_SERVICE ]; }
 }
 
@@ -167,7 +200,7 @@ holds_no_capability() {
 asks_for_no_new_privileges() {
   local options
   options=$(field "$1" '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}')
-  grep --quiet --extended-regexp --line-regexp 'no-new-privileges(:true)?' <<<"$options"
+  grep -q -E -x 'no-new-privileges(:true)?' <<<"$options"
 }
 
 # Both what was asked for and what holds for the main process.
@@ -286,10 +319,10 @@ publishes_on_loopback_only() {
   ports=$(published_ports "$1")
   publishes_listed_ports_only "$1" || return 1
   [ -n "$ports" ] || return 0
-  ! grep --quiet --invert-match --extended-regexp '^(127\.0\.0\.1|::1) ' <<<"$ports"
+  has_no_line -v -E '^(127\.0\.0\.1|::1) ' <<<"$ports"
 }
 
-shows_no_secret() { [ "$(docker inspect "$1" | count_secrets)" -eq 0 ]; }
+shows_no_secret() { docker inspect "$1" | holds_none_of "$secrets"; }
 
 check_container() {
   local id=$1 service capability='no capability'
@@ -362,11 +395,11 @@ preview_has_no_network() {
 preview_holds_no_secret() {
   local mounted variables
   mounted=$(mounts "$preview") || return 1
-  ! grep --quiet '^/run/secrets' <<<"$mounted" || return 1
+  has_no_line '^/run/secrets' <<<"$mounted" || return
   docker exec "$preview" sh -c '[ ! -e /run/secrets ]' 2>/dev/null || return 1
   variables=$(docker exec "$preview" env 2>/dev/null) || return 1
-  ! grep --quiet --extended-regexp '^[A-Za-z_]*(SECRET|PASSWORD|TOKEN|_URL|_FILE)[A-Za-z_]*=' <<<"$variables" &&
-    [ "$(count_secrets <<<"$variables")" -eq 0 ]
+  has_no_line -E '^[A-Za-z_]*(SECRET|PASSWORD|TOKEN|_URL|_FILE)[A-Za-z_]*=' <<<"$variables" &&
+    holds_none_of "$secrets" <<<"$variables"
 }
 
 # The image has the folder /data/files, for the application: the service must neither be given the volume, nor find a
@@ -400,7 +433,7 @@ holds_no_owner_secret() {
     2>/dev/null | sed '/^$/d') || return 1
   [ "$(wc -l <<<"$passwords")" -eq 2 ] || return 1
   given=$(given_to_app) || return 1
-  [ "$(LC_ALL=C grep --count --fixed-strings --file <(printf '%s\n' "$passwords") <<<"$given" || true)" -eq 0 ]
+  holds_none_of "$passwords" <<<"$given"
 }
 
 # Prints the user of every PostgreSQL URL that the application is given, in a file or in a variable.
@@ -416,7 +449,7 @@ application_roles_are_ordinary() {
     --no-align --command "select rolname from pg_catalog.pg_roles role where not rolsuper and not pg_has_role(role.oid,
       (select datdba from pg_catalog.pg_database where datname = current_database()), 'MEMBER')" 2>/dev/null) || return 1
   while IFS= read -r role; do
-    grep --quiet --line-regexp --fixed-strings -e "$role" <<<"$ordinary" || return 1
+    grep -q -x -F -e "$role" <<<"$ordinary" || return
   done <<<"$roles"
 }
 
@@ -522,24 +555,26 @@ secrets_folder_is_closed() {
 
 # Looks for the secret values in every layer of the application image, in its configuration and in its build
 # history. Layers are searched as they are stored, so a file removed by a later layer is found too. A layer is
-# stored plain or compressed with gzip. One compressed with zstd cannot be read here, so it fails the check.
+# stored plain or compressed with gzip. One compressed with zstd cannot be read here.
 #
 # A build that changes nothing gives the name of the image to a new one, and Docker may then forget the one that the
 # container was made from. The image that has the name now is then looked at.
 image_holds_no_secret() {
-  local file found image
-  scratch=$(mktemp -d)
+  local file files image start
+  scratch=$(mktemp -d) || return "$could_not_look"
   image=$(field "$app" '{{.Image}}')
   docker image inspect "$image" >/dev/null 2>&1 || image=$(field "$app" '{{.Config.Image}}')
-  docker save "$image" | tar -x -f - -C "$scratch" || return 1
+  docker save "$image" | tar -x -f - -C "$scratch" || return "$could_not_look"
+  files=$(find "$scratch" -type f) || return "$could_not_look"
+  [ -n "$files" ] || return "$could_not_look"
   while IFS= read -r file; do
-    case $(od -A n -t x1 -N 4 "$file" | tr -d ' \n') in
-      1f8b*) found=$(gzip --decompress --stdout "$file" | count_secrets) ;;
-      28b52ffd) return 1 ;;
-      *) found=$(count_secrets <"$file") ;;
+    start=$(od -A n -t x1 -N 4 "$file" | tr -d ' \n') || return "$could_not_look"
+    case $start in
+      1f8b*) { gzip -d -c <"$file" || exit "$could_not_look"; } | holds_none_of "$secrets" || return ;;
+      28b52ffd) return "$could_not_look" ;;
+      *) holds_none_of "$secrets" <"$file" || return ;;
     esac
-    [ "$found" -eq 0 ] || return 1
-  done < <(find "$scratch" -type f)
+  done <<<"$files"
 }
 
 # --- Check on a backup ---------------------------------------------------------------------------------------------
@@ -550,28 +585,25 @@ company_names() {
     --command 'select name from auth.company where length(name) >= 8' 2>/dev/null
 }
 
-# Counts the lines of standard input that hold the name of a company.
-count_names() {
-  LC_ALL=C grep --text --count --fixed-strings --file <(printf '%s\n' "$names") || true
-}
-
 # The names are first looked for in a plain dump of their table, to know that they would be found in a backup that is
 # not encrypted.
 backup_is_unreadable() {
   local file found
-  found=$(docker exec "$db" pg_dump --username postgres --dbname reimbear --table auth.company 2>/dev/null | count_names)
-  [ "$found" -gt 0 ] || return 1
+  found=$(docker exec "$db" pg_dump --username postgres --dbname reimbear --table auth.company 2>/dev/null |
+    count_lines_with "$names") || return "$could_not_look"
+  [ "$found" -gt 0 ] || return "$could_not_look"
   for file in "$backup" "$backup.files"; do
-    [ "$(head -c 21 "$file" | tr -d '\0')" = 'age-encryption.org/v1' ] || return 1
-    [ "$(count_names <"$file")" -eq 0 ] || return 1
+    [ "$(head -c 21 "$file" | tr -d '\000')" = 'age-encryption.org/v1' ] || return 1
+    holds_none_of "$names" <"$file" || return
   done
 }
 
 check_backup() {
   local names description='a backup is encrypted, and holds no readable company name'
-  names=$(company_names || true)
   if [ -z "$backup" ]; then
     printf '%s\n' "--    $description: not checked, name a backup after this command to check it"
+  elif ! names=$(company_names); then
+    fail "$description: this could not be checked, because the database does not give the names of the companies"
   elif [ -z "$names" ]; then
     printf '%s\n' "--    $description: not checked, no company has a name of 8 characters or more"
   else

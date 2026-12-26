@@ -1,5 +1,6 @@
 import { and, asc, eq, gte, isNull, lte, or } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { SETTINGS } from '../auth/person-limits.ts'
 import { memberOf, notFound } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
 import { vatRate } from '../db/expense-schema.ts'
@@ -57,7 +58,7 @@ export function vatRateRoutes(app: FastifyInstance, deps: Deps): void {
   app.post<{ Body: { id: string; rate: number; label: string; from: string; until?: string | null } }>(
     '/api/vat-rates',
     {
-      config: { access: 'report.review' },
+      config: { access: 'report.review', personLimit: SETTINGS },
       schema: {
         summary: 'Adds a VAT rate of the company, beside those of its country, from a day and up to another if any',
         body: closed({ id: uuid, rate, label: text, from: day, until: nullable(day) }, ['id', 'rate', 'label', 'from']),
@@ -97,7 +98,7 @@ export function vatRateRoutes(app: FastifyInstance, deps: Deps): void {
   app.delete<IdParams>(
     '/api/vat-rates/:id',
     {
-      config: { access: 'report.review' },
+      config: { access: 'report.review', personLimit: SETTINGS },
       schema: {
         summary: 'Removes a VAT rate of the company',
         params: idParams,

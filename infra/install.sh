@@ -355,9 +355,9 @@ check_docker() {
       *) die "Docker is not running: start it, for example with \"sudo systemctl start docker\", then run this again." ;;
     esac
   fi
-  if [[ $version =~ ^([0-9]+)\.([0-9]+) ]] &&
-    ! ((BASH_REMATCH[1] > 27 || (BASH_REMATCH[1] == 27 && BASH_REMATCH[2] >= 1))); then
-    die "Docker $version is too old: install version 27.1 or later, as https://docs.docker.com/engine/install says."
+  # An older one cannot make the network of the database, which is closed to the server itself.
+  if [[ $version =~ ^([0-9]+)\. ]] && [ "${BASH_REMATCH[1]}" -lt 28 ]; then
+    die "Docker $version is too old: install version 28.0 or later, as https://docs.docker.com/engine/install says."
   fi
   docker compose version >/dev/null 2>&1 ||
     die 'The Compose plugin of Docker is missing: install it as https://docs.docker.com/compose/install says.'
@@ -707,8 +707,8 @@ changed=true
 # read. Only what they need is opened: a person may keep private files in these folders.
 doing='making the code readable for the containers'
 
-# The files that the containers mount. The folders they are in can stay closed.
-chmod go+r infra/Caddyfile infra/db-init/10-owner.sh
+# The file that a container mounts. The folders it is in can stay closed.
+chmod go+r infra/db-init/10-owner.sh
 
 # Prints the files and folders that the image is built from, as Git knows them, each followed by a null character. Git
 # would refuse a folder that belongs to someone else, for example under sudo.
@@ -755,6 +755,21 @@ write_settings() {
   mv "$new" "$env_file"
 }
 
+# Docker cannot make a network with IPv6 where the kernel has it turned off. Only Docker can tell: with Docker Desktop or
+# Colima, it has a kernel of its own. Another error is left for the start, which shows it.
+docker_lacks_ipv6() {
+  local name=$project-check said lacks=1
+  # An interrupted run may have left it.
+  docker network rm "$name" >/dev/null 2>&1 || true
+  if ! said=$(docker network create --ipv6 "$name" 2>&1); then
+    case $said in
+      *IPv6* | *ipv6* | *ip6tables*) lacks=0 ;;
+    esac
+  fi
+  docker network rm "$name" >/dev/null 2>&1 || true
+  return "$lacks"
+}
+
 wanted=()
 want() {
   if [ "$(setting_in "$env_file" "$1")" != "$2" ]; then wanted+=("$1=$2"); fi
@@ -764,11 +779,15 @@ want PUBLIC_URL "$(public_url_for "$address")"
 want MAIL_FROM "$sender"
 if [ -n "${HTTP_PORT:-}" ]; then want HTTP_PORT "$HTTP_PORT"; fi
 if [ -n "${HTTPS_PORT:-}" ]; then want HTTPS_PORT "$HTTPS_PORT"; fi
+if [ "$(setting_in "$env_file" EDGE_IPV6)" != false ] && docker_lacks_ipv6; then
+  want EDGE_IPV6 false
+  echo "Docker cannot use IPv6 on this machine: Reimbear is set up without IPv6. See $guide#ipv6"
+fi
 if [ "${#wanted[@]}" -gt 0 ] || [ ! -e "$env_file" ]; then write_settings ${wanted[@]+"${wanted[@]}"}; fi
 echo "The settings are in $env_file"
 
 # From here on Compose reads them from the file, and not from what the caller may have in the environment.
-unset SITE_ADDRESS PUBLIC_URL MAIL_FROM HTTP_PORT HTTPS_PORT
+unset SITE_ADDRESS PUBLIC_URL MAIL_FROM HTTP_PORT HTTPS_PORT EDGE_IPV6
 
 doing='creating the secrets'
 if ! said=$(infra/init-secrets.sh); then

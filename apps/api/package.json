@@ -26,6 +26,7 @@
     "@reimbear/core": "workspace:*",
     "@reimbear/countries": "workspace:*",
     "@reimbear/exports": "workspace:*",
+    "@reimbear/maps": "workspace:*",
     "@reimbear/payments": "workspace:*",
     "@reimbear/reading": "workspace:*",
     "@reimbear/theme": "workspace:*",

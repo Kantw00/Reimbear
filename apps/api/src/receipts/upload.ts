@@ -8,12 +8,13 @@ import { stillAllowed } from '../auth/still-allowed.ts'
 import { type Created, createOnce } from '../business/ids.ts'
 import { companyKey } from '../crypto/secrets.ts'
 import type { Tx } from '../db/client.ts'
-import { expense, fileRemoval, receipt, receiptPage } from '../db/expense-schema.ts'
+import { expense, fileRemoval, receipt } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { errorCode } from '../error-code.ts'
 import { ApiError } from '../errors.ts'
 import { encryptStream } from '../files/cipher.ts'
+import { requireRoom, takeRoom } from '../files/room.ts'
 import { type FileStore, newObjectKey, StorageFull } from '../files/store.ts'
 import { type AcceptedType, sniffType } from '../preview/render.ts'
 import { fileNameOf } from './file-name.ts'
@@ -194,7 +195,10 @@ export async function receiveReceipt(
       .from(receipt)
       .where(and(eq(receipt.companyId, companyId), eq(receipt.id, sent.id), eq(receipt.ownerId, userId)))
     // One that is sent again takes no more room.
-    if (!known) await requireRoom(tx, deps, member, 1)
+    if (!known) {
+      await requireFewLoose(tx, member)
+      await requireRoom(tx, deps, companyId, 1)
+    }
     return await companyKey(tx, deps.config.secretKey, companyId)
   })
 
@@ -235,9 +239,9 @@ async function addReceipt(
 ): Promise<void> {
   const { companyId, userId } = member
   const { objectKey, mediaType, size, sha256 } = file
-  // Two files at the same moment would both find the last place free. Two companies may share a number and then wait.
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`reimbear.storage:${companyId}`}, 0))`)
-  await requireRoom(tx, deps, member, size)
+  // Before the count of the person's, which two files at the same moment would both find below its limit.
+  await takeRoom(tx, deps, companyId, size)
+  await requireFewLoose(tx, member)
   // The clean-up took the file for one that nobody owns, which no upload lasts long enough for unless a clock jumped. It
   // may be gone by now, so the receipt is refused and sent again under another key.
   const isDue = and(eq(fileRemoval.companyId, companyId), eq(fileRemoval.objectKey, objectKey))
@@ -261,8 +265,8 @@ async function addReceipt(
   })
 }
 
-/** Refuses a receipt when the person has too many that are used nowhere, or when the company has no room for it. */
-async function requireRoom(tx: Tx, deps: Deps, { companyId, userId }: Member, size: number): Promise<void> {
+/** Refuses one more receipt when the person has too many that are used nowhere. */
+async function requireFewLoose(tx: Tx, { companyId, userId }: Member): Promise<void> {
   const used = tx
     .select({ one: sql`1` })
     .from(expense)
@@ -273,17 +277,6 @@ async function requireRoom(tx: Tx, deps: Deps, { companyId, userId }: Member, si
     and(eq(receipt.companyId, companyId), eq(receipt.ownerId, userId), isNull(receipt.lockedAt), notExists(used)),
   )
   if (loose >= MAX_LOOSE_RECEIPTS) throw new ApiError(409, 'TOO_MANY_LOOSE_RECEIPTS')
-
-  let stored = size
-  // What was deleted stays on the disk for some days. Without it, whoever sends and deletes in turn has no limit.
-  for (const table of [receipt, receiptPage, fileRemoval]) {
-    const [sum] = await tx
-      .select({ bytes: sql<number>`coalesce(sum(${table.byteSize}), 0)`.mapWith(Number) })
-      .from(table)
-      .where(eq(table.companyId, companyId))
-    stored += sum?.bytes ?? 0
-  }
-  if (stored > deps.config.storagePerCompany) throw new ApiError(507, 'COMPANY_STORAGE_FULL')
 }
 
 /** The first other receipt of this person that is the same file. One of someone else is not told. */

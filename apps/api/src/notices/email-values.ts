@@ -63,6 +63,7 @@ export async function emailValues(
           ? formatAmount(total, currency, localeOf(locale, country))
           : undefined,
       numbers: data.numbers,
+      count: data.count,
       titles,
       reason,
       batchNumber: batch?.number,

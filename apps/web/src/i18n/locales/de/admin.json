@@ -402,6 +402,9 @@
         "published": "Erscheinungsbild veröffentlicht",
         "reset": "Erscheinungsbild von Reimbear wiederhergestellt"
       },
+      "maps": {
+        "refused": "Geoapify-Schlüssel vom Anbieter abgelehnt"
+      },
       "member": {
         "emergency-access-changed": "Notfallzugang geändert",
         "provisioned": "Mitglied bei der ersten Anmeldung hinzugefügt",

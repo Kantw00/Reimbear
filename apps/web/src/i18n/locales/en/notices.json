@@ -73,6 +73,9 @@
     "reading-budget": "{{percent}} of the budget for receipt reading is used",
     "reading-stopped": "Receipt reading stopped",
     "reading-stopped-about": "Receipts wait until the AI key works again.",
+    "maps-key-changed": "The key for measuring distances was set or replaced",
+    "maps-stopped": "Distances are no longer measured",
+    "maps-stopped-about": "Everyone types them until the key works again.",
     "report-submitted-expense": "Someone sent you an expense to approve",
     "report-submitted-report": "Someone sent you a report to approve",
     "nobody-can-approve-expense": "Nobody can approve an expense that was sent",
@@ -135,7 +138,11 @@
       "reading-key-changed": "The key for receipt reading is set or replaced",
       "reading-key-changed-reason": "The key decides whose account receives the images of your receipts.",
       "reading-stopped": "Receipt reading stops",
-      "reading-stopped-reason": "Receipts wait, and expenses with them, until an administrator replaces the key."
+      "reading-stopped-reason": "Receipts wait, and expenses with them, until an administrator replaces the key.",
+      "maps-key-changed": "The key for measuring distances is set or replaced",
+      "maps-key-changed-reason": "The key decides whose account looks up the addresses of your trips.",
+      "maps-stopped": "Distances are no longer measured",
+      "maps-stopped-reason": "Everyone types the distance of a trip until an administrator replaces the key."
     }
   },
   "bank": {

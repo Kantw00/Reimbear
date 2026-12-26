@@ -5,6 +5,7 @@ import {
   boolean,
   customType,
   date,
+  doublePrecision,
   integer,
   jsonb,
   numeric,
@@ -186,6 +187,7 @@ export const settingChange = app.table(
         'substitute',
         'reading',
         'bank-account',
+        'maps',
       ],
     }).notNull(),
     targetId: uuid('target_id'),
@@ -418,6 +420,8 @@ export const expense = app.table(
     datePrinted: text('date_printed'),
     merchant: text('merchant'),
     merchantLatin: text('merchant_latin'),
+    /** Of what `merchantSha256` of ../expenses/duplicates.ts compares. */
+    merchantSha256: bytea('merchant_sha256'),
     note: text('note'),
     categoryId: uuid('category_id'),
     projectId: uuid('project_id'),
@@ -432,6 +436,10 @@ export const expense = app.table(
     rateSource: text('rate_source', { enum: ['same', 'ecb', 'ec-monthly', 'card', 'typed'] }),
     rateDay: day('rate_day'),
     receiptId: uuid('receipt_id'),
+    /** Written by the database, like the next one. */
+    receiptSha256: bytea('receipt_sha256'),
+    /** Of the person, the day, the amount, the currency and the merchant. */
+    purchaseSha256: bytea('purchase_sha256'),
     readingId: uuid('reading_id'),
     confirmedFields: texts('confirmed_fields'),
     attendees: texts('attendees'),
@@ -515,6 +523,8 @@ export const ruleFinding = app.table(
         'rate-set-by-driver',
         'typed-by-hand',
         'mileage-year-set-right',
+        'distance-changed',
+        'distance-not-measured',
       ],
     }).notNull(),
     level: text('level', { enum: LEVELS }).notNull(),
@@ -575,8 +585,61 @@ export const mileageTrip = app.table(
     rule: jsonb('rule').$type<unknown>(),
     ruleSource: text('rule_source', { enum: ['country', 'company'] }).notNull(),
     ruleFrom: day('rule_from').notNull(),
+    wayId: uuid('way_id'),
+    measured: jsonb('measured').$type<MeasuredTrip>(),
+    /** The distance was typed although a service could have measured it. */
+    measurable: boolean('measurable').notNull().default(false),
   },
   (table) => [primaryKey({ columns: [table.companyId, table.expenseId] })],
+)
+
+/** What was measured of the way of a trip, there and back with `bothWays`. `measuredAt` is an ISO 8601 text. */
+export type MeasuredTrip = { bothWays: boolean; metres: number; provider: string; measuredAt: string }
+
+/** A way as it was measured, between two places that the provider had found, for one person. */
+export const mileageWay = app.table(
+  'mileage_way',
+  {
+    id: id(),
+    companyId: companyId(),
+    ownerId: uuid('owner_id').notNull(),
+    vehicleKind: text('vehicle_kind', { enum: VEHICLE_KINDS }).notNull(),
+    fromPlace: text('from_place').notNull(),
+    fromLat: doublePrecision('from_lat').notNull(),
+    fromLon: doublePrecision('from_lon').notNull(),
+    toPlace: text('to_place').notNull(),
+    toLat: doublePrecision('to_lat').notNull(),
+    toLon: doublePrecision('to_lon').notNull(),
+    /** One way, in whole hundreds. */
+    metres: integer('metres').notNull(),
+    minutes: integer('minutes').notNull(),
+    hasFerry: boolean('has_ferry').notNull(),
+    hasToll: boolean('has_toll').notNull(),
+    provider: text('provider').notNull(),
+    measuredAt: time('measured_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.companyId, table.id] })],
+)
+
+/** The key that addresses are found and ways measured with. */
+export const mapsSettings = app.table('maps_settings', {
+  companyId: uuid('company_id').primaryKey(),
+  /** Under the key of the company, with the context `maps_settings.key`. */
+  keyEncrypted: text('key_encrypted'),
+  keyEnd: text('key_end'),
+  state: text('state', { enum: ['off', 'untested', 'working', 'refused'] })
+    .notNull()
+    .default('off'),
+  setBy: uuid('set_by'),
+  setAt: time('set_at'),
+  testedAt: time('tested_at'),
+})
+
+/** How much a company asked the provider on a day of its country. */
+export const mapsUse = app.table(
+  'maps_use',
+  { companyId: companyId(), day: day('day').notNull(), requests: integer('requests').notNull() },
+  (table) => [primaryKey({ columns: [table.companyId, table.day] })],
 )
 
 export const mileageRate = app.table(
@@ -637,7 +700,8 @@ export type ReportRow = typeof report.$inferSelect
 export type ReportStepRow = typeof reportStep.$inferSelect
 export type ReportCommentRow = typeof reportComment.$inferSelect
 export type ApprovalRow = typeof approval.$inferSelect
-export type ExpenseRow = typeof expense.$inferSelect
+/** Without what only finds duplicates. */
+export type ExpenseRow = Omit<typeof expense.$inferSelect, 'merchantSha256' | 'receiptSha256' | 'purchaseSha256'>
 export type ExpenseLineRow = typeof expenseLine.$inferSelect
 export type ExpenseTaxRow = typeof expenseTax.$inferSelect
 export type MileageTripRow = typeof mileageTrip.$inferSelect

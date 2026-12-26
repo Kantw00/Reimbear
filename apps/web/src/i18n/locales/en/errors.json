@@ -6,7 +6,7 @@
   "UNSUPPORTED_MEDIA_TYPE": "The server does not accept this type of content. Load the page again, then try again.",
   "NOT_FOUND": "This no longer exists, or you do not have access to it. Load the page again.",
   "CROSS_SITE_REQUEST": "The request did not come from the address of Reimbear. Open Reimbear at its usual address, then try again.",
-  "RATE_LIMITED": "There were too many attempts. Wait a few minutes, then try again.",
+  "RATE_LIMITED": "There were too many attempts. Wait a few minutes, then try again. After a great many, it can take up to an hour.",
   "UNAUTHENTICATED": "Your session has ended. Sign in again.",
   "SESSION_CHANGED": "Someone else is signed in to this browser now, so this page was stopped. Check who is signed in, then try again.",
   "PASSWORD_NOT_NEEDED": "This account already has a way in. Sign in, then open the invitation again.",

@@ -5,6 +5,7 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Button, EmptyState, Skeleton, VisuallyHidden } from '../../../components/index.ts'
+import { type MapsStatus, readMaps } from '../../../expenses/maps/mapsRoutes.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import { NoAnswer } from '../../Unreachable.tsx'
 import styles from './Mileage.module.css'
@@ -33,14 +34,17 @@ type Loaded = {
   settings: Settings
   /** Null when they could not be loaded. A new trip does without. */
   reports: DraftReport[] | null
+  /** Null when it could not be asked. The distance is then typed. */
+  maps: MapsStatus | null
 }
 
 async function load(id: string | undefined): Promise<{ data?: Loaded; error?: unknown }> {
-  const [vehicles, categories, settings, reports, expense] = await Promise.all([
+  const [vehicles, categories, settings, reports, maps, expense] = await Promise.all([
     api.GET('/api/vehicles'),
     api.GET('/api/categories'),
     api.GET('/api/accounting-settings'),
     api.GET('/api/reports', { params: { query: { state: 'draft', limit: 100 } } }),
+    readMaps(),
     id === undefined ? null : api.GET('/api/expenses/{id}', { params: { path: { id } } }),
   ])
   const isGone = expense?.error?.code === 'NOT_FOUND'
@@ -50,7 +54,7 @@ async function load(id: string | undefined): Promise<{ data?: Loaded; error?: un
   // Only the list of drafts tells whether the trip can still change.
   if (trip !== null && trip !== 'none' && trip.reportId !== null && !reports.data) return { error: {} }
   const lists = { ...vehicles.data, ...categories.data, reports: reports.data?.reports ?? null }
-  return { data: { trip, ...lists, settings: settings.data } }
+  return { data: { trip, ...lists, settings: settings.data, maps: maps.data ?? null } }
 }
 
 function TripPage({ id, onAnother }: { id: string | undefined; onAnother: () => void }) {
@@ -76,7 +80,7 @@ function TripPage({ id, onAnother }: { id: string | undefined; onAnother: () => 
 
 type TripProps = Loaded & { trip: StoredTrip | null; onAnother: () => void }
 
-function Trip({ trip, categories, settings, reports, onAnother, ...loaded }: TripProps) {
+function Trip({ trip, categories, settings, reports, maps, onAnother, ...loaded }: TripProps) {
   const proposed = useSearchParams()[0].get('report')
   const [vehicles, setVehicles] = useState(loaded.vehicles)
   const [vehicleId, setVehicleId] = useState(trip?.vehicleId)
@@ -111,6 +115,7 @@ function Trip({ trip, categories, settings, reports, onAnother, ...loaded }: Tri
         drafts={reports?.filter(({ single }) => !single) ?? null}
         proposed={proposed}
         settings={settings}
+        maps={maps}
         vehicle={vehicle}
         onChooseVehicle={setVehicleId}
         onGone={setGone}

@@ -13,6 +13,7 @@ import {
   type ExpenseLineRow,
   expense,
   expenseChange,
+  mileageWay,
   notice,
   noticePreference,
   personSettings,
@@ -31,6 +32,7 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { partsOf } from '../expenses/view.ts'
 import { receiptArchive } from '../exports/archive.ts'
+import { measuredOf } from '../mileage/measured.ts'
 import { detailsOf } from '../people/bank-accounts.ts'
 import { EXTENSIONS, fileNameOf } from '../receipts/file-name.ts'
 import type { SentContent } from '../reports/load.ts'
@@ -226,6 +228,7 @@ function expenseOf(
       to: trip.toPlace,
       metres: trip.metres,
       metresBefore: trip.metresBefore,
+      measured: measuredOf(trip),
     },
   }
 }
@@ -349,6 +352,11 @@ async function othersOf(tx: Tx, { companyId, userId }: Person) {
     .from(vehicle)
     .where(and(eq(vehicle.companyId, companyId), eq(vehicle.ownerId, userId)))
     .orderBy(asc(vehicle.createdAt))
+  const ways = await tx
+    .select()
+    .from(mileageWay)
+    .where(and(eq(mileageWay.companyId, companyId), eq(mileageWay.ownerId, userId)))
+    .orderBy(asc(mileageWay.measuredAt))
   const onReport = <T extends typeof approval | typeof reportComment | typeof notice>(table: T) =>
     and(eq(report.companyId, table.companyId), eq(report.id, table.reportId))
   const ownReport = sql<string | null>`case when ${report.ownerId} = ${userId} then ${report.id} end`
@@ -401,6 +409,7 @@ async function othersOf(tx: Tx, { companyId, userId }: Person) {
     .orderBy(asc(auditEvent.seq))
   return {
     vehicles: vehicles.map(({ companyId: _, ownerId: _owner, ...row }) => row),
+    measuredWays: ways.map(({ companyId: _, ownerId: _owner, ...row }) => row),
     ...{ comments, decisions, notices, payments, readingUses, activity },
   }
 }

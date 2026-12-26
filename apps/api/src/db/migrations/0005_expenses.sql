@@ -369,6 +369,8 @@ CREATE TABLE app.expense (
   -- As printed, and in Latin letters if it is printed in others.
   merchant text CHECK (char_length(merchant) <= 200),
   merchant_latin text CHECK (char_length(merchant_latin) <= 200),
+  -- The SHA-256 of the name of the shop, or of the way of a trip, as the application compares it.
+  merchant_sha256 bytea CHECK (octet_length(merchant_sha256) = 32),
   note text CHECK (char_length(note) <= 500),
   category_id uuid,
   project_id uuid,
@@ -385,6 +387,10 @@ CREATE TABLE app.expense (
   rate_source text CHECK (rate_source IN ('same', 'ecb', 'ec-monthly', 'card', 'typed')),
   rate_day date,
   receipt_id uuid,
+  -- What finds a duplicate, written by the database: the SHA-256 of the receipt, and that of the person, the day, the
+  -- amount, the currency and the merchant.
+  receipt_sha256 bytea,
+  purchase_sha256 bytea,
   -- What was read on the receipt, fixed at submission.
   reading_id uuid,
   -- The doubtful fields that the person confirmed.
@@ -415,12 +421,46 @@ CREATE TABLE app.expense (
   CONSTRAINT expense_reversal_check CHECK ((kind = 'reversal') = (reverses_id IS NOT NULL)),
   CONSTRAINT expense_amount_currency_check CHECK (
     amount IS NULL OR (currency IS NOT NULL AND currency_digits IS NOT NULL)
+  ),
+  -- Whoever writes a merchant and forgets it would hide the duplicates of the expense.
+  CONSTRAINT expense_merchant_compared_check CHECK (
+    kind = 'reversal' OR merchant IS NULL OR merchant_sha256 IS NOT NULL
   )
 );
 CREATE INDEX expense_owner_idx ON app.expense (company_id, owner_id, created_at, id);
 CREATE INDEX expense_report_idx ON app.expense (company_id, report_id);
-CREATE INDEX expense_day_amount_idx ON app.expense (company_id, spent_on, amount);
 CREATE INDEX expense_receipt_idx ON app.expense (company_id, receipt_id);
+-- What finds the duplicates of an expense, by the file and by the purchase, from the oldest. However many are the same,
+-- the first few are read and no other. No condition compares the owner by itself: expense_owner_idx has the same order,
+-- and would be read from end to end for a person whose expenses look alike to the planner and are not.
+CREATE INDEX expense_same_file_sent_idx ON app.expense (company_id, receipt_sha256, created_at, id)
+  WHERE locked_at IS NOT NULL AND withdrawn_at IS NULL AND kind <> 'reversal';
+CREATE INDEX expense_same_file_unsent_idx
+  ON app.expense (company_id, receipt_sha256, (CASE WHEN locked_at IS NULL THEN owner_id END), created_at, id)
+  WHERE withdrawn_at IS NULL AND kind <> 'reversal';
+CREATE INDEX expense_same_purchase_sent_idx ON app.expense (company_id, purchase_sha256, created_at, id)
+  WHERE locked_at IS NOT NULL AND withdrawn_at IS NULL AND kind <> 'reversal';
+CREATE INDEX expense_same_purchase_unsent_idx ON app.expense (company_id, purchase_sha256, created_at, id)
+  WHERE locked_at IS NULL AND withdrawn_at IS NULL AND kind <> 'reversal';
+
+CREATE FUNCTION app.set_expense_sha256() RETURNS trigger
+  LANGUAGE plpgsql
+  SET search_path = ''
+AS $$
+BEGIN
+  NEW.receipt_sha256 := (
+    SELECT k.sha256 FROM app.receipt AS k WHERE k.company_id = NEW.company_id AND k.id = NEW.receipt_id
+  );
+  -- Null as long as one of them is missing. Each has one length, so no two purchases give the same bytes.
+  NEW.purchase_sha256 := sha256(
+    uuid_send(NEW.owner_id) || date_send(NEW.spent_on) || int8send(NEW.amount) || NEW.currency::bytea
+      || NEW.merchant_sha256
+  );
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER set_expense_sha256 BEFORE INSERT OR UPDATE ON app.expense
+  FOR EACH ROW EXECUTE FUNCTION app.set_expense_sha256();
 
 CREATE TABLE app.expense_line (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -748,7 +788,7 @@ DECLARE
   open_columns constant text[] := ARRAY['category_id', 'project_id', 'version', 'updated_at'];
   -- What goes after the legal period.
   erased_columns constant text[] := ARRAY[
-    'merchant', 'merchant_latin', 'note', 'date_printed', 'attendees', 'receipt_id', 'reading_id'
+    'merchant', 'merchant_latin', 'merchant_sha256', 'note', 'date_printed', 'attendees', 'receipt_id', 'reading_id'
   ];
   judged record;
   joined boolean := false;
@@ -1083,10 +1123,12 @@ CREATE TRIGGER guard_receipt BEFORE UPDATE OR DELETE ON app.receipt
 REVOKE EXECUTE
   ON FUNCTION app.texts_fit(text[], integer), app.guard_approval(), app.guard_expense(), app.guard_expense_part(),
     app.guard_new_report(), app.guard_report(), app.guard_reversal_deletion(), app.guard_reversal_expense(),
-    app.guard_reversal_line(), app.check_reversal(), app.guard_receipt(), app.is_erasing(oid)
+    app.guard_reversal_line(), app.check_reversal(), app.guard_receipt(), app.is_erasing(oid),
+    app.set_expense_sha256()
   FROM PUBLIC;
 GRANT EXECUTE
   ON FUNCTION app.texts_fit(text[], integer), app.guard_approval(), app.guard_expense(), app.guard_expense_part(),
     app.guard_new_report(), app.guard_report(), app.guard_reversal_deletion(), app.guard_reversal_expense(),
-    app.guard_reversal_line(), app.check_reversal(), app.guard_receipt(), app.is_erasing(oid)
+    app.guard_reversal_line(), app.check_reversal(), app.guard_receipt(), app.is_erasing(oid),
+    app.set_expense_sha256()
   TO reimbear_app;

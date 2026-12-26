@@ -8,7 +8,7 @@ In the app, each person finds their copy under "Your data" on the page "Account"
 
 Every member of a company can download what Reimbear knows of them in that company: `POST /api/privacy/export`. The answer is a ZIP that holds:
 
-- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
+- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
 - the folder `receipts`, with each receipt exactly as it was sent.
 
 Nobody else is named in it. Where a manager or an accountant did something with a report, the file says what and when, with the reason that they gave, and not who. A manager finds their own decisions there with the number of each report, and nothing of whose it was. The comments of other people are not in it, and the page of each report still shows them. A reason or a comment is a free text: the person who wrote it can have named someone.
@@ -33,7 +33,7 @@ Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how 
 |---|---|
 | Receipts, their pages and what was read on them | The SHA-256 of each receipt |
 | Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects |
-| The places of a trip | Its distance |
+| The places of a trip, and the way that was measured between them | Its distance |
 | Comments, explanations, and the reasons of decisions | Who decided, what and when |
 | The same texts in each version that was sent, and in the corrections of the accountant | The SHA-256 of each version |
 | The entries written for an export, once all its reports are erased | Accounts, booked amounts, and the numbers of the entries and of the export |
@@ -53,9 +53,19 @@ The files of the receipts leave the disk seven days later, and an erasure is an 
 
 **Backups.** A backup that was made before an erasure still holds what was erased. Keep backups no longer than you need, and if you restore one, erase again.
 
+## The ways between two addresses
+
+Where a company has the distance of its trips measured, a service finds the addresses that a person chooses and measures the road between them: [Self-hosting](self-hosting.md#the-distance-of-trips) says what it is sent. An address can be somebody's home, so little is kept of it.
+
+- What a person types to find an address is not stored, and neither are the addresses that they do not choose.
+- A way that was measured is stored with its two addresses, where they are on the map, the kind of vehicle, the distance and the time. It belongs to the person: nobody else can use it for a trip. Whoever sees the trip sees its two addresses, as those of any trip.
+- A way that no trip uses is deleted after thirty days. A way that a trip uses goes with the last trip that has it: when that trip is deleted, or when its places are erased.
+- How many requests a company made is counted for each day, and not whose they were.
+- No address is written in a log.
+
 ## When someone leaves
 
-Remove the person from the company first. Their drafts can then go at once, without waiting for any date: `GET /api/privacy/retention` lists who has left, with the email address of each, first those with something that can go, and `POST /api/privacy/erase` with the id of the person deletes it. That is every draft that was never submitted, the expenses and receipts that were never submitted, the vehicles that no kept trip needs, the notices and the settings, and the bank accounts that were never paid to.
+Remove the person from the company first. Their drafts can then go at once, without waiting for any date: `GET /api/privacy/retention` lists who has left, with the email address of each, first those with something that can go, and `POST /api/privacy/erase` with the id of the person deletes it. That is every draft that was never submitted, the expenses and receipts that were never submitted, the vehicles and the measured ways that no kept trip needs, the notices and the settings, and the bank accounts that were never paid to.
 
 What was submitted stays until its date. While a report of the person is still on its way to its payment, the bank account and the settings stay too: ask again after the payment.
 

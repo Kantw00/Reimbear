@@ -402,6 +402,9 @@
         "published": "Aspetto pubblicato",
         "reset": "Aspetto di Reimbear ripristinato"
       },
+      "maps": {
+        "refused": "Chiave Geoapify rifiutata dal fornitore"
+      },
       "member": {
         "emergency-access-changed": "Accesso di emergenza cambiato",
         "provisioned": "Membro aggiunto al primo accesso",

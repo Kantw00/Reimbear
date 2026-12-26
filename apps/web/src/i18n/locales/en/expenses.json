@@ -447,6 +447,33 @@
       "reportsFailed": "Your reports could not be loaded. You can still send this expense on its own.",
       "noReport": "No report, send it on its own"
     },
+    "places": {
+      "sent": "What you type in “From” and “To” goes to {{provider}} to find the address and measure the distance. Your name is not sent.",
+      "found": "Addresses",
+      "last": "Places of your last trips",
+      "count_one": "{{count}} address. Choose it with the arrow keys.",
+      "count_other": "{{count}} addresses. Choose one with the arrow keys.",
+      "none": "No address found. What you typed stays."
+    },
+    "measured": {
+      "asking": "Measuring the distance.",
+      "way": "Measured: {{distance}} by the usual road.",
+      "wayBack": "Measured: {{distance}} by the usual road, there and back.",
+      "ferry": "It takes a ferry: the crossing can be counted in the distance, which you can correct.",
+      "toll": "It has a toll.",
+      "ferryAndToll": "It has a toll and takes a ferry: the crossing can be counted in the distance, which you can correct.",
+      "yours": "You entered {{distance}}. Whoever approves sees both.",
+      "take": "Use the measured distance",
+      "reason": "You entered another distance than the measured one. A reason helps, such as a detour.",
+      "notFound": "The distance is not measured, because an address was not found. Enter the distance yourself.",
+      "notChosen": "To have the distance measured, choose both addresses from the list. You can also enter it yourself.",
+      "setUp": {
+        "off": "Reimbear can measure the distance from the two addresses.",
+        "offLink": "Set it up",
+        "stopped": "Distances are not measured at the moment.",
+        "stoppedLink": "Check the key"
+      }
+    },
     "needed": {
       "from": "Enter where the trip started.",
       "to": "Enter where the trip ended.",

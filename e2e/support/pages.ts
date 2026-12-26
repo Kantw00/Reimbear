@@ -22,7 +22,8 @@ export const checkedPaths = new Set<string>()
 
 const SIZES = [
   { width: 1280, height: 800 },
-  { width: 390, height: 844 },
+  // The narrowest phones that are sold.
+  { width: 360, height: 740 },
 ] as const
 const MODES = ['light', 'dark'] as const
 const TARGET_SIZE = 'target-size'
@@ -94,7 +95,7 @@ async function followSystemMode(page: Page): Promise<void> {
 }
 
 /** Waits until the page has its content and nothing moves. A colour on its way to another one has no contrast yet. */
-async function settle(page: Page): Promise<void> {
+export async function settle(page: Page): Promise<void> {
   await expect(page.getByText('Loading', { exact: true })).toHaveCount(0)
   await page.evaluate(async () => {
     // The first frame applies the new size and mode, and the second shows what the app made of them.

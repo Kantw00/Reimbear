@@ -1,6 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { type Created, createOnce, notFound } from '../business/ids.ts'
+import { requirePlace } from '../business/limits.ts'
 import type { Tx } from '../db/client.ts'
 import { vehicle } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
@@ -20,6 +21,8 @@ export type VehicleInput = {
 export type VehicleChanges = Partial<Omit<VehicleInput, 'id' | 'kind'>> & { archived?: boolean }
 export type VehicleView = Required<VehicleInput> & { archived: boolean }
 
+/** Archived ones included: they stay, for the trips that were made with them. */
+const MOST_VEHICLES = 50
 const NAME_LENGTH = 100
 const REGISTRATION_LENGTH = 20
 
@@ -40,6 +43,8 @@ export async function createVehicle(
   const registration = nameWithin(input.registration, REGISTRATION_LENGTH)
   return withCompany(deps.db, companyId, async (tx) => {
     const created = await createOnce(tx, { table: vehicle, id, ownerId: userId }, async (tx) => {
+      const own = and(eq(vehicle.companyId, companyId), eq(vehicle.ownerId, userId))
+      await requirePlace(tx, vehicle, own, { of: `${companyId}:${userId}`, most: MOST_VEHICLES })
       await checkOption(tx, companyId, kind, optionId)
       await tx.insert(vehicle).values({ id, companyId, ownerId: userId, name, registration, kind, optionId, electric })
     })

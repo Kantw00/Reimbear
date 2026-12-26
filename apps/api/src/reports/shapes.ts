@@ -31,14 +31,16 @@ export type ExpenseFlag =
   | 'rate-set-by-driver'
   | 'typed-by-hand'
   | 'mileage-year-set-right'
+  | 'distance-changed'
+  | 'distance-not-measured'
 
 /**
  * A field that a person changed, typed or confirmed. `read` is null when nothing was read. Amounts are decimal texts in
  * the currency of their side, such as `46.50`. Taxes are those of each rate, such as `2.6% 0.26, 8.1% 3.48`, and empty
- * when there is none.
+ * when there is none. A distance is in metres, there and back when the way counts twice, and `read` is what was measured.
  */
 export type ChangedField = {
-  field: 'merchant' | 'merchantLatin' | 'country' | 'spentOn' | 'currency' | 'amount' | 'taxes'
+  field: 'merchant' | 'merchantLatin' | 'country' | 'spentOn' | 'currency' | 'amount' | 'taxes' | 'distance'
   read: string | null
   sent: string
 }
@@ -48,7 +50,7 @@ export type Finding = {
   kind: ExpenseRule['kind'] | ExpenseFlag
   level: Level
   rule: ExpenseRule | null
-  /** For the three flags of a reading. `typed-by-hand` has none when nothing at all was read. */
+  /** For the three flags of a reading, and for `distance-changed`. `typed-by-hand` has none when nothing was read. */
   detail?: { fields: ChangedField[] }
   otherExpenseId: string | null
   explanation: string | null

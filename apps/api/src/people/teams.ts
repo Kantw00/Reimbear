@@ -2,6 +2,7 @@ import { and, asc, count, eq, inArray, isNull, ne, type SQL, sql } from 'drizzle
 import type { Member } from '../auth/guard.ts'
 import { stillAllowed } from '../auth/still-allowed.ts'
 import { notFound } from '../business/ids.ts'
+import { requirePlace } from '../business/limits.ts'
 import { lockTeams } from '../companies/team-entry.ts'
 import type { Tx } from '../db/client.ts'
 import { memberView, personSettings, team } from '../db/expense-schema.ts'
@@ -14,6 +15,8 @@ import { differences, wasMadeBy } from '../settings/change.ts'
 import { lineOf, optionalLine } from '../settings/schemas.ts'
 import { canDecide, isApprover, type Move, type Named, recordMoves } from './service.ts'
 
+/** Archived ones included. */
+const MOST_TEAMS = 500
 const NAME_LENGTH = 100
 
 export type Team = {
@@ -52,6 +55,7 @@ export async function createTeam(deps: Deps, member: Member, input: NewTeam): Pr
     if (await wasMadeBy(tx, member, { area: 'team', id, isThere })) {
       return { isNew: false, team: await teamWith(tx, companyId, id) }
     }
+    await requirePlace(tx, team, eq(team.companyId, companyId), { of: companyId, most: MOST_TEAMS })
     await requireFreeName(tx, companyId, after.name, id)
     await requireApprover(tx, after.managerId)
     const older = after.newcomers ? await endNewcomers(tx, companyId) : null

@@ -109,6 +109,7 @@
     },
     "distance": "{{km}} km",
     "read": "Auf dem Beleg gelesen: {{value}}",
+    "measured": "Gemessen: {{value}}",
     "nothingRead": "Hier wurde nichts gelesen",
     "notRead": "Der Beleg wurde nicht gelesen, alle Felder wurden von Hand eingegeben.",
     "rules": {
@@ -145,6 +146,8 @@
     "vehicle-changed": "Fahrzeug geändert",
     "mileage-limit": "Über der Streckengrenze",
     "rate-set-by-driver": "Eigener Kilometersatz",
-    "mileage-year-set-right": "Gleicht das Jahr aus"
+    "mileage-year-set-right": "Gleicht das Jahr aus",
+    "distance-changed": "Strecke geändert",
+    "distance-not-measured": "Strecke nicht gemessen"
   }
 }

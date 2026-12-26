@@ -22,6 +22,7 @@ import {
   taxOf,
   tripWith,
 } from './content.ts'
+import { requirePlaceForExpense, withinHourlyLimit } from './limits.ts'
 import { type ExpenseView, isOwn, ownExpense, partsOf, viewsOf } from './view.ts'
 
 /** How many expenses a report holds at most. */
@@ -89,12 +90,21 @@ export async function readExpense(deps: Deps, member: Member, id: string): Promi
 export async function createExpense(
   deps: Deps,
   member: Member,
+  input: ExpenseInput & { id: string },
+): Promise<{ created: Created; view: ExpenseView }> {
+  return withinHourlyLimit(deps, member, () => create(deps, member, input))
+}
+
+async function create(
+  deps: Deps,
+  member: Member,
   { id, ...input }: ExpenseInput & { id: string },
 ): Promise<{ created: Created; view: ExpenseView }> {
   const { companyId, userId: ownerId } = member
   const reportId = sameCase(input.reportId ?? null)
   return changing(deps, companyId, async (tx) => {
     const created = await createOnce(tx, { table: expense, id, ownerId }, async (tx) => {
+      await requirePlaceForExpense(tx, companyId, ownerId)
       await lockDrafts(tx, member, { from: null, to: reportId })
       const settings = await accountingOf(tx, deps, companyId)
       const { columns, lines, taxes } = await purchaseWith(tx, { settings, ownerId }, input, null)

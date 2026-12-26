@@ -6,14 +6,14 @@
   "GET /api/people/approvers | member | -",
   "GET /api/people/me | member | -",
   "GET /api/teams | member.manage | -",
-  "PATCH /api/people/:userId | member.manage | -",
-  "PATCH /api/teams/:id | member.manage | -",
+  "PATCH /api/people/:userId | member.manage | - | 300/3600 person:settings",
+  "PATCH /api/teams/:id | member.manage | - | 300/3600 person:settings",
   "POST /api/bank-accounts/:id/confirm | member | 300/3600 all",
   "POST /api/bank-accounts/:id/refuse | member | 300/3600 all",
   "POST /api/bank-accounts/:id/use-again | member | 300/3600 all",
-  "POST /api/teams | member.manage | -",
+  "POST /api/teams | member.manage | - | 300/3600 person:settings",
   "PUT /api/bank-account | expense.create | 10/3600 all",
   "PUT /api/company-account | payment.prepare | 10/3600 all",
-  "PUT /api/people/me/substitute | report.approve | -",
-  "PUT /api/teams/:id/members | member.manage | -"
+  "PUT /api/people/me/substitute | report.approve | - | 300/3600 person:settings",
+  "PUT /api/teams/:id/members | member.manage | - | 300/3600 person:settings"
 ]

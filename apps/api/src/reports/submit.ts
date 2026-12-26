@@ -27,9 +27,11 @@ import { convertPaid } from '../expenses/money.ts'
 import { partsOf } from '../expenses/view.ts'
 import { fixMileage } from '../mileage/slots.ts'
 import { noteOf } from '../mileage/texts.ts'
+import type { HeldEmail } from '../notices/notify.ts'
 import { accountingOf } from '../settings/service.ts'
 import { lockHeld } from './drafts.ts'
 import { moveReport } from './engine.ts'
+import { countSending } from './limits.ts'
 import { type SentContent, sentContent } from './load.ts'
 import type { AccountingSettings, Finding, FullExpense, ReportTotals } from './shapes.ts'
 
@@ -77,6 +79,7 @@ export async function submitReport(
 ): Promise<Sent> {
   const { companyId, userId } = member
   const explained = explainedBy(explanations)
+  await countSending(deps, userId)
   const sent = await withCompany(deps.db, companyId, async (tx) => {
     const [row] = await lockReports(tx, [id])
     if (row?.ownerId !== userId) throw notFound()
@@ -161,13 +164,17 @@ export async function prepare(
 
 const sumOf = (amounts: readonly number[]) => amounts.reduce((sum, amount) => sum + amount, 0)
 
-/** Keeps what is sent as it is now, and moves the report. `row` is a draft that holds exactly these expenses. */
+/**
+ * Keeps what is sent as it is now, and moves the report. `row` is a draft that holds exactly these expenses. `hold` takes
+ * the emails, for whoever sends several.
+ */
 export async function send(
   tx: Tx,
   deps: Deps,
   { companyId, userId }: Member,
   row: ReportRow,
   { expenses, totals, changedAmounts, settings }: Prepared,
+  hold?: HeldEmail[],
 ): Promise<Sent> {
   const { total } = totals
   const { id: reportId, round } = row
@@ -216,6 +223,7 @@ export async function send(
     by: { as: 'owner', userId },
     version: row.version,
     totals,
+    hold,
   })
   return { total, changedAmounts, version }
 }

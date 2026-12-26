@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify'
+import { TOLD_TO_OTHERS, VEHICLES } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
-import { refusal } from '../errors.ts'
+import { limitReached, refusal } from '../errors.ts'
+import { measuredOf } from './measured.ts'
 import { changeRate, deleteRate, listRates, optionsOn, type RateInput } from './rates.ts'
 import * as schemas from './schemas.ts'
 import { changeTrip, createTrip, estimateTrip, type StoredTrip, type TripChanges, type TripInput } from './service.ts'
@@ -13,6 +15,7 @@ const NO_CONTENT = { type: 'null', description: 'Done' }
 
 const TRIP_REFUSALS = [
   'UNKNOWN_VEHICLE',
+  'UNKNOWN_WAY',
   'MILEAGE_RATE_MISSING',
   'DATE_IN_FUTURE',
   'UNKNOWN_CATEGORY',
@@ -29,7 +32,7 @@ export async function mileageRoutes(app: FastifyInstance, deps: Deps): Promise<v
 }
 
 function vehicleRoutes(app: FastifyInstance, deps: Deps): void {
-  const config = { access: 'expense.create' } as const
+  const config = { access: 'expense.create', personLimit: VEHICLES } as const
 
   app.get(
     '/api/vehicles',
@@ -47,7 +50,7 @@ function vehicleRoutes(app: FastifyInstance, deps: Deps): void {
         response: {
           200: schemas.vehicle,
           201: schemas.vehicle,
-          409: refusal('ID_ALREADY_USED'),
+          409: refusal('LIMIT_REACHED', 'ID_ALREADY_USED'),
           422: refusal('MILEAGE_OPTION_UNKNOWN'),
         },
       },
@@ -116,8 +119,9 @@ function tripRoutes(app: FastifyInstance, deps: Deps): void {
         response: {
           200: schemas.trip,
           201: schemas.trip,
-          409: refusal('ID_ALREADY_USED', 'REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE'),
+          409: refusal('ID_ALREADY_USED', 'REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE', 'TOO_MANY_UNSENT_EXPENSES'),
           422: refusal(...TRIP_REFUSALS),
+          429: limitReached('TOO_MANY_NEW_EXPENSES'),
         },
       },
     },
@@ -148,7 +152,7 @@ function tripRoutes(app: FastifyInstance, deps: Deps): void {
 }
 
 function companyRoutes(app: FastifyInstance, deps: Deps): void {
-  const config = { access: 'mileage-rate.manage' } as const
+  const config = { access: 'mileage-rate.manage', personLimit: TOLD_TO_OTHERS } as const
 
   app.get(
     '/api/mileage/rates',
@@ -225,6 +229,7 @@ function tripAnswer({ row, trip, missing, findings }: StoredTrip) {
     from: trip.fromPlace,
     to: trip.toPlace,
     metres: trip.metres,
+    measured: measuredOf(trip),
     missing,
     findings,
   }

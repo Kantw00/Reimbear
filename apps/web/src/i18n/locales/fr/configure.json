@@ -38,6 +38,29 @@
       "unconfirmed": "ne donne pas de valeur certaine"
     }
   },
+  "key": {
+    "hint": "Créez-en une pour Reimbear seulement, afin de pouvoir la remplacer à tout moment. Elle est testée quand vous l’enregistrez.",
+    "leaves": "Ce qui quitte votre serveur une fois la clé utilisée",
+    "replace": "Remplacer la clé",
+    "test": "Tester la clé",
+    "stored": "Elle se termine par {{end}}. Elle est enregistrée chiffrée et n’est plus jamais affichée, même pour vous.",
+    "replaceTitle": "Remplacer la clé",
+    "replaceText": "La nouvelle clé est testée quand vous l’enregistrez. Si {{provider}} la refuse, l’ancienne reste.",
+    "state": {
+      "untested": "Pas encore testée",
+      "working": "Utilisée",
+      "refused": "Refusée",
+      "no-credit": "Plus de crédit"
+    },
+    "refused": "{{provider}} refuse cette clé",
+    "untested": "{{provider}} n’a pas répondu",
+    "toast": {
+      "added": "L’installation est terminée",
+      "replaced": "Clé remplacée",
+      "replacedText": "La nouvelle clé fonctionne.",
+      "works": "La clé fonctionne"
+    }
+  },
   "categories": {
     "intro": "Ce pour quoi on peut dépenser, et les projets concernés. Ce qui est déjà envoyé reste tel quel.",
     "introAccountant": "Donnez son compte à chaque catégorie. Les noms, les limites et les projets relèvent d’un administrateur.",
@@ -487,43 +510,18 @@
     "retry": "Réessayer",
     "key": {
       "title": "Clé d’IA",
-      "state": {
-        "off": "Installation non terminée",
-        "untested": "Pas encore testée",
-        "working": "Utilisée",
-        "refused": "Refusée",
-        "no-credit": "Plus de crédit"
-      },
+      "off": "Installation non terminée",
       "label": "Clé d’IA de {{provider}}",
-      "hint": "Créez-en une pour Reimbear seulement, afin de pouvoir la remplacer à tout moment. Elle est testée quand vous l’enregistrez.",
-      "leaves": "Ce qui quitte votre serveur une fois la clé utilisée",
       "add": "Ajouter la clé d’IA",
-      "replace": "Remplacer la clé",
-      "test": "Tester la clé",
-      "stored": "Elle se termine par {{end}}. Elle est enregistrée chiffrée et n’est plus jamais affichée, même pour vous.",
       "administrators": "Les justificatifs sont enregistrés, mais pas lus. Les administrateurs ajoutent, testent et remplacent la clé sur cette page.",
-      "replaceTitle": "Remplacer la clé",
-      "replaceText": "La nouvelle clé est testée quand vous l’enregistrez. Si {{provider}} la refuse, l’ancienne reste.",
-      "refused": {
-        "title": "{{provider}} refuse cette clé",
-        "text": "Les justificatifs sont enregistrés, mais pas lus. Vérifiez la clé dans votre compte {{provider}}, puis testez-la, ou remplacez-la ici. Les justificatifs suivants seront alors lus."
-      },
+      "refused": "Les justificatifs sont enregistrés, mais pas lus. Vérifiez la clé dans votre compte {{provider}}, puis testez-la, ou remplacez-la ici. Les justificatifs suivants seront alors lus.",
       "no-credit": {
         "title": "Le compte chez {{provider}} n’a plus de crédit",
         "text": "Les justificatifs sont enregistrés, mais pas lus. Ajoutez du crédit ou relevez la limite de ce compte, puis testez la clé. Les justificatifs suivants seront alors lus."
       },
-      "untested": {
-        "title": "{{provider}} n’a pas répondu",
-        "text": "La clé est enregistrée, mais n’a pas pu être testée. Les justificatifs seront lus une fois le test réussi. Réessayez dans quelques minutes."
-      },
-      "toast": {
-        "added": "L’installation est terminée",
-        "addedText": "La clé fonctionne. Les justificatifs sont lus dès maintenant.",
-        "replaced": "Clé remplacée",
-        "replacedText": "La nouvelle clé fonctionne.",
-        "works": "La clé fonctionne",
-        "worksText": "Les justificatifs sont lus."
-      }
+      "untested": "La clé est enregistrée, mais n’a pas pu être testée. Les justificatifs seront lus une fois le test réussi. Réessayez dans quelques minutes.",
+      "added": "La clé fonctionne. Les justificatifs sont lus dès maintenant.",
+      "works": "Les justificatifs sont lus."
     },
     "facts": {
       "about": "Bon à savoir",
@@ -568,6 +566,51 @@
       "tokens": "Jetons",
       "cost": "Coût estimé",
       "note": "Une estimation, aux prix du {{day}}. Seule la facture de {{provider}} fait foi."
+    }
+  },
+  "maps": {
+    "intro": "Reimbear trouve les adresses d’un trajet et mesure la distance entre elles par la route habituelle. {{provider}} s’en charge, avec une clé de votre entreprise.",
+    "installation": {
+      "on": "Reimbear mesure la distance des trajets avec {{provider}}. Tout fonctionne, et il n’y a rien à faire ici.",
+      "off": "La distance des trajets n’est pas mesurée en ce moment. La personne qui gère cette installation peut vérifier pourquoi."
+    },
+    "key": {
+      "title": "Distance des trajets",
+      "off": "Pas encore en place",
+      "label": "Clé de {{provider}}",
+      "add": "Ajouter la clé",
+      "refused": "Chacun saisit la distance de ses trajets. Vérifiez la clé dans votre compte {{provider}}, puis testez-la, ou remplacez-la ici.",
+      "untested": "La clé est enregistrée, mais n’a pas pu être testée. Les distances seront mesurées une fois le test réussi. Réessayez dans quelques minutes.",
+      "added": "La clé fonctionne. Les distances sont mesurées dès maintenant.",
+      "works": "Les distances sont mesurées."
+    },
+    "steps": {
+      "title": "Comment obtenir une clé",
+      "account": "Créez un compte :",
+      "project": "Créez-y un projet. Son nom n’a pas d’importance.",
+      "copy": "Copiez la clé du projet.",
+      "paste": "Collez-la ci-dessous et appuyez sur « Ajouter la clé »."
+    },
+    "protect": {
+      "title": "Protéger la clé",
+      "text": "Une fois que la clé fonctionne, n’autorisez pour elle chez {{provider}} que l’adresse IP publique de votre propre serveur, afin que personne d’autre ne puisse l’épuiser. Appuyez ensuite sur « Tester la clé » sur cette page pour vérifier qu’elle fonctionne encore."
+    },
+    "cost": {
+      "title": "Ce que cela coûte",
+      "text": "Rien jusqu’à {{requests}} requêtes par jour, soit environ {{trips}} trajets. {{provider}} ne demande pas de carte."
+    },
+    "sent": {
+      "title": "Ce qui est envoyé",
+      "text": "Ce que chacun saisit dans « De » et « À », et les deux adresses de chaque trajet. Jamais qui se déplace, ni pourquoi."
+    },
+    "today_one": "Aujourd’hui : {{count}} requête.",
+    "today_other": "Aujourd’hui : {{count}} requêtes.",
+    "remove": {
+      "button": "Supprimer la clé",
+      "title": "Supprimer la clé ?",
+      "text": "Chacun saisira alors lui-même la distance de ses trajets. Les trajets déjà mesurés gardent leur distance.",
+      "done": "Clé supprimée",
+      "doneText": "Les distances sont saisies à la main dès maintenant."
     }
   },
   "look": {

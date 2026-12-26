@@ -28,6 +28,7 @@ const noticeData = {
   numbers: '12, 14',
   titles: 'Geneva in December, Café du Port',
   percent: '80',
+  count: '12',
 }
 
 function placeholders(text: string): string[] {
@@ -102,6 +103,8 @@ test('each template takes the values that are given to it, and no other', () => 
     'report-reversed-single': ['actorName', 'amount', 'link', 'reason', 'title'],
     'report-reimbursed-single': ['amount', 'link', 'title'],
     'comment-added-single': ['actorName', 'link', 'title'],
+    'expenses-submitted': ['actorName', 'count', 'link'],
+    'nobody-can-approve-expenses': ['actorName', 'count', 'link'],
     'reports-reimbursed': ['amount', 'link', 'numbers', 'titles'],
     'reports-settled': ['link', 'titles'],
     'comment-added': ['actorName', 'link', 'title'],
@@ -119,6 +122,8 @@ test('each template takes the values that are given to it, and no other', () => 
     'reading-key-changed': ['actorName', 'link'],
     'reading-budget': ['link', 'percent'],
     'reading-stopped': ['link'],
+    'maps-key-changed': ['actorName', 'link'],
+    'maps-stopped': ['link'],
   })
 })
 
@@ -157,6 +162,8 @@ test('the English subjects are the ones that are announced', () => {
     'Your expense was reversed',
     'Your expense was reimbursed',
     'New comment on an expense',
+    '{{count}} expenses are waiting for your approval',
+    'Nobody can approve {{count}} expenses',
     'Your expenses were reimbursed',
     'Your expenses were settled',
     'New comment on a report',
@@ -174,6 +181,8 @@ test('the English subjects are the ones that are announced', () => {
     'The key for reading receipts was changed',
     'The budget for reading receipts has reached {{percent}}%',
     'Receipts are no longer read',
+    'The key for measuring distances was changed',
+    'Distances are no longer measured',
   ])
 })
 

@@ -1,5 +1,6 @@
 import { getTableColumns, type Table } from 'drizzle-orm'
 import { expense, expenseLine, expenseTax, mileageTrip } from '../../../src/db/expense-schema.ts'
+import { merchantSha256 } from '../../../src/expenses/duplicates.ts'
 
 // The reports of the temporary table `r` with all that they hold, and the expenses that wait with their owner. See
 // ../two-years.ts.
@@ -77,6 +78,14 @@ const asJson = (table: Table, alias: string) =>
 
 const field = (value: string) => `jsonb_build_object('value', ${value}, 'certain', true)`
 
+const SHOPS = [
+  ...['Café du Port', 'Hotel Lagoon', 'Alpenbahn', 'City Cabs', 'Harbour Fuel', 'Park & Go', 'Paper Corner'],
+  ...['Cloud Tools', 'Bright Minds', 'Corner Shop', 'Trattoria Verde', 'Station Kiosk'],
+]
+const TOWNS = ['Lausanne', 'Bern', 'Zurich', 'Basel', 'Sion']
+const sha256 = (...compared: Parameters<typeof merchantSha256>) =>
+  `'\\x${merchantSha256(...compared).toString('hex')}'::bytea`
+
 export const EXPENSES = `
   create temp table x on commit drop as
   with drawn as (
@@ -98,8 +107,10 @@ export const EXPENSES = `
     case when is_foreign then 0 else round(price * 81 / 1081.0)::bigint end as vat,
     (at - (1 + p % 20) * interval '1 day')::date as day,
     case when is_trip then 7 else (array[1, 2, 3, 4, 5, 6, 8, 9, 10, 11])[1 + k % 10] end as category_n,
-    (array['Café du Port', 'Hotel Lagoon', 'Alpenbahn', 'City Cabs', 'Harbour Fuel', 'Park & Go', 'Paper Corner',
-      'Cloud Tools', 'Bright Minds', 'Corner Shop', 'Trattoria Verde', 'Station Kiosk'])[1 + k % 12] as shop
+    (array[${SHOPS.map((shop) => `'${shop}'`)}])[1 + k % 12] as shop,
+    (array[${TOWNS.map((town) => `'${town}'`)}])[1 + k % 5] as town,
+    case when is_trip then (array[${TOWNS.map((town) => sha256(null, { fromPlace: 'Geneva', toPlace: town }))}])[1 + k % 5]
+      else (array[${SHOPS.map((shop) => sha256(shop))}])[1 + k % 12] end as merchant_sha256
   from priced;
 
   insert into app.receipt (
@@ -125,13 +136,13 @@ export const EXPENSES = `
   select company_id, reading_id, owner_id, at - interval '3 days', 6000, 3200, 400 from x where is_read;
 
   insert into app.expense (
-    id, company_id, owner_id, report_id, kind, spent_on, date_printed, merchant, note, category_id, project_id, country,
-    currency, amount, currency_digits, company_amount, rate, rate_source, rate_day, receipt_id, reading_id, locked_at,
+    id, company_id, owner_id, report_id, kind, spent_on, date_printed, merchant, merchant_sha256, note, category_id,
+    project_id, country, currency, amount, currency_digits, company_amount, rate, rate_source, rate_day, receipt_id, reading_id, locked_at,
     version, created_at, updated_at
   )
   select id, company_id, owner_id, report_id, case when is_trip then 'mileage' else 'purchase' end,
     case when part <> 'receipt' then day end, case when is_read and part <> 'receipt' then to_char(day, 'DD.MM.YYYY') end,
-    case when part <> 'receipt' and not is_trip then shop end,
+    case when part <> 'receipt' and not is_trip then shop end, case when part <> 'receipt' then merchant_sha256 end,
     case when k % 3 = 0 and part <> 'receipt' then 'With the team of the customer, visit ' || k end,
     case when part = 'whole' then pg_temp.id('category', company_id, category_n) end,
     case when k % 5 < 2 then pg_temp.id('project', company_id, 1 + k % 40) end,
@@ -164,7 +175,7 @@ export const EXPENSES = `
     rule_from
   )
   select company_id, id, owner_id, pg_temp.of('vehicle', owner_id), 'Geneva',
-    (array['Lausanne', 'Bern', 'Zurich', 'Basel', 'Sion'])[1 + k % 5], metres, extract(year from day),
+    town, metres, extract(year from day),
     case when was_sent then (sum(metres) over (
       partition by company_id, owner_id, extract(year from day), was_sent order by day, k
     )) - metres end,

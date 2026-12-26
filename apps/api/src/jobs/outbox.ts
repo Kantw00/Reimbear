@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
-import { integer, pgSchema, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { integer, pgSchema, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { decryptSecret, deriveKey, encryptSecret } from '../crypto/secrets.ts'
 import type { Db, Tx } from '../db/client.ts'
 import { errorCode } from '../error-code.ts'
-import { type EmailMessage, isRecipientRefused, type Mailer } from './email.ts'
+import { type EmailMessage, isRecipientRefused, isUrgent, type Mailer } from './email.ts'
 import { type Attempt, type ErrorLog, JobGivenUp, type Queue } from './queue.ts'
 import { withinTime } from './time-limit.ts'
 
@@ -15,6 +15,7 @@ export const outboxRow = pgSchema('auth').table('outbox', {
   id: uuid('id').primaryKey().defaultRandom(),
   kind: text('kind', { enum: KINDS }).notNull(),
   payloadEncrypted: text('payload_encrypted').notNull(),
+  priority: smallint('priority').notNull().default(0),
   attempts: integer('attempts').notNull().default(0),
   nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -52,7 +53,10 @@ export type Job =
  * transaction is one of the identity role or of the business role.
  */
 export type Outbox = {
-  /** Writes an email in the transaction of the change that it tells about. */
+  /**
+   * Writes an email in the transaction of the change that it tells about. One about an account leaves before every
+   * notice that waits, here and in the queue.
+   */
   queueEmail(tx: Tx, message: EmailMessage): Promise<void>
   queueWork(tx: Tx, work: OutboxWork): Promise<void>
   /**
@@ -106,7 +110,17 @@ const REPORTED_FROM_ATTEMPT = 10
 /** The payload of a row of the kind `job`. */
 type QueuedJob = { job: Job; priority: number }
 
-type ClaimedRow = { id: string; kind: (typeof KINDS)[number]; payload_encrypted: string; attempts: number }
+type ClaimedRow = {
+  id: string
+  kind: (typeof KINDS)[number]
+  payload_encrypted: string
+  priority: number
+  attempts: number
+}
+
+/** That of what somebody waits for: see `isUrgent`. Work about an account ends in such an email. */
+const URGENT = 1
+const ORDINARY = 0
 
 export function createOutbox(
   authDb: Db,
@@ -124,10 +138,15 @@ export function createOutbox(
   const contextOf = (id: string) => `outbox:${id}`
   const open = (id: string, payload: string): unknown => JSON.parse(decryptSecret(key, payload, contextOf(id)))
 
-  async function add(tx: Tx, kind: ClaimedRow['kind'], content: EmailMessage | OutboxWork | QueuedJob): Promise<void> {
+  async function add(
+    tx: Tx,
+    kind: ClaimedRow['kind'],
+    content: EmailMessage | OutboxWork | QueuedJob,
+    priority: number,
+  ): Promise<void> {
     const id = randomUUID()
     const payloadEncrypted = encryptSecret(key, JSON.stringify(content), contextOf(id))
-    await tx.insert(outboxRow).values({ id, kind, payloadEncrypted })
+    await tx.insert(outboxRow).values({ id, kind, payloadEncrypted, priority })
   }
 
   /**
@@ -140,7 +159,7 @@ export function createOutbox(
       with due as materialized (
         select id from auth.outbox
         where dispatched_at is null and next_attempt_at <= now() and kind in ${kinds}
-        order by created_at
+        order by priority desc, created_at
         limit ${ROWS_PER_CLAIM}
         for update skip locked
       ), claimed as (
@@ -149,15 +168,15 @@ export function createOutbox(
             -- 30 seconds, doubled at each attempt. The seventh doubling already passes the hour.
             next_attempt_at = now() + least(interval '1 hour', interval '30 seconds' * power(2, least(attempts, 7)))
         where id in (select id from due)
-        returning id, kind, payload_encrypted, attempts, created_at
+        returning id, kind, payload_encrypted, priority, attempts, created_at
       )
-      select id, kind, payload_encrypted, attempts from claimed order by created_at`)
+      select id, kind, payload_encrypted, priority, attempts from claimed order by priority desc, created_at`)
     return claimed.rows
   }
 
   async function handOver(row: ClaimedRow, jobs: Queue): Promise<void> {
     const { id, payload_encrypted: payload } = row
-    if (row.kind === 'email') return jobs.send('email', { id, payload })
+    if (row.kind === 'email') return jobs.send('email', { id, payload, priority: row.priority })
     if (row.kind === 'job') {
       const { job, priority } = open(id, payload) as QueuedJob
       return jobs.send(job.kind, { id, payload, priority })
@@ -233,11 +252,12 @@ export function createOutbox(
   }
 
   return {
-    queueEmail: (tx, message) => add(tx, 'email', message),
-    queueWork: (tx, work) => add(tx, work.kind, work),
+    queueEmail: (tx, message) => add(tx, 'email', message, isUrgent(message) ? URGENT : ORDINARY),
+    queueWork: (tx, work) => add(tx, work.kind, work, URGENT),
     queueJob: async (tx, job, { priority = 0 } = {}) => {
       if (!Number.isSafeInteger(priority)) throw new Error('The priority of a job must be a whole number')
-      await add(tx, 'job', { job, priority })
+      // The queue goes by the priority of the job, among those of its kind.
+      await add(tx, 'job', { job, priority }, ORDINARY)
     },
     handle: (kind, handler) => {
       // A handler is only given rows of its kind.

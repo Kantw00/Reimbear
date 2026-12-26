@@ -38,6 +38,29 @@
       "unconfirmed": "gibt keinen sicheren Wert"
     }
   },
+  "key": {
+    "hint": "Erstellen Sie einen nur für Reimbear, damit Sie ihn jederzeit ersetzen können. Er wird beim Speichern getestet.",
+    "leaves": "Was Ihren Server verlässt, sobald der Schlüssel in Gebrauch ist",
+    "replace": "Schlüssel ersetzen",
+    "test": "Schlüssel testen",
+    "stored": "Er endet auf {{end}}. Er ist verschlüsselt gespeichert und wird nie wieder angezeigt, auch Ihnen nicht.",
+    "replaceTitle": "Den Schlüssel ersetzen",
+    "replaceText": "Der neue Schlüssel wird beim Speichern getestet. Lehnt {{provider}} ihn ab, bleibt der alte.",
+    "state": {
+      "untested": "Noch nicht getestet",
+      "working": "In Gebrauch",
+      "refused": "Abgelehnt",
+      "no-credit": "Kein Guthaben mehr"
+    },
+    "refused": "{{provider}} lehnt diesen Schlüssel ab",
+    "untested": "{{provider}} hat nicht geantwortet",
+    "toast": {
+      "added": "Die Einrichtung ist abgeschlossen",
+      "replaced": "Schlüssel ersetzt",
+      "replacedText": "Der neue Schlüssel funktioniert.",
+      "works": "Der Schlüssel funktioniert"
+    }
+  },
   "categories": {
     "intro": "Wofür man Geld ausgeben kann, und für welche Projekte. Was schon gesendet ist, bleibt, wie es ist.",
     "introAccountant": "Geben Sie jeder Kategorie ihr Konto. Namen, Limiten und Projekte legt eine Administratorin oder ein Administrator fest.",
@@ -487,43 +510,18 @@
     "retry": "Erneut versuchen",
     "key": {
       "title": "KI-Schlüssel",
-      "state": {
-        "off": "Einrichtung nicht abgeschlossen",
-        "untested": "Noch nicht getestet",
-        "working": "In Gebrauch",
-        "refused": "Abgelehnt",
-        "no-credit": "Kein Guthaben mehr"
-      },
+      "off": "Einrichtung nicht abgeschlossen",
       "label": "KI-Schlüssel von {{provider}}",
-      "hint": "Erstellen Sie einen nur für Reimbear, damit Sie ihn jederzeit ersetzen können. Er wird beim Speichern getestet.",
-      "leaves": "Was Ihren Server verlässt, sobald der Schlüssel in Gebrauch ist",
       "add": "KI-Schlüssel hinzufügen",
-      "replace": "Schlüssel ersetzen",
-      "test": "Schlüssel testen",
-      "stored": "Er endet auf {{end}}. Er ist verschlüsselt gespeichert und wird nie wieder angezeigt, auch Ihnen nicht.",
       "administrators": "Belege werden gespeichert, aber nicht gelesen. Die Administration fügt den Schlüssel auf dieser Seite hinzu, testet und ersetzt ihn.",
-      "replaceTitle": "Den Schlüssel ersetzen",
-      "replaceText": "Der neue Schlüssel wird beim Speichern getestet. Lehnt {{provider}} ihn ab, bleibt der alte.",
-      "refused": {
-        "title": "{{provider}} lehnt diesen Schlüssel ab",
-        "text": "Belege werden gespeichert, aber nicht gelesen. Prüfen Sie den Schlüssel in Ihrem Konto bei {{provider}} und testen Sie ihn dann, oder ersetzen Sie ihn hier. Die nächsten Belege werden dann gelesen."
-      },
+      "refused": "Belege werden gespeichert, aber nicht gelesen. Prüfen Sie den Schlüssel in Ihrem Konto bei {{provider}} und testen Sie ihn dann, oder ersetzen Sie ihn hier. Die nächsten Belege werden dann gelesen.",
       "no-credit": {
         "title": "Das Konto bei {{provider}} hat kein Guthaben mehr",
         "text": "Belege werden gespeichert, aber nicht gelesen. Laden Sie dort Guthaben auf oder erhöhen Sie die Grenze, und testen Sie dann den Schlüssel. Die nächsten Belege werden dann gelesen."
       },
-      "untested": {
-        "title": "{{provider}} hat nicht geantwortet",
-        "text": "Der Schlüssel ist gespeichert, konnte aber nicht getestet werden. Belege werden gelesen, sobald er den Test bestanden hat. Versuchen Sie es in einigen Minuten wieder."
-      },
-      "toast": {
-        "added": "Die Einrichtung ist abgeschlossen",
-        "addedText": "Der Schlüssel funktioniert. Belege werden ab jetzt gelesen.",
-        "replaced": "Schlüssel ersetzt",
-        "replacedText": "Der neue Schlüssel funktioniert.",
-        "works": "Der Schlüssel funktioniert",
-        "worksText": "Belege werden gelesen."
-      }
+      "untested": "Der Schlüssel ist gespeichert, konnte aber nicht getestet werden. Belege werden gelesen, sobald er den Test bestanden hat. Versuchen Sie es in einigen Minuten wieder.",
+      "added": "Der Schlüssel funktioniert. Belege werden ab jetzt gelesen.",
+      "works": "Belege werden gelesen."
     },
     "facts": {
       "about": "Gut zu wissen",
@@ -568,6 +566,51 @@
       "tokens": "Tokens",
       "cost": "Geschätzte Kosten",
       "note": "Eine Schätzung, zu den Preisen vom {{day}}. Es gilt die Rechnung von {{provider}}."
+    }
+  },
+  "maps": {
+    "intro": "Reimbear findet die Adressen einer Fahrt und misst die Strecke dazwischen auf dem üblichen Weg. Das übernimmt {{provider}}, mit einem Schlüssel Ihres Unternehmens.",
+    "installation": {
+      "on": "Reimbear misst die Strecke der Fahrten mit {{provider}}. Es funktioniert, hier ist nichts zu tun.",
+      "off": "Die Strecke der Fahrten wird im Moment nicht gemessen. Wer diese Installation betreibt, kann prüfen, warum."
+    },
+    "key": {
+      "title": "Strecke der Fahrten",
+      "off": "Nicht eingerichtet",
+      "label": "Schlüssel von {{provider}}",
+      "add": "Schlüssel hinzufügen",
+      "refused": "Alle geben die Strecke ihrer Fahrten selbst ein. Prüfen Sie den Schlüssel in Ihrem Konto bei {{provider}} und testen Sie ihn dann, oder ersetzen Sie ihn hier.",
+      "untested": "Der Schlüssel ist gespeichert, konnte aber nicht getestet werden. Strecken werden gemessen, sobald er den Test bestanden hat. Versuchen Sie es in einigen Minuten wieder.",
+      "added": "Der Schlüssel funktioniert. Strecken werden ab jetzt gemessen.",
+      "works": "Strecken werden gemessen."
+    },
+    "steps": {
+      "title": "So erhalten Sie einen Schlüssel",
+      "account": "Erstellen Sie ein Konto:",
+      "project": "Erstellen Sie dort ein Projekt. Der Name spielt keine Rolle.",
+      "copy": "Kopieren Sie den Schlüssel des Projekts.",
+      "paste": "Fügen Sie ihn unten ein und drücken Sie auf «Schlüssel hinzufügen»."
+    },
+    "protect": {
+      "title": "Den Schlüssel schützen",
+      "text": "Sobald der Schlüssel funktioniert, erlauben Sie dafür bei {{provider}} nur die öffentliche IP-Adresse Ihres eigenen Servers, damit ihn niemand sonst aufbrauchen kann. Drücken Sie danach auf dieser Seite auf «Schlüssel testen», um zu prüfen, ob er noch funktioniert."
+    },
+    "cost": {
+      "title": "Was es kostet",
+      "text": "Nichts bis {{requests}} Anfragen pro Tag, das sind etwa {{trips}} Fahrten. {{provider}} verlangt keine Karte."
+    },
+    "sent": {
+      "title": "Was gesendet wird",
+      "text": "Was bei «Von» und «Nach» eingegeben wird, und die beiden Adressen jeder Fahrt. Nie, wer unterwegs ist oder warum."
+    },
+    "today_one": "Heute: {{count}} Anfrage.",
+    "today_other": "Heute: {{count}} Anfragen.",
+    "remove": {
+      "button": "Schlüssel entfernen",
+      "title": "Den Schlüssel entfernen?",
+      "text": "Danach geben alle die Strecke ihrer Fahrten selbst ein. Bereits gemessene Fahrten behalten ihre Strecke.",
+      "done": "Schlüssel entfernt",
+      "doneText": "Strecken werden ab jetzt von Hand eingegeben."
     }
   },
   "look": {

@@ -4,15 +4,17 @@ import { useCompany } from '../../../api/company.tsx'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button, Skeleton } from '../../../components/index.ts'
-import { providerName, readStatus } from '../../../expenses/reading/readingRoutes.ts'
+import { providerName, readStatus, saveKey, testKey } from '../../../expenses/reading/readingRoutes.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { KeySection } from '../configure/key/KeySection.tsx'
 import { Budget } from './Budget.tsx'
 import { Facts } from './Facts.tsx'
 import { Journey } from './Journey.tsx'
-import { KeySection } from './KeySection.tsx'
 import { Limits } from './Limits.tsx'
 import styles from './ReceiptReading.module.css'
 import { Use } from './Use.tsx'
+
+const REQUESTS = { save: saveKey, test: testKey, untested: 'PROVIDER_DOWN' }
 
 /**
  * The AI key of the company: what it does, what leaves the server for it, what it costs, and its limits. Whoever does
@@ -37,11 +39,20 @@ export function ReceiptReading() {
           <div className={styles.column}>
             {isOwn && (
               <KeySection
-                status={status}
+                id="reading-key"
+                area="reading"
                 state={state}
+                keyEnd={status.keyEnd}
                 provider={provider}
+                requests={REQUESTS}
+                leaves={
+                  <>
+                    <p>{t('configure.reading.sent', { provider })}</p>
+                    <p>{t('configure.reading.journey.stays')}</p>
+                  </>
+                }
                 onChanged={reload}
-                isReadOnly={!canManage}
+                readOnly={canManage ? undefined : t('configure.reading.key.administrators')}
               />
             )}
             <Facts provider={provider} isOwn={isOwn} hasKey={state !== 'off'} />

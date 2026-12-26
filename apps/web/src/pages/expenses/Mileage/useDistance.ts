@@ -1,0 +1,140 @@
+import type { RegionalLocale } from '@reimbear/core'
+import { useState } from 'react'
+import { useApi } from '../../../api/useApi.ts'
+import { measureWay, type Way } from '../../../expenses/maps/mapsRoutes.ts'
+import { kilometresText, metresOf } from './distance.ts'
+import type { StoredTrip, VehicleKind } from './trip.ts'
+
+/** A place in the form. */
+export type Place = {
+  text: string
+  /** What the server gave for it when it was chosen from the list, or null for one that is typed. */
+  chosen: string | null
+  /** Why the last search for it proposed nothing: the code of a refusal, or `NOT_FOUND`. */
+  problem: string | null
+}
+export const NOT_FOUND = 'NOT_FOUND'
+type End = 'from' | 'to'
+
+/** The way between the two places, as far as it is known, or why it is not measured. */
+export type Measure =
+  | { is: 'asked' }
+  | { is: 'known'; metres: number; hasFerry: boolean; hasToll: boolean; isUsed: boolean }
+  /** `NOT_FOUND` for a place, `NOT_CHOSEN` while one is only typed, or the code of a refusal. */
+  | { is: 'missing'; why: string }
+
+type KnownWay = Pick<Way, 'id' | 'metres' | 'from' | 'to' | 'hasFerry' | 'hasToll'>
+
+const typedPlace = (text: string): Place => ({ text, chosen: null, problem: null })
+
+/** The way that a stored trip was measured by. Whether it has a ferry or a toll is not stored. */
+function wayOf(stored: StoredTrip | null): KnownWay | null {
+  if (!stored?.measured) return null
+  const { wayId: id, bothWays, metres } = stored.measured
+  const { from, to } = stored
+  return { id, metres: bothWays ? metres / 2 : metres, from, to, hasFerry: false, hasToll: false }
+}
+
+type Options = {
+  stored: StoredTrip | null
+  /** Addresses are proposed and distances measured. */
+  isOn: boolean
+  kind: VehicleKind | undefined
+  locale: RegionalLocale
+}
+
+/**
+ * The two places of a trip and its distance, which is the measured one until the person types another. What is measured
+ * is shown and never written into what was typed, so no measure ever replaces what a person entered.
+ */
+export function useDistance({ stored, isOn, kind, locale }: Options) {
+  const [storedWay] = useState(() => wayOf(stored))
+  const [storedKind] = useState(kind)
+  const [from, setFrom] = useState(() => typedPlace(stored?.from ?? ''))
+  const [to, setTo] = useState(() => typedPlace(stored?.to ?? ''))
+  const [bothWays, setBothWays] = useState(stored?.measured?.bothWays ?? false)
+  /** What the person typed, or null while the distance is the measured one. */
+  const [typed, setTyped] = useState(() =>
+    stored && stored.metres !== stored.measured?.metres ? kilometresText(stored.metres, locale) : null,
+  )
+  /** The metres of the last way that was known. They stay in the field without it, until another one is measured. */
+  const [lastMetres, setLastMetres] = useState(storedWay?.metres ?? null)
+  /** What the last tick made of a typed distance. Taking the tick back gives exactly what was there before. */
+  const [swapped, setSwapped] = useState<{ from: string; to: string } | null>(null)
+  /** Only the whole way is stored of a trip that was not measured, so nobody knows whether it was doubled already. */
+  const [knowsBothWays, setKnowsBothWays] = useState(stored === null || storedWay !== null)
+
+  const wanted =
+    isOn && from.chosen !== null && to.chosen !== null && kind !== undefined
+      ? { from: from.chosen, to: to.chosen, vehicleKind: kind }
+      : null
+  const { data, code } = useApi<Way>(
+    async () => (wanted === null ? {} : measureWay(wanted)),
+    [wanted?.from, wanted?.to, wanted?.vehicleKind],
+  )
+  const isAsStored = wanted === null && from.text === stored?.from && to.text === stored.to
+  const way: KnownWay | null = wanted !== null ? data : isAsStored && kind === storedKind ? storedWay : null
+  if (way !== null && way.metres !== lastMetres) setLastMetres(way.metres)
+  if (way !== null && !knowsBothWays) setKnowsBothWays(true)
+
+  const whole = (metres: number) => (bothWays ? metres * 2 : metres)
+  // While a way is measured, the distance of another one is not shown, so that nobody sends it for this one.
+  const isAsked = wanted !== null && way === null && code === null
+  const oneWay = way?.metres ?? (isAsked ? null : lastMetres)
+  const distance = typed ?? (oneWay === null ? '' : kilometresText(whole(oneWay), locale))
+  const metres = metresOf(distance)
+
+  function setPlace(end: End, next: Place) {
+    const now = end === 'from' ? from : to
+    if (end === 'from') setFrom(next)
+    else setTo(next)
+    if (next.text === now.text && next.chosen === now.chosen) return
+    // A field that was emptied holds nothing to keep: it waits for the next measure.
+    if (typed === '') forgetDistance()
+  }
+
+  function forgetDistance() {
+    setTyped(null)
+    setLastMetres(null)
+  }
+
+  function typeDistance(text: string) {
+    // An empty field waits for a measure that is still to come.
+    if (text === '' && way === null) forgetDistance()
+    else setTyped(text)
+  }
+
+  function sayBothWays(isBoth: boolean) {
+    setBothWays(isBoth)
+    if (typed === null) return setSwapped(null)
+    const other =
+      swapped?.to === typed
+        ? swapped.from
+        : metres === null
+          ? null
+          : kilometresText(isBoth ? metres * 2 : metres / 2, locale)
+    setSwapped(other === null ? null : { from: typed, to: other })
+    if (other !== null) setTyped(other)
+  }
+
+  function measureOf(): Measure | null {
+    if (way !== null) {
+      const { hasFerry, hasToll } = way
+      return { is: 'known', metres: whole(way.metres), hasFerry, hasToll, isUsed: metres === whole(way.metres) }
+    }
+    if (!isOn) return null
+    if (wanted !== null) return code === null ? { is: 'asked' } : { is: 'missing', why: code }
+    if (from.text.trim() === '' || to.text.trim() === '') return null
+    return { is: 'missing', why: from.problem ?? to.problem ?? 'NOT_CHOSEN' }
+  }
+
+  return {
+    ...{ from, to, setPlace, distance, metres, typeDistance, bothWays, knowsBothWays, sayBothWays },
+    measure: measureOf(),
+    takeMeasured: () => setTyped(null),
+    /** What is saved of the places, with the way that the distance comes from. */
+    way: way
+      ? { from: way.from, to: way.to, measured: { wayId: way.id, bothWays } }
+      : { from: from.text.trim(), to: to.text.trim(), measured: null },
+  }
+}

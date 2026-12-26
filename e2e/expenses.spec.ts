@@ -5,6 +5,7 @@ import { deviations, EURO } from '../packages/payments/test/structure.ts'
 import { readXml, texts } from '../packages/payments/test/xml.ts'
 import { fillCompany, timeOf } from './support/crowd.ts'
 import * as steps from './support/expenses.ts'
+import { PLACES } from './support/maps.ts'
 import { addressOf, LEFT_OUT, makeTheRest, objectsOf, REQUESTS, requestsOfApi } from './support/other-company.ts'
 import { checkedPaths, checkPage, emailFor, emailsFor, fillInSignIn, openFromMenu, reach } from './support/pages.ts'
 import { answerOf, foundAnother, foundCompany, join, type Person } from './support/people.ts'
@@ -391,4 +392,44 @@ test('every page of the expenses has been checked', async () => {
     return [...checkedPaths].some((checked) => form.test(checked) && (checked === path || !paths.includes(checked)))
   }
   expect(paths.filter((path) => !isChecked(path))).toEqual([])
+})
+
+test('the distance of a trip is measured, and a manager sees it beside the one that was typed', async () => {
+  // Both have another company by now, which their tab may still show.
+  await eve.page.goto(`/?company=${eve.companyId}`)
+  await steps.addDistanceKey(eve)
+
+  const { page } = emma
+  await page.goto(`/?company=${emma.companyId}`)
+  await openFromMenu(page, 'Mileage')
+  await expect(page.getByText('Your name is not sent.')).toBeVisible()
+  await steps.chooseAddress(emma, 'From', 'bellecour', PLACES.bellecour.street)
+  await steps.chooseAddress(emma, 'To', 'grenette', PLACES.grenette.street)
+  const distance = page.getByLabel('Distance, in km')
+  await expect(distance).toHaveValue('112')
+  await page.getByLabel('There and back').check()
+  await expect(distance).toHaveValue('224')
+  await expect(page.getByText(/^Measured: 224.km by the usual road, there and back\. It has a toll\.$/)).toBeVisible()
+  await checkPage(page, 'Trip by car')
+
+  await distance.fill('240')
+  await expect(page.getByText(/^You entered 240.km\./)).toBeVisible()
+  await page.getByRole('button', { name: 'Use the measured distance' }).click()
+  await expect(distance).toHaveValue('224')
+  await distance.fill('240')
+  await page.getByLabel('Reason for the trip').fill('The road through the valley was closed.')
+  await steps.sendAlone(emma, 'Max Manager')
+
+  await max.page.goto('/')
+  await openFromMenu(max.page, 'Approvals')
+  const flagged = max.page.getByRole('region', { name: 'Look before you approve' })
+  await expect(flagged).toContainText('Distance changed')
+  const way = new RegExp(`${PLACES.bellecour.street}.* – ${PLACES.grenette.street}`)
+  await flagged.getByRole('link', { name: way }).click()
+  const sent = max.page.locator('dt:text-is("Distance") + dd')
+  await expect(sent).toContainText('240 km')
+  await expect(sent).toContainText('Distance changed')
+  await expect(sent).toContainText(/Measured: 224.km/)
+  await expect(max.page.getByText('The road through the valley was closed.')).toBeVisible()
+  await checkPage(max.page, way)
 })

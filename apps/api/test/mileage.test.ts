@@ -230,6 +230,7 @@ describe('a trip', () => {
       to: 'Paris',
       // There and back.
       metres: 200_000,
+      measured: null,
       note: 'Two\nlines',
       categoryId,
       projectId: null,

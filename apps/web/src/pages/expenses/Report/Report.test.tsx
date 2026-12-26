@@ -485,6 +485,22 @@ test('a field that a person changed or typed says so, with what was read', async
   expect(await axeViolations(dialog)).toEqual([])
 })
 
+test('a trip whose distance was changed says both distances in kilometres', async () => {
+  const fields = [{ field: 'distance' as const, read: '48000', sent: '61500' }]
+  const drive = trip({
+    trip: { vehicleId: 'v', from: 'Zurich', to: 'Winterthur', metres: 61_500, measured: null },
+    findings: [finding('distance-changed', { detail: { fields } })],
+  })
+  openApi(reportOf({ expenses: [drive] }))
+  const { user } = await open()
+  expect(line('Zurich – Winterthur')).toHaveTextContent('Distance changed')
+  await user.click(within(line('Zurich – Winterthur')).getByRole('button', { name: 'Zurich – Winterthur' }))
+  const dialog = screen.getByRole('dialog', { name: 'Zurich – Winterthur' })
+  expect(within(dialog).getByText('Distance').closest('div')).toHaveTextContent(
+    /61\.5.kmDistance changedMeasured: 48.km$/,
+  )
+})
+
 test('an expense that was deleted in its form leaves the focus to the line that took its place', async () => {
   const [first, second, third] = [expenseOf(), osaka(), trip()]
   openApi([

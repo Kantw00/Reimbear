@@ -1,8 +1,10 @@
 import type { ReportState } from '@reimbear/core'
 import type { FastifyInstance } from 'fastify'
+import { NEW_REPORTS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
 import { refusal } from '../errors.ts'
+import { measuredOf } from '../mileage/measured.ts'
 import { type IdParams, idParams, noContent } from '../settings/schemas.ts'
 import { addComment } from './comments.ts'
 import {
@@ -41,7 +43,7 @@ export async function reportRoutes(app: FastifyInstance, deps: Deps): Promise<vo
   app.post<{ Body: NewReport }>(
     '/api/reports',
     {
-      config,
+      config: { ...config, personLimit: NEW_REPORTS },
       schema: {
         summary: 'Creates a report of expenses that are in no other, or of none yet',
         body: schemas.newReport,
@@ -124,6 +126,7 @@ export async function reportRoutes(app: FastifyInstance, deps: Deps): Promise<vo
           404: NOT_FOUND,
           409: refusal('REPORT_NOT_DRAFT', 'CHANGED_MEANWHILE'),
           422: schemas.submissionRefused,
+          429: schemas.rateLimited,
         },
       },
     },
@@ -138,7 +141,12 @@ export async function reportRoutes(app: FastifyInstance, deps: Deps): Promise<vo
         summary: 'Takes a report back while nobody has decided on it',
         params: idParams,
         body: schemas.withdrawal,
-        response: { 200: schemas.changedReport, 404: NOT_FOUND, 409: refusal('ALREADY_DECIDED', 'CHANGED_MEANWHILE') },
+        response: {
+          200: schemas.changedReport,
+          404: NOT_FOUND,
+          409: refusal('ALREADY_DECIDED', 'CHANGED_MEANWHILE'),
+          429: schemas.rateLimited,
+        },
       },
     },
     async (request) => withdrawReport(deps, memberOf(request), request.params.id, request.body.version),
@@ -156,7 +164,7 @@ export async function reportRoutes(app: FastifyInstance, deps: Deps): Promise<vo
           200: { ...schemas.addedComment, description: 'The same comment was sent before' },
           201: { ...schemas.addedComment, description: 'The comment is written' },
           404: NOT_FOUND,
-          409: refusal('COMMENTS_CLOSED', 'ID_ALREADY_USED'),
+          409: refusal('COMMENTS_CLOSED', 'COMMENTS_FULL', 'ID_ALREADY_USED'),
           422: refusal('UNKNOWN_EXPENSE'),
           429: schemas.rateLimited,
         },
@@ -180,7 +188,13 @@ function answerOf({ row, expenses, ...shown }: ShownReport) {
       ...row,
       ...rest,
       wasSent: row.lockedAt !== null,
-      trip: trip && { vehicleId: trip.vehicleId, from: trip.fromPlace, to: trip.toPlace, metres: trip.metres },
+      trip: trip && {
+        vehicleId: trip.vehicleId,
+        from: trip.fromPlace,
+        to: trip.toPlace,
+        metres: trip.metres,
+        measured: measuredOf(trip),
+      },
     })),
   }
 }

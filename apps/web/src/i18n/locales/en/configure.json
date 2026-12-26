@@ -38,6 +38,29 @@
       "unconfirmed": "gives no certain value"
     }
   },
+  "key": {
+    "hint": "Create one for Reimbear alone, so that you can replace it at any time. It is tested when you save it.",
+    "leaves": "What leaves your server once the key is in use",
+    "replace": "Replace key",
+    "test": "Test key",
+    "stored": "It ends in {{end}}. It is stored encrypted and never shown again, not even to you.",
+    "replaceTitle": "Replace the key",
+    "replaceText": "The new key is tested when you save it. If {{provider}} refuses it, the old one stays.",
+    "state": {
+      "untested": "Not tested yet",
+      "working": "In use",
+      "refused": "Refused",
+      "no-credit": "No credit left"
+    },
+    "refused": "{{provider}} refuses this key",
+    "untested": "{{provider}} did not answer",
+    "toast": {
+      "added": "The set-up is finished",
+      "replaced": "Key replaced",
+      "replacedText": "The new key works.",
+      "works": "The key works"
+    }
+  },
   "categories": {
     "intro": "What people can spend on, and the projects they spend for. What is already sent stays as it is.",
     "introAccountant": "Give each category its account. The names, the limits and the projects belong to an administrator.",
@@ -487,43 +510,18 @@
     "retry": "Try again",
     "key": {
       "title": "AI key",
-      "state": {
-        "off": "Set-up not finished",
-        "untested": "Not tested yet",
-        "working": "In use",
-        "refused": "Refused",
-        "no-credit": "No credit left"
-      },
+      "off": "Set-up not finished",
       "label": "AI key from {{provider}}",
-      "hint": "Create one for Reimbear alone, so that you can replace it at any time. It is tested when you save it.",
-      "leaves": "What leaves your server once the key is in use",
       "add": "Add the AI key",
-      "replace": "Replace key",
-      "test": "Test key",
-      "stored": "It ends in {{end}}. It is stored encrypted and never shown again, not even to you.",
       "administrators": "Receipts are saved and not read. Administrators add, test and replace the key on this page.",
-      "replaceTitle": "Replace the key",
-      "replaceText": "The new key is tested when you save it. If {{provider}} refuses it, the old one stays.",
-      "refused": {
-        "title": "{{provider}} refuses this key",
-        "text": "Receipts are saved and not read. Check the key in your {{provider}} account, then test it, or replace it here. The next receipts are then read."
-      },
+      "refused": "Receipts are saved and not read. Check the key in your {{provider}} account, then test it, or replace it here. The next receipts are then read.",
       "no-credit": {
         "title": "The account at {{provider}} has no credit left",
         "text": "Receipts are saved and not read. Add credit there or raise its limit, then test the key. The next receipts are then read."
       },
-      "untested": {
-        "title": "{{provider}} did not answer",
-        "text": "The key is saved, but it could not be tested. Receipts are read once it has passed its test. Try it again in a few minutes."
-      },
-      "toast": {
-        "added": "The set-up is finished",
-        "addedText": "The key works. Receipts are read from now on.",
-        "replaced": "Key replaced",
-        "replacedText": "The new key works.",
-        "works": "The key works",
-        "worksText": "Receipts are read."
-      }
+      "untested": "The key is saved, but it could not be tested. Receipts are read once it has passed its test. Try it again in a few minutes.",
+      "added": "The key works. Receipts are read from now on.",
+      "works": "Receipts are read."
     },
     "facts": {
       "about": "Good to know",
@@ -568,6 +566,51 @@
       "tokens": "Tokens",
       "cost": "Estimated cost",
       "note": "An estimate, at the prices of {{day}}. The bill of {{provider}} is the one that counts."
+    }
+  },
+  "maps": {
+    "intro": "Reimbear finds the addresses of a trip and measures the distance between them by the usual road. {{provider}} does that, with a key of your company.",
+    "installation": {
+      "on": "Reimbear measures the distance of trips with {{provider}}. It works, and there is nothing to do here.",
+      "off": "The distance of trips is not measured at the moment. Whoever runs this installation can check why."
+    },
+    "key": {
+      "title": "Distance of trips",
+      "off": "Not set up",
+      "label": "Key from {{provider}}",
+      "add": "Add the key",
+      "refused": "People type the distance of their trips. Check the key in your {{provider}} account, then test it, or replace it here.",
+      "untested": "The key is saved, but it could not be tested. Distances are measured once it has passed its test. Try it again in a few minutes.",
+      "added": "The key works. Distances are measured from now on.",
+      "works": "Distances are measured."
+    },
+    "steps": {
+      "title": "How to get a key",
+      "account": "Create an account:",
+      "project": "Create a project there. Any name will do.",
+      "copy": "Copy the key of the project.",
+      "paste": "Paste it below and press “Add the key”."
+    },
+    "protect": {
+      "title": "Protect the key",
+      "text": "Once the key works, allow only the public IP address of your own server for it at {{provider}}, so that nobody else can use it up. Then press “Test key” on this page to check that it still works."
+    },
+    "cost": {
+      "title": "What it costs",
+      "text": "Nothing up to {{requests}} requests a day, which is about {{trips}} trips. {{provider}} asks for no card."
+    },
+    "sent": {
+      "title": "What is sent",
+      "text": "What people type in “From” and “To”, and the two addresses of each trip. Never who travels, nor why."
+    },
+    "today_one": "Asked today: {{count}} request.",
+    "today_other": "Asked today: {{count}} requests.",
+    "remove": {
+      "button": "Remove key",
+      "title": "Remove the key?",
+      "text": "People then type the distance of their trips themselves. Trips that were measured keep their distance.",
+      "done": "Key removed",
+      "doneText": "Distances are typed by hand from now on."
     }
   },
   "look": {

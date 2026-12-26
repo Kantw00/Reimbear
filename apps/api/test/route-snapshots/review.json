@@ -1,7 +1,7 @@
 [
   "GET /api/review | report.review | -",
   "GET /api/review/foreign-taxes | report.review | -",
-  "PATCH /api/review/expenses/:id | report.review | -",
+  "PATCH /api/review/expenses/:id | report.review | - | 600/3600 person:corrections",
   "POST /api/review/:id/return | report.review | -",
   "POST /api/review/:id/reverse | report.review | -",
   "POST /api/review/complete | report.review | -"

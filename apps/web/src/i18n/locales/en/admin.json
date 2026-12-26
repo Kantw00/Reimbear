@@ -402,6 +402,9 @@
         "published": "Look published",
         "reset": "Look put back to that of Reimbear"
       },
+      "maps": {
+        "refused": "Geoapify key refused by the provider"
+      },
       "member": {
         "emergency-access-changed": "Emergency access changed",
         "provisioned": "Member added at first sign-in",

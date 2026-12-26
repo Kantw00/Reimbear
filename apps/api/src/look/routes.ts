@@ -1,8 +1,9 @@
 import { companyTheme, LookRefused, reimbearTheme } from '@reimbear/theme'
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { TOLD_TO_OTHERS } from '../auth/person-limits.ts'
 import { memberOf, notFound } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
-import { ApiError, refusal } from '../errors.ts'
+import { ApiError, limitReached, refusal } from '../errors.ts'
 import { nullableUuid, uuid } from '../id-schema.ts'
 import {
   ASSET_KINDS,
@@ -193,7 +194,7 @@ export async function lookRoutes(app: FastifyInstance, deps: Deps): Promise<void
   app.post(
     '/api/look/publish',
     {
-      config: ADMINISTRATORS,
+      config: { ...ADMINISTRATORS, personLimit: TOLD_TO_OTHERS },
       schema: { summary: 'Shows the look that was prepared to everyone', response: { 200: publication } },
     },
     async (request) => ({ version: await publishLook(deps, memberOf(request)) }),
@@ -202,7 +203,7 @@ export async function lookRoutes(app: FastifyInstance, deps: Deps): Promise<void
   app.post(
     '/api/look/reset',
     {
-      config: ADMINISTRATORS,
+      config: { ...ADMINISTRATORS, personLimit: TOLD_TO_OTHERS },
       schema: { summary: 'Returns to the look of Reimbear', response: { 200: publication } },
     },
     async (request) => {
@@ -233,8 +234,9 @@ async function uploadRoute(app: FastifyInstance, deps: Deps): Promise<void> {
           413: refusal('BODY_TOO_LARGE'),
           415: refusal('UNSUPPORTED_MEDIA_TYPE'),
           422: refusal('IMAGE_REFUSED'),
+          429: limitReached(),
           503: refusal('PREVIEW_UNAVAILABLE'),
-          507: refusal('STORAGE_FULL'),
+          507: refusal('STORAGE_FULL', 'COMPANY_STORAGE_FULL'),
         },
       },
     },

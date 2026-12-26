@@ -109,6 +109,41 @@ test('a row sent twice makes one job', async () => {
   expect((await rawRows(superDb, 'pgboss.job')).filter((job) => job.id === row?.id)).toHaveLength(1)
 })
 
+test('what somebody waits for leaves before what waits already', async () => {
+  await work.stop()
+  const order: { id: string; priority: number | undefined }[] = []
+  const busy = createOutbox(authDb, key, log)
+  const queue: Queue = {
+    ...queueInto([]),
+    send: async (_, { id, priority }) => void order.push({ id, priority }),
+  }
+  await busy.connect(queue, { send: async () => {}, close: () => {} })
+  busy.handle('password-forgot', async () => void order.push({ id: 'password-forgot', priority: undefined }))
+
+  const link = 'https://reimbear.example/approvals'
+  const notice = { ...message, template: 'expenses-submitted', data: { actorName: 'Ada', count: '12', link } } as const
+  // More than one claim takes.
+  for (let index = 0; index < 120; index++) await authDb.transaction((tx) => outbox.queueEmail(tx, notice))
+  const waiting = new Set((await rawRows(superDb, 'auth.outbox')).map((row) => row.id))
+  const awaited = [
+    'invitation',
+    'verify-email',
+    'reset-password',
+    'second-factor-changed',
+    'alert-sso-changed',
+  ] as const
+  for (const template of awaited) await authDb.transaction((tx) => outbox.queueEmail(tx, { ...message, template }))
+  await queueWork({ kind: 'password-forgot', email: message.to })
+
+  expect(await busy.dispatch()).toBe(126)
+  const first = order.slice(0, 6)
+  expect(first.filter(({ id }) => waiting.has(id))).toEqual([])
+  expect(first.at(-1)?.id).toBe('password-forgot')
+  // The queue goes by it as well: the emails that it holds already wait too.
+  expect(new Set(first.slice(0, 5).map(({ priority }) => priority))).toEqual(new Set([1]))
+  expect(new Set(order.slice(6).map(({ priority }) => priority))).toEqual(new Set([0]))
+})
+
 test('two processes never take the same row', async () => {
   const sent: string[] = []
   const processes = await Promise.all([connectedOutbox(sent), connectedOutbox(sent)])

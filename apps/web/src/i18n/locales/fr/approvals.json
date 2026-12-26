@@ -109,6 +109,7 @@
     },
     "distance": "{{km}} km",
     "read": "Lu sur le justificatif : {{value}}",
+    "measured": "Distance mesurée : {{value}}",
     "nothingRead": "Rien n’a été lu ici",
     "notRead": "Le justificatif n’a pas été lu : tous les champs ont été saisis à la main.",
     "rules": {
@@ -145,6 +146,8 @@
     "vehicle-changed": "Véhicule modifié",
     "mileage-limit": "Distance limite dépassée",
     "rate-set-by-driver": "Indemnité fixée soi-même",
-    "mileage-year-set-right": "Remet l’année à niveau"
+    "mileage-year-set-right": "Remet l’année à niveau",
+    "distance-changed": "Distance modifiée",
+    "distance-not-measured": "Distance non mesurée"
   }
 }

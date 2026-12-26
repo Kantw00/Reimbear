@@ -440,7 +440,7 @@ test('an expense that was sent on its own opens without a list, and nothing call
 test('a trip needs no receipt, and says from where to where', async () => {
   const drive = expenseOf({
     ...{ kind: 'mileage', merchant: null, lines: [] },
-    trip: { vehicleId: 'v', from: 'Zurich', to: 'Winterthur', metres: 48_500 },
+    trip: { vehicleId: 'v', from: 'Zurich', to: 'Winterthur', metres: 48_500, measured: null },
   })
   open(
     [bern],
@@ -450,6 +450,37 @@ test('a trip needs no receipt, and says from where to where', async () => {
   const detail = await screen.findByRole('region', { name: 'Zurich – Winterthur' })
   expect(detail).toHaveTextContent('A trip needs no receipt.')
   expect(detail).toHaveTextContent(/48\.5\skm/)
+})
+
+test('a trip whose distance was changed says both distances in kilometres', async () => {
+  const fields = [{ field: 'distance' as const, read: '97000', sent: '120500' }]
+  const finding = { level: 'warn' as const, rule: null, otherExpenseId: null, explanation: null }
+  const drive = expenseOf({
+    ...{ kind: 'mileage', merchant: null, lines: [] },
+    trip: { vehicleId: 'v', from: 'Zurich', to: 'Winterthur', metres: 120_500, measured: null },
+    findings: [{ ...finding, kind: 'distance-changed', detail: { fields } }],
+  })
+  const other = expenseOf({
+    ...{ id: 'e-other', kind: 'mileage', merchant: null, lines: [] },
+    trip: { vehicleId: 'v', from: 'Bern', to: 'Thun', metres: 30_000, measured: null },
+    findings: [{ ...finding, kind: 'distance-not-measured' }],
+  })
+  const { user } = open(
+    [{ ...bern, flagged: true, findings: [{ kind: 'distance-changed', level: 'warn', count: 1 }] }],
+    { [`GET /api/reports/${BERN}`]: () => json(whole(bern, { expenses: [drive, other] })) },
+    '/approvals',
+  )
+  const line = (await screen.findByRole('link', { name: 'Bern customer day' })).closest('li')
+  expect(line).toHaveTextContent('Distance changed')
+  await user.click(screen.getByRole('link', { name: 'Bern customer day' }))
+  const detail = within(await screen.findByRole('region', { name: 'Zurich – Winterthur' }))
+  expect(detail.getByText('Distance').nextElementSibling).toHaveTextContent(
+    /^120\.5.km.*Distance changed.*Measured: 97.km$/,
+  )
+  await user.click(screen.getByRole('button', { name: /^Bern – Thun/ }))
+  expect(await screen.findByRole('region', { name: 'Bern – Thun' })).toHaveTextContent(
+    'This distance was typed by hand and not measured.',
+  )
 })
 
 test('a comment is written about one expense or about the report, and stays when it cannot be sent', async () => {

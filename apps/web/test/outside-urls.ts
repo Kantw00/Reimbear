@@ -18,6 +18,10 @@ const NEVER_FETCHED = [
   /^https:\/\/reactrouter\.com\/en\/main\/routers\/picking-a-router\.$/,
   // The same, in the warning of React Router for a browser without `URLSearchParams`.
   /^https:\/\/github\.com\/ungap\/url-search-params\.$/,
+  // Links that a person follows: the attribution of the distances of trips, and where a key for them is made.
+  /^https:\/\/www\.geoapify\.com\/$/,
+  /^https:\/\/www\.openstreetmap\.org\/copyright$/,
+  /^https:\/\/myprojects\.geoapify\.com$/,
 ]
 
 const TEXT_FILE = /\.(?:html?|js|mjs|css|svg|json|map|txt|xml|webmanifest)$/

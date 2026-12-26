@@ -26,12 +26,24 @@ x-hardening: &hardening
       max-size: 10m
       max-file: '5'
 
+# On the containers of the network that this setting is about, so that they are made again with it. Some versions of
+# Compose make the network again and leave a container that has not changed on the old one, which is gone.
+x-edge-labels: &edge-labels
+  reimbear.edge-ipv6: ${EDGE_IPV6:-true}
+
 services:
   # The only container that publishes ports.
   proxy:
     <<: *hardening
-    # Caddy 2.11.9 on Alpine, pinned by digest.
-    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    # The configuration is built into the image, not mounted. Git puts a new file in the place of the one that an update
+    # changes, and a container that runs would keep the old one, without a word.
+    build:
+      context: infra
+      # Caddy 2.11.9 on Alpine, pinned by digest.
+      dockerfile_inline: |
+        FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+        COPY --chmod=644 Caddyfile /etc/caddy/Caddyfile
+    labels: *edge-labels
     user: '1000:1000'
     mem_limit: 256m
     pids_limit: 256
@@ -44,7 +56,6 @@ services:
       - ${HTTP_PORT:-80}:80
       - ${HTTPS_PORT:-443}:443
     volumes:
-      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
       # Certificates and their keys. The image makes this folder writable by any user.
       - proxy_data:/data/caddy
     networks:
@@ -88,6 +99,7 @@ services:
     build:
       context: .
       dockerfile: infra/Dockerfile
+    labels: *edge-labels
     user: '1000:1000'
     mem_limit: ${APP_MEMORY:-512m}
     pids_limit: 256
@@ -110,6 +122,7 @@ services:
       READING_TOKENS_PER_COMPANY: ${READING_TOKENS_PER_COMPANY:-10000000}
       # Empty: the public repository, at the commit that the image was built from.
       SOURCE_URL: ${SOURCE_URL:-}
+      MAPS_REQUESTS_PER_COMPANY: ${MAPS_REQUESTS_PER_COMPANY:-2500}
       FILES_DIR: /data/files
       PREVIEW_SOCKET: /run/preview/preview.sock
       # Secrets are read from files, so that no value shows in the environment or in "docker inspect".
@@ -232,7 +245,11 @@ services:
 networks:
   # The proxy and the application. The proxy has a fixed address, so that the application can trust it by address.
   # The other containers get theirs from a range that leaves the address of the proxy out.
+  #
+  # With IPv6, a request that comes over it reaches the proxy as it is. Without, Docker passes it on itself, and
+  # everybody who uses IPv6 has the address of Docker. Docker chooses the range, from those that are for private use.
   edge:
+    enable_ipv6: ${EDGE_IPV6:-true}
     ipam:
       config:
         - subnet: ${EDGE_PREFIX:-10.213.86}.0/29

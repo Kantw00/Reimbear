@@ -203,7 +203,7 @@ describe('each table isolates companies, and a reference cannot cross them', () 
       .set({ firstDownloadedAt: new Date(), downloadedBy: dan.id })
       .where(eq(paymentBatch.id, batchId))
     await seedLook(superDb, A)
-    const image = { width: 1, height: 1, sha256: sha256Of('image') }
+    const image = { width: 1, height: 1, sha256: sha256Of('image'), byteSize: 1 }
     await superDb.insert(lookAsset).values({ ...image, companyId: A, kind: 'icon', objectKey: randomUUID() })
     await superDb.insert(readingSettings).values({ companyId: A, setBy: ada.id })
     await superDb

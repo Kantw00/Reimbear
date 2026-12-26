@@ -13,6 +13,7 @@ import { raiseAlert } from '../../security/alerts.ts'
 import { normalizeDomain } from '../email-address.ts'
 import type { Member } from '../guard.ts'
 import { parseName } from '../names.ts'
+import { SETTINGS } from '../person-limits.ts'
 import { stillAllowed } from '../still-allowed.ts'
 import { sameSecret } from '../tokens.ts'
 import {
@@ -175,7 +176,7 @@ const OUTBOUND_REFUSALS = [
   'SSO_PRIVATE_ADDRESS',
 ] as const
 
-const access = { access: 'settings.manage' } as const
+const access = { access: 'settings.manage', personLimit: SETTINGS } as const
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Routes

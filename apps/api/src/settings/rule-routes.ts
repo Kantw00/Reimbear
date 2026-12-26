@@ -1,6 +1,7 @@
 import type { ExpenseRule, Level } from '@reimbear/core'
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { SETTINGS } from '../auth/person-limits.ts'
 import { memberOf, notFound } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
 import { category, expenseRule } from '../db/expense-schema.ts'
@@ -88,7 +89,7 @@ export function ruleRoutes(app: FastifyInstance, deps: Deps): void {
   app.post<{ Body: Body }>(
     '/api/rules',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Adds a spending rule: one of each kind, and one limit for each category',
         body,
@@ -139,7 +140,7 @@ export function ruleRoutes(app: FastifyInstance, deps: Deps): void {
   app.patch<IdParams & { Body: { amount?: number; days?: number; level?: Level } & Seen }>(
     '/api/rules/:id',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary:
           'Changes the amount, the days or the level of a rule, if it is still the expected one. Its kind and its ' +
@@ -191,7 +192,7 @@ export function ruleRoutes(app: FastifyInstance, deps: Deps): void {
   app.delete<IdParams & { Querystring: Seen }>(
     '/api/rules/:id',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Removes a rule, if it is still the expected one',
         params: idParams,

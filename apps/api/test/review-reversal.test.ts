@@ -104,6 +104,8 @@ describe('a reversal', () => {
         amount: -(one.amount ?? 0),
         companyAmount: -(one.companyAmount ?? 0),
         tip: null,
+        merchantSha256: null,
+        purchaseSha256: null,
         reversesId: one.id,
         lockedAt: expect.any(Date),
         createdAt: expect.any(Date),

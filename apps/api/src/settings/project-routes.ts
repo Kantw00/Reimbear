@@ -1,6 +1,8 @@
 import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { SETTINGS } from '../auth/person-limits.ts'
 import { memberOf, notFound } from '../business/ids.ts'
+import { requirePlace } from '../business/limits.ts'
 import type { Tx } from '../db/client.ts'
 import { project } from '../db/expense-schema.ts'
 import { recordSettingChange } from '../db/setting-changes.ts'
@@ -22,6 +24,8 @@ import {
   text,
 } from './schemas.ts'
 
+/** Archived ones included, as in what the list of the projects gives. */
+const MOST_PROJECTS = 5_000
 const NAME_LENGTH = 100
 const CODE_LENGTH = 30
 
@@ -53,7 +57,7 @@ export function projectRoutes(app: FastifyInstance, deps: Deps): void {
   app.post<{ Body: { id: string; name: string; code?: string | null } }>(
     '/api/projects',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Adds a project',
         body: closed({ id: uuid, name: text, code: nullable(text) }, ['id', 'name']),
@@ -61,7 +65,7 @@ export function projectRoutes(app: FastifyInstance, deps: Deps): void {
           200: answer({ id: text }),
           201: answer({ id: text }),
           403: refusal('FORBIDDEN'),
-          409: refusal('ID_ALREADY_USED', 'NAME_TAKEN'),
+          409: refusal('LIMIT_REACHED', 'ID_ALREADY_USED', 'NAME_TAKEN'),
         },
       },
     },
@@ -78,6 +82,7 @@ export function projectRoutes(app: FastifyInstance, deps: Deps): void {
         async (tx) => {
           const isThere = (await rowOf(tx, companyId, id)) !== undefined
           if (await wasMadeBy(tx, member, { area: 'project', id, isThere })) return false
+          await requirePlace(tx, project, eq(project.companyId, companyId), { of: companyId, most: MOST_PROJECTS })
           await requireFreeName(tx, companyId, name, id)
           await tx.insert(project).values({ id, companyId, name, code })
           const after = { name, code }
@@ -99,7 +104,7 @@ export function projectRoutes(app: FastifyInstance, deps: Deps): void {
   app.patch<IdParams & { Body: { name?: string; code?: string | null; archived?: boolean } }>(
     '/api/projects/:id',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Renames a project, changes its code, or archives it',
         params: idParams,

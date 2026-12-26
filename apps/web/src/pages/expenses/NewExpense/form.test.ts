@@ -79,6 +79,30 @@ test('the last rate takes what the others leave', () => {
   expect(linesOf(form({ amount: 5000, lines }), 810).at(-1)?.gross).toBe(3000)
 })
 
+test('a tip carries no VAT, wherever it stands', () => {
+  // 53.00 × 8.1 / 108.1 = 3.9713. On the whole 58.00 it would be 4.35.
+  const withTip = form({ amount: 5800, tip: 500 })
+  expect(contentOf(withTip, SWISS).lines).toEqual([{ vatRate: 810, gross: 5800, vat: 397 }])
+  // It is in the rest, unless a line without VAT holds it: 58.00 less 5.00 leaves 53.00 at 8.1%.
+  const lines = [line(0, 0, 500), line(1, 810)]
+  expect(contentOf(form({ amount: 5800, tip: 500, lines }), SWISS).lines).toEqual([
+    { vatRate: 0, gross: 500, vat: 0 },
+    { vatRate: 810, gross: 5300, vat: 397 },
+  ])
+  // 20.00 × 2.6 / 102.6 = 0.5068, and (38.00 - 5.00) × 8.1 / 108.1 = 2.4727.
+  expect(contentOf(form({ amount: 5800, tip: 500, lines: [line(0, 260, 2000), line(1, 810)] }), SWISS).lines).toEqual([
+    { vatRate: 260, gross: 2000, vat: 51 },
+    { vatRate: 810, gross: 3800, vat: 247 },
+  ])
+  // A tip that is larger than the rest leaves nothing to tax there.
+  const large = form({ amount: 5800, tip: 4000, lines: [line(0, 260, 5000), line(1, 810)] })
+  expect(contentOf(large, SWISS).lines?.at(-1)).toEqual({ vatRate: 810, gross: 800, vat: 0 })
+
+  const stored = { ...STORED, country: 'CH', currency: 'CHF', amount: 5800, tip: 500, taxes: [] }
+  const again = (vat: number) => formOf({ ...stored, lines: [{ vatRate: 810, gross: 5800, vat }] }, SWISS).lines[0]?.vat
+  expect([again(397), again(435)]).toEqual(['calculated', 435])
+})
+
 test('what does not fit is said, and never sent', () => {
   const tooHigh = form({ amount: 1500, lines: [line(0, 260, 2000), line(1, 810)], tip: 1600, spentOn: '2026-03-11' })
   expect(problemsOf(tooHigh, SWISS)).toEqual({ lines: 'linesTooHigh', tip: 'tipTooHigh', spentOn: 'dateInFuture' })

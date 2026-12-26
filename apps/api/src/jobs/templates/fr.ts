@@ -216,6 +216,24 @@ Votre note de frais «\u00a0{{title}}\u00a0» d’un montant de {{amount}} a ét
 {{link}}`,
   },
   ...frSingle,
+  'expenses-submitted': {
+    subject: '{{count}} dépenses attendent votre approbation',
+    text: `Bonjour,
+
+{{actorName}} a envoyé {{count}} dépenses. Elles attendent votre approbation.
+
+{{link}}`,
+  },
+  'nobody-can-approve-expenses': {
+    subject: 'Personne ne peut approuver {{count}} dépenses',
+    text: `Bonjour,
+
+{{actorName}} a envoyé {{count}} dépenses que personne dans votre entreprise ne peut approuver. Elles restent en attente jusqu’à ce que quelqu’un le puisse.
+
+Donnez le droit d’approuver les dépenses à une autre personne que {{actorName}}\u00a0:
+
+{{link}}`,
+  },
   'reports-reimbursed': {
     subject: 'Vos frais ont été remboursés',
     text: `Bonjour,
@@ -383,6 +401,26 @@ Vous pouvez modifier le budget dans les paramètres\u00a0:
     text: `Bonjour,
 
 Le fournisseur qui lit les justificatifs de votre entreprise refuse la clé, ou le crédit est épuisé. Tant que ce n’est pas résolu, chacun saisit ses dépenses à la main.
+
+Vérifiez la clé dans les paramètres\u00a0:
+
+{{link}}`,
+  },
+  'maps-key-changed': {
+    subject: 'La clé qui mesure les distances a été modifiée',
+    text: `Bonjour,
+
+{{actorName}} a défini ou remplacé la clé que Reimbear utilise pour mesurer la distance des trajets. Les adresses des trajets sont recherchées avec le compte auquel cette clé appartient.
+
+Si ce changement était prévu, vous n’avez rien à faire. Sinon, vérifiez immédiatement la clé\u00a0:
+
+{{link}}`,
+  },
+  'maps-stopped': {
+    subject: 'Les distances ne sont plus mesurées',
+    text: `Bonjour,
+
+Le fournisseur qui trouve les adresses et mesure la distance des trajets de votre entreprise refuse la clé. Tant que ce n’est pas résolu, chacun saisit la distance de ses trajets à la main.
 
 Vérifiez la clé dans les paramètres\u00a0:
 

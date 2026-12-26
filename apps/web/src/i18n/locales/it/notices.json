@@ -73,6 +73,9 @@
     "reading-budget": "È stato usato il {{percent}} del budget per la lettura dei giustificativi",
     "reading-stopped": "La lettura dei giustificativi si è fermata",
     "reading-stopped-about": "I giustificativi attendono che la chiave IA funzioni di nuovo.",
+    "maps-key-changed": "La chiave per misurare le distanze è stata impostata o sostituita",
+    "maps-stopped": "Le distanze non vengono più misurate",
+    "maps-stopped-about": "Ognuno le inserisce finché la chiave non funziona di nuovo.",
     "report-submitted-expense": "Ha ricevuto una spesa da approvare",
     "report-submitted-report": "Ha ricevuto una nota spese da approvare",
     "nobody-can-approve-expense": "Nessuno può approvare una spesa inviata",
@@ -135,7 +138,11 @@
       "reading-key-changed": "La chiave per la lettura dei giustificativi viene impostata o sostituita",
       "reading-key-changed-reason": "La chiave decide quale account riceve le immagini dei Suoi giustificativi.",
       "reading-stopped": "La lettura dei giustificativi si ferma",
-      "reading-stopped-reason": "I giustificativi, e con essi le spese, attendono che un amministratore sostituisca la chiave."
+      "reading-stopped-reason": "I giustificativi, e con essi le spese, attendono che un amministratore sostituisca la chiave.",
+      "maps-key-changed": "La chiave per misurare le distanze viene impostata o sostituita",
+      "maps-key-changed-reason": "La chiave decide quale account cerca gli indirizzi dei Suoi viaggi.",
+      "maps-stopped": "Le distanze non vengono più misurate",
+      "maps-stopped-reason": "Ognuno inserisce la distanza dei propri viaggi finché un amministratore non sostituisce la chiave."
     }
   },
   "bank": {

@@ -17,6 +17,12 @@
   gap: var(--rb-space-4);
 }
 
+/* An address needs the whole line: a street with its town is longer than half of it. */
+.places {
+  display: grid;
+  gap: var(--rb-space-4);
+}
+
 .wholeWay {
   color: var(--rb-text-muted);
 }

@@ -34,6 +34,7 @@ const QUIET: Record<string, Answer> = {
   'GET /api/teams': () => json({ teams: [] }),
   'GET /api/expenses': () => json({ expenses: [], next: null }),
   'GET /api/reports': () => json({ reports: [], next: null, owed: { amount: 0, currency: 'CHF' } }),
+  'GET /api/maps': () => json({ on: false, provider: 'Geoapify' }),
   'GET /api/reading': () => json({ on: true, provider: 'anthropic' }),
   'GET /api/review': () => json({ expenses: [], totals: { expenses: 0, amount: 0, currency: 'CHF' }, next: null }),
   'GET /api/categories': () => json({ categories: [] }),

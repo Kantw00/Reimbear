@@ -23,6 +23,7 @@ import styles from './MileageRates.module.css'
 import { RateDialog } from './RateDialog.tsx'
 import { RemovalDialog } from './RemovalDialog.tsx'
 import { decisionOn, officialOf, officialRangeOf, VEHICLES } from './rates.ts'
+import { TripDistance } from './TripDistance.tsx'
 import { useRateWords } from './useRateWords.ts'
 import { VehicleRate } from './VehicleRate.tsx'
 
@@ -119,6 +120,7 @@ function Content({ data, settings, isAdmin, onChanged }: ContentProps) {
           />
         </Section>
       )}
+      {isAdmin && <TripDistance />}
       <Section id="history" title={t('configure.mileage.history.title')}>
         <History
           changes={changes}

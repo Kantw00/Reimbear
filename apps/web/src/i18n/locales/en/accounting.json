@@ -151,18 +151,21 @@
     "nothing": "nothing",
     "atRate": "at {{rate}}",
     "wasRead": "Read on the receipt: {{value}}",
+    "measured": "Measured: {{value}}",
     "nothingRead": "Nothing was read here.",
     "changedFrom": "{{field}} {{sent}} instead of {{read}}",
     "marks": {
       "changed": "Changed by hand",
       "typed": "Typed by hand",
       "confirmed": "Hard to read, confirmed",
-      "doubted": "Hard to read"
+      "doubted": "Hard to read",
+      "distance": "Distance changed"
     },
     "fields": {
       "merchant": "Merchant",
       "merchantLatin": "In Latin letters",
       "trip": "Trip",
+      "distance": "Distance",
       "spentOn": "Date",
       "country": "Country",
       "amount": "Total",
@@ -192,6 +195,8 @@
       "mileage-limit": "Above the distance limit",
       "rate-set-by-driver": "Own mileage rate",
       "mileage-year-set-right": "Sets the year right",
+      "distance-changed": "Distance changed",
+      "distance-not-measured": "Distance not measured",
       "unsure": "Hard to read",
       "other": "Something unusual"
     },

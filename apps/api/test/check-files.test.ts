@@ -117,7 +117,7 @@ async function insertOwners(): Promise<{ needed: string[]; toRemove: string }> {
     .values({ companyId: company, receiptId, page: 1, objectKey: ofPage, width: 1, height: 1, byteSize: 6 })
   await superDb
     .insert(lookAsset)
-    .values({ companyId: company, kind: 'icon', objectKey: ofLook, width: 1, height: 1, sha256: SHA256 })
+    .values({ companyId: company, kind: 'icon', objectKey: ofLook, width: 1, height: 1, sha256: SHA256, byteSize: 6 })
   await superDb
     .insert(fileRemoval)
     .values({ companyId: company, objectKey: toRemove, reason: 'deleted', removeAfter: new Date(Date.now() + DAY_MS) })

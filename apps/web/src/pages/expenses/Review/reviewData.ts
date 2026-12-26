@@ -52,15 +52,16 @@ const DOUBTS = {
   kind: 'category',
 } as const satisfies Record<Expense['doubts'][number], string>
 
-export type Mark = { kind: 'changed' | 'typed' | 'confirmed' | 'doubted'; read: string | null }
+export type Mark = { kind: 'changed' | 'typed' | 'confirmed' | 'doubted' | 'distance'; read: string | null }
 
 const MARKS = new Map<string, Mark['kind']>([
   ['differs-from-reading', 'changed'],
   ['typed-by-hand', 'typed'],
   ['doubted-by-reading', 'confirmed'],
+  ['distance-changed', 'distance'],
 ])
 
-/** What whoever checks has to know of each field, by its name: what was read before a person changed or typed it. */
+/** What whoever checks has to know of each field, by its name: what was read or measured before a person changed or typed it. */
 export function marksOf({ findings, doubts }: Expense): Map<string, Mark> {
   const marks = new Map<string, Mark>()
   for (const name of doubts) marks.set(DOUBTS[name] ?? name, { kind: 'doubted', read: null })

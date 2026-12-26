@@ -24,8 +24,8 @@ type Receipt = {
   read: Record<string, unknown>
 }
 
-const sure = <T>(value: T) => ({ value, certain: true })
-const unsure = <T>(value: T) => ({ value, certain: false })
+export const sure = <T>(value: T) => ({ value, certain: true })
+export const unsure = <T>(value: T) => ({ value, certain: false })
 
 const FRENCH = { country: sure('FR'), currency: sure('EUR'), language: 'fr', date: sure(SPENT_ON) }
 

@@ -447,6 +447,33 @@
       "reportsFailed": "Non è stato possibile caricare le Sue note spese. Può comunque inviare questa spesa da sola.",
       "noReport": "Nessuna nota spese, inviarla da sola"
     },
+    "places": {
+      "sent": "Ciò che scrive in «Da» e «A» viene inviato a {{provider}}, che trova l’indirizzo e misura la distanza. Il Suo nome non viene inviato.",
+      "found": "Indirizzi",
+      "last": "Luoghi dei Suoi ultimi viaggi",
+      "count_one": "{{count}} indirizzo. Lo scelga con i tasti freccia.",
+      "count_other": "{{count}} indirizzi. Ne scelga uno con i tasti freccia.",
+      "none": "Nessun indirizzo trovato. Ciò che ha scritto resta."
+    },
+    "measured": {
+      "asking": "Misurazione della distanza in corso.",
+      "way": "Distanza misurata: {{distance}} per la strada abituale.",
+      "wayBack": "Distanza misurata: {{distance}} per la strada abituale, andata e ritorno.",
+      "ferry": "Il percorso prende un traghetto: la traversata può essere contata nella distanza, che Lei può correggere.",
+      "toll": "La strada è a pedaggio.",
+      "ferryAndToll": "La strada è a pedaggio e il percorso prende un traghetto: la traversata può essere contata nella distanza, che Lei può correggere.",
+      "yours": "Ha inserito {{distance}}. Chi approva vede entrambe.",
+      "take": "Riprendere la distanza misurata",
+      "reason": "Ha inserito una distanza diversa da quella misurata. Un motivo aiuta, per esempio una deviazione.",
+      "notFound": "La distanza non è misurata, perché un indirizzo non è stato trovato. Inserisca Lei la distanza.",
+      "notChosen": "Per far misurare la distanza, scelga entrambi gli indirizzi dall’elenco. Può anche inserirla Lei.",
+      "setUp": {
+        "off": "Reimbear può misurare la distanza a partire dai due indirizzi.",
+        "offLink": "Configurare",
+        "stopped": "Al momento le distanze non vengono misurate.",
+        "stoppedLink": "Controllare la chiave"
+      }
+    },
     "needed": {
       "from": "Inserisca il punto di partenza.",
       "to": "Inserisca il punto di arrivo.",

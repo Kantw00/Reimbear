@@ -73,6 +73,9 @@
     "reading-budget": "{{percent}} du budget de lecture des justificatifs est utilisé",
     "reading-stopped": "La lecture des justificatifs s’est arrêtée",
     "reading-stopped-about": "Les justificatifs attendent que la clé d’IA fonctionne à nouveau.",
+    "maps-key-changed": "La clé qui mesure les distances a été définie ou remplacée",
+    "maps-stopped": "Les distances ne sont plus mesurées",
+    "maps-stopped-about": "Chacun les saisit jusqu’à ce que la clé fonctionne à nouveau.",
     "report-submitted-expense": "On vous a envoyé une dépense à approuver",
     "report-submitted-report": "On vous a envoyé une note de frais à approuver",
     "nobody-can-approve-expense": "Personne ne peut approuver une dépense envoyée",
@@ -135,7 +138,11 @@
       "reading-key-changed": "La clé pour la lecture des justificatifs est définie ou remplacée",
       "reading-key-changed-reason": "La clé décide quel compte reçoit les images de vos justificatifs.",
       "reading-stopped": "La lecture des justificatifs s’arrête",
-      "reading-stopped-reason": "Les justificatifs attendent, et les dépenses avec eux, qu’un administrateur remplace la clé."
+      "reading-stopped-reason": "Les justificatifs attendent, et les dépenses avec eux, qu’un administrateur remplace la clé.",
+      "maps-key-changed": "La clé qui mesure les distances est définie ou remplacée",
+      "maps-key-changed-reason": "La clé décide quel compte recherche les adresses de vos trajets.",
+      "maps-stopped": "Les distances ne sont plus mesurées",
+      "maps-stopped-reason": "Chacun saisit la distance de ses trajets jusqu’à ce qu’un administrateur remplace la clé."
     }
   },
   "bank": {

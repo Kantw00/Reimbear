@@ -2,7 +2,7 @@
   "GET /api/payments | payment.prepare | -",
   "GET /api/payments/:id/file | payment.prepare | -",
   "GET /api/payments/ready | payment.prepare | -",
-  "POST /api/payments | payment.prepare | -",
-  "POST /api/payments/:id/cancel | payment.prepare | -",
-  "POST /api/payments/:id/reimbursed | payment.prepare | -"
+  "POST /api/payments | payment.prepare | - | 60/3600 person:payments",
+  "POST /api/payments/:id/cancel | payment.prepare | - | 60/3600 person:payments",
+  "POST /api/payments/:id/reimbursed | payment.prepare | - | 60/3600 person:payments"
 ]

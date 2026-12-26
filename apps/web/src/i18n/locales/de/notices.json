@@ -73,6 +73,9 @@
     "reading-budget": "{{percent}} des Budgets zum Lesen der Belege sind verbraucht",
     "reading-stopped": "Belege werden nicht mehr gelesen",
     "reading-stopped-about": "Sie warten, bis der KI-Schlüssel wieder funktioniert.",
+    "maps-key-changed": "Der Schlüssel zum Messen der Strecken wurde gesetzt oder ersetzt",
+    "maps-stopped": "Strecken werden nicht mehr gemessen",
+    "maps-stopped-about": "Alle geben sie ein, bis der Schlüssel wieder funktioniert.",
     "report-submitted-expense": "Sie haben eine Ausgabe zur Genehmigung erhalten",
     "report-submitted-report": "Sie haben eine Spesenabrechnung zur Genehmigung erhalten",
     "nobody-can-approve-expense": "Niemand kann eine gesendete Ausgabe genehmigen",
@@ -135,7 +138,11 @@
       "reading-key-changed": "Der Schlüssel zum Lesen der Belege wird gesetzt oder ersetzt",
       "reading-key-changed-reason": "Der Schlüssel bestimmt, wessen Konto die Bilder Ihrer Belege erhält.",
       "reading-stopped": "Belege werden nicht mehr gelesen",
-      "reading-stopped-reason": "Belege und mit ihnen die Ausgaben warten, bis die Administration den Schlüssel ersetzt."
+      "reading-stopped-reason": "Belege und mit ihnen die Ausgaben warten, bis die Administration den Schlüssel ersetzt.",
+      "maps-key-changed": "Der Schlüssel zum Messen der Strecken wird gesetzt oder ersetzt",
+      "maps-key-changed-reason": "Der Schlüssel bestimmt, über wessen Konto die Adressen Ihrer Fahrten gesucht werden.",
+      "maps-stopped": "Strecken werden nicht mehr gemessen",
+      "maps-stopped-reason": "Alle geben die Strecke ihrer Fahrten ein, bis die Administration den Schlüssel ersetzt."
     }
   },
   "bank": {

@@ -1,12 +1,13 @@
 import { type FakeProvider, says, startFakeProvider } from '../../apps/api/test/support/reading-provider.ts'
 import { topColour } from '../../apps/api/test/support/stripe.ts'
 import { NOTHING_READ, RECEIPTS } from './receipts.ts'
+import { SHOWN_RECEIPTS } from './shown-receipts.ts'
 
-const RECEIPT_LIST = Object.values(RECEIPTS)
+const RECEIPT_LIST = [...Object.values(RECEIPTS), ...Object.values(SHOWN_RECEIPTS)]
 
 /**
- * Starts what stands in for the provider that reads receipts. It takes any key, and answers with what `RECEIPTS` says
- * of the receipt that it was sent. Nothing that the tests read reaches the internet.
+ * Starts what stands in for the provider that reads receipts. It takes any key, and answers with what
+ * `RECEIPTS` and `SHOWN_RECEIPTS` say of the receipt that it was sent. Nothing that the tests read reaches the internet.
  */
 export async function startReading(): Promise<{ url: string; stop(): Promise<void> }> {
   const provider: FakeProvider = await startFakeProvider()

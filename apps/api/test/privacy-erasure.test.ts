@@ -12,6 +12,8 @@ import {
   expenseChange,
   expenseLine,
   mileageTrip,
+  mileageWay,
+  notice,
   receipt,
   reportSubmission,
   vehicle,
@@ -21,6 +23,7 @@ import { withCompany } from '../src/db/with-company.ts'
 import { errorCode } from '../src/error-code.ts'
 import { cleanUp } from '../src/receipts/cleanup.ts'
 import { seedBankAccount } from './support/accounting.ts'
+import { putOnWay, seedWay } from './support/expenses.ts'
 import { seedCompany, seedProvider, seedSession } from './support/identity.ts'
 import { createTestDatabase, type TestDatabase } from './support/postgres.ts'
 import { PASSWORD, type PrivacyCompany, privacyCompany, WORD } from './support/privacy.ts'
@@ -180,6 +183,11 @@ describe('after the legal period', () => {
     // The hash of the receipt outlives it: a copy that is found later can still be told from another one.
     expect(JSON.stringify(submissions)).toContain(kept?.sha256.toString('hex'))
     expect(JSON.stringify(submissions)).toContain('4650')
+    // That of a merchant would tell the name to whoever tries a few. No submission ever had it.
+    expect(JSON.stringify(before.submissions)).not.toContain('merchantSha256')
+    for (const { merchantSha256, purchaseSha256, receiptSha256 } of await expensesOf(superDb, story.reportId)) {
+      expect([merchantSha256, purchaseSha256, receiptSha256]).toEqual([null, null, null])
+    }
     const [change] = await superDb.select().from(expenseChange).where(eq(expenseChange.expenseId, story.lunch))
     expect(change).toMatchObject({ before: {}, after: {} })
 
@@ -339,6 +347,37 @@ describe('after the legal period', () => {
     expect(await places()).toMatchObject([{ fromPlace: '-', toPlace: '-' }])
     const [kept] = await superDb.select().from(expense).where(eq(expense.id, lunch))
     expect(kept).toMatchObject({ merchant: `${WORD} Café`, receiptId })
+  })
+
+  test('the way of a trip goes with its places, unless a trip that is kept has it too', async () => {
+    const [own, shared] = await Promise.all(
+      ['Home', 'Office'].map((name) => seedWay(superDb, acme.id, acme.olga.id, { fromPlace: `${name} of ${WORD}` })),
+    )
+    const trips: string[] = []
+    for (const wayId of [own, shared, shared]) {
+      const trip = await acme.expense({ kind: 'mileage', merchant: null, amount: 4500, tripMetres: 60_000 })
+      await putOnWay(superDb, trip, wayId ?? '')
+      trips.push(trip)
+    }
+    const [one = '', two = '', kept = ''] = trips
+    const reportId = await acme.submitted([one, two])
+    await acme.approve(reportId)
+    await acme.review(reportId)
+    const waysLeft = async () =>
+      (await superDb.select().from(mileageWay).where(eq(mileageWay.companyId, acme.id))).map(({ id }) => id)
+    expect(await waysLeft()).toHaveLength(2)
+
+    await acme.age(11)
+    expect((await eraseDue()).body).toMatchObject({ reports: 1, expenses: 2 })
+    expect(await waysLeft()).toEqual([shared])
+    const rows = await superDb.select().from(mileageTrip).where(eq(mileageTrip.companyId, acme.id))
+    const now = new Map(rows.map((trip) => [trip.expenseId, trip]))
+    const erased = { fromPlace: '-', toPlace: '-', wayId: null, measured: null, metres: 60_000 }
+    expect([now.get(one), now.get(two)]).toMatchObject([erased, erased])
+    expect(now.get(kept)).toMatchObject({ wayId: shared, fromPlace: `Office of ${WORD}` })
+    const [sent] = await superDb.select().from(reportSubmission).where(eq(reportSubmission.reportId, reportId))
+    expect(sent?.content).toMatchObject({ expenses: [{ trip: erased }, { trip: erased }] })
+    expect(await placesOfTheWord()).toEqual(['expense', 'mileage_trip', 'mileage_way'])
   })
 
   test('accounts and vehicles that are no longer used go, also those that nothing was ever paid to', async () => {
@@ -566,6 +605,24 @@ describe('someone who has left', () => {
     expect(await retention()).toMatchObject({ dueSince: null, leavers: [{ userId: olga.id, ...nothing }] })
     const last = (await eventsOf(superDb, acme.id)).at(-1)
     expect(last).toMatchObject({ action: 'privacy.erased', actorId: acme.ada.id, targetId: olga.id })
+  })
+
+  test('loses the ways that no trip needs, also when there is nothing else', async () => {
+    const { olga } = acme
+    const trip = await acme.expense({ kind: 'mileage', merchant: null, amount: 4500, tripMetres: 60_000 })
+    const [needed, unused] = [await seedWay(superDb, acme.id, olga.id), await seedWay(superDb, acme.id, olga.id)]
+    const ofMarc = await seedWay(superDb, acme.id, acme.marc.id)
+    await putOnWay(superDb, trip, needed)
+    await acme.submitted([trip])
+    await superDb.delete(notice).where(eq(notice.companyId, acme.id))
+    await leave()
+    const nothing = { reports: 0, expenses: 0, receipts: 0 }
+    expect((await retention()).leavers).toMatchObject([{ ...nothing, erasable: true }])
+    expect((await erase({ userId: olga.id })).body).toMatchObject(nothing)
+    expect((await retention()).leavers).toMatchObject([{ ...nothing, erasable: false }])
+    const left = await superDb.select().from(mileageWay).where(eq(mileageWay.companyId, acme.id))
+    expect(left.map(({ id }) => id).sort()).toEqual([needed, ofMarc].sort())
+    expect(left.map(({ id }) => id)).not.toContain(unused)
   })
 
   test('is told from someone of the same name by the email address', async () => {

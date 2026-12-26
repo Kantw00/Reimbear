@@ -121,6 +121,10 @@ export function blankForm(home: string, companyCurrency: string): Form {
 /** The form of an expense as the server has it. */
 export function formOf(expense: Expense, { home, locale }: Pick<FormContext, 'home' | 'locale'>): Form {
   const lines = isAbroad(expense.country, home) ? [] : expense.lines
+  const proposed = proposedVat(
+    lines.map(({ vatRate: rate, gross }) => ({ rate, gross })),
+    expense.tip,
+  )
   return {
     merchant: expense.merchant ?? '',
     merchantLatin: expense.merchantLatin ?? '',
@@ -136,7 +140,7 @@ export function formOf(expense: Expense, { home, locale }: Pick<FormContext, 'ho
             key,
             rate: vatRate,
             gross,
-            vat: vat === vatOf(gross, vatRate).vat ? 'calculated' : vat,
+            vat: vat === proposed[key] ? 'calculated' : vat,
           })),
     taxes:
       expense.taxes.length === 0
@@ -158,15 +162,32 @@ export function formOf(expense: Expense, { home, locale }: Pick<FormContext, 'ho
 
 export const isAbroad = (country: string | null, home: string): boolean => country !== null && country !== home
 
+type Taxed = { rate: number | null; gross: number | null }
+
+/**
+ * The VAT of each line that the form proposes. A tip carries none: it is in the last line, which takes the rest of the
+ * amount, unless a line without VAT holds it.
+ */
+export function proposedVat(lines: readonly Taxed[], tip: number | null): number[] {
+  const isApart = tip !== null && lines.some(({ rate, gross }) => rate === 0 && gross !== null && gross >= tip)
+  return lines.map(({ rate, gross }, index) => {
+    const taxed = (gross ?? 0) - (index === lines.length - 1 && !isApart ? (tip ?? 0) : 0)
+    return rate && taxed > 0 ? vatOf(taxed, rate).vat : 0
+  })
+}
+
 /** The lines with what follows from the amount: the rest for the last one, and the VAT where nobody typed one. */
-export function linesOf({ lines, amount }: Form, standardRate: number | null) {
+export function linesOf({ lines, amount, tip }: Form, standardRate: number | null) {
   const typed = lines.slice(0, -1).reduce((sum, { gross }) => sum + (gross ?? 0), 0)
-  return lines.map((line, index) => {
+  const whole = lines.map((line, index) => {
     const isLast = index === lines.length - 1
     const rate = line.rate === 'unclear' ? null : (line.rate ?? (lines.length === 1 ? standardRate : null))
-    const gross = isLast ? amount && amount - typed : line.gross
-    const vat = line.vat === 'calculated' ? (rate && gross && gross > 0 ? vatOf(gross, rate).vat : 0) : line.vat
-    return { key: line.key, rate, gross, vat, isLast }
+    return { key: line.key, rate, gross: isLast ? amount && amount - typed : line.gross, isLast }
+  })
+  const proposed = proposedVat(whole, tip)
+  return whole.map((line, index) => {
+    const vat = lines[index]?.vat ?? null
+    return { ...line, vat: vat === 'calculated' ? (proposed[index] ?? 0) : vat }
   })
 }
 
@@ -295,10 +316,13 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
   const lines = () => {
     if (amount === null) return []
     if (problems.lines) return sumOf(heldLines.map(({ gross }) => gross)) === amount ? heldLines : []
-    return linesOf(form, standardRate).map((line) => {
-      const [vatRate, gross] = [line.rate ?? 0, line.gross ?? 0]
-      return { vatRate, gross, vat: line.vat ?? vatOf(gross, vatRate).vat }
-    })
+    const whole = linesOf(form, standardRate)
+    const proposed = proposedVat(whole, form.tip)
+    return whole.map(({ rate, gross, vat }, index) => ({
+      vatRate: rate ?? 0,
+      gross: gross ?? 0,
+      vat: vat ?? proposed[index] ?? 0,
+    }))
   }
   const taxes = () => {
     if (problems.taxes === 'taxesTooHigh') {

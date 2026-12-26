@@ -5,6 +5,6 @@
   "GET /api/look/draft/assets/:id | settings.manage | -",
   "PUT /api/look/draft | settings.manage | -",
   "POST /api/look/assets | settings.manage | -",
-  "POST /api/look/publish | settings.manage | -",
-  "POST /api/look/reset | settings.manage | -"
+  "POST /api/look/publish | settings.manage | - | 60/3600 person:told-to-others",
+  "POST /api/look/reset | settings.manage | - | 60/3600 person:told-to-others"
 ]

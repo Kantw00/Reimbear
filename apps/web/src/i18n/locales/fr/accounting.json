@@ -151,18 +151,21 @@
     "nothing": "rien",
     "atRate": "au cours de {{rate}}",
     "wasRead": "Lu sur le justificatif : {{value}}",
+    "measured": "Distance mesurée : {{value}}",
     "nothingRead": "Rien n’a été lu ici.",
     "changedFrom": "{{field}} {{sent}} au lieu de {{read}}",
     "marks": {
       "changed": "Modifié à la main",
       "typed": "Saisi à la main",
       "confirmed": "Difficile à lire, confirmé",
-      "doubted": "Difficile à lire"
+      "doubted": "Difficile à lire",
+      "distance": "Distance modifiée"
     },
     "fields": {
       "merchant": "Commerçant",
       "merchantLatin": "En lettres latines",
       "trip": "Trajet",
+      "distance": "Distance",
       "spentOn": "Date",
       "country": "Pays",
       "amount": "Total",
@@ -192,6 +195,8 @@
       "mileage-limit": "Distance limite dépassée",
       "rate-set-by-driver": "Indemnité fixée soi-même",
       "mileage-year-set-right": "Remet l’année à niveau",
+      "distance-changed": "Distance modifiée",
+      "distance-not-measured": "Distance non mesurée",
       "unsure": "Difficile à lire",
       "other": "Quelque chose d’inhabituel"
     },

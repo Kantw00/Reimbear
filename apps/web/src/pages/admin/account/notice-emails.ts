@@ -106,4 +106,6 @@ export const ALWAYS: readonly NoticeEmail[] = [
     needs: ADMINISTRATOR,
   },
   { kind: 'reading-stopped', label: 'reading-stopped', detail: 'reading-stopped-reason', needs: ADMINISTRATOR },
+  { kind: 'maps-key-changed', label: 'maps-key-changed', detail: 'maps-key-changed-reason', needs: ADMINISTRATOR },
+  { kind: 'maps-stopped', label: 'maps-stopped', detail: 'maps-stopped-reason', needs: ADMINISTRATOR },
 ]

@@ -12,6 +12,7 @@ import { startMailpit } from '../apps/api/test/support/mailpit.ts'
 import { buildProblem } from './support/build.ts'
 import { type Installation, type InstallationName, ORIGINS, shareEnvironment } from './support/environment.ts'
 import { stoppedLater } from './support/leftovers.ts'
+import { startMaps } from './support/maps.ts'
 import { startReading } from './support/reading.ts'
 import { daysAgo, YEN_PER_EURO } from './support/receipts.ts'
 
@@ -22,7 +23,7 @@ const APP: RoleLogin = { name: 'reimbear_app', password: 'app-password' }
 const JOBS: RoleLogin = { name: 'reimbear_jobs', password: 'jobs-password' }
 
 /**
- * Starts PostgreSQL, a mail server, Keycloak and what stands in for the provider that reads receipts, prepares a
+ * Starts PostgreSQL, a mail server, Keycloak and what stands in for the providers that read receipts and measure ways, prepares a
  * database for each installation, and says where everything is. Playwright starts the servers afterwards, and the
  * global teardown stops all of it.
  */
@@ -33,11 +34,12 @@ export default async function setup(): Promise<void> {
 
   useLocalDockerSocket()
   const { filesDir } = await stoppedLater(makeFilesDir())
-  const [database, mail, keycloak, reading] = await Promise.all([
+  const [database, mail, keycloak, reading, maps] = await Promise.all([
     stoppedLater(startPostgres()),
     stoppedLater(startMailpit()),
     stoppedLater(startKeycloak(ORIGINS.foundation)),
     stoppedLater(startReading()),
+    stoppedLater(startMaps()),
   ])
 
   const install = async (name: InstallationName): Promise<Installation> => {
@@ -67,6 +69,7 @@ export default async function setup(): Promise<void> {
       },
       superuserUrl: urlOf(SUPERUSER),
       readingUrl: reading.url,
+      mapsUrl: maps.url,
     }
   }
 

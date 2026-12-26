@@ -8,7 +8,8 @@
 # Each test installs a small copy of the repository, in a temporary folder whose path holds a space. The installer
 # only finds the commands of a folder made here. There, "docker" and the commands that look up names are fakes that
 # answer what the test wants. The others are the real ones, behind a wrapper that writes down the arguments and the
-# environment of each call: that is how a password that leaks to another process is found.
+# environment of each call: that is how a password that leaks to another process is found. It also refuses the long
+# options, such as --quiet, which the commands of a small server do not know: those of BusyBox, for example.
 #
 # Needs: Bash, Git, the usual shell tools, and Python 3, which plays the person at the terminal.
 
@@ -46,6 +47,13 @@ make_commands() {
   for name in "${real_commands[@]}"; do
     cat >"$bin/$name" <<SH
 #!/bin/sh
+for option; do
+  case "$name \$option" in
+    git*) break ;;
+    *' --') break ;;
+    *' --'*) echo "$name: unrecognized option: \$option" >&2; exit 2 ;;
+  esac
+done
 { echo "$name \$*"; /usr/bin/env; } >>'$calls'
 if [ -e '$state/watched' ]; then
   while IFS= read -r file; do /bin/ls -ld "\$file"; done <'$state/watched' >>'$state/modes'
@@ -74,6 +82,8 @@ case "\$*" in
     if [ -e "\$state/docker-error" ]; then /bin/cat "\$state/docker-error" >&2; exit 1; fi
     /bin/cat "\$state/docker-version" ;;
   'compose version'*) [ ! -e "\$state/no-compose" ] ;;
+  'network create --ipv6'*) if [ -e "\$state/network-error" ]; then /bin/cat "\$state/network-error" >&2; exit 1; fi ;;
+  'network rm'*) ;;
   info*) /bin/cat "\$state/docker-info" ;;
   ps*) if [ -e "\$state/containers" ]; then /bin/cat "\$state/containers"; fi ;;
   'volume ls'*) if [ -e "\$state/volumes" ]; then /bin/cat "\$state/volumes"; fi ;;
@@ -297,18 +307,18 @@ expect_said 'usermod -aG docker'
 expect_untouched
 passed
 
-for version in 26.1.4 27.0.3; do
+for version in 26.1.4 27.5.1; do
   begin "Docker $version is too old"
   echo "$version" >"$state/docker-version"
   install "${answers[@]}" --yes
   expect_status 1
   expect_said "Docker $version is too old"
-  expect_said '27.1'
+  expect_said '28.0'
   expect_untouched
   passed
 done
 
-for version in 27.1.0 28.0.0-rc.1; do
+for version in 28.0.0 28.0.4 30.1.0-rc.1; do
   begin "Docker $version is recent enough"
   echo "$version" >"$state/docker-version"
   install "${answers[@]}" --yes
@@ -316,6 +326,31 @@ for version in 27.1.0 28.0.0-rc.1; do
   expect_started
   passed
 done
+
+begin 'Where Docker can use IPv6, it stays on'
+install "${answers[@]}" --yes
+expect_status 0
+expect_setting EDGE_IPV6 true
+expect_not_said 'IPv6'
+grep -q '^docker network rm ' "$calls" || fail 'it left the network of its check behind'
+passed
+
+begin 'Where the kernel has no IPv6, it is turned off, and Reimbear starts'
+echo 'Error response from daemon: Cannot read IPv6 setup for bridge br-1: open /proc/sys/net/ipv6/conf/br-1/disable_ipv6: no such file or directory' >"$state/network-error"
+install "${answers[@]}" --yes
+expect_status 0
+expect_started
+expect_setting EDGE_IPV6 false
+expect_said 'without IPv6'
+expect_said 'docs/self-hosting.md#ipv6'
+passed
+
+begin 'Another error of Docker does not turn IPv6 off'
+echo 'Error response from daemon: all predefined address pools have been fully subscribed' >"$state/network-error"
+install "${answers[@]}" --yes
+expect_status 0
+expect_setting EDGE_IPV6 true
+passed
 
 begin 'The Compose plugin is missing'
 : >"$state/no-compose"
@@ -573,8 +608,8 @@ expect_setting SIGNUPS closed
 expect_setting SECRETS_DIR ./secrets
 expect_mail_server "smtps://reimbear:$password@smtp.example.com:465"
 expect_nowhere "$password"
-closed=$(find "$copy/infra/Caddyfile" "$copy/infra/db-init/10-owner.sh" "$copy/apps" "$copy/packages" \
-  "$copy/package.json" "$copy/LICENSE" ! -perm -044)
+closed=$(find "$copy/infra/db-init/10-owner.sh" "$copy/apps" "$copy/packages" "$copy/package.json" \
+  "$copy/LICENSE" ! -perm -044)
 [ -z "$closed" ] || fail "the containers cannot read $closed"
 [ "$(mode_of "$copy/apps/api")" = drwxr-xr-x ] || fail 'the containers cannot enter apps/api'
 [ "$(mode_of "$copy/secrets")" = drwx------ ] || fail 'the secrets folder is open'
@@ -622,7 +657,10 @@ chmod -R go-rwx "$copy"
 install "${answers[@]}" --yes
 expect_status 0
 expect_said 'Git does not know this folder'
-[ "$(mode_of "$copy/infra/Caddyfile")" = -rw-r--r-- ] || fail 'the containers cannot read infra/Caddyfile'
+case $(mode_of "$copy/infra/db-init/10-owner.sh") in
+  -r??r--r--) ;;
+  *) fail 'the containers cannot read infra/db-init/10-owner.sh' ;;
+esac
 [ "$(mode_of "$copy/apps/api/package.json")" = -rw------- ] || fail 'it opened a file that Git does not know'
 passed
 
@@ -655,6 +693,17 @@ expect_not_started
 [ "$(cd "$copy" && ls -lR . .env secrets && cat .env secrets/*)" = "$before" ] || fail 'it changed a file'
 install
 expect_status 0
+passed
+
+begin 'An installation from before the role of the owner is refused, and not changed'
+mkdir "$copy/secrets"
+echo 'postgres://postgres:long-password@db:5432/reimbear' >"$copy/secrets/owner_database_url"
+install "${answers[@]}" --yes
+expect_status 1
+expect_said 'owner_database_url still names the superuser'
+expect_not_said 'long-password'
+expect_not_started
+[ "$(ls "$copy/secrets")" = owner_database_url ] || fail 'it created other secrets'
 passed
 
 begin 'A second run on a stopped installation keeps every secret and setting'

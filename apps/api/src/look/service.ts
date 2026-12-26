@@ -2,9 +2,11 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { buffer } from 'node:stream/consumers'
 import { type Adjustment, companyTheme, type Look, parseLook, type Theme } from '@reimbear/theme'
-import { and, eq, inArray, lt, notInArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, notInArray, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
+import type { RateLimitRule } from '../auth/rate-limit.ts'
 import { stillAllowed } from '../auth/still-allowed.ts'
+import { countOne } from '../business/limits.ts'
 import { companyKey } from '../crypto/secrets.ts'
 import { companyLook, lookAsset } from '../db/accounting-schema.ts'
 import { authCompany } from '../db/auth-schema.ts'
@@ -15,6 +17,7 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { openBytes, sealBytes } from '../files/cipher.ts'
+import { requireRoom, takeRoom } from '../files/room.ts'
 import { FileMissing, newObjectKey, StorageFull } from '../files/store.ts'
 import { sniffType } from '../preview/render.ts'
 
@@ -29,6 +32,10 @@ const ASSET_BOXES: Record<AssetKind, { maxWidth: number; maxHeight: number }> = 
 }
 
 export const ASSET_KINDS = Object.keys(ASSET_BOXES) as AssetKind[]
+
+/** How many images a company sends, and how many it keeps that are in no look: far more than one look is tried with. */
+const IMAGES: RateLimitRule = { name: 'look:image', max: 60, windowSeconds: 3_600 }
+const MOST_UNUSED = 10
 
 /** The id of the image of each kind, or null where the company has none. */
 export type LookAssets = Record<AssetKind, string | null>
@@ -74,9 +81,10 @@ export async function saveDraft({ db }: Deps, member: Member, { assets, ...typed
   const { companyId } = member
   const look = parseLook(typed)
   return await withCompany(db, companyId, async (tx) => {
-    await lockLook(tx, member)
+    const { published } = await lockLook(tx, member)
     const draft = { ...look, assets: await ownAssets(tx, companyId, assets) }
     await tx.update(companyLook).set({ draft }).where(eq(companyLook.companyId, companyId))
+    await giveUpUnusedAssets(tx, { companyId, draft, published }, MOST_UNUSED)
     return asDraft(draft)
   })
 }
@@ -142,6 +150,7 @@ export async function publishLook(deps: Deps, member: Member): Promise<number> {
       .update(companyLook)
       .set({ draft: published, published, publishedAt: new Date(), publishedBy: userId, version })
       .where(eq(companyLook.companyId, companyId))
+    await giveUpUnusedAssets(tx, { companyId, draft: published, published }, MOST_UNUSED)
     await recordChange(tx, deps, member, 'look.published', version)
     return version
   })
@@ -159,6 +168,7 @@ export async function resetLook(deps: Deps, member: Member): Promise<void> {
       .update(companyLook)
       .set({ draft: null, published: null, publishedAt: null, publishedBy: null, version })
       .where(eq(companyLook.companyId, companyId))
+    await giveUpUnusedAssets(tx, { companyId, draft: null, published: null }, MOST_UNUSED)
     await recordChange(tx, deps, member, 'look.reset', version)
   })
 }
@@ -171,6 +181,7 @@ export async function addAsset(
   file: Buffer,
 ): Promise<{ id: string; width: number; height: number }> {
   const { companyId } = member
+  await countOne(deps, IMAGES, companyId)
   const mediaType = sniffType(file)
   if (mediaType === null || mediaType === 'heic' || mediaType === 'application/pdf') {
     throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE')
@@ -184,16 +195,21 @@ export async function addAsset(
   if (image === undefined) throw new ApiError(422, 'IMAGE_REFUSED')
 
   const { bytes, width, height } = image
-  const key = await withCompany(deps.db, companyId, (tx) => companyKey(tx, deps.config.secretKey, companyId))
+  const key = await withCompany(deps.db, companyId, async (tx) => {
+    await requireRoom(tx, deps, companyId, bytes.length)
+    return await companyKey(tx, deps.config.secretKey, companyId)
+  })
   const objectKey = newObjectKey(companyId)
   await store(deps, objectKey, sealBytes(key, bytes, objectKey))
   try {
     return await withCompany(deps.db, companyId, async (tx) => {
-      await giveUpUnusedAssets(tx, await lockLook(tx, member))
+      // The new one is in no look yet.
+      await giveUpUnusedAssets(tx, await lockLook(tx, member), MOST_UNUSED - 1, { olderThanADay: true })
+      await takeRoom(tx, deps, companyId, bytes.length)
       const sha256 = createHash('sha256').update(bytes).digest()
       const [asset] = await tx
         .insert(lookAsset)
-        .values({ companyId, kind, objectKey, width, height, sha256 })
+        .values({ companyId, kind, objectKey, width, height, sha256, byteSize: bytes.length })
         .returning({ id: lookAsset.id })
       if (!asset) throw new Error('The image was not recorded')
       return { id: asset.id, width, height }
@@ -213,28 +229,33 @@ async function store({ files }: Deps, objectKey: string, sealed: Buffer): Promis
 }
 
 /**
- * Gives up the images that neither the draft nor the published look names. One that was sent in the last day stays: a
- * draft that is being edited may still name it. The files go a week later, so that no backup of the database is ahead of
- * its files.
+ * Gives up the images that neither the draft nor the published look names, but for the `most` that were sent last: a
+ * draft that is being edited may still name them. With `olderThanADay`, those go too that were sent before that. The
+ * files go a week later, so that no backup of the database is ahead of its files.
  */
-async function giveUpUnusedAssets(tx: Tx, look: typeof companyLook.$inferSelect): Promise<void> {
-  const { companyId, draft, published } = look
+async function giveUpUnusedAssets(
+  tx: Tx,
+  { companyId, draft, published }: Pick<typeof companyLook.$inferSelect, 'companyId' | 'draft' | 'published'>,
+  most: number,
+  { olderThanADay = false } = {},
+): Promise<void> {
   const used = [draft, published].filter((stored) => stored !== null).flatMap((stored) => idsOf(storedLook(stored)))
+  const { id, objectKey, byteSize, createdAt } = lookAsset
   const unused = await tx
+    .select({ id, isOld: sql<boolean>`${createdAt} < now() - interval '1 day'` })
+    .from(lookAsset)
+    .where(and(eq(lookAsset.companyId, companyId), used.length > 0 ? notInArray(id, used) : undefined))
+    .orderBy(desc(createdAt), desc(id))
+  const leaving = unused.filter(({ isOld }, index) => index >= most || (olderThanADay && isOld)).map((row) => row.id)
+  if (leaving.length === 0) return
+  const gone = await tx
     .delete(lookAsset)
-    .where(
-      and(
-        eq(lookAsset.companyId, companyId),
-        lt(lookAsset.createdAt, sql`now() - interval '1 day'`),
-        used.length > 0 ? notInArray(lookAsset.id, used) : undefined,
-      ),
-    )
-    .returning({ objectKey: lookAsset.objectKey })
-  if (unused.length === 0) return
+    .where(and(eq(lookAsset.companyId, companyId), inArray(id, leaving)))
+    .returning({ objectKey, byteSize })
   const removeAfter = sql`now() + interval '7 days'`
   await tx
     .insert(fileRemoval)
-    .values(unused.map(({ objectKey }) => ({ companyId, objectKey, reason: 'replaced' as const, removeAfter })))
+    .values(gone.map((file) => ({ companyId, ...file, reason: 'replaced' as const, removeAfter })))
 }
 
 /**

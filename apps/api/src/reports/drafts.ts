@@ -14,6 +14,7 @@ import { isOwn } from '../expenses/view.ts'
 import { nameWithin } from '../mileage/texts.ts'
 import { accountingOf } from '../settings/service.ts'
 import { moveReport } from './engine.ts'
+import { countSending } from './limits.ts'
 
 /** How many expenses a report holds at most. */
 const REPORT_SIZE = 500
@@ -107,6 +108,7 @@ export async function withdrawReport(
   id: string,
   version: number,
 ): Promise<{ version: number }> {
+  await countSending(deps, userId)
   const after = await withCompany(deps.db, companyId, async (tx) => {
     const [row] = await lockReports(tx, [id])
     if (row?.ownerId !== userId) throw notFound()

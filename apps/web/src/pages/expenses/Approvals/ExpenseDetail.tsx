@@ -206,7 +206,7 @@ function Fields({ expense, names, asRead }: FieldsProps) {
   )
 }
 
-/** Below a field: that it was changed, confirmed or typed by hand, and what was read there. */
+/** Below a field: that it was changed, confirmed or typed by hand, and what was read there or measured. */
 function NotAsRead({ field, expense: { findings, currency } }: { field: FieldName; expense: SentExpense }) {
   const { t } = useTranslation()
   const { read } = useWriting()
@@ -225,7 +225,11 @@ function NotAsRead({ field, expense: { findings, currency } }: { field: FieldNam
           <Badge tone="warning" className={styles.flag}>
             {wordOf(kind)}
           </Badge>{' '}
-          <small>{value === null ? t('approvals.expense.nothingRead') : t('approvals.expense.read', { value })}</small>
+          <small>
+            {value === null
+              ? t('approvals.expense.nothingRead')
+              : t(`approvals.expense.${kind === 'distance-changed' ? 'measured' : 'read'}`, { value })}
+          </small>
         </span>
       )
     })

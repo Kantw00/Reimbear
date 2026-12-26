@@ -4,7 +4,7 @@ import { membership } from '../src/db/auth-schema.ts'
 import { createDb, type Db } from '../src/db/client.ts'
 import { notice, personSettings, receipt, report, vehicle } from '../src/db/expense-schema.ts'
 import { seedBankAccount } from './support/accounting.ts'
-import { seedExpense } from './support/expenses.ts'
+import { putOnWay, seedExpense, seedWay } from './support/expenses.ts'
 import { seedCompany, seedMember, seedPerson, seedProvider, seedSession } from './support/identity.ts'
 import { createTestDatabase, type TestDatabase } from './support/postgres.ts'
 import { PASSWORD, type PrivacyCompany, privacyCompany } from './support/privacy.ts'
@@ -63,7 +63,10 @@ describe('a person downloads what the server knows of them', () => {
 
     receiptId = await acme.receipt(samePhoto)
     const lunch = await acme.expense({ receiptId })
-    reportId = await acme.submitted([lunch, await acme.expense({ kind: 'mileage', amount: 4500, tripMetres: 60_000 })])
+    const trip = await acme.expense({ kind: 'mileage', amount: 4500, tripMetres: 60_000 })
+    await putOnWay(superDb, trip, await seedWay(superDb, acme.id, olga.id))
+    await seedWay(superDb, acme.id, eli.id, { fromPlace: 'Home of Eli' })
+    reportId = await acme.submitted([lunch, trip])
     await acme.must(olga.send('POST', `/reports/${reportId}/comments`, { body: 'The client insisted' }))
     await acme.must(marc.send('POST', `/reports/${reportId}/comments`, { body: 'I will look at it tonight' }))
     await acme.refuse(reportId, 'Which client was it?')
@@ -98,7 +101,10 @@ describe('a person downloads what the server knows of them', () => {
     const merchants = data.expenses.map(({ merchant }: { merchant: string }) => merchant).sort()
     expect(merchants).toEqual(['Kiosk', 'Zebulon Café', 'Zebulon Café'])
     const trips = data.expenses.flatMap(({ trip }: { trip: object | null }) => trip ?? [])
-    expect(trips).toMatchObject([{ from: 'Geneva', to: 'Lausanne', metres: 60_000 }])
+    const measured = { metres: 63_400, provider: 'Geoapify' }
+    expect(trips).toMatchObject([{ from: 'Geneva', to: 'Lausanne', metres: 60_000, measured }])
+    const way = { fromPlace: 'Geneva', fromLat: 46.20222, toPlace: 'Lausanne', vehicleKind: 'car', ...measured }
+    expect(data.measuredWays).toMatchObject([way])
     // Eli's lunch was found to be the same one. That there is another is hers to know, and whose is not.
     const found = data.expenses.flatMap(({ findings }: { findings: object[] }) => findings)
     expect(found).toContainEqual(expect.objectContaining({ kind: 'duplicate', otherExpenseId: null }))
