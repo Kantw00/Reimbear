@@ -41,6 +41,14 @@ test('the built app bundles its font', async () => {
   expect(styles.join('\n')).not.toContain('data:')
 })
 
+test('the build leaves to the browser what depends on the mode of the theme', async () => {
+  // The theme is put on the page when the app starts, so the build does not know its colour scheme. A style that
+  // the build rewrites for older browsers with properties of its own would never get them.
+  const files = (await readdir(dist, { recursive: true })).filter((file) => file.endsWith('.css'))
+  const styles = await Promise.all(files.map((file) => readFile(join(dist, file), 'utf8')))
+  expect(styles.join('\n')).not.toContain('--lightningcss')
+})
+
 test('the built app bundles its tab icon', async () => {
   const files = await readdir(dist, { recursive: true })
   expect(files.filter((file) => /favicon.*\.svg$/.test(file))).toHaveLength(1)
