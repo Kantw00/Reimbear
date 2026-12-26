@@ -4,10 +4,10 @@ import { api } from '../../../api/client.ts'
 import { useCompany } from '../../../api/company.tsx'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Calculation.module.css'
 import type { Estimate, Option, OwnRates, Vehicle } from './trip.ts'
-import { dayWords } from './words.ts'
 
 type Source = { topic: string; url: string; readOn: string; confirmed: boolean }
 
@@ -24,7 +24,8 @@ const firstRate = (rule: Estimate['rule']) => (rule.kind === 'rate' ? rule.perKm
 
 /** Who sets the rate, what it leaves out and, for whoever may change it, the way to do so. */
 export function RateSource({ option, rule, vehicle, spentOn, countryRules }: RateSourceProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { current } = useCompany()
   const mayChange = can(current?.roles ?? [], 'mileage-rate.manage')
   const isOwn = option.source === 'company'
@@ -34,7 +35,7 @@ export function RateSource({ option, rule, vehicle, spentOn, countryRules }: Rat
     [isOwn, mayChange],
   ).data
   const company = current?.name ?? ''
-  const day = (value: string) => dayWords(i18n.language, value)
+  const day = (value: string) => writeDay(value, locale)
 
   function whoSetIt(): string {
     if (!isOwn) return t('expenses.mileage.source.official')
@@ -76,7 +77,8 @@ function shortAddress(address: string): string {
 }
 
 function Documents({ checked, sources }: { checked: boolean; sources: Source[] }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const read = sources.filter(({ topic, confirmed }) => topic === 'mileage' && confirmed)
   if (read.length === 0) return null
   return (
@@ -88,7 +90,7 @@ function Documents({ checked, sources }: { checked: boolean; sources: Source[] }
             <a href={url} target="_blank" rel="noreferrer">
               {shortAddress(url)}
             </a>
-            , {t('expenses.mileage.source.readOn', { day: dayWords(i18n.language, readOn) })}
+            , {t('expenses.mileage.source.readOn', { day: writeDay(readOn, locale) })}
           </li>
         ))}
       </ul>

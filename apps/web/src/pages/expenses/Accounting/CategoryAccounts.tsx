@@ -1,5 +1,6 @@
 import { Alert, Badge, Checkbox, Table, TextField } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import { Clip } from '../configure/ArchivedList.tsx'
 import { Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
@@ -39,6 +40,7 @@ export function CategoryAccounts({
   onRegistered,
 }: CategoryAccountsProps) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const { rows, vatRegistered } = draft
   const vatAccounts = [...new Set(rows.map(({ vatAccount }) => vatAccount.trim()))].filter((one) => one !== '')
   const [firstVatAccount] = vatAccounts
@@ -124,7 +126,7 @@ export function CategoryAccounts({
           align: 'end',
           cell: (row) =>
             readOnly ? (
-              `${row.share}%`
+              writePercent(Number(row.share) * 100, locale)
             ) : (
               <span className={styles.percent}>
                 {cell(row, 'share', t('configure.accounting.accounts.shareOf', { category: row.name }), styles.share)}%

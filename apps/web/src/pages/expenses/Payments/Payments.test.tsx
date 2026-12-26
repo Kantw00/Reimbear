@@ -293,7 +293,7 @@ test('a reversal that waits for an export, and a file that the bank may have, ar
   renderApp('/payments')
   expect(await screen.findByText(/^Luc Morel still owes something from a reversal.*no\. 19/)).toBeInTheDocument()
   expect(screen.getByText('Part of this was in payment 11')).toBeInTheDocument()
-  expect(screen.getByText(/never sent\. It concerns Luc Morel\./)).toHaveTextContent('March 10, 2026')
+  expect(screen.getByText(/never sent\. It concerns Luc Morel\./)).toHaveTextContent('10 March 2026')
   // Nothing is prepared before someone says that the old file was never sent.
   expect(await button('Download the bank file')).toBeDisabled()
   await user.click(await box('The file of payment 11 was never sent to the bank'))
@@ -604,6 +604,61 @@ test('a prepared payment is downloaded, then marked as reimbursed', async () => 
   expect(await screen.findByText('Payment 12 is marked as reimbursed. 2 people are told.')).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Payment 12' })).not.toBeInTheDocument()
   expect(screen.getByRole('row', { name: /^Payment 12.*Reimbursed/ })).toBeInTheDocument()
+})
+
+/** A payment of a company whose banks take no file: a list, in kronor. */
+const listOf = (more: Partial<Batch> = {}) => batchOf({ currency: 'SEK', fileKind: 'csv', ...more })
+
+test('a company that pays in neither euros nor francs gets a list, and is told that no bank imports it', async () => {
+  const user = userEvent.setup()
+  const { answers } = signIn({
+    'GET /api/payments/ready': () => json({ ...ready(luc), currency: 'SEK' }),
+    'POST /api/payments': (body) => {
+      const one = listOf({ id: (body as Sent).id })
+      answers['GET /api/payments/ready'] = () => json({ ...ready(), currency: 'SEK' })
+      answers['GET /api/payments'] = () => json(batches(one))
+      answers[`GET /api/payments/${one.id}/file`] = () => json({ code: 'UNKNOWN' }, 502)
+      return json({ number: 12 }, 201)
+    },
+  })
+  renderApp('/payments')
+  const hint = 'No bank imports it: enter the payments in your e-banking yourself.'
+  const make = await button('Download the payment list')
+  expect(screen.getByText(hint)).toBeInTheDocument()
+  expect(screen.queryByText(/bank file|Import it|test import/)).not.toBeInTheDocument()
+
+  await user.click(make)
+  // The same words on the payment that is prepared, whose list did not arrive.
+  const payment = within(await screen.findByRole('region', { name: 'Payment 12' }))
+  expect(payment.getByRole('button', { name: 'Download the payment list' })).toBeEnabled()
+  expect(payment.getByText(hint)).toBeInTheDocument()
+  expect(payment.getByText('payments-12.csv')).toBeInTheDocument()
+  expect(screen.queryByText(/bank file|Import it|test import/)).not.toBeInTheDocument()
+})
+
+test('a list that was downloaded is asked about by what was entered in the e-banking, not by what was sent', async () => {
+  const user = userEvent.setup()
+  const again = { ...luc, reports: [{ ...reportOf(ZURICH, 12, 'Zurich client visit', 65_623) }] }
+  const downloadedBatch = { number: 11, downloadedAt: '2026-03-18T12:00:00Z' }
+  Object.assign(again.reports[0] ?? {}, { downloadedBatch })
+  const one = listOf(downloaded)
+  const payments = one.payments.map((paid) => ({ ...paid, accountStopped: paid.person.userId === LUC }))
+  signIn({
+    'GET /api/payments/ready': () => json({ ...ready(again), currency: 'SEK' }),
+    'GET /api/payments': () => json(batches({ ...one, payments })),
+  })
+  renderApp('/payments')
+  expect(await button('Download the payment list')).toBeDisabled()
+  expect(screen.getByText(/Make sure that nobody entered its payments in your e-banking/)).toBeInTheDocument()
+  await user.click(await box('Nothing of payment 11 was entered in the e-banking'))
+  expect(await button('Download the payment list')).toBeEnabled()
+
+  const payment = within(screen.getByRole('region', { name: 'Payment 12' }))
+  expect(payment.getByText(/so its payments may be in your e-banking/)).toBeInTheDocument()
+  await user.click(payment.getByRole('button', { name: 'Cancel the payment' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Cancel payment 12?' }))
+  expect(dialog.getByRole('checkbox', { name: /^Nothing on the list was entered in your e-banking/ })).not.toBeChecked()
+  expect(screen.queryByText(/sent to the bank|never sent/)).not.toBeInTheDocument()
 })
 
 /** The payment 12, once the account of Luc was held. */

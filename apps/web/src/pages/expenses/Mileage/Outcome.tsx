@@ -5,7 +5,7 @@ import { api } from '../../../api/client.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Button } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { ApproveIcon } from '../../../icons/index.ts'
 import styles from './Outcome.module.css'
 
@@ -47,12 +47,13 @@ type SentProps = {
 
 /** The expense was sent on its own. Nobody calls it a report. */
 export function Sent({ reportId, way, onAnother }: SentProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { data } = useApi(() => api.GET('/api/reports/{id}', { params: { path: { id: reportId } } }), [reportId])
   // Any one of them can decide.
-  const names = new Intl.ListFormat(i18n.language, { type: 'disjunction' }).format(data?.waitingFor ?? [])
+  const names = new Intl.ListFormat(locale, { type: 'disjunction' }).format(data?.waitingFor ?? [])
   // The amount was fixed when the expense was sent: what was saved before can be another one.
-  const what = data ? `${way}, ${formatAmount(data.total, data.currency, i18n.language)}` : way
+  const what = data ? `${way}, ${formatAmount(data.total, data.currency, locale)}` : way
   return (
     <Outcome
       title={t('expenses.mileage.sent.title')}

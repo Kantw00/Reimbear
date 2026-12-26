@@ -1,39 +1,26 @@
 import { useMemo } from 'react'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay, writeDays } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { nameOf, type OwnExpense } from './items.ts'
 import type { Category, Expense, Receipt } from './load.ts'
 
-/** Days are written with the day first, as everywhere in the countries that Reimbear knows. */
-const localeOf = (language: string) => (language === 'en' ? 'en-GB' : language)
+/** The year of a day is left out while it is this one. */
+const UNLESS_THIS_YEAR = { year: 'unless-this-one' } as const
 
 /** How this page writes the days, the names and the places of what it lists. */
 export function useWords(categories: ReadonlyMap<string, Category>, receipts: ReadonlyMap<string, Receipt>) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   return useMemo(() => {
-    const locale = localeOf(i18n.language)
-    const thisYear = new Date().getFullYear()
-    const format = (withYear: boolean, options: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'long',
-        ...(withYear && { year: 'numeric' }),
-        ...options,
-      })
-
     /** The days of expenses, `YYYY-MM-DD`: one of them, or from the first to the last. */
     function days(of: readonly (string | null)[]): string | null {
       const known = of.filter((day) => day !== null).sort()
       const [first, last] = [known[0], known.at(-1)]
-      if (first === undefined || last === undefined) return null
-      const isThisYear = [first, last].every((day) => day.startsWith(String(thisYear)))
-      return format(!isThisYear, { timeZone: 'UTC' }).formatRange(new Date(first), new Date(last))
+      return first === undefined || last === undefined ? null : writeDays(first, last, locale, UNLESS_THIS_YEAR)
     }
 
     /** The day of a moment, where the person is. */
-    function dayAt(moment: string): string {
-      const at = new Date(moment)
-      return format(at.getFullYear() !== thisYear, {}).format(at)
-    }
+    const dayAt = (moment: string) => writeDay(moment, locale, UNLESS_THIS_YEAR)
 
     const joined = (day: string | null, what: string | null) =>
       day !== null && what ? t('expenses.home.lines.when', { day, what }) : (day ?? what ?? '')
@@ -64,7 +51,7 @@ export function useWords(categories: ReadonlyMap<string, Category>, receipts: Re
       /** Any of several people. */
       anyOf: (names: readonly string[]) => new Intl.ListFormat(locale, { type: 'disjunction' }).format(names),
     }
-  }, [t, i18n.language, categories, receipts])
+  }, [t, locale, categories, receipts])
 }
 
 export type Words = ReturnType<typeof useWords>

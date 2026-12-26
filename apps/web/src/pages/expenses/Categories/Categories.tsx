@@ -4,7 +4,7 @@ import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Badge, Button, Table, type TableColumn, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { ArchivedList, Clip } from '../configure/ArchivedList.tsx'
 import { lacksAccount, lacksVatAccount, notValidIn } from '../configure/accounts.ts'
 import { ConfigurePage, focusSection, Section } from '../configure/ConfigurePage.tsx'
@@ -66,7 +66,8 @@ type CategoryListProps = {
 }
 
 function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded, onChanged }: CategoryListProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { country, currency, vatRegistered } = settings
   const toast = useToast()
   const errorText = useErrorText()
@@ -127,7 +128,7 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
         if (limit === undefined || limit.amount === null) {
           return <span className={listStyles.muted}>{t('configure.categories.noLimit')}</span>
         }
-        const amount = formatAmount(limit.amount, currency, i18n.language)
+        const amount = formatAmount(limit.amount, currency, locale)
         return (
           <span className={styles.beside}>
             {t('configure.categories.limit', { amount })} <LevelWord level={limit.level} />

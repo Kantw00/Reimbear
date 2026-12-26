@@ -1,7 +1,9 @@
+import { formatNumber } from '@reimbear/core'
 import { useEffect, useRef, useState } from 'react'
 import { codeOf } from '../../../api/errors.ts'
-import { useTranslation } from '../../../i18n/index.ts'
-import { type Expense, type Problem, type Problems, textOf } from './form.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
+import { type Expense, HIGHEST_VAT_RATE, type Problem, type Problems, textOf } from './form.ts'
 import { type Explained, explainedOf, type Reasons, saidOf } from './reasons.ts'
 import { sendAlone } from './reportRoutes.ts'
 import type { Draft } from './useDraft.ts'
@@ -55,6 +57,7 @@ type SendingOptions = {
 /** Lets the expense go: on its own, or into a report. What keeps it here is said beside the field, which gets the focus. */
 export function useSending({ id, draft, problems, companyCurrency, heldIn, target, onSaved }: SendingOptions) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const { form, expense } = draft
   const [asked, setAsked] = useState<readonly string[] | null>(null)
   const [isSending, setSending] = useState(false)
@@ -158,13 +161,17 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
   /** What is wrong with a part of the form, or with what is missing in it. */
   const error = (part: Exclude<Part, 'receipt-required'>): string | undefined => {
     const problem = (problems as Partial<Record<Part, Problem>>)[part]
-    if (problem && (asked !== null || !UNFINISHED.includes(problem))) return t(`expenses.form.problems.${problem}`)
+    if (problem && (asked !== null || !UNFINISHED.includes(problem)))
+      return t(`expenses.form.problems.${problem}`, {
+        example: formatNumber(8.25, locale),
+        most: writePercent(HIGHEST_VAT_RATE, locale),
+      })
     if (part === 'merchantLatin' || part === 'taxes' || part === 'tip') return undefined
     // What is missing in the lines is there as soon as they fit, and the server has them.
     if (part === 'lines' && !expense?.missing.includes('lines')) return undefined
     if (!asked?.includes(part) || !isEmpty(part)) return undefined
     if (part === 'companyAmount') return t('expenses.form.problems.notConverted', { currency: companyCurrency })
-    return t(`refusals.missing.${part}`)
+    return t(`refusals.missing.${part}`, { none: writePercent(0, locale) })
   }
 
   return {

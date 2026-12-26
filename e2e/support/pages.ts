@@ -1,15 +1,16 @@
 import { readFile } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page, test } from '@playwright/test'
 import { registerSamlClient, samlSettingsOf } from '../../apps/api/test/support/keycloak.ts'
 import { mailboxAt } from '../../apps/api/test/support/mailpit.ts'
 import { PATHS } from '../../apps/web/src/app/paths.ts'
-import { ORIGIN, sharedEnvironment } from './environment.ts'
+import { sharedEnvironment } from './environment.ts'
+import { expect, whereIs } from './test.ts'
 import { nextCode } from './totp.ts'
 
 // What a person does in the app, one function for each step. A step ends on a page that it has checked.
 
-const { server, mailApiUrl, keycloak } = sharedEnvironment()
+const { installations, mailApiUrl, keycloak } = sharedEnvironment()
 const mailbox = mailboxAt(mailApiUrl)
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -24,6 +25,7 @@ const SIZES = [
   { width: 390, height: 844 },
 ] as const
 const MODES = ['light', 'dark'] as const
+const TARGET_SIZE = 'target-size'
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 /**
@@ -31,7 +33,7 @@ const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
  * in dark, and nothing makes it scroll sideways.
  */
 export async function checkPage(page: Page, heading: string | RegExp): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+  await reach(page, heading)
   await followSystemMode(page)
   for (const size of SIZES) {
     await page.setViewportSize(size)
@@ -39,10 +41,7 @@ export async function checkPage(page: Page, heading: string | RegExp): Promise<v
       await page.emulateMedia({ colorScheme })
       await settle(page)
       const where = `${new URL(page.url()).pathname} at ${size.width} pixels in ${colorScheme}`
-      const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
-      const broken = violations.flatMap(({ id, nodes }) =>
-        nodes.map(({ target, failureSummary }) => ({ id, target, failureSummary })),
-      )
+      const broken = await brokenRules(page)
       expect(broken, `the accessibility of ${where}`).toEqual([])
       expect(await sidewaysOverflow(page), `pixels too wide: ${where}`).toBe(0)
     }
@@ -50,6 +49,38 @@ export async function checkPage(page: Page, heading: string | RegExp): Promise<v
   await page.setViewportSize(SIZES[0])
   await page.emulateMedia({ colorScheme: MODES[0] })
   checkedPaths.add(new URL(page.url()).pathname)
+}
+
+async function brokenRules(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  const broken = []
+  for (const { id, nodes } of violations) {
+    for (const { target, failureSummary } of nodes) {
+      if (id === TARGET_SIZE && (await isLargeEnoughInView(page, target.join(' ')))) continue
+      broken.push({ id, target, failureSummary })
+    }
+  }
+  return broken
+}
+
+/**
+ * Asks about the size of a target again, in the middle of the screen. A bar that stays at the bottom covers a part of
+ * whatever is there, and the person only has to scroll.
+ */
+async function isLargeEnoughInView(page: Page, target: string): Promise<boolean> {
+  await page.locator(target).evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  const { violations } = await new AxeBuilder({ page }).include(target).withRules(TARGET_SIZE).analyze()
+  await page.evaluate(() => scrollTo(0, 0))
+  return violations.length === 0
+}
+
+/** Waits for the page with this main heading. When it does not come, says which one did. */
+export async function reach(page: Page, heading: string | RegExp): Promise<void> {
+  try {
+    await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+  } catch {
+    throw new Error(`Expected the page “${heading}”, and reached ${await whereIs(page)}`)
+  }
 }
 
 /** Lets the page take the mode of the device, which the checks change. The app remembers it for the next pages. */
@@ -96,7 +127,7 @@ async function choose(group: Locator, names: readonly string[]): Promise<void> {
 }
 
 /** Waits for the short message that confirms a change. */
-async function confirmed(page: Page, message: string): Promise<void> {
+export async function confirmed(page: Page, message: string | RegExp): Promise<void> {
   await expect(page.getByRole('region', { name: 'Notifications' }).getByText(message).first()).toBeVisible()
 }
 
@@ -104,9 +135,22 @@ async function confirmed(page: Page, message: string): Promise<void> {
 // Emails
 // ---------------------------------------------------------------------------------------------------------------------
 
+/** The newest email of an address, once one came that holds these words. */
+export async function emailFor(email: string, words: RegExp): Promise<string> {
+  const find = async () => (await mailbox.textsFor(email)).find((text) => words.test(text))
+  await expect.poll(find, { message: `an email for ${email} with ${words}`, timeout: 30_000 }).toBeDefined()
+  return (await find()) ?? ''
+}
+
+/** Every email of an address, the newest first. */
+export const emailsFor = (email: string): Promise<string[]> => mailbox.textsFor(email)
+
+/** The address of the server of the test that runs. */
+const origin = () => test.info().project.use.baseURL ?? ''
+
 /** The link to a page of the app in the newest email of an address, once it has arrived. */
 async function linkFor(email: string, path: string): Promise<string> {
-  const link = new RegExp(`${RegExp.escape(ORIGIN + path)}#\\S+`)
+  const link = new RegExp(`${RegExp.escape(origin() + path)}#\\S+`)
   const find = async () => link.exec(await mailbox.latestTextFor(email).catch(() => ''))?.[0]
   await expect.poll(find, { message: `an email for ${email} with a link to ${path}`, timeout: 30_000 }).toBeDefined()
   return (await find()) ?? ''
@@ -127,7 +171,7 @@ export async function setUpCompany(
 ): Promise<void> {
   await page.goto('/')
   await checkPage(page, 'Set up Reimbear')
-  await page.getByLabel('Setup token').fill(server.SETUP_TOKEN ?? '')
+  await page.getByLabel('Setup token').fill(installations.foundation.server.SETUP_TOKEN ?? '')
   await page.getByLabel('Company name').fill(answers.company)
   await page.getByLabel('Country').selectOption({ label: answers.country ?? 'France' })
   await page.getByLabel('Your name').fill(answers.name)
@@ -171,6 +215,11 @@ export async function acceptInvitation(
 /** Signs in with the password and a code. The page that comes then is for the test to check: it depends on the person. */
 export async function signInWithPassword(page: Page, email: string, password: string, secret: string): Promise<void> {
   await page.goto(PATHS.signIn)
+  await fillInSignIn(page, email, password, secret)
+}
+
+/** Signs in on the page that is there, which can know where the person was going. */
+export async function fillInSignIn(page: Page, email: string, password: string, secret: string): Promise<void> {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

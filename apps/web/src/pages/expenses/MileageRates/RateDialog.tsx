@@ -3,9 +3,9 @@ import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, TextField, useToast } from '../../../components/index.ts'
 import { DateField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import listStyles from '../configure/configure.module.css'
-import { longDay } from '../configure/format.ts'
 import { SureDialog } from '../configure/SureDialog.tsx'
 import type { ListedRate, VehicleKind } from '../configure/types.ts'
 import styles from './MileageRates.module.css'
@@ -46,7 +46,8 @@ export function RateDialog({
   onClose,
   onChanged,
 }: RateDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
   const { vehicleName, officialWords, decisionWords } = useRateWords(currency)
@@ -79,7 +80,7 @@ export function RateDialog({
     if (!isReady || from === null || isDayWrong) return
     const far = wanted.perKm === null ? null : farFrom(wanted.perKm, range)
     if (far === null) return void write()
-    const day = longDay(from, i18n.language)
+    const day = writeDay(from, locale)
     const words = { rate: decisionWords(wanted, official), official: officialWords(official), day }
     setDoubt(t(`configure.mileage.form.far.${far}`, words))
   }
@@ -106,7 +107,7 @@ export function RateDialog({
     toast.show({
       kind: 'success',
       message: t(back ? 'configure.mileage.savedBack' : 'configure.mileage.saved', {
-        day: longDay(from, i18n.language),
+        day: writeDay(from, locale),
       }),
     })
   }
@@ -116,12 +117,12 @@ export function RateDialog({
     const [next] = decisionsAfter(rates, vehicle, from)
     return [
       t('configure.mileage.form.becomes', {
-        day: longDay(from, i18n.language),
+        day: writeDay(from, locale),
         rate: decisionWords(wanted, official),
         before: decisionWords(decisionOn(rates, vehicle, from), official),
       }),
-      next && t('configure.mileage.form.until', { day: longDay(next.fromDay, i18n.language) }),
-      from < today && t('configure.mileage.form.recalculated', { day: longDay(from, i18n.language) }),
+      next && t('configure.mileage.form.until', { day: writeDay(next.fromDay, locale) }),
+      from < today && t('configure.mileage.form.recalculated', { day: writeDay(from, locale) }),
       t('configure.mileage.form.kept'),
       back && hasClasses && t('configure.mileage.form.classNeeded'),
     ]

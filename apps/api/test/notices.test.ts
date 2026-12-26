@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { can, type Permission, type Role } from '@reimbear/core'
+import { type Country, can, type Permission, type Role } from '@reimbear/core'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { EXPENSE_NEEDS, EXPENSE_PATHS } from '../../web/src/app/expense-paths.ts'
@@ -14,6 +14,7 @@ import {
   reportStep,
   reportSubmission,
 } from '../src/db/expense-schema.ts'
+import { companySettings } from '../src/db/schema.ts'
 import { withCompany } from '../src/db/with-company.ts'
 import type { EmailMessage, EmailTemplate, Locale } from '../src/jobs/email.ts'
 import { renderEmail } from '../src/jobs/render.ts'
@@ -374,6 +375,19 @@ test('an administrator is led to where they confirm an account, or read who canc
   )
 })
 
+test('an email about the account of the company or of a colleague does not lead to one’s own account', async () => {
+  const entered = (data: Record<string, string>, role: Role) => pageOf('bank-account-entered', data, [role])
+  expect(entered({}, 'employee')).toBe('/account')
+  expect(entered({ company: 'true' }, 'accountant')).toBe('/payments')
+  expect(entered({ replaces: 'true' }, 'admin')).toBe('/activity')
+  expect(entered({ company: 'true', replaces: 'true' }, 'admin')).toBe('/activity')
+})
+
+test('an email about a new second approval leads to where each reads it', () => {
+  expect(pageOf('approval-rules-changed', {}, ['admin'])).toBe('/settings/people')
+  expect(pageOf('approval-rules-changed', {}, ['accountant'])).toBe('/settings/accounting')
+})
+
 describe.each(TABLE)('$kind', ({ kind, email, subject, holds, page, ...row }) => {
   const aboutReport = page === REPORT_PAGE || kind === 'nobody-can-approve'
   const send = () =>
@@ -438,14 +452,23 @@ describe('who is told', () => {
     expect((await emails()).map((message) => message.to).sort()).toEqual([ada.email, ben.email])
   })
 
-  test('each in their language, with the amount as it is written there', async () => {
+  test.each<{ country: Country; amounts: [adaInEnglish: string, benInFrench: string] }>([
+    { country: 'CH', amounts: ['CHF 12’842.50', '12’842.50 CHF'] },
+    { country: 'FR', amounts: ['CHF 12,842.50', '12 842,50 CHF'] },
+    { country: 'LU', amounts: ['CHF 12,842.50', '12.842,50 CHF'] },
+  ])('each in their language, with the amount as a company of $country writes it', async ({ country, amounts }) => {
+    const settings = eq(companySettings.companyId, acme)
     const inFrench = eq(authUser.id, ben.id)
+    await superDb.update(companySettings).set({ country }).where(settings)
     await superDb.update(authUser).set({ locale: 'fr' }).where(inFrench)
-    await tell({ kind: 'report-reimbursed', to: [ada.id, ben.id], actorId: null, reportId })
+    const data = { numbers: '1', amount: '1284250', currency: 'CHF' }
+    await tell({ kind: 'report-reimbursed', to: [ada.id, ben.id], actorId: null, data })
     await superDb.update(authUser).set({ locale: 'en' }).where(inFrench)
+    await superDb.update(companySettings).set({ country: 'CH' }).where(settings)
     const shown = Object.fromEntries((await emails()).map((message) => [message.to, renderEmail(message)]))
-    expect(shown[ada.email]?.text).toContain('CHF 46.50')
-    expect(shown[ben.email]?.text).toContain('46,50 CHF')
+    // Runtimes do not agree on which spaces they write.
+    const texts = [ada, ben].map(({ email }) => shown[email]?.text.replace(/[\u00a0\u202f]/g, ' '))
+    expect(texts).toEqual(amounts.map((amount) => expect.stringContaining(amount)))
     expect(shown[ben.email]?.html).toContain('<html lang="fr">')
   })
 

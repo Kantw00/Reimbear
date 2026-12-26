@@ -3,11 +3,12 @@ import { useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Table, type TableColumn } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Clip } from '../configure/ArchivedList.tsx'
 import { ConfigurePage, focusSection, Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
-import { countryName, longDay, ratePerKm } from '../configure/format.ts'
+import { countryName, ratePerKm } from '../configure/format.ts'
 import { Sources } from '../configure/Sources.tsx'
 import { TextButton } from '../configure/TextButton.tsx'
 import type {
@@ -27,7 +28,8 @@ import { VehicleRate } from './VehicleRate.tsx'
 
 /** What a kilometre pays, for each vehicle: the official rate of the country, or the one that the company sets. */
 export function MileageRates() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const isAdmin = usePermission('settings.manage')
   const rates = useApi(() => api.GET('/api/mileage/rates'), [])
   const settings = useApi(() => api.GET('/api/accounting-settings'), [])
@@ -38,7 +40,7 @@ export function MileageRates() {
         <>
           {t('configure.mileage.intro')}{' '}
           {settings.data &&
-            t('configure.mileage.introCountry', { country: countryName(settings.data.country, i18n.language) })}
+            t('configure.mileage.introCountry', { country: countryName(settings.data.country, locale) })}
           {!isAdmin && ` ${t('configure.mileage.fromToday')}`}
         </>
       }
@@ -61,7 +63,8 @@ type ContentProps = {
 }
 
 function Content({ data, settings, isAdmin, onChanged }: ContentProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { rates, changes, country } = data
   const { currency, countryRules } = settings
   // The day in the country of the company, as the server counts it.
@@ -74,7 +77,7 @@ function Content({ data, settings, isAdmin, onChanged }: ContentProps) {
   /** The official rate is only named: what it was when a decision was taken is not known here. */
   const amountOf: AmountOf = (vehicle, perKm) =>
     perKm !== null
-      ? ratePerKm(perKm, currency, i18n.language)
+      ? ratePerKm(perKm, currency, locale)
       : t(`configure.mileage.${optionsOf(vehicle).length > 0 ? 'official' : 'none'}`)
   const mayRemove = ({ fromDay }: ListedRate) => isAdmin || fromDay >= today
   return (
@@ -178,7 +181,8 @@ type DecisionsProps = {
 
 /** What the company decided and did not take back, from the latest day. */
 function Decisions({ rates, amountOf, currency, today, mayRemove, onRemove }: DecisionsProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { vehicleName } = useRateWords(currency)
   const stateOf = (rate: ListedRate) =>
     rate.fromDay > today ? 'later' : decisionOn(rates, rate.vehicleKind, today)?.id === rate.id ? 'current' : 'replaced'
@@ -196,7 +200,7 @@ function Decisions({ rates, amountOf, currency, today, mayRemove, onRemove }: De
     {
       id: 'from',
       header: t('configure.mileage.history.firstDay'),
-      cell: ({ fromDay }) => longDay(fromDay, i18n.language),
+      cell: ({ fromDay }) => writeDay(fromDay, locale),
     },
     {
       id: 'state',
@@ -214,7 +218,7 @@ function Decisions({ rates, amountOf, currency, today, mayRemove, onRemove }: De
           <TextButton
             aria-label={t('configure.mileage.decisions.removeOf', {
               vehicle: vehicleName(rate.vehicleKind),
-              day: longDay(rate.fromDay, i18n.language),
+              day: writeDay(rate.fromDay, locale),
             })}
             onClick={() => onRemove(rate)}
           >
@@ -245,7 +249,8 @@ type HistoryProps = {
 
 /** Every decision as it was taken, also one that was replaced or removed since. */
 function History({ changes, amountOf, currency, dayOf }: HistoryProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { vehicleName } = useRateWords(currency)
   if (changes.length === 0) return <p className={listStyles.muted}>{t('configure.mileage.history.empty')}</p>
   return (
@@ -259,7 +264,7 @@ function History({ changes, amountOf, currency, dayOf }: HistoryProps) {
         {
           id: 'at',
           header: t('configure.mileage.history.decided'),
-          cell: ({ at }) => longDay(dayOf(at), i18n.language),
+          cell: ({ at }) => writeDay(dayOf(at), locale),
         },
         { id: 'by', header: t('configure.mileage.history.by'), cell: ({ by }) => <Clip>{by.name}</Clip> },
         {
@@ -280,7 +285,7 @@ function History({ changes, amountOf, currency, dayOf }: HistoryProps) {
         {
           id: 'from',
           header: t('configure.mileage.history.firstDay'),
-          cell: ({ fromDay }) => longDay(fromDay, i18n.language),
+          cell: ({ fromDay }) => writeDay(fromDay, locale),
         },
       ]}
     />

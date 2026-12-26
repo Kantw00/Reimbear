@@ -33,7 +33,7 @@ export function HeldAccount({ account, onDecided, onLeave }: HeldAccountProps) {
     <section className={styles.account} aria-labelledby={titleId}>
       <h2 id={titleId}>{t('accounting.payment.held.title', { name })}</h2>
       <Alert kind="warning">
-        {t(`accounting.payment.held.${person === null ? 'companyText' : 'text'}`, { date: dates.dayOf(heldAt), end })}
+        {t(`accounting.payment.held.${person === null ? 'companyText' : 'text'}`, { date: dates.day(heldAt), end })}
       </Alert>
       <div className={styles.choices}>
         <Button variant="secondary" onClick={() => setOpen(true)}>

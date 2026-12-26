@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
-import { longDay } from '../configure/format.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { ListedRate } from '../configure/types.ts'
 import { decisionOn, type Official } from './rates.ts'
 import { useRateWords } from './useRateWords.ts'
@@ -25,7 +25,8 @@ type RemovalDialogProps = {
  */
 export function RemovalDialog({ rate, rates, official, currency, today, ...on }: RemovalDialogProps) {
   const { onClose, onChanged, onRemoved } = on
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
   const { vehicleName, decisionWords } = useRateWords(currency)
@@ -34,7 +35,7 @@ export function RemovalDialog({ rate, rates, official, currency, today, ...on }:
   const vehicle = vehicleName(rate.vehicleKind)
   const others = rates.filter(({ id }) => id !== rate.id)
   const before = decisionOn(others, rate.vehicleKind, rate.fromDay)
-  const day = longDay(rate.fromDay, i18n.language)
+  const day = writeDay(rate.fromDay, locale)
   const text = [
     t('configure.mileage.removal.text', {
       vehicle,

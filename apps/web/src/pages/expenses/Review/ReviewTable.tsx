@@ -2,7 +2,8 @@ import { formatAmount } from '@reimbear/core'
 import { Fragment, type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Skeleton, Spinner, VisuallyHidden } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { merchantOf } from '../../../expenses/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useChecked } from './checked.ts'
 import { ExpenseComments } from './ExpenseComments.tsx'
 import { ExpenseDetails } from './ExpenseDetails.tsx'
@@ -12,7 +13,7 @@ import { COLUMN_COUNT, ReportNote, ReportRow } from './ReportRow.tsx'
 import { ReverseDialog } from './ReverseDialog.tsx'
 import styles from './Review.module.css'
 import { ReviewBar } from './ReviewBar.tsx'
-import { type Expense, type Group, isFlagged, merchantOf, type ShownState, withProject } from './reviewData.ts'
+import { type Expense, type Group, isFlagged, type ShownState, withProject } from './reviewData.ts'
 import { SendBackDialog } from './SendBackDialog.tsx'
 import { Pages, TableTools } from './TableTools.tsx'
 import { useGridFocus } from './useGridFocus.ts'
@@ -34,7 +35,8 @@ type ReviewTableProps = {
  * The accountant's table: the lines of a state by report and, of those to review, the account and the VAT to correct.
  */
 export function ReviewTable({ state, days, home, categories, projects }: ReviewTableProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const { page, code, loading, reload, number, count, startedBefore, goesOn, restUnknown, forward, back } =
     useReviewPage(state, days)
@@ -115,7 +117,7 @@ export function ReviewTable({ state, days, home, categories, projects }: ReviewT
   }
 
   const { currency } = page.totals
-  const money = (amount: number) => formatAmount(amount, currency, i18n.language)
+  const money = (amount: number) => formatAmount(amount, currency, locale)
   const isToCheck = (expense: Expense) => isFlagged(expense) && !isChecked(expense)
   const shown = groups
     .map((group) => ({ group, lines: group.expenses.filter((each) => !onlyToCheck || isToCheck(each)) }))

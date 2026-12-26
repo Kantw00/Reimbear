@@ -1,5 +1,14 @@
 import { describe, expect, test, vi } from 'vitest'
-import { CURRENCIES, convert, formatAmount, isCurrencyCode, minorDigits, parseAmount } from '../src/index.ts'
+import {
+  CURRENCIES,
+  convert,
+  formatAmount,
+  formatFigures,
+  isCurrencyCode,
+  minorDigits,
+  parseAmount,
+  type RegionalLocale,
+} from '../src/index.ts'
 
 const NO_BREAK = '\u00a0'
 const NARROW_NO_BREAK = '\u202f'
@@ -166,35 +175,73 @@ describe('parseAmount', () => {
   })
 })
 
-describe('formatAmount', () => {
-  const plainSpaces = (text: string) => text.replace(/\s/g, ' ')
+/** Spaces as they are typed: runtimes do not agree on which of them they write. */
+const plain = (text: string) => text.replace(/\s/g, ' ')
 
-  test.each([
-    ['en', 'CHF 12,842.50'],
-    ['fr', '12 842,50 CHF'],
-    ['de', '12.842,50 CHF'],
-    ['it', '12.842,50 CHF'],
+describe('formatAmount', () => {
+  test.each<[RegionalLocale, string]>([
+    ['en-GB', 'CHF 12,842.50'],
+    ['en-CH', 'CHF 12’842.50'],
+    ['fr-FR', '12 842,50 CHF'],
+    ['fr-BE', '12 842,50 CHF'],
+    ['fr-LU', '12.842,50 CHF'],
+    ['fr-CH', '12’842.50 CHF'],
+    ['de-DE', '12.842,50 CHF'],
+    ['de-AT', 'CHF 12.842,50'],
     ['de-CH', 'CHF 12’842.50'],
-  ])('in %s', (language, text) => {
-    expect(plainSpaces(formatAmount(1_284_250, 'CHF', language)).replaceAll("'", '’')).toBe(text)
+    ['it-IT', '12.842,50 CHF'],
+    ['it-CH', 'CHF 12’842.50'],
+  ])('in %s', (locale, text) => {
+    expect(plain(formatAmount(1_284_250, 'CHF', locale))).toBe(text)
   })
 
   test('with the decimals of the currency', () => {
-    expect(plainSpaces(formatAmount(1_284, 'JPY', 'en'))).toBe('JPY 1,284')
-    expect(plainSpaces(formatAmount(1_284, 'KWD', 'en'))).toBe('KWD 1.284')
-    expect(plainSpaces(formatAmount(465_000, 'HUF', 'en'))).toBe('HUF 4,650.00')
-    expect(plainSpaces(formatAmount(465_050, 'HUF', 'fr'))).toBe('4 650,50 HUF')
-    expect(plainSpaces(formatAmount(1_284, 'IQD', 'en'))).toBe('IQD 1.284')
-    expect(plainSpaces(formatAmount(5, 'EUR', 'en'))).toBe('EUR 0.05')
-    expect(plainSpaces(formatAmount(-4_650, 'EUR', 'en'))).toBe('-EUR 46.50')
+    expect(plain(formatAmount(1_284, 'JPY', 'en-GB'))).toBe('JPY 1,284')
+    expect(plain(formatAmount(1_284, 'KWD', 'en-GB'))).toBe('KWD 1.284')
+    expect(plain(formatAmount(465_000, 'HUF', 'en-GB'))).toBe('HUF 4,650.00')
+    expect(plain(formatAmount(465_050, 'HUF', 'fr-FR'))).toBe('4 650,50 HUF')
+    expect(plain(formatAmount(1_284, 'IQD', 'en-GB'))).toBe('IQD 1.284')
+    expect(plain(formatAmount(5, 'EUR', 'en-GB'))).toBe('EUR 0.05')
+    expect(plain(formatAmount(-4_650, 'EUR', 'en-GB'))).toBe('-EUR 46.50')
   })
 
   test('without losing a digit of the largest amount', () => {
-    expect(plainSpaces(formatAmount(Number.MAX_SAFE_INTEGER, 'EUR', 'en'))).toBe('EUR 90,071,992,547,409.91')
+    expect(plain(formatAmount(Number.MAX_SAFE_INTEGER, 'EUR', 'en-GB'))).toBe('EUR 90,071,992,547,409.91')
   })
 
   test('refuses an amount that is not whole', () => {
-    expect(() => formatAmount(46.5, 'EUR', 'en')).toThrow(RangeError)
+    expect(() => formatAmount(46.5, 'EUR', 'en-GB')).toThrow(RangeError)
+  })
+})
+
+describe('formatFigures', () => {
+  test.each<[RegionalLocale, string, string]>([
+    ['en-GB', '12,842.50', '-46.50'],
+    ['fr-FR', '12 842,50', '-46,50'],
+    // As in an amount with its currency: other numbers have a comma in French-speaking Switzerland.
+    ['fr-CH', '12’842.50', '-46.50'],
+    ['de-AT', '12.842,50', '-46,50'],
+    ['de-CH', '12’842.50', '-46.50'],
+    ['it-IT', '12.842,50', '-46,50'],
+  ])('in %s', (locale, positive, negative) => {
+    expect(plain(formatFigures(1_284_250, 'CHF', locale))).toBe(positive)
+    expect(plain(formatFigures(-4_650, 'CHF', locale))).toBe(negative)
+  })
+
+  test('without groups, as a person types it', () => {
+    expect(formatFigures(1_284_250, 'CHF', 'de-CH', { grouped: false })).toBe('12842.50')
+    expect(formatFigures(1_284_250, 'CHF', 'de-DE', { grouped: false })).toBe('12842,50')
+    expect(formatFigures(1_284, 'JPY', 'de-DE', { grouped: false })).toBe('1284')
+  })
+
+  test('is read back as the same amount', () => {
+    for (const locale of ['en-GB', 'fr-FR', 'fr-CH', 'de-AT', 'de-CH', 'it-IT'] as const) {
+      expect(parseAmount(formatFigures(1_284_250, 'CHF', locale), 'CHF')).toBe(1_284_250)
+    }
+  })
+
+  test('refuses an amount that is not whole', () => {
+    expect(() => formatFigures(46.5, 'EUR', 'en-GB')).toThrow(RangeError)
   })
 })
 

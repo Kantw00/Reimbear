@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from 'react'
 import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, TextField } from '../../../components/index.ts'
+import { FAR_FROM_RATE } from '../../../expenses/Findings/Findings.tsx'
 import { useTranslation } from '../../../i18n/index.ts'
 import type { ToExplain } from './reportData.ts'
 import { TextArea } from './TextArea.tsx'
@@ -169,7 +170,7 @@ export function ExplainDialog({
   onSend,
 }: ExplainDialogProps) {
   const { t } = useTranslation()
-  const { nameOf } = useWords()
+  const { nameOf, percent } = useWords()
   return (
     <Dialog
       open
@@ -196,7 +197,7 @@ export function ExplainDialog({
               name: nameOf(each.expense),
               flag: t(`reports.flags.${each.kind}`),
             })}
-            hint={t(`refusals.findings.${each.kind}`)}
+            hint={t(`refusals.findings.${each.kind}`, { most: percent(FAR_FROM_RATE) })}
             optional
             rows={2}
             maxLength={500}

@@ -548,8 +548,8 @@
     },
     "budget": {
       "title": "Limits",
-      "text": "They keep one person or one odd file from running up the bill. When a limit is reached, people complete the fields themselves. Administrators are told at 80% and at 100% of the month.",
-      "textOfInstallation": "Whoever runs this installation sets them: ask there if your company needs more. When a limit is reached, people complete the fields themselves. Administrators are told at 80% and at 100% of the month.",
+      "text": "They keep one person or one odd file from running up the bill. When a limit is reached, people complete the fields themselves. Administrators are told at {{warned}} and at {{full}} of the month.",
+      "textOfInstallation": "Whoever runs this installation sets them: ask there if your company needs more. When a limit is reached, people complete the fields themselves. Administrators are told at {{warned}} and at {{full}} of the month.",
       "day": "Receipts a day for each person",
       "month": "Tokens a month for the company",
       "monthHint": "Enough for about {{receipts}} receipts of one page, or about {{price}}. {{provider}} counts text and images in tokens.",

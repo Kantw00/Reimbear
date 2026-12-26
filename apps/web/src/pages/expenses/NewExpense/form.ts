@@ -1,5 +1,5 @@
 import type { paths } from '@reimbear/api-types'
-import { vatOf } from '@reimbear/core'
+import { formatNumber, type RegionalLocale, vatOf } from '@reimbear/core'
 
 export type Expense = paths['/api/expenses/{id}']['get']['responses'][200]['content']['application/json']
 export type Dropped = NonNullable<
@@ -53,6 +53,8 @@ export type FormContext = {
   /** The country of the company. Its VAT is entered by rate, the taxes of any other as printed. */
   home: string
   companyCurrency: string
+  /** How what is stored is written where a person types. */
+  locale: RegionalLocale
   today: string
   /** The usual VAT rate of the country on that day. */
   standardRate: number | null
@@ -88,7 +90,7 @@ export type PartWithProblem = keyof Problems
 export const MERCHANT_LENGTH = 200
 export const LABEL_LENGTH = 100
 export const PERSON_LENGTH = 100
-const HIGHEST_VAT_RATE = 3000
+export const HIGHEST_VAT_RATE = 3000
 const HIGHEST_AMOUNT = 10_000_000_000_000
 
 export const newLine = (key: number): LineDraft => ({ key, rate: null, gross: null, vat: 'calculated' })
@@ -117,7 +119,7 @@ export function blankForm(home: string, companyCurrency: string): Form {
 }
 
 /** The form of an expense as the server has it. */
-export function formOf(expense: Expense, home: string): Form {
+export function formOf(expense: Expense, { home, locale }: Pick<FormContext, 'home' | 'locale'>): Form {
   const lines = isAbroad(expense.country, home) ? [] : expense.lines
   return {
     merchant: expense.merchant ?? '',
@@ -142,7 +144,7 @@ export function formOf(expense: Expense, home: string): Form {
         : expense.taxes.map(({ label, rate, amount }, key) => ({
             key,
             label,
-            rate: rate === null ? '' : String(rate / 100),
+            rate: rateText(rate, locale),
             amount,
           })),
     tip: expense.tip,
@@ -169,6 +171,10 @@ export function linesOf({ lines, amount }: Form, standardRate: number | null) {
 }
 
 const PERCENT = /^(\d{1,3})(?:[.,](\d+))?\s*%?$/
+
+/** A rate in hundredths of a percent as a person types it, without its sign. An empty text for none. */
+export const rateText = (rate: number | null, locale: RegionalLocale): string =>
+  rate === null ? '' : formatNumber(rate / 100, locale, { maximumFractionDigits: 2 })
 
 /** Reads a rate in percent into hundredths. A finer one, such as 8.875%, is `finer`: the server has no place for it. */
 export function parsePercent(text: string): number | 'finer' | null {

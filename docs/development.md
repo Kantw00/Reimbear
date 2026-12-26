@@ -82,6 +82,10 @@ pnpm generate
 
 A test fails when they are out of date. Another one fails when a refusal has a new code without a message in `apps/web/src/i18n/locales/<language>/errors.json`, in the four languages.
 
+## Numbers, amounts and days
+
+They are written as in the country of the company, in the language of the person: `localeOf` of `@reimbear/core` decides how. In the web app, take the locale from `useLocale`, and write a day with `writeDay` and several with `writeDays`. The numbers that `t` is given, such as a `count`, are written so by themselves; those that only name something, such as the number of a payment, are listed in `apps/web/src/i18n/numbers.ts` and stay as they are. Never give the language alone to `Intl` or to `formatAmount`: a test fails when a file does.
+
 ## Checks
 
 ```sh
@@ -92,3 +96,27 @@ pnpm build
 ```
 
 The tests of the API start containers of their own, so Docker must be running. To run a few tests, name their files: `pnpm --filter @reimbear/web test guards`.
+
+## The browser tests
+
+They use the built web app in Chromium, on a real server that runs from source, with a database, a mail server and a single sign-on server in containers. The receipts are read by a stand-in, so nothing reaches the internet and nothing is billed.
+
+```sh
+pnpm --filter @reimbear/e2e exec playwright install --only-shell chromium
+pnpm build
+pnpm e2e
+```
+
+The first command is needed once, and again when the version of Playwright changes. Build again after each change to the web app: the tests refuse to start on a build that is missing or older than its source, and name the file that is newer. All of them take about three minutes.
+
+Each file has a server and an empty database of its own, on the ports 43117 and 43118, which have to be free. The tests of a file follow each other in one company, so run a file as a whole:
+
+| Command | What it goes through |
+|---|---|
+| `pnpm e2e --project foundation` | From the set-up to single sign-on: accounts, invitations, roles |
+| `pnpm e2e --project expenses` | From the photo of a receipt to the payment file, every page of each role, and what nobody may see |
+| `pnpm e2e --project runner` | What the tests say when something breaks |
+
+A test that fails says at which address and under which heading each open page was. A test also fails when a page had an error that nothing caught, when the browser refused something that the page asked for, or when an answer came without its Content-Security-Policy. `e2e/test-results` then holds a trace of every step: open it with `pnpm --filter @reimbear/e2e exec playwright show-trace <file>`.
+
+To stop a run, press Ctrl+C or send SIGTERM to `pnpm e2e`. It takes a few seconds, because the servers, the containers and the files are removed first. SIGKILL gives it no time for that.

@@ -167,4 +167,24 @@ describe('an expense beside what was read on its receipt', () => {
     expect(flagsOf({ row, lines: [] })).toEqual([])
     expect(flagsOf({ lines: [] })).toEqual([])
   })
+
+  test('says nothing of a form that holds only the country and the currency that it starts with', () => {
+    const row = { merchant: null, spentOn: null, amount: null, country: 'CH', currency: 'CHF' }
+    const nothing = { merchant: none, country: none, date: none, total: none, currency: none, taxes: none }
+    expect(flagsOf({ row, lines: [], reading: null })).toEqual([])
+    expect(flagsOf({ row, lines: [], reading: nothing })).toEqual([])
+    expect(flagsOf({ row: { ...row, spentOn: '2026-12-24' }, lines: [], reading: null })).toEqual([
+      ['typed-by-hand', undefined],
+    ])
+    expect(flagsOf({ row: { ...row, amount: 4650 }, lines: [], reading: nothing })).toEqual([
+      [
+        'typed-by-hand',
+        [
+          { field: 'country', read: null, sent: 'CH' },
+          { field: 'currency', read: null, sent: 'CHF' },
+          { field: 'amount', read: null, sent: '46.50' },
+        ],
+      ],
+    ])
+  })
 })

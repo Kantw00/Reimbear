@@ -176,21 +176,21 @@
     "flags": {
       "limit": "Above the limit",
       "receipt-required": "Receipt missing",
-      "max-delay": "Entered late",
-      "duplicate": "Perhaps entered twice",
-      "charged-far-from-rate": "Far from the exchange rate",
-      "rate-not-verified": "Exchange rate not verified",
-      "vat-differs": "VAT does not match its rate",
+      "max-delay": "Late",
+      "duplicate": "Maybe twice",
+      "charged-far-from-rate": "Far from the rate",
+      "rate-not-verified": "Rate not checked",
+      "vat-differs": "VAT to check",
       "unusual-rate": "Unusual VAT rate",
-      "rates-unknown": "VAT rates not known",
+      "rates-unknown": "VAT rates unknown",
       "differs-from-reading": "Changed by hand",
-      "doubted-by-reading": "Hard to read, confirmed",
+      "doubted-by-reading": "Hard to read",
       "typed-by-hand": "Typed by hand",
-      "invoice-needs-company-name": "Company name needed on the invoice",
-      "new-vehicle": "Second vehicle this year",
+      "invoice-needs-company-name": "No company name",
+      "new-vehicle": "New vehicle",
       "vehicle-changed": "Vehicle changed",
-      "mileage-limit": "Mileage limit passed",
-      "rate-set-by-driver": "Rate set by the driver",
+      "mileage-limit": "Above the distance limit",
+      "rate-set-by-driver": "Own mileage rate",
       "unsure": "Hard to read",
       "other": "Something unusual"
     },
@@ -275,7 +275,7 @@
     }
   },
   "payment": {
-    "intro": "Each person gets one payment for all that is owed to them. Reimbear never moves money itself: your bank does, with the file.",
+    "intro": "Each person gets one payment for all that is owed to them. Reimbear never moves money itself: your bank does.",
     "cancel": "Cancel",
     "endsIn": "Ends in {{end}}",
     "proof": {
@@ -363,15 +363,19 @@
       "problems": "Not in this payment",
       "downloaded": "Part of this was in payment {{number}}",
       "downloadedText": "That payment was cancelled after its file was downloaded on {{date}}. Your bank cannot see that a new file pays the same again: make sure that the old one was never sent. It concerns {{names}}.",
+      "downloadedTextList": "That payment was cancelled after its list was downloaded on {{date}}. Make sure that nobody entered its payments in your e-banking: the same money would be paid twice. It concerns {{names}}.",
       "day": "Payment day",
       "dayHint": "Today, or up to 60 days ahead.",
       "dayMissing": "Choose a day from today on, at most 60 days ahead.",
       "send": "Download the bank file",
       "sendHint": "Import it in your e-banking.",
+      "sendList": "Download the payment list",
+      "sendListHint": "No bank imports it: enter the payments in your e-banking yourself.",
       "sendByHand": "Prepare the payment",
       "lost": "You can press the button again: nothing is paid twice.",
       "leftOut": "It concerns no. {{numbers}}.",
-      "neverSent": "The file of payment {{number}} was never sent to the bank"
+      "neverSent": "The file of payment {{number}} was never sent to the bank",
+      "neverSentList": "Nothing of payment {{number}} was entered in the e-banking"
     },
     "firstFile": {
       "title": "This is your first payment file",
@@ -398,7 +402,8 @@
         "people": "The account used for {{names}} was put on hold or replaced after the payment was prepared.",
         "company": "The account of your company that it is paid from was put on hold or replaced after the payment was prepared.",
         "cancel": "Its file cannot be downloaded any more: cancel the payment, then prepare it again.",
-        "downloaded": "Its file was already downloaded on {{date}}, so your bank may have it. If it was not sent, cancel the payment, then prepare it again."
+        "downloaded": "Its file was already downloaded on {{date}}, so your bank may have it. If it was not sent, cancel the payment, then prepare it again.",
+        "downloadedList": "Its list was already downloaded on {{date}}, so its payments may be in your e-banking. If they are not, cancel the payment, then prepare it again."
       }
     },
     "reimbursing": {
@@ -424,6 +429,8 @@
       "keep": "Keep the payment",
       "notSent": "The file was not sent to the bank",
       "notSentHint": "If it was, the same people would be paid twice. Mark the payment as reimbursed instead.",
+      "notSentList": "Nothing on the list was entered in your e-banking",
+      "notSentListHint": "If something was, the same people would be paid twice. Mark the payment as reimbursed instead.",
       "reason": "Reason",
       "reasonHint": "The administrators and the other accountants read it.",
       "done": "Payment {{number}} is cancelled. What was in it can be paid again."

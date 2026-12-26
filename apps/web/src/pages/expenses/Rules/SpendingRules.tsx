@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
 import { LevelChoice, type LevelOrOff, LevelWord } from '../configure/LevelChoice.tsx'
@@ -43,10 +43,11 @@ type SpendingRulesProps = {
 
 /** The rules that look at every expense. Nothing changes for anybody until they are saved. */
 export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingRulesProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
-  const saved = draftOf(rules, { currency, language: i18n.language })
+  const saved = draftOf(rules, { currency, locale: locale })
   const [typed, setChanges] = useState<RuleChanges>({})
   const [isAsked, setAsked] = useState(false)
   /** What a rule would do that is more likely a slip of the keyboard. */

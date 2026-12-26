@@ -62,7 +62,7 @@
   "NOT_EXPORTED": "L’une de ces notes de frais n’a pas encore été exportée vers la comptabilité. Exportez-la d’abord, puis préparez le paiement.",
   "IS_A_REVERSAL": "Une extourne ne peut pas être extournée. Demandez à la personne de saisir à nouveau les dépenses, afin qu’elles soient à nouveau approuvées.",
   "ALREADY_EXPORTED": "Une partie a déjà été exportée, et rien n’est exporté deux fois. Rechargez la page pour voir ce qui reste.",
-  "TOO_MANY": "C’est trop pour un seul export : il prend au plus 1000 notes de frais et 5000 dépenses. Choisissez-en moins, puis faites un second export.",
+  "TOO_MANY": "C’est trop pour un seul export : il prend au plus {{reports}} notes de frais et {{expenses}} dépenses. Choisissez-en moins, puis faites un second export.",
   "ACCOUNTING_SETTINGS_MISSING": "Rien ne peut encore être exporté : le compte du personnel, le journal ou l’un de leurs noms manque. Saisissez-les dans les paramètres de comptabilité.",
   "FEC_ACCOUNT_INVALID": "En France, un numéro de compte commence par trois chiffres, et au moins un compte ne le fait pas ici. Corrigez les comptes dans les paramètres, puis réessayez.",
   "FEC_ONLY_IN_FRANCE": "Le fichier FEC est réservé aux entreprises en France. Téléchargez plutôt le fichier CSV.",
@@ -122,7 +122,7 @@
     "currency": "La monnaie manque. Choisissez celle qui figure sur le justificatif.",
     "amount": "Le montant manque. Saisissez le total, taxes comprises.",
     "companyAmount": "Le montant dans la monnaie de votre entreprise manque, car aucun cours ne permet de le calculer. Saisissez le montant débité de votre carte, ou le cours.",
-    "lines": "La TVA manque. Choisissez le taux imprimé sur le justificatif, ou 0 % s’il n’y en a pas.",
+    "lines": "La TVA manque. Choisissez le taux imprimé sur le justificatif, ou {{none}} s’il n’y en a pas.",
     "attendees": "Les noms des participants manquent, et cette catégorie les demande. Ajoutez au moins une personne."
   },
   "findings": {
@@ -130,7 +130,7 @@
     "receipt-required": "Le justificatif manque, et l’entreprise en demande un pour un tel montant. Il faut l’ajouter, ou expliquer son absence.",
     "max-delay": "Cette dépense est plus ancienne que ce que l’entreprise autorise. Vérifiez sa date et le motif du retard.",
     "duplicate": "Une autre dépense a le même justificatif, ou la même date et le même montant. Assurez-vous que celle-ci n’a pas été saisie deux fois.",
-    "charged-far-from-rate": "Le montant débité, ou le cours saisi, s’écarte de plus de 5 % du cours officiel. Comparez-le avec le relevé de la carte.",
+    "charged-far-from-rate": "Le montant débité, ou le cours saisi, s’écarte de plus de {{most}} du cours officiel. Comparez-le avec le relevé de la carte.",
     "rate-not-verified": "Il n’y avait pas de cours officiel pour comparer. Vérifiez le montant à l’aide du relevé de la carte.",
     "vat-differs": "La TVA ne correspond pas à son taux et au montant. Comparez les trois avec le justificatif.",
     "unusual-rate": "Ce taux de TVA n’existait pas dans le pays à cette date. Comparez le taux et la date avec le justificatif.",

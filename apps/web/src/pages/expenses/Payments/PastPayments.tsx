@@ -47,7 +47,7 @@ export function PastPayments({ payments }: { payments: Payment[] }) {
           header: t('accounting.payment.past.closed'),
           cell: ({ closedAt, closedBy, cancelReason: reason }) => {
             if (closedAt === null || closedBy === null) return null
-            const closed = { date: dates.dayOf(closedAt), name: closedBy.name }
+            const closed = { date: dates.day(closedAt), name: closedBy.name }
             return reason === null
               ? t('accounting.payment.past.closedBy', closed)
               : t('accounting.payment.past.closedFor', { ...closed, reason })

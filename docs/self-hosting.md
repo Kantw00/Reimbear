@@ -615,6 +615,110 @@ When you have nothing better to restore, confirm the list. The files that nobody
 docker compose exec app node dist/cli/check-files.js --confirm
 ```
 
+## The bad days
+
+### The disk is full
+
+What happens depends on what finds no room first:
+
+- **The files.** New receipts are refused, and the person reads that there is no room. Everything else goes on.
+- **The database.** What still fits is saved, and what does not is refused. When there is no room for its log either, the database stops, starts again and again, and every page fails, although `/api/health` still answers `ok`. Its log then says `No space left on device`. It can also say that data is probably corrupted and that you will have to use the last backup: do not restore anything for that reason, and make room first.
+
+What was saved stays. Once there is room, the database repairs itself and Reimbear goes on, without a command. Give it a minute.
+
+See what takes the room:
+
+```sh
+df -h
+docker system df
+du -sh "$HOME/reimbear-backups"
+```
+
+| What | May it go? |
+|---|---|
+| Old backups on the server | Yes, once they are on another machine. Each one holds every file, so they are often the largest part. |
+| What earlier builds and updates left | Yes: `docker builder prune` and `docker image prune`. The next build takes longer. Both concern everything that Docker runs on this server, and not only Reimbear. |
+| A folder named `.reimbear-restore.` and some letters, in the folder `reimbear` | Yes, when no restore is running. It is a copy of a backup, which a restore that was killed left behind. |
+| The logs of the containers | They stay below 50 MB for each container by themselves. |
+| The volumes `reimbear_db_data` and `reimbear_files` | **Never.** They are the database and the receipts. |
+
+**Never run `docker volume prune`, `docker system prune --volumes` or `docker compose down --volumes` to make room.** Each of them can delete the database and every receipt.
+
+If there is nothing to delete, give the server a larger disk. `STORAGE_PER_COMPANY` keeps a company from filling it: leave room for the database, and for one backup while it is being written.
+
+### The backup key is lost
+
+You have the server, and not the private key in `reimbear-backup-key.txt`. Nothing is lost yet, but none of your backups can be opened any more, by anybody.
+
+1. [Create a new key](#create-the-backup-key-once). The command there adds a second line `BACKUP_RECIPIENT` to `.env`. The last one counts, and you can delete the first.
+2. [Back up](#back-up) at once, and [try to restore](#restore) this backup on another machine.
+3. Delete the backups that nobody can open.
+
+### The backup key has leaked
+
+Whoever has the key and a backup reads the database: names, email addresses, expenses, comments, and the passwords in a form that takes long to guess. They do not read a receipt or an IBAN, which `secret_key` protects.
+
+1. Create a new key as above. The backups made from now on do not open with the old one.
+2. A backup that exists opens with the old key for ever. Delete those that you do not need, wherever they are, and keep the others where the finder of the key cannot reach them.
+3. If a backup may have been taken too, personal data has leaked. In the European Union and in Switzerland, that can mean telling the authority, within 72 hours in the Union, and the people concerned.
+
+### The secret key is lost
+
+Look in your [copy of the `secrets` folder](#copy-the-secrets-folder) first. If there is none and the application still runs, **do not restart anything**: on a Linux server, the container still has the file that it was started with.
+
+```sh
+(umask 022 && docker compose exec --no-TTY app cat /run/secrets/secret_key >secrets/secret_key)
+infra/init-secrets.sh
+```
+
+Check that the file is not empty, then copy the folder.
+
+If the key is nowhere, a new one lets Reimbear start, and it does not bring back what the old one encrypted. The receipts, the IBANs, the files of the exports and the payments, the AI key and the single sign-on secrets are gone, the companies of this installation cannot store a new receipt, the activity log counts as changed, and the older backups are refused. What was typed is still in the database: amounts, dates, merchants, reports and decisions. To read it, reset the [second factor](#a-lost-second-factor) of an administrator and of an accountant. Then start again with a new installation, and ask people for the receipts that they still have.
+
+### The secret key has leaked
+
+The key alone opens nothing: it needs the database and the files, or a backup with its key. With them, it opens everything, and whoever has it can make a backup or an activity log that looks like yours.
+
+Reimbear cannot replace the key of an installation that holds data. So find out how it leaked:
+
+- **From a copy of the folder,** for example an archive in the wrong place. The other secrets in it leaked too: replace them as below, delete the copy, and look closely at who can reach the server, the backups and the backup key. As long as all three are out of reach, the key opens nothing.
+- **From the server itself.** Whoever was there had the data as well. Treat all of it as known to them: set up a new installation on a new server, tell your bank and your people that the IBANs are known, and see the last step of [The backup key has leaked](#the-backup-key-has-leaked).
+
+To replace the other secrets:
+
+1. Create a new password at your mail server, and a new AI key at Anthropic if `reading_api_key` is there. Revoke the old ones, then write the new ones in their files.
+2. Remove the addresses of the three roles, and let the script make new ones. `migrate` gives the new passwords to the database.
+
+   ```sh
+   rm secrets/database_url secrets/auth_database_url secrets/jobs_database_url
+   infra/init-secrets.sh
+   docker compose up --detach --force-recreate --wait
+   ```
+
+3. Leave `postgres_password`, `owner_password` and `owner_database_url` as they are. They open the database from inside its own network only, which nothing but Reimbear can enter.
+4. [Copy the folder](#copy-the-secrets-folder) again.
+
+### The server is dead
+
+You need the last backup, the backup key and the copy of the secrets. They are all elsewhere, if you followed this guide.
+
+1. If the old server can still start, stop Reimbear on it: `docker compose down`. Two installations would both send reminders, and people would type into the wrong one.
+2. [Restore](#restore) on the new server. What people entered since the last backup is lost: ask them to enter it again.
+3. Point the name to the new server, with the A and AAAA records at your DNS provider. Do it before step 6 of the restore: the proxy asks Let's Encrypt for a certificate at its first start, which works only once the name leads to this server and ports 80 and 443 are open. Until the old record has expired everywhere, some people still reach nothing.
+4. Add the [scheduled backup](#back-up) again: a crontab is in no backup.
+5. If your mail server or your identity provider accepts certain addresses only, give them the address of the new server.
+
+With the same name, nothing in `.env` changes, unless the new server differs from the old one:
+
+| What differs | Change in `.env` |
+|---|---|
+| The name | `SITE_ADDRESS` and `PUBLIC_URL`. Then give your identity provider the new addresses that the page "Single sign-on" shows. The links in older emails no longer work. |
+| The ports are taken | `HTTP_PORT`, `HTTPS_PORT`, and the port in `PUBLIC_URL` |
+| `docker compose up` says that a pool overlaps with another one | `EDGE_PREFIX`: another range, such as `10.213.90`. If you wrote `TRUSTED_PROXIES`, change it in the same way |
+| Less or more memory | `APP_MEMORY`, `DB_MEMORY` |
+
+`SECRETS_DIR` is relative to the folder, so it stays as it is unless you moved the secrets.
+
 ## The activity log
 
 Reimbear records who did what, and when: repeated failed sign-ins, members, roles, settings, bank accounts, decisions on expenses, exports and payments. Administrators and accountants read it under **Activity**, where **Check the log** looks for events that were changed, added, moved, or removed from the middle. Each event is tied to the one before it with a key derived from `secret_key`.

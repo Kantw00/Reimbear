@@ -1,4 +1,5 @@
 import type { paths } from '@reimbear/api-types'
+import type { RegionalLocale } from '@reimbear/core'
 import { useId, useState } from 'react'
 import { takeAfterReturn } from '../../../api/after-sign-in.ts'
 import { api } from '../../../api/client.ts'
@@ -7,7 +8,7 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useSession } from '../../../api/session.tsx'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button, Skeleton } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { DRAFT, type Draft } from './address.ts'
 import styles from './BankAccount.module.css'
 import { EnterAccount } from './EnterAccount.tsx'
@@ -17,16 +18,15 @@ import { SavedAccount } from './SavedAccount.tsx'
 export type OwnAccounts = paths['/api/bank-account']['get']['responses'][200]['content']['application/json']
 
 /** "Swiss francs", as a sentence names a currency. */
-function nameOfCurrency(currency: string, language: string): string {
-  const parts = new Intl.NumberFormat(language, { style: 'currency', currency, currencyDisplay: 'name' }).formatToParts(
-    2,
-  )
+function nameOfCurrency(currency: string, locale: RegionalLocale): string {
+  const parts = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'name' }).formatToParts(2)
   return parts.find(({ type }) => type === 'currency')?.value ?? currency
 }
 
 /** Where the person is paid back: they enter the account, and someone else confirms it before it is used. */
 export function BankAccount() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const title = useId()
   const { user } = useSession()
@@ -82,9 +82,7 @@ export function BankAccount() {
       <div className={styles.words}>
         <h2 id={title}>{t('notices.bank.title')}</h2>
         {data && (
-          <p className={styles.muted}>
-            {t('notices.bank.intro', { currency: nameOfCurrency(data.currency, i18n.language) })}
-          </p>
+          <p className={styles.muted}>{t('notices.bank.intro', { currency: nameOfCurrency(data.currency, locale) })}</p>
         )}
       </div>
       {code !== null && (

@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
@@ -25,6 +25,10 @@ import {
   ZURICH,
   zurich,
 } from './testReports.ts'
+
+// The days of the samples are of this year.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-03-20T12:00:00Z') }))
+afterEach(() => void vi.useRealTimers())
 
 const ALL = [bern, diner, zurich]
 
@@ -252,6 +256,15 @@ test('a field that was changed or typed by hand says so beside it, with what was
   expect(field('Date')).toHaveTextContent('9 March')
   expect(field('Date')).not.toHaveTextContent('by hand')
   expect(await waitFor(() => field('Category'))).toHaveTextContent('Meals')
+  // A tax of the own country has the name that it has on the page of the report. Those of another country are taxes.
+  expect(field('VAT')).toHaveTextContent(/^8\.1%: CHF\s4\.68$/)
+})
+
+test('a merchant with two names has the one in Latin letters first, as in the review', async () => {
+  const bar = expenseOf({ merchant: '居酒屋 あおい灯り', merchantLatin: 'Aoi Akari' })
+  const answers = { [`GET /api/reports/${ZURICH}`]: () => json(whole(zurich, { expenses: [bar] })) }
+  open(ALL, answers, `/approvals?report=${ZURICH}`)
+  expect(await screen.findByRole('region', { name: 'Aoi Akari (居酒屋 あおい灯り)' })).toBeInTheDocument()
 })
 
 test('what was read is written as it is elsewhere: the day, the country, the money and the taxes', async () => {
@@ -287,7 +300,7 @@ test('what was read is written as it is elsewhere: the day, the country, the mon
   expect(field('Country')).toHaveTextContent(/^Japan.*Read on the receipt: Austria$/)
   expect(field('Amount paid')).toHaveTextContent(/JPY\s1,250.*Read on the receipt: EUR\s12\.50/)
   expect(field('Taxes')).toHaveTextContent(/^None.*Read on the receipt: 10%: EUR\s1\.14$/)
-  expect(detail.getByText(/at 0\.0054.*9 March.*European Central Bank/)).toBeInTheDocument()
+  expect(detail.getByText(/at CHF.0\.0054.*9 March.*European Central Bank/)).toBeInTheDocument()
 })
 
 test('a decision leads to the next one, and the menu counts again', async () => {

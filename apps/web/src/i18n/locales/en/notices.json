@@ -70,7 +70,7 @@
     "approval-rules-changed": "The approval rules were changed",
     "mileage-rate-changed": "A mileage rate of your company was changed",
     "reading-key-changed": "The AI key for receipt reading was set or replaced",
-    "reading-budget": "{{percent}}% of the budget for receipt reading is used",
+    "reading-budget": "{{percent}} of the budget for receipt reading is used",
     "reading-stopped": "Receipt reading stopped",
     "reading-stopped-about": "Receipts wait until the AI key works again.",
     "report-submitted-expense": "Someone sent you an expense to approve",
@@ -121,7 +121,7 @@
       "bank-account-to-confirm": "A bank account waits for your confirmation",
       "mileage-rate-changed": "A mileage rate of the company changes",
       "reading-budget": "The budget for receipt reading is nearly used up",
-      "reading-budget-hint": "At 80% and at 100% of the month",
+      "reading-budget-hint": "At {{warned}} and at {{full}} of the month",
       "bank-account-entered": "An account is entered or confirmed for your own reimbursements",
       "bank-account-entered-reason": "If someone else did it, this email is how you find out.",
       "bank-account-replaced": "Someone replaces a confirmed bank account",
@@ -239,11 +239,10 @@
       "before": "Before",
       "beforeEnd": "Ended in {{end}}",
       "now": "Now",
-      "accept": "Confirm the account",
+      "accept": "Confirm the IBAN",
       "refuse": "This is not right",
       "proofText": "From now on, money goes to the account that ends in {{end}}.",
-      "accepted": "Account confirmed.",
-      "refused": "The account is refused. Nobody pays it."
+      "accepted": "The IBAN is confirmed."
     }
   },
   "absence": {
@@ -275,7 +274,6 @@
   },
   "people": {
     "title": "Teams",
-    "titleManagers": "Who approves whom",
     "intro": "The manager of a team approves for everyone in it, new people included. A change here takes effect at once, also for what already waits.",
     "introManagers": "What people send goes to one manager first. A change here takes effect at once, also for what already waits.",
     "new": "New team",

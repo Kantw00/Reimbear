@@ -1,6 +1,7 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { readPreference, writePreference } from '../preferences.ts'
+import { numbersInTexts } from './numbers.ts'
 
 /** The interface languages, each under the name it gives itself. */
 export const LANGUAGES = { en: 'English', fr: 'Français', de: 'Deutsch', it: 'Italiano' } as const
@@ -52,20 +53,23 @@ function catalogueOf(language: Language): Messages {
   return catalogue
 }
 
-void i18n.use(initReactI18next).init({
-  resources: {
-    en: { translation: catalogueOf('en') },
-    fr: { translation: catalogueOf('fr') },
-    de: { translation: catalogueOf('de') },
-    it: { translation: catalogueOf('it') },
-  },
-  lng: detectLanguage(readPreference(PREFERENCE), navigator.languages),
-  fallbackLng: 'en',
-  supportedLngs: Object.keys(LANGUAGES),
-  // React escapes what it shows.
-  interpolation: { escapeValue: false },
-  initAsync: false,
-})
+void i18n
+  .use(numbersInTexts)
+  .use(initReactI18next)
+  .init({
+    resources: {
+      en: { translation: catalogueOf('en') },
+      fr: { translation: catalogueOf('fr') },
+      de: { translation: catalogueOf('de') },
+      it: { translation: catalogueOf('it') },
+    },
+    lng: detectLanguage(readPreference(PREFERENCE), navigator.languages),
+    fallbackLng: 'en',
+    supportedLngs: Object.keys(LANGUAGES),
+    // React escapes what it shows. Each value goes through `numbersInTexts`.
+    interpolation: { escapeValue: false, alwaysFormat: true },
+    initAsync: false,
+  })
 
 document.documentElement.lang = i18n.language
 i18n.on('languageChanged', (language) => {
@@ -97,4 +101,4 @@ export async function chooseLanguage(language: Language): Promise<void> {
   for (const listener of listeners) listener(language)
 }
 
-export { useTranslation } from 'react-i18next'
+export { useLocale, useTranslation } from './locale.ts'

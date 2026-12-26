@@ -1,4 +1,5 @@
-import { useTranslation } from '../../../i18n/index.ts'
+import { formatNumber, formatPrice } from '@reimbear/core'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { OfficialOption } from '../configure/types.ts'
 import styles from './MileageRates.module.css'
 
@@ -9,7 +10,8 @@ const bandsOf = ({ rule }: OfficialOption): Band[] =>
 
 /** The classes that a country publishes for a vehicle. Those that change at the same kilometres share a table. */
 export function OfficialRates({ vehicle, options }: { vehicle: string; options: readonly OfficialOption[] }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const nameOf = useClassName()
   const tables = Map.groupBy(options, (option) =>
     bandsOf(option)
@@ -17,11 +19,7 @@ export function OfficialRates({ vehicle, options }: { vehicle: string; options: 
       .join(),
   )
   /** With the decimals that the country publishes: `0.370` stays so. */
-  const number = (text: string) =>
-    new Intl.NumberFormat(i18n.language, {
-      minimumFractionDigits: text.split('.')[1]?.length ?? 0,
-      maximumFractionDigits: 4,
-    }).format(text as Intl.StringNumericLiteral)
+  const price = (text: string) => formatPrice(text, locale, { least: text.split('.')[1]?.length ?? 0, most: 4 })
   return [...tables].map(([ends, rows]) => {
     const [first] = rows
     if (first === undefined) return null
@@ -36,7 +34,7 @@ export function OfficialRates({ vehicle, options }: { vehicle: string; options: 
               {bands.map(({ upToKm }) => (
                 <th key={upToKm} scope="col">
                   {upToKm !== null
-                    ? t('configure.mileage.table.upTo', { km: number(String(upToKm)) })
+                    ? t('configure.mileage.table.upTo', { km: formatNumber(upToKm, locale) })
                     : t(`configure.mileage.table.${bands.length === 1 ? 'always' : 'above'}`)}
                 </th>
               ))}
@@ -48,8 +46,8 @@ export function OfficialRates({ vehicle, options }: { vehicle: string; options: 
                 <th scope="row">{nameOf(option)}</th>
                 {bandsOf(option).map(({ upToKm, perKm, plus }) => (
                   <td key={upToKm}>
-                    {number(perKm)}
-                    {Number(plus) !== 0 && ` + ${number(plus)}`}
+                    {price(perKm)}
+                    {Number(plus) !== 0 && ` + ${price(plus)}`}
                   </td>
                 ))}
               </tr>
@@ -70,14 +68,16 @@ const CLASS =
 /** What tells one official rate from another of the same vehicle. */
 function useClassName(): (option: OfficialOption) => string {
   const { t } = useTranslation()
+  const locale = useLocale()
+  const number = (digits: string) => formatNumber(Number(digits), locale)
   const ofVariant = (variant: string): string => {
     const { before, n = '', to, unit = '', after, electric } = CLASS.exec(variant)?.groups ?? {}
     // The server can know a class that this page does not.
     if (n === '') return variant
-    const values = { n, unit: UNITS[unit] ?? unit }
+    const values = { n: number(n), unit: UNITS[unit] ?? unit }
     const name =
       to !== undefined
-        ? t('configure.mileage.table.range', { ...values, to })
+        ? t('configure.mileage.table.range', { ...values, to: number(to) })
         : before === 'over-'
           ? t('configure.mileage.table.over', values)
           : before === 'up-to-' || after === '-or-less'

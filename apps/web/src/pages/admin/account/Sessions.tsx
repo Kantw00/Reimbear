@@ -76,12 +76,13 @@ function SessionTable({ sessions, onChange }: { sessions: OwnSession[]; onChange
         {
           id: 'since',
           header: t('admin.account.sessions.since'),
-          cell: ({ createdAt }) => formats.moment(createdAt),
+          cell: ({ createdAt }) => formats.shortMoment(createdAt),
         },
         {
           id: 'lastUsed',
           header: t('admin.account.sessions.lastUsed'),
-          cell: ({ current, lastSeenAt }) => (current ? t('admin.account.sessions.now') : formats.moment(lastSeenAt)),
+          cell: ({ current, lastSeenAt }) =>
+            current ? t('admin.account.sessions.now') : formats.shortMoment(lastSeenAt),
         },
         { id: 'actions', header: t('admin.actions'), align: 'end', cell: actions },
       ]}

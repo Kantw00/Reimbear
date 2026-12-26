@@ -12,7 +12,7 @@
     "drop": {
       "one": "Trascini qui un giustificativo",
       "several": "Trascini qui i giustificativi",
-      "help": "Una foto o un PDF, fino a 20 MB, in qualsiasi lingua.",
+      "help": "Una foto, un PDF o uno screenshot, fino a 20 MB, in qualsiasi lingua.",
       "choose": "Scegliere un file",
       "photograph": "Scattare una foto",
       "oneAtATime": "Aggiunga qui un giustificativo alla volta."
@@ -120,10 +120,10 @@
       "attendees": "Mancano i partecipanti"
     },
     "rules": {
-      "limit": "Sopra il limite",
-      "receipt-required": "Manca il giustificativo",
+      "limit": "Oltre il limite",
+      "receipt-required": "Giustificativo mancante",
       "max-delay": "In ritardo",
-      "duplicate": "Forse inserita due volte"
+      "duplicate": "Forse doppia"
     },
     "owed": {
       "title": "Le viene rimborsato",
@@ -262,7 +262,7 @@
       "none": "Senza IVA",
       "other": "Un’altra aliquota",
       "otherRate": "Aliquota {{number}}, in percento",
-      "unclear": "Questa aliquota non è un numero. La inserisca come 8,25.",
+      "unclear": "Questa aliquota non è un numero. La inserisca come {{example}}.",
       "finer": "Un’aliquota IVA ha al massimo due decimali. La confronti con il giustificativo.",
       "gross": "Importo {{number}}, lordo",
       "rest": "Il resto, lordo",
@@ -319,7 +319,7 @@
       "vatTooHigh": "L’IVA supera l’importo che la contiene. Confronti entrambi con il giustificativo.",
       "taxesUnfinished": "Ogni imposta ha bisogno del suo nome, come stampato, e del suo importo.",
       "taxesTooHigh": "Le imposte superano il totale. Confronti ogni importo con il giustificativo.",
-      "rateUnclear": "Questa aliquota non è un numero. La inserisca come 8,25, o la lasci vuota.",
+      "rateUnclear": "Questa aliquota non è un numero. La inserisca come {{example}}, o la lasci vuota.",
       "tipTooHigh": "La mancia supera il totale, che la contiene. Corregga uno dei due.",
       "notConverted": "Inserisca l’importo in {{currency}}. È ciò che Le viene rimborsato.",
       "receiptLost": "Aggiunga il giustificativo, oppure spunti la casella e dica come è andato perso.",
@@ -327,7 +327,7 @@
       "nameTooLong": "Questo nome è troppo lungo. Lo abbrevi.",
       "yearUnclear": "Questo anno non può essere giusto. Inserisca tutte e quattro le cifre, come 2026.",
       "amountTooHigh": "Questo importo è troppo alto. Lo confronti con il giustificativo.",
-      "rateTooHigh": "Nessuna aliquota IVA supera il 30%. La confronti con il giustificativo."
+      "rateTooHigh": "Nessuna aliquota IVA supera il {{most}}. La confronti con il giustificativo."
     },
     "receipt": {
       "region": "Giustificativo",
@@ -450,7 +450,7 @@
     "needed": {
       "from": "Inserisca il punto di partenza.",
       "to": "Inserisca il punto di arrivo.",
-      "distance": "Inserisca la distanza in km, da 0,1 a 20.000. Per esempio 48 o 48,5.",
+      "distance": "Inserisca la distanza in km, da {{least}} a {{most}}. Per esempio 48 o {{example}}.",
       "date": "Inserisca il giorno del viaggio.",
       "vehicle": "Aggiunga il veicolo di questo viaggio.",
       "category": "Scelga una categoria."
@@ -586,9 +586,9 @@
       "over-5-cv": "oltre 5 CV",
       "up-to-900-cc": "fino a 900 cm³",
       "over-900-cc": "oltre 900 cm³",
-      "up-to-1200-cc": "fino a 1200 cm³",
-      "1201-to-1500-cc-or-electric": "da 1201 a 1500 cm³ o elettrico",
-      "over-1500-cc": "oltre 1500 cm³",
+      "up-to-1200-cc": "fino a {{n}} cm³",
+      "1201-to-1500-cc-or-electric": "da {{n}} a {{to}} cm³ o elettrico",
+      "over-1500-cc": "oltre {{n}} cm³",
       "up-to-150-cc": "fino a 150 cm³",
       "151-to-250-cc": "da 151 a 250 cm³",
       "251-to-600-cc": "da 251 a 600 cm³",

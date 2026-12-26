@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Badge, Checkbox, VisuallyHidden } from '../../../components/index.ts'
 import { ITEM } from '../../../expenses/lastList.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Lines.module.css'
 
 type LinesProps = {
@@ -62,7 +62,8 @@ export function Line({
   isAllPaidSo = false,
   action,
 }: LineProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const select = t('expenses.home.lines.select', { name })
   return (
     <li className={styles.line} {...{ [ITEM]: id }}>
@@ -87,12 +88,12 @@ export function Line({
           {[...paid].map(([code, sum]) => (
             <span key={code}>
               {!isAllPaidSo && `${t('expenses.home.lines.incl')} `}
-              {formatAmount(sum, code, i18n.language)}
+              {formatAmount(sum, code, locale)}
             </span>
           ))}
         </small>
       )}
-      <strong className={styles.amount}>{amount !== null && formatAmount(amount, currency, i18n.language)}</strong>
+      <strong className={styles.amount}>{amount !== null && formatAmount(amount, currency, locale)}</strong>
       {action && <span className={styles.action}>{action}</span>}
     </li>
   )

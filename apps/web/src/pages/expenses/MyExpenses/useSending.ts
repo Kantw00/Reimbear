@@ -5,7 +5,7 @@ import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { useToast } from '../../../components/index.ts'
 import { saidBefore } from '../../../expenses/saidBefore.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { OwnExpense } from './items.ts'
 import { type Draft, readReport } from './load.ts'
 import type { Gone } from './useGone.ts'
@@ -35,7 +35,8 @@ async function arrived({ id, total }: Draft, error: unknown) {
 
 /** Sends expenses on their own and reports, says where they went, and holds back what could not be sent, with its reason. */
 export function useSending(reload: () => Promise<void>, words: Words, turn: Turn, gone: Gone) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
 
@@ -107,7 +108,7 @@ export function useSending(reload: () => Promise<void>, words: Words, turn: Turn
         hold([{ id, name: title, to: reportPath(id), code: codeOf(error), findings }])
       } else {
         gone.leave([id])
-        const total = formatAmount(sent.total, currency, i18n.language)
+        const total = formatAmount(sent.total, currency, locale)
         const more = sent.isChanged ? t('expenses.home.sent.changed', { total }) : ''
         await tell(t('expenses.home.sent.report'), id, more)
       }

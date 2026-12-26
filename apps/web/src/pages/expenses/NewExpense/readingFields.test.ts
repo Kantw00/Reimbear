@@ -9,6 +9,7 @@ const context: FillContext & { standardRate: number } = {
   standardRate: 810,
   home: 'CH',
   companyCurrency: 'CHF',
+  locale: 'de-CH',
   categories: [
     { id: MEAL, archived: false },
     { id: 'fax', archived: true },

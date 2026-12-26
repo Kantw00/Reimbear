@@ -4,7 +4,7 @@ import { type FormEvent, useId, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, Select, TextField, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import page from '../Exports/page.module.css'
 import { TextButton } from '../Exports/TextButton.tsx'
 import { Proof, useProof } from './Proof.tsx'
@@ -58,7 +58,8 @@ const OF_IBAN = ['IBAN_INVALID', 'QR_IBAN']
 type AccountDialogProps = Pick<CompanyAccountProps, 'company' | 'onEntered'> & { onClose: () => void }
 
 function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const proof = useProof()
@@ -69,9 +70,9 @@ function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
   })
   const [busy, setBusy] = useState(false)
   const [code, setCode] = useState<string | null>(null)
-  const nameOf = new Intl.DisplayNames(i18n.language, { type: 'region' })
+  const nameOf = new Intl.DisplayNames(locale, { type: 'region' })
   const countries = COUNTRY_CODES.map((id) => ({ id, name: nameOf.of(id) ?? id })).sort((a, b) =>
-    a.name.localeCompare(b.name, i18n.language),
+    a.name.localeCompare(b.name, locale),
   )
 
   const field = (name: keyof typeof typed) => ({

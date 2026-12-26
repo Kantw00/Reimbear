@@ -1,6 +1,6 @@
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './configure.module.css'
-import { longDay } from './format.ts'
 import type { RuleSource } from './types.ts'
 
 const TOPICS = ['vat', 'mileage', 'retention'] as const
@@ -14,7 +14,8 @@ type SourcesProps = {
 
 /** The documents that the rules of a country were read in, each with its day. They open beside the app. */
 export function Sources({ sources, topic }: SourcesProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const shown = TOPICS.filter((one) => topic === undefined || one === topic)
   return (
     <ul className={styles.sources}>
@@ -27,7 +28,7 @@ export function Sources({ sources, topic }: SourcesProps) {
               <a href={url} target="_blank" rel="noreferrer">
                 {shortAddress(url)}
               </a>
-              , {t('configure.parts.sources.readOn', { day: longDay(readOn, i18n.language) })}
+              , {t('configure.parts.sources.readOn', { day: writeDay(readOn, locale) })}
               {!confirmed && `, ${t('configure.parts.sources.unconfirmed')}`}
             </li>
           )),

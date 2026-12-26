@@ -2,10 +2,12 @@ import { isCountry, todayIn } from '@reimbear/core'
 import { useMemo } from 'react'
 import { api } from '../../../api/client.ts'
 import { useApi } from '../../../api/useApi.ts'
+import { useLocale } from '../../../i18n/index.ts'
 import { draftReports } from './reportRoutes.ts'
 
 /** What the form offers to choose from, and the rules that it tells before anything is typed. */
 export function useFormLists() {
+  const locale = useLocale()
   const settings = useApi(() => api.GET('/api/accounting-settings'), [])
   const categories = useApi(() => api.GET('/api/categories'), [])
   const projects = useApi(() => api.GET('/api/projects'), [])
@@ -22,12 +24,13 @@ export function useFormLists() {
     return {
       home: country,
       companyCurrency: currency,
+      locale,
       today: isCountry(country) ? todayIn(country, new Date()) : new Date().toISOString().slice(0, 10),
       categories: found,
       asksWho: new Set(found.filter(({ needsAttendees }) => needsAttendees).map(({ id }) => id)),
       projects: projects.data.projects,
     }
-  }, [settings.data, categories.data, projects.data])
+  }, [settings.data, categories.data, projects.data, locale])
 
   return {
     lists,

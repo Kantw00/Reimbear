@@ -107,7 +107,7 @@ describe('read', () => {
             type: 'image',
             source: { type: 'base64', media_type: 'image/jpeg', data: Buffer.from(PHOTO.bytes).toString('base64') },
           },
-          { type: 'text', text: 'Read this receipt.' },
+          { type: 'text', text: 'Read this document.' },
         ],
       },
     ])
@@ -166,7 +166,7 @@ describe('read', () => {
       image(pages[1] as ReceiptImage),
       { type: 'text', text: 'Page 3:' },
       image(pages[2] as ReceiptImage),
-      { type: 'text', text: 'Read this receipt.' },
+      { type: 'text', text: 'Read this document.' },
     ])
   })
 

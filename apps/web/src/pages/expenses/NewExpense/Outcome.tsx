@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Amount, ReportState } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { Expense } from './form.ts'
 import styles from './Outcome.module.css'
 import { type ReportOfExpense, readReport } from './reportRoutes.ts'
@@ -20,7 +20,8 @@ type OutcomeProps = {
 
 /** Where the expense went. It is no longer in the hands of its owner here, so nothing on this page sends it again. */
 export function Outcome({ kind, expense, companyCurrency, reportId, report }: OutcomeProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { data: found } = useApi(() => (report ? Promise.resolve({ data: report }) : readReport(reportId)), [reportId])
   const data = report ?? found
   const heading = useRef<HTMLHeadingElement>(null)
@@ -33,7 +34,7 @@ export function Outcome({ kind, expense, companyCurrency, reportId, report }: Ou
     if (data && data.state !== 'submitted') return t('expenses.form.outcome.onItsWay')
     return names.length > 0
       ? t('expenses.form.outcome.sentTo', {
-          names: new Intl.ListFormat(i18n.language, { type: 'disjunction' }).format(names),
+          names: new Intl.ListFormat(locale, { type: 'disjunction' }).format(names),
         })
       : t('expenses.form.outcome.sent')
   }

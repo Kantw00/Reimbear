@@ -31,7 +31,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - name: Check the licences of the dependencies
-        run: node infra/check-licences.mjs
+        run: |
+          node --test infra/check-licences.test.mjs
+          node infra/check-licences.mjs
 
   typecheck:
     name: Typecheck

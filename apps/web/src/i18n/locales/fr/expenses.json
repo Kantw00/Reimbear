@@ -12,7 +12,7 @@
     "drop": {
       "one": "Déposez un justificatif ici",
       "several": "Déposez des justificatifs ici",
-      "help": "Une photo ou un PDF, jusqu’à 20 Mo, dans n’importe quelle langue.",
+      "help": "Une photo, un PDF ou une capture d’écran, jusqu’à 20 Mo, dans n’importe quelle langue.",
       "choose": "Choisir un fichier",
       "photograph": "Prendre une photo",
       "oneAtATime": "Ajoutez ici un justificatif à la fois."
@@ -123,7 +123,7 @@
       "limit": "Au-dessus de la limite",
       "receipt-required": "Justificatif manquant",
       "max-delay": "En retard",
-      "duplicate": "Peut-être saisie deux fois"
+      "duplicate": "Peut-être en double"
     },
     "owed": {
       "title": "On vous rembourse",
@@ -262,7 +262,7 @@
       "none": "Sans TVA",
       "other": "Un autre taux",
       "otherRate": "Taux {{number}}, en pour cent",
-      "unclear": "Ce taux n’est pas un nombre. Saisissez-le comme 8,25.",
+      "unclear": "Ce taux n’est pas un nombre. Saisissez-le comme {{example}}.",
       "finer": "Un taux de TVA a deux décimales au plus. Comparez-le avec le justificatif.",
       "gross": "Montant {{number}}, TTC",
       "rest": "Le reste, TTC",
@@ -319,7 +319,7 @@
       "vatTooHigh": "La TVA dépasse le montant qui la contient. Comparez les deux avec le justificatif.",
       "taxesUnfinished": "Chaque taxe a besoin de son nom, tel qu’imprimé, et de son montant.",
       "taxesTooHigh": "Les taxes dépassent le total. Comparez chaque montant avec le justificatif.",
-      "rateUnclear": "Ce taux n’est pas un nombre. Saisissez-le comme 8,25, ou laissez-le vide.",
+      "rateUnclear": "Ce taux n’est pas un nombre. Saisissez-le comme {{example}}, ou laissez-le vide.",
       "tipTooHigh": "Le pourboire dépasse le total, qui le contient. Corrigez l’un des deux.",
       "notConverted": "Saisissez le montant en {{currency}}. C’est ce qui vous est remboursé.",
       "receiptLost": "Ajoutez le justificatif, ou cochez la case et dites comment il a été perdu.",
@@ -327,7 +327,7 @@
       "nameTooLong": "Ce nom est trop long. Raccourcissez-le.",
       "yearUnclear": "Cette année ne peut pas être juste. Saisissez les quatre chiffres, comme 2026.",
       "amountTooHigh": "Ce montant est trop élevé. Comparez-le avec le justificatif.",
-      "rateTooHigh": "Aucun taux de TVA ne dépasse 30 %. Comparez-le avec le justificatif."
+      "rateTooHigh": "Aucun taux de TVA ne dépasse {{most}}. Comparez-le avec le justificatif."
     },
     "receipt": {
       "region": "Justificatif",
@@ -450,7 +450,7 @@
     "needed": {
       "from": "Saisissez le départ du trajet.",
       "to": "Saisissez l’arrivée du trajet.",
-      "distance": "Saisissez la distance en km, de 0,1 à 20 000. Par exemple 48 ou 48,5.",
+      "distance": "Saisissez la distance en km, de {{least}} à {{most}}. Par exemple 48 ou {{example}}.",
       "date": "Saisissez le jour du trajet.",
       "vehicle": "Ajoutez le véhicule de ce trajet.",
       "category": "Choisissez une catégorie."
@@ -586,9 +586,9 @@
       "over-5-cv": "Plus de 5 CV",
       "up-to-900-cc": "Jusqu’à 900 cm³",
       "over-900-cc": "Plus de 900 cm³",
-      "up-to-1200-cc": "Jusqu’à 1 200 cm³",
-      "1201-to-1500-cc-or-electric": "1 201 à 1 500 cm³, ou électrique",
-      "over-1500-cc": "Plus de 1 500 cm³",
+      "up-to-1200-cc": "Jusqu’à {{n}} cm³",
+      "1201-to-1500-cc-or-electric": "{{n}} à {{to}} cm³, ou électrique",
+      "over-1500-cc": "Plus de {{n}} cm³",
       "up-to-150-cc": "Jusqu’à 150 cm³",
       "151-to-250-cc": "151 à 250 cm³",
       "251-to-600-cc": "251 à 600 cm³",

@@ -1,4 +1,12 @@
-import { formatAmount, isCountryCode, isCurrencyCode, linesOfTaxes, vatOf } from '@reimbear/core'
+import {
+  formatAmount,
+  formatPrice,
+  isCountryCode,
+  isCurrencyCode,
+  linesOfTaxes,
+  type RegionalLocale,
+  vatOf,
+} from '@reimbear/core'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
 import {
   type Form,
@@ -8,6 +16,7 @@ import {
   type LineDraft,
   linesOf,
   type ReadField,
+  rateText,
   textOf,
 } from './form.ts'
 import { currencyOf } from './places.ts'
@@ -23,6 +32,7 @@ export type FormField = ReadField | 'merchantLatin'
 export type FillContext = {
   home: string
   companyCurrency: string
+  locale: RegionalLocale
   categories: readonly { id: string; archived: boolean }[]
   asksWho: ReadonlySet<string>
   /** Whoever fills in the form: at the table, most of the time. */
@@ -124,7 +134,7 @@ function propose(read: ReadingFields, form: Form, isOpen: (name: FormField) => b
 const isSame = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other)
 
 /** The taxes that were read: as lines of VAT at home, and as they are printed abroad. Null when they do not fit. */
-function taxesFrom(read: ReadingFields, form: Form, { home }: FillContext): Partial<Form> | null {
+function taxesFrom(read: ReadingFields, form: Form, { home, locale }: FillContext): Partial<Form> | null {
   const { value: taxes } = read.taxes
   if (taxes === null || taxes.some(({ rate, amount }) => amount < 0 || (rate !== null && rate < 0))) return null
   if (isAbroad(form.country, home)) {
@@ -133,7 +143,7 @@ function taxesFrom(read: ReadingFields, form: Form, { home }: FillContext): Part
       taxes: taxes.map(({ label, rate, amount }, key) => ({
         key,
         label: label.slice(0, LABEL_LENGTH),
-        rate: rate === null ? '' : String(rate / 100),
+        rate: rateText(rate, locale),
         amount,
       })),
     }
@@ -178,12 +188,11 @@ function emptyFields(form: Form, { home, companyCurrency }: FillContext): Record
 }
 
 /** An amount as it was read, in the currency of the receipt, whatever the form says. */
-export function amountRead(read: ReadingFields, amount: number, language: string): string {
+export function amountRead(read: ReadingFields, amount: number, locale: RegionalLocale): string {
   const { value: currency } = read.currency
-  if (currency !== null && isCurrencyCode(currency)) return formatAmount(amount, currency, language)
+  if (currency !== null && isCurrencyCode(currency)) return formatAmount(amount, currency, locale)
   // Without a currency that exists, a reading counts in hundredths.
-  const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-  return `${currency ?? ''} ${new Intl.NumberFormat(language, digits).format(amount / 100)}`.trim()
+  return `${currency ?? ''} ${formatPrice(`${amount}e-2`, locale, { least: 2, most: 2 })}`.trim()
 }
 
 type Compared = 'empty' | 'same' | 'other'

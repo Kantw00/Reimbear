@@ -1,9 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
+
+// The days of the samples are of this year.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-03-20T12:00:00Z') }))
+afterEach(() => void vi.useRealTimers())
 
 const ACME = '6f1a4b52-0c1e-4d3a-9a55-3f0f5f6f0a01'
 const TRAVEL = { id: 'c-travel', name: 'Travel', account: '5820', accountName: 'Travel' }
@@ -145,15 +149,21 @@ test('the lines stand by report, each with its account, its VAT and what is to c
   expect(asked).toEqual([{ state: 'approved', limit: '50' }])
   expect(document.title).toBe('Review – Reimbear')
   const [, zurich, first, second, secondRate, alone, dinner] = within(table).getAllByRole('row')
-  expect(zurich).toHaveTextContent(/Zurich client visit.*Luc Morel, sent on March 12, 2026.*141\.00/)
-  expect(first).toHaveTextContent(/Mar 3.*Alpenbahn.*5820 Travel.*8\.1%.*6\.29.*84\.00/)
+  expect(zurich).toHaveTextContent(/Zurich client visit.*Luc Morel, sent on 12 March 2026.*141\.00/)
+  expect(first).toHaveTextContent(/3 Mar.*Alpenbahn.*5820 Travel.*8\.1%.*6\.29.*84\.00/)
   expect(second).toHaveTextContent(/Restaurant Kornblume.*Above the limit.*5821 Meals.*8\.1%.*on 45\.00.*3\.37.*57\.00/)
   expect(secondRate).toHaveTextContent(/2\.6%.*on 12\.00.*0\.30/)
-  expect(alone).toHaveTextContent(/Lantern Street Diner.*Luc Morel, sent on its own on March 12, 2026/)
+  expect(alone).toHaveTextContent(/Lantern Street Diner.*Luc Morel, sent on its own on 12 March 2026/)
   // The tax of another country is part of the cost, and nobody changes it here.
   expect(dinner).toHaveTextContent(/Foreign tax.*Sales tax.*53\.49.*USD.67\.71/)
   expect(screen.queryByRole('button', { name: /^VAT rate of Lantern/ })).not.toBeInTheDocument()
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+test('a merchant with two names has the one in Latin letters first, as in the approvals', async () => {
+  const bar = expenseOf('e-bar', '居酒屋 あおい灯り', ZURICH, 8400, { merchantLatin: 'Aoi Akari' })
+  await open(() => pageOf([bar]))
+  expect(await grid()).toHaveTextContent('Aoi Akari (居酒屋 あおい灯り)')
 })
 
 test('the menu says how many wait', async () => {
@@ -211,7 +221,7 @@ test('a rate and its VAT are corrected, and the other rates of the expense stay 
     'PATCH /api/review/expenses/e-lunch': () => json({ ...lunch, version: 4, report: { ...lunch.report, version: 6 } }),
   })
   await grid()
-  await user.click(button('VAT rate 2 of Restaurant Kornblume: 2.6%'))
+  await user.click(button('VAT rate 2 of Restaurant Kornblume: 2.6%, on 12.00'))
   const rate = screen.getByRole('combobox', { name: 'VAT rate 2 of Restaurant Kornblume' })
   await within(rate).findByRole('option', { name: '3.8%' })
   // A choice made with the pointer needs no other key.
@@ -239,6 +249,14 @@ test('a rate and its VAT are corrected, and the other rates of the expense stay 
       lines: [first, { vatRate: 260, gross: 1200, vat: 31, ...kept }],
     }),
   )
+})
+
+test('a value that opens is heard with all that is seen in it', async () => {
+  const half = lineOf(4500, 337, { booked: { ...lineOf(4500, 337).booked, percent: 50 } })
+  const rest = lineOf(3900, 0, { position: 2, vatRate: 0 })
+  await open(() => pageOf([{ ...train, lines: [half, rest] }]))
+  expect(await screen.findByRole('button', { name: 'VAT 1 of Alpenbahn: 3.37, 50% recovered' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'VAT rate 1 of Alpenbahn: 8.1%, on 45.00' })).toBeInTheDocument()
 })
 
 test('a line that someone else changed is loaded again and not overwritten', async () => {
@@ -766,4 +784,19 @@ test('what the corrections need and could not be loaded is named, and is asked f
   expect(document.body).not.toHaveFocus()
   await user.click(button('Account of Alpenbahn: 5820 Travel'))
   expect(screen.getByRole('option', { name: '5821 Meals' })).toBeInTheDocument()
+})
+
+test('how many entries there are is written as a company of Switzerland writes it, in German', async () => {
+  await open(() => pageOf([train], null, 1200), {
+    'GET /api/companies/current': () => json({ country: 'CH', currency: 'CHF' }),
+    'GET /api/review': () => json(pageOf([train], null, 1200)),
+    'GET /api/session': () =>
+      json({
+        user: { id: 'u-jonas', name: 'Jonas Weber', email: 'jonas@acme.test', locale: 'de' },
+        ...{ method: 'password+totp', next: null, ssoCompanyId: null },
+      }),
+  })
+  expect(await screen.findByRole('button', { name: 'Alle 1’200' })).toBeVisible()
+  // The menu says it too.
+  expect(await screen.findByRole('link', { name: /^Prüfung 1’200/ })).toBeVisible()
 })

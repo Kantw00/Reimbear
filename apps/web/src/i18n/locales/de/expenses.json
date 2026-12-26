@@ -12,7 +12,7 @@
     "drop": {
       "one": "Beleg hier ablegen",
       "several": "Belege hier ablegen",
-      "help": "Ein Foto oder ein PDF, bis 20 MB, in jeder Sprache.",
+      "help": "Ein Foto, ein PDF oder ein Screenshot, bis 20 MB, in jeder Sprache.",
       "choose": "Datei wählen",
       "photograph": "Foto aufnehmen",
       "oneAtATime": "Fügen Sie hier jeweils nur einen Beleg hinzu."
@@ -123,7 +123,7 @@
       "limit": "Über der Limite",
       "receipt-required": "Beleg fehlt",
       "max-delay": "Verspätet",
-      "duplicate": "Vielleicht doppelt erfasst"
+      "duplicate": "Vielleicht doppelt"
     },
     "owed": {
       "title": "Sie erhalten zurück",
@@ -262,7 +262,7 @@
       "none": "Keine Mehrwertsteuer",
       "other": "Anderer Satz",
       "otherRate": "Satz {{number}}, in Prozent",
-      "unclear": "Dieser Satz ist keine Zahl. Geben Sie ihn wie 8.25 ein.",
+      "unclear": "Dieser Satz ist keine Zahl. Geben Sie ihn wie {{example}} ein.",
       "finer": "Ein MWST-Satz hat höchstens zwei Nachkommastellen. Vergleichen Sie ihn mit dem Beleg.",
       "gross": "Betrag {{number}}, brutto",
       "rest": "Der Rest, brutto",
@@ -319,7 +319,7 @@
       "vatTooHigh": "Die Mehrwertsteuer ist höher als der Betrag, in dem sie enthalten ist. Vergleichen Sie beide mit dem Beleg.",
       "taxesUnfinished": "Jede Steuer braucht ihren Namen, wie gedruckt, und ihren Betrag.",
       "taxesTooHigh": "Die Steuern sind höher als das Total. Vergleichen Sie jeden Betrag mit dem Beleg.",
-      "rateUnclear": "Dieser Satz ist keine Zahl. Geben Sie ihn wie 8.25 ein, oder lassen Sie ihn leer.",
+      "rateUnclear": "Dieser Satz ist keine Zahl. Geben Sie ihn wie {{example}} ein, oder lassen Sie ihn leer.",
       "tipTooHigh": "Das Trinkgeld ist höher als das Total, in dem es enthalten ist. Korrigieren Sie eines von beiden.",
       "notConverted": "Geben Sie den Betrag in {{currency}} ein. Diesen erhalten Sie zurück.",
       "receiptLost": "Fügen Sie den Beleg hinzu, oder kreuzen Sie das Feld an und sagen Sie, wie er verloren ging.",
@@ -327,7 +327,7 @@
       "nameTooLong": "Dieser Name ist zu lang. Kürzen Sie ihn.",
       "yearUnclear": "Dieses Jahr kann nicht stimmen. Geben Sie alle vier Ziffern ein, zum Beispiel 2026.",
       "amountTooHigh": "Dieser Betrag ist zu hoch. Vergleichen Sie ihn mit dem Beleg.",
-      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über 30 %. Vergleichen Sie ihn mit dem Beleg."
+      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über {{most}}. Vergleichen Sie ihn mit dem Beleg."
     },
     "receipt": {
       "region": "Beleg",
@@ -450,7 +450,7 @@
     "needed": {
       "from": "Geben Sie ein, wo die Fahrt begann.",
       "to": "Geben Sie ein, wo die Fahrt endete.",
-      "distance": "Geben Sie die Strecke in km ein, von 0.1 bis 20’000. Zum Beispiel 48 oder 48.5.",
+      "distance": "Geben Sie die Strecke in km ein, von {{least}} bis {{most}}. Zum Beispiel 48 oder {{example}}.",
       "date": "Geben Sie den Tag der Fahrt ein.",
       "vehicle": "Fügen Sie das Fahrzeug dieser Fahrt hinzu.",
       "category": "Wählen Sie eine Kategorie."
@@ -586,9 +586,9 @@
       "over-5-cv": "über 5 CV",
       "up-to-900-cc": "bis 900 cm³",
       "over-900-cc": "über 900 cm³",
-      "up-to-1200-cc": "bis 1200 cm³",
-      "1201-to-1500-cc-or-electric": "1201 bis 1500 cm³ oder elektrisch",
-      "over-1500-cc": "über 1500 cm³",
+      "up-to-1200-cc": "bis {{n}} cm³",
+      "1201-to-1500-cc-or-electric": "{{n}} bis {{to}} cm³ oder elektrisch",
+      "over-1500-cc": "über {{n}} cm³",
       "up-to-150-cc": "bis 150 cm³",
       "151-to-250-cc": "151 bis 250 cm³",
       "251-to-600-cc": "251 bis 600 cm³",

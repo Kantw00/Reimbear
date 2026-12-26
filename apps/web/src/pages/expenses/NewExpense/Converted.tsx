@@ -1,7 +1,8 @@
-import { formatAmount } from '@reimbear/core'
+import { formatAmount, formatPriceIn, type RegionalLocale } from '@reimbear/core'
 import { useState } from 'react'
 import { AmountField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Converted.module.css'
 import type { Expense, Form } from './form.ts'
 import page from './NewExpense.module.css'
@@ -24,9 +25,9 @@ const UNITS = [1, 100, 10_000]
  * gives for the day, unless the person says what their card was charged.
  */
 export function Converted({ form, paidIn, expense, companyCurrency, change, error }: ConvertedProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const [asksCard, setAsksCard] = useState(form.charged !== null)
-  const { language } = i18n
 
   // Until the server has answered for what is typed now, no amount is shown.
   const isCurrent =
@@ -47,10 +48,10 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
     if (rate !== null && isRated) {
       const units = UNITS.find((count) => Number(rate) * count >= 0.1) ?? 10_000
       const write = (value: number, currency: string) =>
-        `${currency} ${new Intl.NumberFormat(language, { maximumSignificantDigits: 6 }).format(value)}`
+        formatPriceIn(String(value), currency, locale, { significant: 6 })
       return t(`expenses.form.converted.${rateSource}`, {
         rate: `${write(units, paidIn)} = ${write(Number(rate) * units, companyCurrency)}`,
-        day: rateDay && dateIn(language, rateDay, rateSource === 'ecb'),
+        day: rateDay && dateIn(locale, rateDay, rateSource === 'ecb'),
       })
     }
     return t(isComplete ? 'expenses.form.converted.working' : 'expenses.form.converted.later')
@@ -60,7 +61,7 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
     <div className={`${page.wide} ${styles.converted}`} data-field="companyAmount">
       <div>
         <output aria-label={t('expenses.form.converted.label', { currency: companyCurrency })} className={styles.sum}>
-          {amount === null ? `${companyCurrency} …` : formatAmount(amount, companyCurrency, language)}
+          {amount === null ? `${companyCurrency} …` : formatAmount(amount, companyCurrency, locale)}
         </output>
         <p>{rateText()}</p>
       </div>
@@ -97,7 +98,7 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
 }
 
 /** The European Central Bank gives a rate for a day, the European Commission one for a month. */
-function dateIn(language: string, day: string, isDay: boolean): string {
-  const parts = isDay ? ({ dateStyle: 'long' } as const) : ({ month: 'long', year: 'numeric' } as const)
-  return new Intl.DateTimeFormat(language, { ...parts, timeZone: 'UTC' }).format(new Date(day))
+function dateIn(locale: RegionalLocale, day: string, isDay: boolean): string {
+  if (isDay) return writeDay(day, locale)
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(day))
 }

@@ -1,6 +1,7 @@
+import type { RegionalLocale } from '@reimbear/core'
 import { Badge, Button } from '../../../components/index.ts'
-import { dateLocale } from '../../../i18n/dates.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './BankAccount.module.css'
 import type { OwnAccounts } from './BankAccount.tsx'
 import { PaymentSlip } from './PaymentSlip.tsx'
@@ -9,8 +10,8 @@ import { WhoSeesIt } from './WhoSeesIt.tsx'
 type Refused = NonNullable<OwnAccounts['refused']>
 
 /** "11 March", on which an account was refused. */
-export const dayOfRefusal = ({ refusedAt }: Refused, language: string) =>
-  new Intl.DateTimeFormat(dateLocale(language), { day: 'numeric', month: 'long' }).format(new Date(refusedAt))
+export const dayOfRefusal = ({ refusedAt }: Refused, locale: RegionalLocale) =>
+  writeDay(refusedAt, locale, { year: 'unless-this-one' })
 
 type RefusedAccountProps = { account: Refused; held: OwnAccounts['held']; company: string; onEnter: () => void }
 
@@ -19,8 +20,9 @@ type RefusedAccountProps = { account: Refused; held: OwnAccounts['held']; compan
  * which of the two is right until they or the accounting say so.
  */
 export function RefusedAccount({ account, held, company, onEnter }: RefusedAccountProps) {
-  const { t, i18n } = useTranslation()
-  const date = dayOfRefusal(account, i18n.language)
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const date = dayOfRefusal(account, locale)
   return (
     <div className={styles.columns}>
       <div className={styles.form}>

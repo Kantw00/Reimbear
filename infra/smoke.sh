@@ -2,13 +2,15 @@
 #
 # Tests the Docker installation from nothing: installs it with infra/install.sh, waits for the application behind
 # the proxy over HTTPS, checks that it stores files and has them opened, creates a company with the setup token and a
-# second factor, stores a receipt, backs up the database and the files, destroys every volume, restores into new ones,
-# starts again, signs in, and checks the activity log, the company and the receipt. Then it restores the database alone,
-# and checks that no file is lost. Before the restore, it interrupts others at their worst moments, and checks that the
-# database and the files are always both there or both gone. On the way, it checks what the scripts must refuse: secret files that are not plain files or that disagree, a backup written through a link, a
-# changed backup, a backup without its MAC, and the files of another backup. It also checks that the containers can read
-# secret files that a copy had closed, that a database without its owner is never reported as healthy, and that the
-# installer finishes an installation whose first start failed.
+# second factor, stores a receipt, pays somebody back from the photo of a receipt to the payment file, backs up the
+# database and the files, destroys every volume, restores into new ones, starts again, signs in, and checks the activity
+# log, the company, the receipts and the payment file. Then it restores the database alone, and checks that no file is
+# lost. Before the restore, it interrupts others at their worst moments, and checks that the database and the files are
+# always both there or both gone. On the way, it checks what the scripts must refuse: secret files that are not plain
+# files or that disagree, a backup written through a link, a changed backup, a backup without its MAC, and the files of
+# another backup. It also checks that the containers can read secret files that a copy had closed, that a database
+# without its owner is never reported as healthy, and that the installer finishes an installation whose first start
+# failed.
 #
 # Usage: infra/smoke.sh
 #
@@ -104,13 +106,17 @@ wait_for_health() {
   return 1
 }
 
+# Whose browser sends the next requests: the file of its cookies. The administrator is there first.
+as() { cookies=$scratch/cookies-$1; }
+as administrator
+
 # Sends a request to the API as the web app does: through the proxy, for the company if there is one yet, with the cookies
 # of one browser. A body comes from standard input. Prints the answer, and fails when it is a refusal.
 api() {
   local method=$1 path=$2 answer status
   shift 2
   answer=$(curl --silent --show-error --max-time 30 --cacert "$scratch/root.crt" --request "$method" \
-    --cookie "$scratch/cookies" --cookie-jar "$scratch/cookies" --header "Origin: $url" \
+    --cookie "$cookies" --cookie-jar "$cookies" --header "Origin: $url" \
     --header "X-Company-Id: ${company:-}" --write-out '\n%{http_code}' "$@" "$url$path") || return 1
   status=${answer##*$'\n'}
   answer=${answer%$'\n'*}
@@ -136,6 +142,63 @@ code_of_app() {
     import { base32Decode, hotp } from '/app/dist/auth/totp.js'
     console.log(hotp(base32Decode((await text(process.stdin)).trim()), Math.floor(Date.now() / 30_000)))"
 }
+
+# Signs in with the password and a code, in a browser that knows nothing yet.
+sign_in() {
+  local answer
+  rm -f "$cookies"
+  answer=$(send POST /api/session/password <<<"{ \"email\": \"$1\", \"password\": \"$password\" }") ||
+    fail "the password of $1 does not open the installation"
+  [ "$answer" = '{"next":"second-factor"}' ] || fail "the installation does not ask $1 for the second factor: $answer"
+  send POST /api/session/second-factor <<<"{ \"code\": \"$(code_of_app <<<"$2")\" }" >/dev/null ||
+    fail "the second factor of $1 does not open the installation"
+}
+
+# Sets up the second factor of whoever is signed in, and prints its secret.
+enrol() {
+  local secret answer
+  secret=$(api POST /api/second-factor/setup | property secret) || fail 'the second factor cannot be set up'
+  answer=$(send POST /api/second-factor/confirm <<<"{ \"code\": \"$(code_of_app <<<"$secret")\" }") ||
+    fail 'the first code is refused'
+  grep --quiet --fixed-strings '"recoveryCodes":["' <<<"$answer" || fail 'there are no recovery codes'
+  printf '%s\n' "$secret"
+}
+
+# Prints the token of the invitation of an address. It is in the email only, and the test has no mail server: the email
+# is read where it waits, with the key of the installation.
+invitation_token() {
+  in_app "
+    const { rows } = await deps.authDb.execute(\"select id, payload_encrypted from auth.outbox where kind = 'email'\")
+    for (const { id, payload_encrypted: payload } of rows) {
+      const text = decryptSecret(deriveKey(deps.config.secretKey, 'outbox'), payload, 'outbox:' + id)
+      const { to, data } = JSON.parse(text)
+      const token = to === '$1' && /[#&]token=([^&]+)/.exec(data.link ?? '')
+      if (token) console.log(token[1])
+    }
+  "
+}
+
+# Brings somebody into the company with one role. The name of the role is the name of their browser and of their address.
+# Prints the secret of their second factor.
+join_as() {
+  local address=$1@reimbear.example token
+  as administrator
+  send POST /api/invitations <<<"{ \"email\": \"$address\", \"roles\": [\"$1\"] }" >/dev/null ||
+    fail "the $1 cannot be invited"
+  token=$(invitation_token "$address")
+  [ -n "$token" ] || fail "there is no email with the invitation of the $1"
+  as "$1"
+  send POST /api/invitations/accept >/dev/null <<JSON || fail "the $1 cannot accept the invitation"
+{ "companyId": "$company", "token": "$token", "email": "$address", "name": "The $1", "password": "$password",
+  "locale": "en" }
+JSON
+  enrol
+}
+
+new_id() { sql 'select gen_random_uuid()'; }
+
+# Prints the version that the report has now. Whoever decides says which one they saw.
+report_version() { sql "select version from app.report where id = '$report'"; }
 
 # Prints the name of the company, as the database has it.
 name_in_database() { sql "select name from auth.company where id = '$company'"; }
@@ -173,7 +236,7 @@ in_app() {
     import { Readable } from 'node:stream'
     import { utimes } from 'node:fs/promises'
     import { loadConfig } from '/app/dist/config.js'
-    import { companyKey } from '/app/dist/crypto/secrets.js'
+    import { companyKey, decryptSecret, deriveKey } from '/app/dist/crypto/secrets.js'
     import { withCompany } from '/app/dist/db/with-company.js'
     import { closeDeps, createDeps } from '/app/dist/deps.js'
     import { decryptStream, encryptStream } from '/app/dist/files/cipher.js'
@@ -429,10 +492,7 @@ person=$(sql "select user_id from auth.membership where company_id = '$company'"
 echo 'The setup token creates a company and its administrator'
 
 step 'Set up the second factor'
-totp_secret=$(api POST /api/second-factor/setup | property secret) || fail 'the second factor cannot be set up'
-code=$(code_of_app <<<"$totp_secret")
-answer=$(send POST /api/second-factor/confirm <<<"{ \"code\": \"$code\" }") || fail 'the first code is refused'
-grep --quiet --fixed-strings '"recoveryCodes":["' <<<"$answer" || fail 'there are no recovery codes'
+totp_secret=$(enrol)
 answer=$(api GET /api/audit-events) || fail 'the administrator cannot read the activity log'
 grep --quiet --fixed-strings '"company.created"' <<<"$answer" || fail "the creation of the company is not in the log: $answer"
 echo 'A code of the app completes the sign-in, and the activity log has the creation of the company'
@@ -447,6 +507,98 @@ sql "
 [ "$(digest_of_file "$receipt")" = "$receipt_digest" ] || fail 'the receipt does not open'
 if docker compose exec --no-TTY app grep -r -q '%PDF' /data/files; then fail 'the volume holds a receipt in clear'; fi
 echo 'The receipt opens, and the volume holds nothing of it in clear'
+
+step 'Pay somebody back: a colleague of each role joins'
+employee_secret=$(join_as employee)
+manager_secret=$(join_as manager)
+accountant_secret=$(join_as accountant)
+[ -n "$employee_secret" ] && [ -n "$manager_secret" ] && [ -n "$accountant_secret" ] || fail 'somebody has no second factor'
+echo 'An employee, a manager and an accountant accepted their invitations'
+
+step 'Pay somebody back: the accounts'
+address='{ "street": "Bahnhofstrasse", "buildingNumber": "1", "postCode": "8001", "town": "Zürich", "country": "CH" }'
+as accountant
+api GET /api/categories >/dev/null || fail 'the accountant cannot read the categories'
+category=$(sql "select id from app.category where company_id = '$company' and kind = 'meal'")
+[ -n "$category" ] || fail 'a new company has no category for meals'
+send PATCH "/api/categories/$category" >/dev/null <<JSON || fail 'the category does not take its accounts'
+{ "account": "5820", "accountName": "Travel", "vatAccount": "1171", "vatAccountName": "Input VAT" }
+JSON
+send PATCH /api/accounting-settings >/dev/null <<JSON || fail 'the settings of the accounts cannot be saved'
+{ "employeesAccount": "2002", "employeesAccountName": "Employees", "journal": "EXP", "journalName": "Expenses" }
+JSON
+send PUT /api/company-account >/dev/null <<JSON || fail 'the account of the company cannot be entered'
+{ "iban": "CH9300762011623852957", "name": "Smoke Test", "address": $address, "password": "$password" }
+JSON
+as employee
+send PUT /api/bank-account >/dev/null <<JSON || fail 'the account of the employee cannot be entered'
+{ "iban": "CH7280005000088877766", "name": "The employee", "address": $address, "password": "$password" }
+JSON
+# Nobody confirms an account that they entered. Without another accountant, an administrator confirms that of the company.
+confirm_account() {
+  local account
+  account=$(sql "select id from app.bank_account where company_id = '$company' and owner_id is $1")
+  send POST "/api/bank-accounts/$account/confirm" <<<"{ \"password\": \"$password\" }" >/dev/null
+}
+as administrator
+confirm_account null || fail 'the administrator cannot confirm the account of the company'
+as accountant
+confirm_account 'not null' || fail 'the accountant cannot confirm the account of the employee'
+echo 'Both accounts are confirmed, each by somebody else'
+
+step 'Pay somebody back: from the photo to the approval'
+as employee
+base64 --decode <<<"$picture" >"$scratch/photo.png"
+photo=$(new_id)
+api POST "/api/receipts?id=$photo&name=lunch.png" --header 'Content-Type: application/octet-stream' \
+  --data-binary "@$scratch/photo.png" >/dev/null || fail 'the photo of the receipt is refused'
+attempts=30
+until grep --quiet --fixed-strings '"state":"ready"' <<<"$(api GET "/api/receipts/$photo")"; do
+  attempts=$((attempts - 1))
+  [ "$attempts" -gt 0 ] || fail "the photo was never drawn: $(api GET "/api/receipts/$photo")"
+  sleep 1
+done
+expense=$(new_id)
+day=$(sql "select (now() at time zone 'Europe/Zurich')::date")
+# CHF 46.50, of which CHF 3.48 is VAT at 8.1%: 46.50 x 8.1 / 108.1 = 3.48.
+send POST /api/expenses >/dev/null <<JSON || fail 'the expense cannot be saved'
+{ "id": "$expense", "spentOn": "$day", "merchant": "Restaurant Kornblume", "categoryId": "$category", "country": "CH",
+  "currency": "CHF", "amount": 4650, "receiptId": "$photo", "lines": [{ "vatRate": 810, "gross": 4650, "vat": 348 }] }
+JSON
+version=$(sql "select version from app.expense where id = '$expense'")
+answer=$(send POST /api/expenses/submit <<<"{ \"expenses\": [{ \"id\": \"$expense\", \"version\": $version }], \"explanations\": [] }") ||
+  fail 'the expense cannot be sent'
+report=$(property reportId <<<"$answer")
+[ -n "$report" ] || fail "the expense was not sent: $answer"
+if send POST "/api/approvals/$report/approve" <<<"{ \"version\": $(report_version) }" >/dev/null 2>&1; then
+  fail 'the employee approves their own expense'
+fi
+as manager
+send POST "/api/approvals/$report/approve" <<<"{ \"version\": $(report_version) }" >/dev/null ||
+  fail 'the manager cannot approve the expense'
+echo 'The employee sent an expense with its receipt, and the manager approved it'
+
+step 'Pay somebody back: from the review to the payment file'
+as accountant
+answer=$(send POST /api/review/complete <<<"{ \"reports\": [{ \"id\": \"$report\", \"version\": $(report_version) }] }") ||
+  fail 'the review cannot be completed'
+grep --quiet --fixed-strings '"code":null' <<<"$answer" || fail "the review is not complete: $answer"
+export_id=$(new_id)
+send POST /api/exports <<<"{ \"id\": \"$export_id\", \"reportIds\": [\"$report\"] }" >/dev/null ||
+  fail 'the expense cannot be exported'
+api GET "/api/exports/$export_id/file?format=csv" >"$scratch/export.csv" || fail 'the file of the export does not open'
+for text in 5820 1171 2002 46.50 3.48 43.02; do
+  grep --quiet --fixed-strings "$text" "$scratch/export.csv" || fail "the export does not hold $text: $(cat "$scratch/export.csv")"
+done
+payment=$(new_id)
+send POST /api/payments >/dev/null <<JSON || fail 'the payment cannot be prepared'
+{ "id": "$payment", "executeOn": "$day", "reportIds": ["$report"], "byHand": [] }
+JSON
+api GET "/api/payments/$payment/file" >"$scratch/payment.xml" || fail 'the payment file does not open'
+for text in '<CtrlSum>46.50</CtrlSum>' '<IBAN>CH7280005000088877766</IBAN>' '<InstdAmt Ccy="CHF">46.50</InstdAmt>'; do
+  grep --quiet --fixed-strings "$text" "$scratch/payment.xml" || fail "the payment file does not hold $text"
+done
+echo 'The export holds the accounts, and the payment file the amount and the IBAN of the employee'
 
 step 'Start again after a build that changes nothing'
 # The new build can take the name of the image that the containers run, whose old identifier is then gone.
@@ -632,12 +784,8 @@ start_stack
 wait_for_health || fail "no healthy answer from $url/api/health after the restore"
 
 step 'Sign in to the restored installation, with the password and a code'
-rm "$scratch/cookies"
-answer=$(send POST /api/session/password <<<"{ \"email\": \"$email\", \"password\": \"$password\" }") ||
-  fail 'the password does not open the restored installation'
-[ "$answer" = '{"next":"second-factor"}' ] || fail "the restored installation does not ask for the second factor: $answer"
-code=$(code_of_app <<<"$totp_secret")
-send POST /api/session/second-factor <<<"{ \"code\": \"$code\" }" >/dev/null || fail 'the second factor was not restored'
+as administrator
+sign_in "$email" "$totp_secret"
 answer=$(api GET /api/audit-events/check) || fail 'the activity log cannot be checked'
 [ "$answer" = '{"ok":true}' ] || fail "the restored activity log does not verify: $answer"
 answer=$(api GET /api/companies/current) || fail 'the restored company does not open'
@@ -649,6 +797,18 @@ step 'Open the receipt'
   fail 'the row of the receipt is not in the restored database'
 [ "$(digest_of_file "$receipt")" = "$receipt_digest" ] || fail 'the restored receipt does not open'
 echo 'The receipt opens, and is the same byte for byte'
+
+step 'Open the receipt and the payment file of whoever was paid back'
+as employee
+sign_in employee@reimbear.example "$employee_secret"
+api GET "/api/receipts/$photo/original" --output "$scratch/restored.png" >/dev/null || fail 'the restored receipt does not open'
+cmp "$scratch/photo.png" "$scratch/restored.png" || fail 'the restored receipt is another file'
+as accountant
+sign_in accountant@reimbear.example "$accountant_secret"
+api GET "/api/payments/$payment/file" >"$scratch/restored.xml" || fail 'the restored payment file does not open'
+# The same message: a bank that has it already recognises it.
+cmp "$scratch/payment.xml" "$scratch/restored.xml" || fail 'the restored payment file is another one'
+echo 'The employee opens the photo, and the accountant the same payment file as before'
 
 step 'Check that a second restore is refused'
 if BACKUP_IDENTITY_FILE=$scratch/identity.txt infra/restore.sh "$scratch/backup.age" 2>/dev/null; then

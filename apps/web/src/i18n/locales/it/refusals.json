@@ -62,7 +62,7 @@
   "NOT_EXPORTED": "Una di queste note spese non è ancora stata esportata verso la contabilità. La esporti prima, poi prepari il pagamento.",
   "IS_A_REVERSAL": "Uno storno non può essere stornato. Chieda alla persona di inserire di nuovo le spese, così vengono approvate di nuovo.",
   "ALREADY_EXPORTED": "Una parte è già stata esportata, e nulla viene esportato due volte. Ricarichi la pagina per vedere che cosa resta.",
-  "TOO_MANY": "È troppo per una sola esportazione: comprende al massimo 1000 note spese e 5000 spese. Ne scelga di meno, poi faccia una seconda esportazione.",
+  "TOO_MANY": "È troppo per una sola esportazione: comprende al massimo {{reports}} note spese e {{expenses}} spese. Ne scelga di meno, poi faccia una seconda esportazione.",
   "ACCOUNTING_SETTINGS_MISSING": "Non si può ancora esportare nulla: manca il conto dei dipendenti, il giornale o uno dei loro nomi. Li inserisca nelle impostazioni contabili.",
   "FEC_ACCOUNT_INVALID": "In Francia un numero di conto inizia con tre cifre, e almeno un conto qui non lo fa. Corregga i conti nelle impostazioni, poi riprovi.",
   "FEC_ONLY_IN_FRANCE": "Il file FEC è solo per le aziende in Francia. Scarichi invece il file CSV.",
@@ -122,7 +122,7 @@
     "currency": "Manca la valuta. Scelga quella indicata sul giustificativo.",
     "amount": "Manca l’importo. Inserisca il totale, imposte comprese.",
     "companyAmount": "Manca l’importo nella valuta della Sua azienda, perché nessun cambio permette di calcolarlo. Inserisca l’importo addebitato sulla Sua carta o il cambio.",
-    "lines": "Manca l’IVA. Scelga l’aliquota stampata sul giustificativo, oppure 0% se non è indicata.",
+    "lines": "Manca l’IVA. Scelga l’aliquota stampata sul giustificativo, oppure {{none}} se non è indicata.",
     "attendees": "Mancano i nomi dei partecipanti, e questa categoria li richiede. Aggiunga almeno una persona."
   },
   "findings": {
@@ -130,7 +130,7 @@
     "receipt-required": "Manca il giustificativo, e l’azienda ne richiede uno per un importo simile. Va aggiunto, oppure va spiegata la sua assenza.",
     "max-delay": "Questa spesa è più vecchia di quanto l’azienda consenta. Controlli la data e il motivo del ritardo.",
     "duplicate": "Un’altra spesa ha lo stesso giustificativo, oppure la stessa data e lo stesso importo. Si assicuri che questa non sia stata inserita due volte.",
-    "charged-far-from-rate": "L’importo addebitato, o il cambio inserito, si discosta di oltre il 5% dal cambio ufficiale. Lo confronti con l’estratto conto della carta.",
+    "charged-far-from-rate": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio ufficiale. Lo confronti con l’estratto conto della carta.",
     "rate-not-verified": "Non c’era un cambio ufficiale con cui fare il confronto. Verifichi l’importo con l’estratto conto della carta.",
     "vat-differs": "L’IVA non corrisponde all’aliquota e all’importo. Confronti tutti e tre con il giustificativo.",
     "unusual-rate": "Questa aliquota IVA non esisteva nel Paese in quel giorno. Confronti l’aliquota e la data con il giustificativo.",

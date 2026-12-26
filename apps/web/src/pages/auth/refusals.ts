@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { codeOf, useErrorText } from '../../api/errors.ts'
-import { useTranslation } from '../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../i18n/index.ts'
 
 /** Why the server refused, as it says it. The words are chosen when they are shown, in the language of that moment. */
 export type Refusal = {
@@ -34,16 +34,17 @@ export function refusalOfPassword(password: string): Refusal | null {
 
 /** Gives the function that says a refusal in words. */
 export function useRefusalText(): (refusal: Refusal) => string {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   return useCallback(
     ({ code, reason, retryAfter }) => {
       if (retryAfter === undefined) return errorText(reason ?? code)
-      const inTime = new Intl.RelativeTimeFormat(i18n.language)
+      const inTime = new Intl.RelativeTimeFormat(locale)
       const when =
         retryAfter < 60 ? inTime.format(retryAfter, 'second') : inTime.format(Math.ceil(retryAfter / 60), 'minute')
       return t('auth.tryAgainIn', { when })
     },
-    [t, i18n.language, errorText],
+    [t, locale, errorText],
   )
 }

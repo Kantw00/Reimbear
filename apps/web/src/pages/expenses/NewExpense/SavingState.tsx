@@ -1,6 +1,6 @@
 import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Button } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './NewExpense.module.css'
 import { isFinal } from './saver.ts'
 import type { Draft } from './useDraft.ts'
@@ -16,10 +16,11 @@ type SavingStateProps = {
 
 /** Whether what is typed is on the server, and what to do when it is not. */
 export function SavingState({ draft: { state, save }, failure, unsaved, onReload }: SavingStateProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText('oneExpense')
   if (failure === null) {
-    const parts = new Intl.ListFormat(i18n.language).format(unsaved)
+    const parts = new Intl.ListFormat(locale).format(unsaved)
     const text = () => {
       if (state === 'waiting' || state === 'saving') return t('expenses.form.save.saving')
       if (unsaved.length > 0) return t(`expenses.form.save.${state === 'saved' ? 'partly' : 'unfinished'}`, { parts })

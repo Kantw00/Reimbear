@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { kilometresText, metresOf } from './distance.ts'
+import { EXAMPLE, kilometresText, LONGEST, metresOf, SHORTEST } from './distance.ts'
 
 test.each([
   ['48', 48_000],
@@ -29,8 +29,17 @@ test.each([
 })
 
 test('a distance is written as a person types it', () => {
-  expect(kilometresText(194_000)).toBe('194')
-  expect(kilometresText(48_500)).toBe('48.5')
-  expect(kilometresText(12_345)).toBe('12.345')
-  expect(metresOf(kilometresText(1_234_567))).toBe(1_234_567)
+  expect(kilometresText(194_000, 'de-CH')).toBe('194')
+  expect(kilometresText(48_500, 'de-CH')).toBe('48.5')
+  expect(kilometresText(48_500, 'de-DE')).toBe('48,5')
+  expect(kilometresText(12_345, 'de-CH')).toBe('12.345')
+  expect(metresOf(kilometresText(1_234_567, 'fr-FR'))).toBe(1_234_567)
+})
+
+test.each([
+  ...(['de-DE', 'de-AT', 'de-CH', 'en-GB', 'en-CH', 'fr-FR', 'fr-BE', 'fr-CH', 'fr-LU', 'it-IT', 'it-CH'] as const),
+])('each number of the message beside the field is read back in %s', (locale) => {
+  for (const metres of [SHORTEST, EXAMPLE, 1_200_000, LONGEST]) {
+    expect(metresOf(kilometresText(metres, locale))).toBe(metres)
+  }
 })

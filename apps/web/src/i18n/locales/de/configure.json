@@ -548,8 +548,8 @@
     },
     "budget": {
       "title": "Grenzen",
-      "text": "Sie verhindern, dass eine Person oder eine seltsame Datei die Rechnung in die Höhe treibt. Ist eine Grenze erreicht, füllen die Personen die Felder selbst aus. Die Administration wird bei 80% und bei 100% des Monats benachrichtigt.",
-      "textOfInstallation": "Wer diese Installation betreibt, legt sie fest: Fragen Sie dort nach, wenn Ihr Unternehmen mehr braucht. Ist eine Grenze erreicht, füllen die Personen die Felder selbst aus. Die Administration wird bei 80% und bei 100% des Monats benachrichtigt.",
+      "text": "Sie verhindern, dass eine Person oder eine seltsame Datei die Rechnung in die Höhe treibt. Ist eine Grenze erreicht, füllen die Personen die Felder selbst aus. Die Administration wird bei {{warned}} und bei {{full}} des Monats benachrichtigt.",
+      "textOfInstallation": "Wer diese Installation betreibt, legt sie fest: Fragen Sie dort nach, wenn Ihr Unternehmen mehr braucht. Ist eine Grenze erreicht, füllen die Personen die Felder selbst aus. Die Administration wird bei {{warned}} und bei {{full}} des Monats benachrichtigt.",
       "day": "Belege pro Tag und Person",
       "month": "Tokens pro Monat für das Unternehmen",
       "monthHint": "Genug für etwa {{receipts}} Belege von einer Seite, also etwa {{price}}. {{provider}} zählt Texte und Bilder in Tokens.",

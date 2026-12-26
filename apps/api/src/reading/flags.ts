@@ -15,12 +15,14 @@ type Compared = {
  * What whoever approves an expense is told of its reading: the fields that the person changed, those that they confirmed
  * although the reading doubted them, and those where nothing was read. An expense whose receipt was not read at all is
  * typed by hand as a whole, and no field is named. Where receipts are not read, that is every expense, and says nothing:
- * no one could be approved together with others any more. `home` is the country of the company.
+ * no one could be approved together with others any more. A form starts with the country and the currency of the company,
+ * so these two alone are nothing that anyone typed. `home` is that country.
  */
 export function readingFindings(full: FullExpense, home: string, areReceiptsRead: boolean): Finding[] {
   const { row, reading } = full
   if (row.receiptId === null) return []
-  if (!reading) return areReceiptsRead ? [flag('typed-by-hand')] : []
+  const isStarted = [row.merchant, row.merchantLatin, row.spentOn, row.amount].some((value) => value !== null)
+  if (!reading) return areReceiptsRead && isStarted ? [flag('typed-by-hand')] : []
 
   const changed: ChangedField[] = []
   const confirmed: ChangedField[] = []
@@ -37,7 +39,7 @@ export function readingFindings(full: FullExpense, home: string, areReceiptsRead
   return [
     ...(changed.length > 0 ? [flag('differs-from-reading', changed)] : []),
     ...(confirmed.length > 0 ? [flag('doubted-by-reading', confirmed)] : []),
-    ...(typed.length > 0 ? [flag('typed-by-hand', typed)] : []),
+    ...(isStarted && typed.length > 0 ? [flag('typed-by-hand', typed)] : []),
   ]
 }
 

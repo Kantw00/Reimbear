@@ -3,7 +3,8 @@ import { type MouseEvent, useId } from 'react'
 import { Link } from 'react-router'
 import { useCompany } from '../../../api/company.tsx'
 import { VisuallyHidden } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import { TextButton } from '../People/TextButton.tsx'
 import { KINDS, type Notice, textsOf } from './kinds.tsx'
 import styles from './NoticeList.module.css'
@@ -21,7 +22,8 @@ type NoticeListProps = {
 
 /** Notices, each on one line with the name of what it is about, and a link to it if there is a page for it. */
 export function NoticeList({ notices, isRead, onRead, onLeave }: NoticeListProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { current } = useCompany()
   const when = useWhen()
   const list = useId()
@@ -34,9 +36,8 @@ export function NoticeList({ notices, isRead, onRead, onLeave }: NoticeListProps
         const { amount, currency } = data
         const values = {
           number: data.number ?? '',
-          percent: data.percent ?? '',
-          amount:
-            amount === undefined || currency === undefined ? '' : formatAmount(Number(amount), currency, i18n.language),
+          percent: data.percent === undefined ? '' : writePercent(Number(data.percent) * 100, locale),
+          amount: amount === undefined || currency === undefined ? '' : formatAmount(Number(amount), currency, locale),
         }
         const page = pageOf(notice, current?.roles ?? [])
         const row = { className: styles.notice, 'data-unread': !isRead(notice) || undefined }

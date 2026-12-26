@@ -2,9 +2,9 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Avatar, Button, Spinner } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './ExpenseComments.module.css'
-import { writeMoment } from './figures.ts'
 import { addComment, commentsOn } from './reportComments.ts'
 import { TextArea } from './TextArea.tsx'
 
@@ -20,7 +20,8 @@ type ExpenseCommentsProps = {
 
 /** What people wrote about one expense, under its line, with a field to answer. */
 export function ExpenseComments({ reportId, expenseId, of, closed, onClose }: ExpenseCommentsProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const { data, code, loading, reload } = useApi(() => commentsOn(reportId, expenseId), [reportId, expenseId])
   const [added, setAdded] = useState<NonNullable<typeof data>>([])
@@ -67,7 +68,7 @@ export function ExpenseComments({ reportId, expenseId, of, closed, onClose }: Ex
             <li key={id}>
               <Avatar name={by.name} size="small" decorative />
               <div>
-                <strong>{by.name}</strong> <small>{writeMoment(createdAt, i18n.language)}</small>
+                <strong>{by.name}</strong> <small>{writeDay(createdAt, locale)}</small>
                 <p>{body}</p>
               </div>
             </li>

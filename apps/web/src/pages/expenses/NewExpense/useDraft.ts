@@ -28,7 +28,7 @@ type Headers = Record<string, string>
 function createDraft(id: string, stored: Expense | null, context: FormContext, headers: Headers) {
   let uses = context
   let shown: Shown = {
-    form: stored ? formOf(stored, context.home) : blankForm(context.home, context.companyCurrency),
+    form: stored ? formOf(stored, context) : blankForm(context.home, context.companyCurrency),
     expense: stored,
     state: stored ? 'saved' : 'untouched',
     code: null,

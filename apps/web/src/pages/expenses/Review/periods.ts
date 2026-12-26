@@ -1,3 +1,4 @@
+import type { RegionalLocale } from '@reimbear/core'
 /** The days of a period, both included, as `YYYY-MM-DD`. */
 export type Period = { id: string; from: string; to: string }
 
@@ -26,9 +27,9 @@ export function periodsUntil(today: Date): Period[] {
   return [yearOf(year), yearOf(year - 1), ...quarters]
 }
 
-export function writePeriod({ id, from, to }: Period, language: string): string {
+export function writePeriod({ id, from, to }: Period, locale: RegionalLocale): string {
   if (!id.includes('-')) return id
-  const months = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const months = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   // Some browsers put a thin space around the dash, others a usual one.
   return months.formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`)).replace(/\s/g, ' ')
 }

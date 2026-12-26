@@ -27,7 +27,25 @@ const LOADERS: Record<AcceptedType, string | null> = {
   'application/pdf': null,
 }
 
+/** No photo, no sheet of paper and no screen of a phone is taller than this for its width. */
+const TALL = 2.5
+
+/** In how many parts a tall page is cut at most, which is how many pages of a receipt are read. */
+const MOST_PARTS = 5
+
+/** The rows of pixels that two parts share, so that each line of text is whole in one of them. */
+const SHARED_ROWS = 120
+
+/** Wide enough to read a page that was made for the screen of a computer. */
+const PART_WIDTH = 1_400
+
+/** The most pixels that a point of a PDF needs, which is what a sheet of A4 gets. */
+const PIXELS_PER_POINT = 2.4
+
 type Page = { bytes: Buffer; width: number; height: number }
+
+/** A page drawn at this size, and the parts of it: they are equally tall, and each starts at one of `tops`. */
+type Cuts = { width: number; height: number; tops: number[]; partHeight: number }
 
 // Looking a package up by its name reads folders that this process may not read, so it is told where the two are.
 const [sharpEntry = '', pdfiumEntry = ''] = process.argv.slice(2)
@@ -54,14 +72,50 @@ function box(job: RenderJob): { width: number; height: number } {
     : { width: job.maxWidth, height: job.maxHeight }
 }
 
+/**
+ * Where to cut a page that is so tall that its text would be too small to read in one piece, such as the page of an
+ * order on the internet that was kept whole. Null for any other. `natural` is the scale at which nothing is lost.
+ */
+function cutsOf(width: number, height: number, natural: number): Cuts | null {
+  const wanted = Math.min(natural, PART_WIDTH / width)
+  const isReadableWhole = height <= width * TALL || MAX_LONG_SIDE / height >= wanted * 0.75
+  if (job.kind !== 'receipt' || isReadableWhole) return null
+
+  const step = MAX_LONG_SIDE - SHARED_ROWS
+  const scale = Math.min(wanted, (MOST_PARTS * step + SHARED_ROWS) / height)
+  const drawn = { width: Math.max(1, Math.round(width * scale)), height: Math.floor(height * scale) }
+  const count = Math.ceil((drawn.height - SHARED_ROWS) / step)
+  const partHeight = Math.ceil((drawn.height + (count - 1) * SHARED_ROWS) / count)
+  const tops = Array.from({ length: count }, (_, index) =>
+    Math.min(index * (partHeight - SHARED_ROWS), drawn.height - partHeight),
+  )
+  return { ...drawn, tops, partHeight }
+}
+
+/** Writes the parts of a page that was drawn whole, from top to bottom. */
+async function writeParts(data: Uint8Array, channels: Sharp.Channels, cuts: Cuts): Promise<Page[]> {
+  const { width, height, tops, partHeight } = cuts
+  const pages: Page[] = []
+  for (const top of tops) {
+    const part = sharp(data, { raw: { width, height, channels } }).extract({ left: 0, top, width, height: partHeight })
+    pages.push(await write(part, job))
+  }
+  return pages
+}
+
 async function openImage(): Promise<Rendered> {
   const options = { sequentialRead: true, failOn: 'error' } as const
   const header = await sharp(bytes, { ...options, limitInputPixels: false }).metadata()
   if (header.width * header.height > MAX_INPUT_PIXELS) return { ok: false, reason: 'too-many-pixels' }
-  const image = sharp(bytes, { ...options, limitInputPixels: MAX_INPUT_PIXELS })
-    .autoOrient()
-    .resize({ ...box(job), fit: 'inside', withoutEnlargement: true })
-  return { ok: true, pages: [await write(image, job)], pageCount: 1 }
+  const image = sharp(bytes, { ...options, limitInputPixels: MAX_INPUT_PIXELS }).autoOrient()
+  const cuts = cutsOf(header.autoOrient.width, header.autoOrient.height, 1)
+  if (cuts === null) {
+    const whole = image.resize({ ...box(job), fit: 'inside', withoutEnlargement: true })
+    return { ok: true, pages: [await write(whole, job)], pageCount: 1 }
+  }
+  const { width, height } = cuts
+  const { data, info } = await image.resize({ width, height, fit: 'fill' }).raw().toBuffer({ resolveWithObject: true })
+  return { ok: true, pages: await writeParts(data, info.channels, cuts), pageCount: cuts.tops.length }
 }
 
 async function openPdf({ PDFiumLibrary }: typeof Pdfium): Promise<Rendered> {
@@ -74,26 +128,35 @@ async function openPdf({ PDFiumLibrary }: typeof Pdfium): Promise<Rendered> {
     const locked = error instanceof Error && error.message.startsWith('Password required')
     return { ok: false, reason: locked ? 'password' : 'damaged' }
   }
-  const pageCount = document.getPageCount()
+  const inFile = document.getPageCount()
+  const most = job.kind === 'receipt' ? MAX_PAGES : 1
   const pages: Page[] = []
-  for (let index = 0; index < Math.min(pageCount, job.kind === 'receipt' ? MAX_PAGES : 1); index += 1) {
-    pages.push(await drawPage(document.getPage(index)))
+  let opened = 0
+  while (opened < inFile && pages.length < most) {
+    pages.push(...(await drawPage(document.getPage(opened))))
+    opened += 1
   }
-  return pages.length === 0 ? { ok: false, reason: 'damaged' } : { ok: true, pages, pageCount }
+  if (pages.length === 0) return { ok: false, reason: 'damaged' }
+  // Those that were not opened count as one each: nobody knows how tall they are.
+  return { ok: true, pages: pages.slice(0, most), pageCount: pages.length + inFile - opened }
 }
 
 /** Draws a page as large as its box allows, whatever size it says it has: a PDF has no pixels of its own. */
-async function drawPage(page: Pdfium.PDFiumPage): Promise<Page> {
+async function drawPage(page: Pdfium.PDFiumPage): Promise<Page[]> {
   const { originalWidth, originalHeight } = page.getOriginalSize()
   if (!(originalWidth > 0 && originalHeight > 0)) throw new Error('The page has no size')
+  const cuts = cutsOf(originalWidth, originalHeight, PIXELS_PER_POINT)
   const { width: maxWidth, height: maxHeight } = box(job)
   const scale = Math.min(maxWidth / originalWidth, maxHeight / originalHeight)
-  const width = Math.max(1, Math.round(originalWidth * scale))
-  const height = Math.max(1, Math.round(originalHeight * scale))
+  const { width, height } = cuts ?? {
+    width: Math.max(1, Math.round(originalWidth * scale)),
+    height: Math.max(1, Math.round(originalHeight * scale)),
+  }
   // The fields of a form are drawn too: what a person typed in them is part of the receipt.
   const { data } = await page.render({ width, height, renderFormFields: true })
   page.close()
-  return await write(sharp(data, { raw: { width, height, channels: 4 } }), job)
+  if (cuts !== null) return await writeParts(data, 4, cuts)
+  return [await write(sharp(data, { raw: { width, height, channels: 4 } }), job)]
 }
 
 async function open(): Promise<Rendered> {

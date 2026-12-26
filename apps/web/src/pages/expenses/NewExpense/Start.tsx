@@ -5,7 +5,7 @@ import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Button } from '../../../components/index.ts'
 import { ReceiptToRead } from '../../../expenses/reading/ReceiptToRead.tsx'
 import type { Reader } from '../../../expenses/reading/useReader.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Start.module.css'
 import type { FormLists } from './useFormLists.ts'
 
@@ -20,7 +20,8 @@ type StartProps = {
 
 /** Before anything is known of an expense: its receipt, or the ways on without one. */
 export function Start({ formLists: { receiptRule, areRulesKnown }, reader, currency, onBegin }: StartProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const navigate = useNavigate()
   // Names the report that the person came from, if any.
   const { search } = useLocation()
@@ -31,7 +32,7 @@ export function Start({ formLists: { receiptRule, areRulesKnown }, reader, curre
     if (receiptRule === null || above === null) return t('expenses.form.start.noneAsked', { company })
     const isStrict = receiptRule.level === 'block'
     if (above === 0) return t(`expenses.form.start.${isStrict ? 'neededAlways' : 'askedAlways'}`, { company })
-    const amount = formatAmount(above, currency, i18n.language)
+    const amount = formatAmount(above, currency, locale)
     return t(`expenses.form.start.${isStrict ? 'neededAbove' : 'askedAbove'}`, { company, amount })
   }
 

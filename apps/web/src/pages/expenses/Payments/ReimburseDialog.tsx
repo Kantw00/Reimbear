@@ -4,7 +4,7 @@ import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useSession } from '../../../api/session.tsx'
 import { Button, Checkbox, Dialog, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { type Payment, toldBy } from './paymentFiles.ts'
 
 type ReimburseDialogProps = {
@@ -16,7 +16,8 @@ type ReimburseDialogProps = {
 
 /** Nothing takes this back and people are told that they were paid, so it needs the word that they were. */
 export function ReimburseDialog({ payment, onClose, onChange, onReimbursed }: ReimburseDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const { user } = useSession()
@@ -45,7 +46,7 @@ export function ReimburseDialog({ payment, onClose, onChange, onReimbursed }: Re
       onClose={onClose}
       title={t('accounting.payment.reimbursing.title', { number })}
       description={t('accounting.payment.reimbursing.text', {
-        amount: formatAmount(total, currency, i18n.language),
+        amount: formatAmount(total, currency, locale),
         count: toldBy(payment, user?.id).length,
       })}
       actions={

@@ -134,8 +134,9 @@
   width: 2.125rem;
 }
 
+/* A short day with its year fits, in every language: "30. Sept. 2025". */
 .table thead th:nth-child(2) {
-  width: 5.25rem;
+  width: 7rem;
 }
 
 .table thead th:nth-child(4) {

@@ -1,4 +1,4 @@
-import { parseAmount } from '@reimbear/core'
+import { parseAmount, type RegionalLocale } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
 import { typedAmount } from '../configure/format.ts'
@@ -21,14 +21,14 @@ export const withChanges = (saved: RuleDraft, { levels, ...typed }: RuleChanges)
   levels: { ...saved.levels, ...levels },
 })
 
-type Context = { currency: string; language: string }
+type Context = { currency: string; locale: RegionalLocale }
 
 /** What a rule that is off starts from when someone puts it on. */
 const USUAL = { amount: 0, days: 90 }
 
 const ruleOf = (rules: readonly SpendingRule[], kind: RuleKind) => rules.find((rule) => rule.kind === kind)
 
-export function draftOf(rules: readonly SpendingRule[], { currency, language }: Context): RuleDraft {
+export function draftOf(rules: readonly SpendingRule[], { currency, locale }: Context): RuleDraft {
   const levelOf = (kind: RuleKind) => ruleOf(rules, kind)?.level ?? 'off'
   return {
     levels: {
@@ -36,7 +36,7 @@ export function draftOf(rules: readonly SpendingRule[], { currency, language }: 
       'max-delay': levelOf('max-delay'),
       duplicate: levelOf('duplicate'),
     },
-    amount: typedAmount(ruleOf(rules, 'receipt-required')?.amount ?? USUAL.amount, currency, language),
+    amount: typedAmount(ruleOf(rules, 'receipt-required')?.amount ?? USUAL.amount, currency, locale),
     days: String(ruleOf(rules, 'max-delay')?.days ?? USUAL.days),
   }
 }

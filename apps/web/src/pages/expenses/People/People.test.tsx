@@ -349,7 +349,7 @@ test('a company in which nobody approves yet is asked for its first manager', as
     one.roles = one.roles.filter((role) => role !== 'manager')
     delete one.manager
   }
-  const { user, api } = await open(company, {}, 'Who approves whom')
+  const { user, api } = await open(company, {}, 'Teams')
   await choose(user, 'Who approves', 'Mia Keller')
   await user.click(screen.getByRole('button', { name: 'Make them a manager' }))
   await told(/^Saved\./)
@@ -360,7 +360,7 @@ test('a company in which nobody approves yet is asked for its first manager', as
 })
 
 test('a small company without a team sees its managers, and one sentence that offers a team', async () => {
-  const { user } = await open(small(), {}, 'Who approves whom')
+  const { user } = await open(small(), {}, 'Teams')
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
   await user.click(group('Mia Keller').getByRole('button', { name: 'Move all 6 people' }))
   expect(chooser('Manager')).toHaveDisplayValue('Elena Bianchi')
@@ -390,8 +390,10 @@ test('an absence is shown beside whoever is away and whoever stands in', async (
     substitute: { userId: 'mia', from: '2020-01-01', until: '2020-01-02' },
   })
   await open(company)
-  expect(group('Sales').getByText('1 January to 3 April. Elena Bianchi can approve in the meantime.')).toBeVisible()
-  expect(group('Office').getByText('Also for Mia Keller from 1 January to 3 April.')).toBeVisible()
+  expect(
+    group('Sales').getByText('1 January 2020 to 3 April 2099. Elena Bianchi can approve in the meantime.'),
+  ).toBeVisible()
+  expect(group('Office').getByText('Also for Mia Keller from 1 January 2020 to 3 April 2099.')).toBeVisible()
   expect(group('Office').queryByText(/in the meantime/)).not.toBeInTheDocument()
 })
 
@@ -427,6 +429,7 @@ const PENDING = {
   address: { street: 'Lindenweg', postCode: '4056', town: 'Basel', country: 'CH' },
   changed: true,
   previousEnd: '7728',
+  paidEnd: '7728',
   enteredAt: '2026-03-11T07:57:00.000Z',
 }
 
@@ -450,16 +453,37 @@ test('without an accountant the administrator confirms an account, and shows who
   expect(account.getAllByText('CH93 0076 2011 6238 5295 7')).toHaveLength(2)
   expect(account.getByText('Ended in 7728')).toBeInTheDocument()
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
-  await user.click(account.getByRole('button', { name: 'Confirm the account' }))
+  await user.click(account.getByRole('button', { name: 'Confirm the IBAN' }))
   const password = dialog().getByLabelText('Your password')
   await user.type(password, 'wrong')
-  await user.click(dialog().getByRole('button', { name: 'Confirm the account' }))
+  await user.click(dialog().getByRole('button', { name: 'Confirm the IBAN' }))
   await waitFor(() => expect(password).toHaveAccessibleDescription(/This password is not right/))
   await user.clear(password)
   await user.type(password, 'right')
-  await user.click(dialog().getByRole('button', { name: 'Confirm the account' }))
-  await told('Account confirmed.')
+  await user.click(dialog().getByRole('button', { name: 'Confirm the IBAN' }))
+  await told('The IBAN is confirmed.')
   expect(await screen.findByText('No account waits for you.')).toBeInTheDocument()
+})
+
+test('an account is refused only after a question that says what it stops, and the account of the company pays', async () => {
+  const ofCompany = { ...PENDING, id: 'company', person: null, name: 'Acme AG', previousEnd: null, paidEnd: null }
+  const { user, api } = await open(acme(), {
+    'GET /api/bank-accounts/pending': () => json({ accounts: [PENDING, ofCompany], held: [] }),
+  })
+  await user.click(screen.getByRole('button', { name: 'Show the accounts that wait' }))
+  const account = within(await screen.findByRole('region', { name: 'Bank account of Nadia Haas' }))
+  await user.click(account.getByRole('button', { name: 'This is not right' }))
+  expect(screen.getByRole('dialog', { name: 'Refuse this IBAN?' })).toBeInTheDocument()
+  expect(dialog().getByText(/the account that ends in 7728 is on hold/)).toBeInTheDocument()
+  await user.click(dialog().getByRole('button', { name: 'Cancel' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(api.calls.map(({ key }) => key)).not.toContain('POST /api/bank-accounts/account/refuse')
+
+  expect(account.getByText('Pay to').nextElementSibling).toHaveTextContent('Nadia Haas')
+  // Money leaves the account of the company: nobody is paid to it.
+  const company = within(screen.getAllByRole('region', { name: /^Bank account of/ })[1] as HTMLElement)
+  expect(company.getByText('From').nextElementSibling).toHaveTextContent('Acme AG')
+  expect(company.queryByText('Pay to')).not.toBeInTheDocument()
 })
 
 test('an account that is not right is refused, and the one before waits', async () => {
@@ -477,7 +501,8 @@ test('an account that is not right is refused, and the one before waits', async 
   })
   await user.click(screen.getByRole('button', { name: 'Show the accounts that wait' }))
   await user.click(await screen.findByRole('button', { name: 'This is not right' }))
-  await told('The account is refused. Nobody pays it.')
+  await user.click(dialog().getByRole('button', { name: 'Refuse the IBAN' }))
+  await told('The IBAN is refused. The account that ends in 7728 is on hold.')
   // The one before is on hold until the administrator knows that it is right.
   const held = within(await screen.findByRole('region', { name: 'Nadia Haas: which account is right?' }))
   expect(screen.queryByRole('region', { name: 'Bank account of Nadia Haas' })).not.toBeInTheDocument()
@@ -498,9 +523,11 @@ test.each(['confirm', 'refuse'])(
       },
     })
     await user.click(screen.getByRole('button', { name: 'Show the accounts that wait' }))
-    if (way === 'refuse') await user.click(await screen.findByRole('button', { name: 'This is not right' }))
-    else {
-      await user.click(await screen.findByRole('button', { name: 'Confirm the account' }))
+    if (way === 'refuse') {
+      await user.click(await screen.findByRole('button', { name: 'This is not right' }))
+      await user.click(dialog().getByRole('button', { name: 'Refuse the IBAN' }))
+    } else {
+      await user.click(await screen.findByRole('button', { name: 'Confirm the IBAN' }))
       await user.type(dialog().getByLabelText('Your password'), 'right{Enter}')
     }
     expect(await screen.findByText(/^Someone else decided about this account first/)).toBeInTheDocument()
@@ -519,7 +546,7 @@ test('an administrator who had to sign in again comes back to the accounts, and 
   })
   const looks = () => api.calls.filter(({ key }) => key === 'GET /api/bank-accounts/pending').length
   await user.click(screen.getByRole('button', { name: 'Show the accounts that wait' }))
-  await user.click(await screen.findByRole('button', { name: 'Confirm the account' }))
+  await user.click(await screen.findByRole('button', { name: 'Confirm the IBAN' }))
   await user.click(await screen.findByRole('button', { name: 'Sign in again' }))
   expect(app.location()).toBe('/sign-in?again=1&return_to=%2Fsettings%2Fpeople')
   expect(looks()).toBe(1)

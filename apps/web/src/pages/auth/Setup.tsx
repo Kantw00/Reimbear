@@ -1,9 +1,9 @@
-import { COUNTRY_CODES, type Country, isCountry } from '@reimbear/core'
+import { COUNTRY_CODES, type Country, isCountry, type RegionalLocale } from '@reimbear/core'
 import { useMemo, useState } from 'react'
 import { api } from '../../api/client.ts'
 import { useSession } from '../../api/session.tsx'
 import { Button, PasswordField, Select, TextField } from '../../components/index.ts'
-import { chooseLanguage, type Language, useTranslation } from '../../i18n/index.ts'
+import { chooseLanguage, type Language, useLocale, useTranslation } from '../../i18n/index.ts'
 import { LanguageField } from '../../i18n/LanguageField.tsx'
 import { AuthScreen } from './AuthScreen.tsx'
 import styles from './auth.module.css'
@@ -17,9 +17,9 @@ function countryOfBrowser(): Country | '' {
 }
 
 /** The countries under their names in a language, in the order of that language. */
-function countriesIn(language: string): { code: Country; name: string }[] {
-  const names = new Intl.DisplayNames(language, { type: 'region' })
-  const { compare } = new Intl.Collator(language)
+function countriesIn(locale: RegionalLocale): { code: Country; name: string }[] {
+  const names = new Intl.DisplayNames(locale, { type: 'region' })
+  const { compare } = new Intl.Collator(locale)
   return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => compare(a.name, b.name))
 }
 
@@ -36,7 +36,8 @@ export function Setup() {
   const [sending, setSending] = useState(false)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
   const language = i18n.language as Language
-  const countries = useMemo(() => countriesIn(language), [language])
+  const locale = useLocale()
+  const countries = useMemo(() => countriesIn(locale), [locale])
 
   async function send() {
     if (sending) return

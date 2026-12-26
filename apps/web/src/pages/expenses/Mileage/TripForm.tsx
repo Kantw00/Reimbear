@@ -12,9 +12,9 @@ import { deleteExpense } from '../../../expenses/DeleteExpenses/deleteExpense.ts
 import { DateField, Findings } from '../../../expenses/index.ts'
 import type { AfterDeletion } from '../../../expenses/lastList.ts'
 import { isSentBack } from '../../../expenses/SentBack/SentBackBefore.tsx'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Calculation } from './Calculation.tsx'
-import { kilometresText, metresOf } from './distance.ts'
+import { EXAMPLE, kilometresText, LONGEST, metresOf, SHORTEST } from './distance.ts'
 import { reportPath } from './Outcome.tsx'
 import type { DraftReport, SendResult } from './reportRoutes.ts'
 import styles from './TripForm.module.css'
@@ -61,6 +61,7 @@ export function TripForm(props: TripFormProps) {
   const { stored, single, vehicles, onVehicle, categories, drafts, settings, vehicle, onChooseVehicle, onGone } = props
   const proposed = (stored === null && drafts?.find(({ id }) => id === props.proposed)?.id) || null
   const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText('oneExpense')
   const toast = useToast()
   const navigate = useNavigate()
@@ -70,7 +71,7 @@ export function TripForm(props: TripFormProps) {
 
   const [from, setFrom] = useState(stored?.from ?? '')
   const [to, setTo] = useState(stored?.to ?? '')
-  const [distance, setDistance] = useState(stored ? kilometresText(stored.metres) : '')
+  const [distance, setDistance] = useState(stored ? kilometresText(stored.metres, locale) : '')
   const [bothWays, setBothWays] = useState(false)
   /** What the last tick made of the distance. Taking the tick back gives exactly what was there before. */
   const swapped = useRef<{ from: string; to: string } | null>(null)
@@ -111,7 +112,14 @@ export function TripForm(props: TripFormProps) {
     category: categoryId === '',
   }
   const errorOf = (field: keyof typeof needed) =>
-    isChecked && needed[field] ? t(`expenses.mileage.needed.${field}`) : undefined
+    isChecked && needed[field]
+      ? t(`expenses.mileage.needed.${field}`, {
+          // As the field reads them: it takes the point of 20.000 for a decimal mark.
+          least: kilometresText(SHORTEST, locale),
+          most: kilometresText(LONGEST, locale),
+          example: kilometresText(EXAMPLE, locale),
+        })
+      : undefined
 
   function content(): TripContent | null {
     if (metres === null || spentOn === null || !vehicle || isInFuture) return null
@@ -176,7 +184,7 @@ export function TripForm(props: TripFormProps) {
         ? swapped.current.from
         : metres === null
           ? null
-          : kilometresText(isBoth ? metres * 2 : metres / 2)
+          : kilometresText(isBoth ? metres * 2 : metres / 2, locale)
     swapped.current = other === null ? null : { from: distance, to: other }
     if (other !== null) setDistance(other)
   }

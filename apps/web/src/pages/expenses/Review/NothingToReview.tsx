@@ -4,7 +4,7 @@ import { api } from '../../../api/client.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { EmptyState } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { ShownState } from './reviewData.ts'
 
 /** In place of a table without a line. */
@@ -15,7 +15,8 @@ export function NothingToReview({ state }: { state: ShownState }) {
 }
 
 function EverythingReviewed() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { data } = useApi(() => api.GET('/api/review', { params: { query: { state: 'reviewed', limit: 1 } } }), [])
   const { expenses = 0, amount = 0, currency = '' } = data?.totals ?? {}
   return (
@@ -25,7 +26,7 @@ function EverythingReviewed() {
       action={expenses > 0 && <Link to={EXPENSE_PATHS.exports}>{t('accounting.review.empty.action')}</Link>}
     >
       {expenses > 0
-        ? t('accounting.review.empty.ready', { count: expenses, amount: formatAmount(amount, currency, i18n.language) })
+        ? t('accounting.review.empty.ready', { count: expenses, amount: formatAmount(amount, currency, locale) })
         : t('accounting.review.empty.text')}
     </EmptyState>
   )

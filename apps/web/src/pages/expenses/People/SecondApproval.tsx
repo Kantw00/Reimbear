@@ -5,7 +5,7 @@ import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button, Select, Skeleton, Switch, useToast } from '../../../components/index.ts'
 import { AmountField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Choices } from './Choices.tsx'
 import { approversOf, type Company } from './company.ts'
 import { FormDialog } from './FormDialog.tsx'
@@ -13,7 +13,8 @@ import styles from './People.module.css'
 
 /** Above an amount, a second person approves too. */
 export function SecondApproval({ company }: { company: Company }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const title = useId()
   const [open, setOpen] = useState(false)
@@ -32,7 +33,7 @@ export function SecondApproval({ company }: { company: Company }) {
         </p>
       )
     }
-    const amount = formatAmount(above, currency, i18n.language)
+    const amount = formatAmount(above, currency, locale)
     const approver = approvers.find(({ id }) => id === secondApproverId)
     if (approver) return <p>{t('notices.people.second.on', { amount, name: approver.name })}</p>
     return (

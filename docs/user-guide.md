@@ -16,7 +16,6 @@ Words between quotation marks are those that you see on the screen. The app also
 - There is no app to install on a phone. Open Reimbear in the browser of your phone: it works there, and takes the photo of the receipt.
 - Nothing connects Reimbear to accounting software. Accounting downloads a file and imports it.
 - A report cannot be saved as a PDF.
-- No button deletes an expense. One that you no longer want stays unsent, and nobody else sees it as long as you never sent it.
 - Reimbear pays back what people spent themselves. It does not know company cards.
 
 ## Everybody
@@ -41,7 +40,7 @@ If you change your account later, nothing is paid to you until the new one is co
 
 ### Add an expense with its receipt
 
-1. Press "New expense", then "Take a photo" or "Choose a file". A photo or a PDF is fine, up to 20 MB, in any language.
+1. On "My expenses", press "Add an expense", then "Take a photo" or "Choose a file". A photo or a PDF is fine, up to 20 MB, in any language. "New expense" in the menu opens the same page.
 2. If your company has an AI key, Reimbear reads the receipt and fills in the fields. Without one, or if the receipt cannot be read, you type them.
 3. Compare the fields with the receipt. What was hard to read is marked, and waits until you confirm or correct it. You decide: you can change every field. Whoever approves sees what was read and what you changed.
 4. Choose a category. Some categories ask who was there.
@@ -52,11 +51,15 @@ What you type is saved as you go. To finish another day, press "Save for later".
 - under "Waiting for you" if something is still missing. The line says what, or how many fields. Press "Finish" to go on;
 - under "Not sent yet" if every field that it needs is filled in.
 
+**Something bought on the internet.** Add the invoice of the shop as a PDF, or a screenshot of the order or of the email that confirms it. A long page can be one long screenshot: Reimbear cuts it into pages, so that it can be read. If the shop gives you an invoice, prefer it, because accounting may need it to recover the VAT.
+
 **Another currency.** Enter the amount as it is printed. Reimbear converts it at the official rate of that day. If your card was charged something else, press "Use what my card was charged" and type that amount: it is what you get back.
 
 **Another country.** Enter its taxes as they are printed.
 
 **A mark that says "To check"** does not stop you. A rule of your company asks for a closer look, for example because the amount is above a limit. Give the reason: whoever approves reads it. It leaves with the expense and is not kept before, so type it when you are ready to send. **A mark that says "To correct"** does stop you, until it is corrected.
+
+**An expense that you no longer want.** Open it and press "Delete", or tick several in "My expenses". It cannot be undone, and its receipt goes too. What you have sent before stays on record.
 
 ### Without a receipt
 
@@ -118,10 +121,10 @@ You approve for the people of your team. You never approve your own expenses: th
 
 Open "Approvals". What waits for you is in two lists.
 
-- "Nothing flagged": every receipt that is needed is there, and every amount is within the rules. Open one to look at it, or tick several and approve them together with "Approve".
-- "Look before you approve": something was found. Open each of these and decide on it alone.
+- "Nothing flagged": no expense in it has a mark. Every receipt that is needed is there, every amount is within the rules, and what was read on the receipts was read without a doubt and not changed. Trips at the official rate are here too, and so are expenses that need no receipt. Open one to look at it, or tick several and approve them together with "Approve".
+- "Look before you approve": at least one mark was found. Open each of these and decide on it alone. One mark on one expense brings the whole report here.
 
-If your company reads its receipts without AI, every expense with a receipt was typed by hand. All of these are then in the second list.
+If your company has no AI key, every expense was typed by hand, and no mark says so. Compare the amounts with the receipts yourself.
 
 ### What the marks mean
 
@@ -131,13 +134,20 @@ A mark is a question, not an accusation.
 |---|---|
 | "Changed by hand" | A field is not what was read on the receipt. You see both |
 | "Hard to read" | The reading had a doubt, and the person confirmed the value |
-| "Typed by hand" | Nothing was read, so compare the fields with the receipt |
+| "Typed by hand" | Your company has its receipts read, and nothing was read on this one: compare the fields with the receipt |
 | "Above the limit" | The category has a limit for one expense |
 | "Receipt missing" | The person says how it was lost |
-| "Sent late" | More days passed than the company allows |
+| "Late" | More days passed than the company allows |
 | "Maybe twice" | The same file, or the same day, amount and merchant, is there already |
 | "Far from the rate" | What the card was charged is not close to the official rate |
+| "Rate not checked" | There was no official exchange rate to compare with. Look at the card statement |
 | "VAT to check" | The VAT does not fit the amount |
+| "Unusual VAT rate" | The country did not have this rate on that day |
+| "VAT rates unknown" | Reimbear does not know the rates of that day, so it could not check |
+| "No company name" | In France, an invoice of this amount has to name your company. Look whether it does |
+| "New vehicle" | It is the second vehicle of its kind this year, so its kilometres are counted from zero |
+| "Vehicle changed" | The details of the vehicle are not those of an earlier trip, and the rate depends on them |
+| "Above the distance limit" | The country sets a limit for a month or a year, and this trip passes it |
 | "Own mileage rate" | The driver also set the rate that pays the trip |
 
 The reason that the person gave stands beside the mark.
@@ -186,7 +196,7 @@ Open "Accounting". Nothing can be exported before this is done, but people can a
 
 Make the first export with one expense only, import it, and look at the result in your software before you export the rest.
 
-Then open "Payments" and enter the account that your company pays from. Someone else has to confirm it. If you are the only accountant, an administrator does it on the page "Teams", under "Bank accounts to confirm".
+Then open "Payments" and enter the account that your company pays from. Someone else has to confirm it. If you are the only accountant, an administrator does it: on the page "Teams", under "Bank accounts to confirm", they press "Show the accounts that wait", compare the IBAN with a statement of the bank, and press "Confirm the IBAN". The same goes for your own account, because nobody confirms theirs.
 
 ### Review
 
@@ -197,7 +207,7 @@ Open "Review". It shows what was approved, one line for each expense, by report.
 - If one of these is wrong, press "Send back" with a reason. The whole report becomes a draft again, and has to be approved once more.
 - When it is right, tick it and press "Mark as reviewed". It stops at an expense whose category has no account.
 
-The person sees the value that you corrected on the page of the expense, but no sign that it changed. If they should know, write a comment.
+The person gets one notice for the whole review, and the page of the expense shows "Changed by accounting" with the value before. Accounts are not shown to them. If they should know why, write a comment.
 
 After "Mark as reviewed", nothing can be corrected or sent back any more. See [When something was wrong](#when-something-was-wrong).
 
@@ -225,9 +235,11 @@ Open "Payments" once the export is made. Each person gets one payment for all th
 2. If someone cannot be paid by the file, tick "Pay another way" and pay them yourself.
 3. Choose the "Payment day" and press "Download the bank file".
 4. Import the file in your e-banking and release it there. Reimbear never moves money. Try the first file in the test import of your bank.
+
+   This holds for a company that pays in euros or in Swiss francs. In any other currency, the file is a list for a spreadsheet, with the name, the IBAN and the amount of each person. No bank imports it: the button is then "Download the payment list", and you enter the payments in your e-banking yourself.
 5. When the bank has carried it out, press "Mark as reimbursed". Each person gets an email. This cannot be undone, so do not do it before.
 
-If you did not send the file to the bank, "Cancel the payment" makes everything in it payable again. If you did send it, never cancel: the same people would be paid twice.
+If you did not send the file to the bank, "Cancel the payment" makes everything in it payable again. If you did send it, or entered a payment of the list, never cancel: the same people would be paid twice.
 
 ### When something was wrong
 
@@ -252,10 +264,10 @@ An administrator manages people and settings. The role alone neither approves ex
 
 1. **Create the company.** The page "Set up Reimbear" asks for the setup token, which is on your server, and says how to read it. The country sets the currency and the rules, and cannot be changed later. Set up your second factor and keep the recovery codes.
 2. **Invite those who decide.** Open "Members" and press "Invite". Start with your managers and your accountant, and give each the roles that they need. Two managers are better than one: a single one has nobody to approve their own expenses. Wait until they have accepted.
-3. **Make a team.** Open "Teams" and press "Make a team". Choose its manager and leave the tick at "Let new people enter this team": whoever joins later then has a manager without any set-up. The page also shows who still has no manager. Choose one for each.
+3. **Make a team.** Open "Teams" and press "Make a team". Choose its manager and leave the tick at "Let new people enter this team": whoever joins later then has a manager without any set-up. The page also shows who still has no manager. Choose one for each, then press "Save choices": nothing is kept before.
 4. **Decide on a second approval.** On the same page, under "Second approval". It is off until you turn it on.
 5. **Go through the categories.** Open "Categories". The usual ones are there. Rename them, archive what you do not need, set a limit for one expense, and tick "Ask who was there" for meals with guests. Add your projects if you have any. The accounts are for your accountant, who can start now with [their own set-up](#set-it-up-once).
-6. **Set the rules.** Open "Rules". For a missing receipt, a late expense and a probable duplicate, choose "Off", "Warns" or "Blocks". To begin with, all three warn. Look at "How long receipts are kept" too. If your country has no official mileage rate, set one under "Mileage rates".
+6. **Set the rules.** Open "Rules". For a missing receipt, a late expense and a probable duplicate, choose "Off", "Warns" or "Blocks". To begin with, all three warn. Press "Save rules" at the end. Look at "How long receipts are kept" too. If your country has no official mileage rate, set one under "Mileage rates".
 7. **Add the AI key.** Open "Receipt reading". See [below](#the-ai-key) what it costs and what leaves your server. Without a key everything works, but people type each receipt.
 8. **Give it your look.** Open "Look": name, logo and colours, on the sign-in page and in the app. Press "Publish", and everybody sees it.
 9. **Connect single sign-on,** if your people have accounts at work. Open "Single sign-on", press "Add a provider", and copy the values between Reimbear and your identity provider. Add your domain, prove that it is yours with a DNS record, and press "Test". Only then turn on "Require single sign-on". Whoever created the company has emergency access, which "Members" shows. Leave it to at least one administrator: if your provider stops working, that person can still sign in with their password and their code.

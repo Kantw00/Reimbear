@@ -1,30 +1,27 @@
-import { formatAmount, isCurrencyCode, parseAmount } from '@reimbear/core'
+import { formatAmount, formatPriceIn, isCurrencyCode, parseAmount } from '@reimbear/core'
 import { useMemo } from 'react'
-import { useTranslation } from '../../../i18n/index.ts'
+import { merchantOf } from '../../../expenses/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import type { ChangedField, SentExpense, Waiting } from './reports.ts'
 
-/** How this screen writes days, amounts, countries and numbers of things, in the language of the interface. */
+/** How this screen writes days, amounts, countries and numbers of things, as the locale of the company does. */
 export function useWriting() {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   return useMemo(() => {
-    // The day comes before the month in every country where a company can keep its accounts.
-    const locale = language === 'en' ? 'en-GB' : language
-    const money = (amount: number, currency: string) => formatAmount(amount, currency, language)
-    const percent = (hundredths: number) =>
-      new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 2 }).format(hundredths / 10_000)
-    /** A rate of exchange, which the server writes as `0.9512`, with every decimal that it has. */
-    const exchange = (rate: string) =>
-      new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(rate as Intl.StringNumericLiteral)
+    const money = (amount: number, currency: string) => formatAmount(amount, currency, locale)
+    const percent = (hundredths: number) => writePercent(hundredths, locale)
+    /**
+     * A rate of exchange, which the server writes as `0.9512`, with every decimal that it has: what one unit of the
+     * other currency is worth in that of the company.
+     */
+    const exchange = (rate: string, currency: string) => formatPriceIn(rate, currency, locale, { least: 0, most: 10 })
     const tax = (rate: string | null, amount: string) => (rate === null ? amount : `${rate}: ${amount}`)
 
     /** A day such as `2026-03-09`, which is the same everywhere, or a moment, on the calendar of the person. */
-    function day(at: string): string {
-      const date = new Date(at)
-      const zone = at.length === 10 ? { timeZone: 'UTC' } : {}
-      const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const }
-      return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', ...year, ...zone }).format(date)
-    }
+    const day = (at: string) => writeDay(at, locale, { year: 'unless-this-one' })
 
     function country(code: string): string {
       return new Intl.DisplayNames(locale, { type: 'region', fallback: 'code' }).of(code) ?? code
@@ -67,12 +64,11 @@ export function useWriting() {
     }
 
     return { money, percent, exchange, tax, day, country, read, countOf }
-  }, [t, language])
+  }, [t, locale])
 }
 
 /** What an expense is called: its merchant, with its name in Latin letters, or its trip. */
-export function nameOf({ merchant, merchantLatin, trip }: SentExpense): string {
-  if (trip !== null) return `${trip.from} – ${trip.to}`
-  if (merchant === null) return merchantLatin ?? ''
-  return merchantLatin === null || merchantLatin === merchant ? merchant : `${merchant} (${merchantLatin})`
+export function nameOf(expense: SentExpense): string {
+  const { trip } = expense
+  return trip === null ? (merchantOf(expense) ?? '') : `${trip.from} – ${trip.to}`
 }

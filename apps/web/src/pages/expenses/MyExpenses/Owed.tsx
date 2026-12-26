@@ -2,7 +2,7 @@ import { formatAmount } from '@reimbear/core'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { PATHS } from '../../../app/paths.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useTheme } from '../../../theme/ThemeProvider.tsx'
 import type { Home, ListedReport } from './load.ts'
 import styles from './Owed.module.css'
@@ -11,11 +11,12 @@ type OwedProps = Pick<Home, 'owed' | 'account' | 'underWay'>
 
 /** What the company owes the person, on honey: the one warm field of the page. */
 export function Owed({ owed: { amount, currency }, account, underWay }: OwedProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { theme, mode } = useTheme()
   // Honey is the main colour of the dark theme, and the light theme has no name for it.
   const { primary, onPrimary } = theme.colors.dark
-  const write = (value: number) => formatAmount(value, currency, i18n.language)
+  const write = (value: number) => formatAmount(value, currency, locale)
 
   const submitted = underWay.filter(({ state }) => state === 'submitted')
   const later = submitted.reduce((sum, { total }) => sum + total, 0)

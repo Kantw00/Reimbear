@@ -49,6 +49,23 @@ test('all languages have the same keys', () => {
   for (const messages of [fr, de, italian]) expect(keys(messages)).toEqual(keys(en))
 })
 
+test('what was found has the same name for whoever spent, approves and reviews', () => {
+  /** The names on the pages of a report, the approvals, the review and the first page. */
+  const LISTS = ['reports.flags.', 'approvals.flags.', 'accounting.review.flags.', 'expenses.home.rules.']
+  for (const messages of [en, fr, de, italian]) {
+    const names = new Map<string, Set<string>>()
+    for (const [key, text] of flatten(messages)) {
+      const list = LISTS.find((prefix) => key.startsWith(prefix))
+      // What a page says of a finding that it does not know.
+      if (list === undefined || key.endsWith('.other')) continue
+      const finding = key.slice(list.length)
+      names.set(finding, (names.get(finding) ?? new Set()).add(text))
+    }
+    expect(names.size).toBeGreaterThan(15)
+    expect([...names].filter(([, texts]) => texts.size > 1)).toEqual([])
+  }
+})
+
 test('no message is empty', () => {
   for (const messages of [en, fr, de, italian]) {
     expect(flatten(messages).filter(([, text]) => text.trim() === '')).toEqual([])

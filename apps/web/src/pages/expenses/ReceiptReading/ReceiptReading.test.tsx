@@ -80,7 +80,7 @@ test('without a key the page is a set-up to finish, and says what leaves before 
   expect(document.title).toBe('Receipt reading – Reimbear')
   expect(screen.getByText('Set-up not finished')).toBeInTheDocument()
   expect(screen.getByText(/^The whole image of the receipt is sent to Anthropic/)).toBeInTheDocument()
-  expect(screen.getByText(/1,000 receipts.*December 26, 2026/)).toBeInTheDocument()
+  expect(screen.getByText(/1,000 receipts.*26 December 2026/)).toBeInTheDocument()
   expect(screen.queryByText(/by hand|without a key/i)).not.toBeInTheDocument()
   expect(await axeViolations(container)).toEqual([])
 })

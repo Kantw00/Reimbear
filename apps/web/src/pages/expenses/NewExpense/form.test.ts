@@ -21,6 +21,7 @@ import { countriesIn, currencyOf } from './places.ts'
 const SWISS: FormContext = {
   home: 'CH',
   companyCurrency: 'CHF',
+  locale: 'de-CH',
   today: '2026-03-10',
   standardRate: 810,
   asksWho: new Set(['meal']),
@@ -116,17 +117,26 @@ test('the people of a category that asks for none are not sent behind the back o
   expect(contentOf({ ...people, categoryId: 'office' }, SWISS).attendees).toEqual([])
 })
 
+test('a stored rate stands in its field as the locale writes it', () => {
+  const [tax] = STORED.taxes
+  const taxes = [{ ...tax, label: 'State tax', rate: 825, amount: 212 }]
+  expect(formOf({ ...STORED, taxes }, SWISS).taxes[0]?.rate).toBe('8.25')
+  const german = formOf({ ...STORED, taxes }, { ...SWISS, locale: 'de-DE' })
+  expect(german.taxes[0]?.rate).toBe('8,25')
+  expect(contentOf(german, SWISS).taxes).toMatchObject([{ rate: 825 }])
+})
+
 test('a stored expense makes a form that has nothing to save', () => {
-  const again = formOf(STORED, 'CH')
+  const again = formOf(STORED, SWISS)
   expect(again).toMatchObject({ charged: 5300, tip: 1000, taxes: [{ label: 'State tax', rate: '4', amount: 212 }] })
   const content = contentOf(again, SWISS)
-  expect(changesBetween(content, contentOf(formOf(STORED, 'CH'), SWISS))).toEqual({})
+  expect(changesBetween(content, contentOf(formOf(STORED, SWISS), SWISS))).toEqual({})
   expect(content).toMatchObject({ amount: 6771, chargedAmount: 5300, attendees: ['Ada', 'Dana Wells'] })
 
   const atHome: Expense = { ...STORED, country: 'CH', currency: 'CHF', rateSource: 'same', taxes: [] }
   // The VAT as printed is kept where it is not what the rate gives.
   const lines = [{ vatRate: 810, gross: 6771, vat: 508 }]
-  expect(contentOf(formOf({ ...atHome, lines }, 'CH'), SWISS).lines).toEqual(lines)
+  expect(contentOf(formOf({ ...atHome, lines }, SWISS), SWISS).lines).toEqual(lines)
 })
 
 test('only what changed is sent, and every amount with another currency', () => {
@@ -162,7 +172,7 @@ test('a name that is not in Latin letters asks for a second one', () => {
 test('a country proposes its currency, and every country can be chosen', () => {
   for (const [country, currency] of Object.entries(COUNTRIES)) expect(currencyOf(country), country).toBe(currency)
   expect(['US', 'JP', 'ZW', 'AQ'].map(currencyOf)).toEqual(['USD', 'JPY', 'ZWG', null])
-  const countries = countriesIn('fr')
+  const countries = countriesIn('fr-FR')
   expect(countries).toHaveLength(249)
   expect(countries.find(({ code }) => code === 'DE')?.name).toBe('Allemagne')
   const proposed = countries.map(({ code }) => currencyOf(code)).filter((code) => code !== null)
@@ -222,5 +232,5 @@ test('names, rates and amounts that the server refuses are problems of their own
 test('what the server holds is told without what a form would propose', () => {
   const unsplit: Expense = { ...STORED, country: 'CH', currency: 'CHF', rateSource: 'same', taxes: [], lines: [] }
   expect(heldOf(unsplit, SWISS)).toMatchObject({ lines: [], taxes: undefined, chargedAmount: undefined })
-  expect(heldOf(STORED, SWISS)).toEqual(contentOf(formOf(STORED, 'CH'), SWISS))
+  expect(heldOf(STORED, SWISS)).toEqual(contentOf(formOf(STORED, SWISS), SWISS))
 })

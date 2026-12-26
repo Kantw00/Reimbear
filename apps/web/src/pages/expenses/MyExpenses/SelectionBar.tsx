@@ -1,7 +1,7 @@
 import { formatAmount } from '@reimbear/core'
 import { type ReactNode, useRef } from 'react'
 import { useCoveredEdge } from '../../../components/useCoveredEdge.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { OwnExpense } from './items.ts'
 import styles from './MyExpenses.module.css'
 import type { Words } from './useWords.ts'
@@ -18,7 +18,8 @@ type SelectionBarProps = {
 
 /** What the ticked expenses come to, and what can be done with them. */
 export function SelectionBar({ chosen, cannot = [], currency, words, children }: SelectionBarProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const bar = useRef<HTMLDivElement>(null)
   useCoveredEdge('bar', bar)
   const sum = chosen.reduce((total, { expense }) => total + (expense.companyAmount ?? 0), 0)
@@ -31,7 +32,7 @@ export function SelectionBar({ chosen, cannot = [], currency, words, children }:
           {t('expenses.home.lines.count', { count: chosen.length })}
           {isKnown && (
             <>
-              , <strong>{formatAmount(sum, currency, i18n.language)}</strong>
+              , <strong>{formatAmount(sum, currency, locale)}</strong>
             </>
           )}
         </p>

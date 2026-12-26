@@ -33,13 +33,22 @@ export function earlierFilesIn({ payments }: Payment, all: readonly Payment[]): 
   })
 }
 
+type DownloadedBeforeProps = {
+  file: EarlierFile
+  /** Whether the files of the company are lists, whose payments someone enters by hand. */
+  isList: boolean
+}
+
 /** Warns that the bank may hold a file for the same money. It belongs beside the button that makes or takes a new one. */
-export function DownloadedBefore({ file: { number, downloadedAt, names } }: { file: EarlierFile }) {
+export function DownloadedBefore({ file: { number, downloadedAt, names }, isList }: DownloadedBeforeProps) {
   const { t } = useTranslation()
   const dates = useDates()
   return (
     <Alert kind="warning" title={t('accounting.payment.ready.downloaded', { number })}>
-      {t('accounting.payment.ready.downloadedText', { date: dates.dayOf(downloadedAt), names: names.join(', ') })}
+      {t(`accounting.payment.ready.${isList ? 'downloadedTextList' : 'downloadedText'}`, {
+        date: dates.day(downloadedAt),
+        names: names.join(', '),
+      })}
     </Alert>
   )
 }

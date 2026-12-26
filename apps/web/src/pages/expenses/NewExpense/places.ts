@@ -1,4 +1,4 @@
-import { COUNTRIES, isCountryCode } from '@reimbear/core'
+import { COUNTRIES, isCountryCode, type RegionalLocale } from '@reimbear/core'
 
 /**
  * The currency that the shops of each country and territory print, from list one of ISO 4217, published on 2026-09-17:
@@ -37,15 +37,15 @@ const COUNTRY_CODES = LETTERS.flatMap((one) => LETTERS.map((other) => one + othe
 type Named = { code: string; name: string }
 
 /** Every country, by its name in the language. */
-export function countriesIn(language: string): Named[] {
-  const names = new Intl.DisplayNames(language, { type: 'region' })
-  const { compare } = new Intl.Collator(language)
+export function countriesIn(locale: RegionalLocale): Named[] {
+  const names = new Intl.DisplayNames(locale, { type: 'region' })
+  const { compare } = new Intl.Collator(locale)
   return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => compare(a.name, b.name))
 }
 
 /** Every currency that a shop somewhere prints, by its code. */
-export function currenciesIn(language: string): Named[] {
-  const names = new Intl.DisplayNames(language, { type: 'currency' })
+export function currenciesIn(locale: RegionalLocale): Named[] {
+  const names = new Intl.DisplayNames(locale, { type: 'currency' })
   const codes = new Set<string>([...CURRENCY_OF.values(), ...Object.values(COUNTRIES)])
   return [...codes].sort().map((code) => {
     const name = names.of(code)

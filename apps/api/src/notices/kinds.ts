@@ -93,16 +93,25 @@ export function emailOf(kind: NoticeKind, data: Record<string, string>): NoticeK
 /**
  * The page that the email of a notice leads a reader with these roles to. The payments are closed to an administrator
  * who does not prepare them: they confirm bank accounts beside the teams, and read in the activity log who cancelled a
- * payment. Whoever entered the account of the company and prepares no payments any more has nothing to do about it.
+ * payment or changed an account. Whoever entered the account of the company and prepares no payments any more has nothing
+ * to do about it.
  */
 export function pageOf(kind: NoticeKind, data: Record<string, string>, roles: readonly Role[]): Page {
   // Several reports have no page of their own.
   if (data.numbers !== undefined) return '/'
-  // The account of the company is with the payments, and not with that of the person.
-  const page = kind === 'bank-account-refused' && data.company !== undefined ? '/payments' : NOTICE_KINDS[kind].page
+  const page = pageOfKind(kind, data, roles)
   if (page !== '/payments' || can(roles, 'payment.prepare')) return page
   if (kind === 'bank-account-to-confirm') return '/settings/people#accounts'
-  return kind === 'batch-cancelled' && can(roles, 'audit.read') ? '/activity' : '/'
+  const isRecorded = kind === 'batch-cancelled' || data.replaces !== undefined
+  return isRecorded && can(roles, 'audit.read') ? '/activity' : '/'
+}
+
+function pageOfKind(kind: NoticeKind, data: Record<string, string>, roles: readonly Role[]): Page {
+  // The account of the company, or of a colleague, is with the payments, and not with that of the reader.
+  if (kind.startsWith('bank-account-') && (data.company ?? data.replaces) !== undefined) return '/payments'
+  // Who gives the second approval is chosen beside the teams, which an accountant cannot open.
+  if (kind === 'approval-rules-changed' && can(roles, 'member.manage')) return '/settings/people'
+  return NOTICE_KINDS[kind].page
 }
 
 /** Whether a notice of this kind is sent to someone who chose `choice`, or nothing. */

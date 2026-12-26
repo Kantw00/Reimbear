@@ -1,14 +1,14 @@
 import type { paths } from '@reimbear/api-types'
-import { formatAmount } from '@reimbear/core'
+import { formatAmount, formatNumber } from '@reimbear/core'
 import { useState } from 'react'
 import { Select, TextField } from '../../../components/index.ts'
 import { AmountField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import { CloseIcon } from '../../../icons/index.ts'
 import { type Form, type FormContext, type LineDraft, linesOf, newLine, nextKey, parsePercent } from './form.ts'
 import styles from './Lines.module.css'
 import page from './NewExpense.module.css'
-import { percentIn } from './percent.ts'
 import { ReadMark } from './ReadMark.tsx'
 import { amountRead } from './readingFields.ts'
 import { Tip } from './Tip.tsx'
@@ -32,8 +32,8 @@ type VatLinesProps = {
 
 /** The VAT of a purchase in the country of the company, by rate. The last rate takes what the others leave. */
 export function VatLines({ form, context, rates, reading, error, tipError }: VatLinesProps) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { read, edit } = reading
   const currency = form.currency ?? context.companyCurrency
   const lines = linesOf(form, context.standardRate)
@@ -46,7 +46,7 @@ export function VatLines({ form, context, rates, reading, error, tipError }: Vat
   ].filter((rate) => rate !== 0)
   const nameOf = (rate: number) => {
     const own = rates?.own.find((one) => one.rate === rate)
-    return own ? `${percentIn(language, rate)}, ${own.label}` : percentIn(language, rate)
+    return own ? `${writePercent(rate, locale)}, ${own.label}` : writePercent(rate, locale)
   }
 
   const changeLine = (key: number, patch: Partial<LineDraft>) =>
@@ -82,7 +82,7 @@ export function VatLines({ form, context, rates, reading, error, tipError }: Vat
               (isLast ? (
                 <div className={styles.rest}>
                   <span>{t('expenses.form.vat.rest')}</span>
-                  <strong>{gross === null ? '…' : formatAmount(gross, currency, language)}</strong>
+                  <strong>{gross === null ? '…' : formatAmount(gross, currency, locale)}</strong>
                 </div>
               ) : (
                 <AmountField
@@ -119,8 +119,8 @@ export function VatLines({ form, context, rates, reading, error, tipError }: Vat
         value={
           read === null || readTaxes.length === 0
             ? null
-            : new Intl.ListFormat(language).format(
-                readTaxes.map(({ label, amount }) => `${label} ${amountRead(read, amount, language)}`),
+            : new Intl.ListFormat(locale).format(
+                readTaxes.map(({ label, amount }) => `${label} ${amountRead(read, amount, locale)}`),
               )
         }
       />
@@ -152,6 +152,7 @@ type RateProps = {
 /** One of the rates of the country, or another one that is printed on the receipt. */
 function Rate({ number, rate, offered, nameOf, onRate }: RateProps) {
   const { t } = useTranslation()
+  const locale = useLocale()
   /** The other rate as it is typed, or null while one of the list is chosen. */
   const [typed, setTyped] = useState<string | null>(null)
   /** What cannot be read is said once the person leaves the field, not while they type. */
@@ -184,7 +185,9 @@ function Rate({ number, rate, offered, nameOf, onRate }: RateProps) {
           inputMode="decimal"
           autoComplete="off"
           value={typed}
-          error={isLeft && problem ? t(`expenses.form.vat.${problem}`) : undefined}
+          error={
+            isLeft && problem ? t(`expenses.form.vat.${problem}`, { example: formatNumber(8.25, locale) }) : undefined
+          }
           onBlur={() => setLeft(true)}
           onChange={({ target }) => {
             setTyped(target.value)

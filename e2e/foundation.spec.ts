@@ -1,4 +1,3 @@
-import { expect, test } from '@playwright/test'
 import { PATHS } from '../apps/web/src/app/paths.ts'
 import {
   acceptInvitation,
@@ -23,6 +22,7 @@ import {
   signOut,
   testProvider,
 } from './support/pages.ts'
+import { expect, test } from './support/test.ts'
 
 const PASSWORD = 'a long password for the tests'
 

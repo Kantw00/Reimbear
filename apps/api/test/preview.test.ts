@@ -211,6 +211,110 @@ test('a page 10,000 inches wide is drawn no larger than any other', async () => 
   expect(rendered).toMatchObject({ ok: true, pageCount: 1, pages: [{ width: 2000, height: 2 }] })
 })
 
+describe('a page that is very tall', () => {
+  const LINE = 100
+
+  /** A page of so many lines, each of a colour that tells its number, as a phone or a browser keeps a whole page. */
+  async function longCapture(width: number, lines: number): Promise<Buffer> {
+    const pixels = Buffer.alloc(width * lines * LINE * 3)
+    for (let line = 0; line < lines; line += 1) {
+      const colour = Buffer.from([(line % 10) * 25, Math.floor(line / 10) * 25, 128])
+      pixels.fill(colour, line * width * LINE * 3, (line + 1) * width * LINE * 3)
+    }
+    return await sharp(pixels, { raw: { width, height: lines * LINE, channels: 3 } })
+      .png({ compressionLevel: 1 })
+      .toBuffer()
+  }
+
+  /** The lines that stand whole in a part, in order. `height` is that of a line in it. */
+  async function wholeLines(part: Buffer, height: number): Promise<number[]> {
+    const { data, info } = await sharp(part)
+      .extract({ left: 10, top: 0, width: 1, height: (await sharp(part).metadata()).height })
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    const runs: { line: number; rows: number }[] = []
+    for (let row = 0; row < info.height; row += 1) {
+      const [red = 0, green = 0] = data.subarray(row * info.channels)
+      const line = Math.round(red / 25) + Math.round(green / 25) * 10
+      const last = runs.at(-1)
+      if (last?.line === line) last.rows += 1
+      else runs.push({ line, rows: 1 })
+    }
+    // Where two lines meet, their colours mix in a few rows.
+    return runs.filter(({ rows }) => rows >= height * 0.94).map(({ line }) => line)
+  }
+
+  test('a long capture of a screen comes out in parts that can be read, and each line is whole in one', async () => {
+    const rendered = await (await childRenderer()).render(receipt('image/png'), await longCapture(1170, 90))
+    if (!rendered.ok) throw new Error(rendered.reason)
+    // In one piece it would be 260 pixels wide.
+    expect(rendered.pages.map(({ width }) => width)).toEqual(Array(5).fill(1170))
+    expect(rendered.pageCount).toBe(5)
+    const lines = await Promise.all(rendered.pages.map(({ bytes }) => wholeLines(bytes, LINE)))
+    expect(lines[0]?.[0]).toBe(0)
+    for (const part of lines) expect(part).toEqual([...part].sort((a, b) => a - b))
+    expect([...new Set(lines.flat())]).toEqual(Array.from({ length: 90 }, (_, line) => line))
+  })
+
+  test('the longest pages get smaller, and never more than five parts', async () => {
+    const rendered = await (await childRenderer()).render(receipt('image/png'), await longCapture(400, 200))
+    if (!rendered.ok) throw new Error(rendered.reason)
+    expect([rendered.pageCount, rendered.pages.length]).toEqual([5, 5])
+    expect(rendered.pages[0]).toMatchObject({ width: 190, height: 2000 })
+  })
+
+  test.each([
+    ['the screen of a phone', 1170, 2532, 924],
+    ['a narrow photo', 900, 2300, 783],
+    ['a small picture', 300, 1900, 300],
+  ])('%s stays in one piece', async (_name, width, height, drawn) => {
+    const rendered = await (await childRenderer()).render(receipt('image/png'), await plainPng(width, height))
+    expect(rendered).toMatchObject({ ok: true, pageCount: 1, pages: [{ width: drawn }] })
+  })
+
+  test('a photo that lies on its side is measured upright', async () => {
+    const lying = await sharp(await plainPng(6000, 1000))
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toBuffer()
+    const rendered = await (await childRenderer()).render(receipt('image/jpeg'), lying)
+    expect(rendered).toMatchObject({ ok: true, pageCount: 4, pages: Array(4).fill({ width: 1000 }) })
+  })
+
+  test('the long page of a PDF is cut in its place among the others, and a till receipt is not', async () => {
+    const file = pdf([
+      { width: 595, height: 842, colour: [1, 0, 0] },
+      { width: 390, height: 3400, colour: [0, 1, 0] },
+      { width: 226, height: 850, colour: [0, 0, 1] },
+    ])
+    const rendered = await (await childRenderer()).render(receipt('application/pdf'), file)
+    if (!rendered.ok) throw new Error(rendered.reason)
+    expect(rendered.pageCount).toBe(7)
+    expect(rendered.pages.map(({ width }) => width)).toEqual([1413, ...Array(5).fill(936), 532])
+    const colours = await Promise.all(rendered.pages.map(({ bytes }) => colourAt(bytes, 200, 200)))
+    expect(colours).toEqual([near([255, 0, 0]), ...Array(5).fill(near([0, 255, 0])), near([0, 0, 255])])
+  })
+
+  test('a page 10,000 inches tall is no larger than any other, and only 20 parts are drawn of a long file', async () => {
+    const renderer = await childRenderer()
+    const endless = await renderer.render(
+      receipt('application/pdf'),
+      pdf([{ width: 720, height: 720_000, colour: [1, 0, 0] }]),
+    )
+    expect(endless).toMatchObject({ ok: true, pageCount: 5, pages: Array(5).fill({ width: 10, height: 2000 }) })
+    const tall = pdf(Array.from({ length: 6 }, () => ({ width: 390, height: 3400 })))
+    const rendered = await renderer.render(receipt('application/pdf'), tall)
+    if (!rendered.ok) throw new Error(rendered.reason)
+    // What is not opened counts as a page each.
+    expect([rendered.pageCount, rendered.pages.length]).toEqual([22, 20])
+  })
+
+  test('a tall logo is never cut', async () => {
+    const rendered = await (await childRenderer()).render(LOGO, await plainPng(100, 5000))
+    expect(rendered).toMatchObject({ ok: true, pageCount: 1, pages: [{ width: 1, height: 50 }] })
+  })
+})
+
 test('what was typed in the fields of a PDF form is drawn', async () => {
   const form = pdf([{ width: 100, height: 100, colour: [1, 0, 0], field: [0, 0, 1] }])
   const rendered = await (await childRenderer()).render(receipt('application/pdf'), form)

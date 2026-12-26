@@ -1,10 +1,11 @@
+import { formatNumber } from '@reimbear/core'
 import type { ReactNode, Ref } from 'react'
 import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi, usePolling } from '../../../api/useApi.ts'
 import { Alert, Badge, Skeleton } from '../../../components/index.ts'
 import { Findings, ReceiptView } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Approvals.module.css'
 import { useFlagWord } from './Flags.tsx'
 import type { ChangedField, SentExpense, SentFinding } from './reports.ts'
@@ -44,7 +45,7 @@ export function ExpenseDetail({ found, expense, currency, names, children }: Exp
         <h2 id="expense">{name}</h2>
         {companyAmount !== null && <p className={styles.sum}>{money(companyAmount, currency)}</p>}
         {amount !== null && expense.currency !== null && expense.currency !== currency && (
-          <Paid expense={expense} amount={amount} currency={expense.currency} />
+          <Paid expense={expense} amount={amount} currency={expense.currency} companyCurrency={currency} />
         )}
         <Findings findings={findings} />
         {findings.map((finding) => (
@@ -88,8 +89,10 @@ function Receipt({ expense: { receiptId, trip } }: { expense: SentExpense }) {
   return <Skeleton shape="block" height="24rem" />
 }
 
+type PaidProps = { expense: SentExpense; amount: number; currency: string; companyCurrency: string }
+
 /** What was paid in another currency, and what turned it into that of the company. */
-function Paid({ expense, amount, currency }: { expense: SentExpense; amount: number; currency: string }) {
+function Paid({ expense, amount, currency, companyCurrency }: PaidProps) {
   const { t } = useTranslation()
   const { money, day, exchange } = useWriting()
   const { rate, rateSource, rateDay } = expense
@@ -100,7 +103,7 @@ function Paid({ expense, amount, currency }: { expense: SentExpense; amount: num
     <p>
       {t(`approvals.expense.paid.${source}`, {
         amount: money(amount, currency),
-        rate: rate === null ? '' : exchange(rate),
+        rate: rate === null ? '' : exchange(rate, companyCurrency),
         day: rateDay === null ? '' : day(rateDay),
       })}
     </p>
@@ -150,7 +153,8 @@ type FieldsProps = {
 
 /** What was sent. Beside a field that was not simply read stands so, with what was read. */
 function Fields({ expense, names, asRead }: FieldsProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { money, day, country, percent, tax } = useWriting()
   const { amount, currency, tip, taxes, lines, trip, attendees, findings } = expense
   const inMoney = (value: number) => (currency === null ? String(value) : money(value, currency))
@@ -161,14 +165,12 @@ function Fields({ expense, names, asRead }: FieldsProps) {
         )
       : lines.filter(({ vat }) => vat > 0).map(({ vatRate, vat }) => tax(percent(vatRate), inMoney(vat)))
 
+  const isVat = taxes.length === 0 && printed.length > 0
   const shown: [FieldName, string | null][] = [
     ['merchant', trip ? null : nameOf(expense)],
     ['spentOn', expense.spentOn && day(expense.spentOn)],
     ['country', expense.country && country(expense.country)],
-    [
-      'distance',
-      trip && t('approvals.expense.distance', { km: new Intl.NumberFormat(i18n.language).format(trip.metres / 1000) }),
-    ],
+    ['distance', trip && t('approvals.expense.distance', { km: formatNumber(trip.metres / 1000, locale) })],
     ['amount', trip || amount === null ? null : inMoney(amount)],
     ['tip', tip ? inMoney(tip) : null],
     ['taxes', trip ? null : printed.join(', ') || t('approvals.expense.none')],
@@ -191,7 +193,7 @@ function Fields({ expense, names, asRead }: FieldsProps) {
         <dl className={styles.fields}>
           {here.map(([name, value]) => (
             <div key={name}>
-              <dt>{t(`approvals.expense.fields.${name}`)}</dt>
+              <dt>{name === 'taxes' && isVat ? t('reports.facts.vat') : t(`approvals.expense.fields.${name}`)}</dt>
               <dd>
                 {value}
                 <NotAsRead field={name} expense={expense} />

@@ -1,11 +1,15 @@
 import type { Role } from '@reimbear/core'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { changesIn, signedIn } from '../../../../test/company-api.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
+
+// The days of the samples are of this year.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-03-20T12:00:00Z') }))
+afterEach(() => void vi.useRealTimers())
 
 type Answers = Parameters<typeof mockApi>[0]
 type Shown = { id: string; name: string; ibanEnd: string; address: object } | null
@@ -266,7 +270,9 @@ test('an absence names a substitute and two days in their order, and can be take
   expect(absence.getByLabelText('Last day')).toHaveAccessibleDescription('The last day is before the first one.')
   await user.clear(absence.getByLabelText('Last day'))
   await user.type(absence.getByLabelText('Last day'), '2099-04-03')
-  expect(absence.getByText(/^From 23 March to 3 April, Elena Bianchi can approve for you/)).toBeInTheDocument()
+  expect(
+    absence.getByText(/^From 23 March 2099 to 3 April 2099, Elena Bianchi can approve for you/),
+  ).toBeInTheDocument()
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
   await user.click(absence.getByRole('button', { name: 'Save the absence' }))
   await user.click(await absence.findByRole('button', { name: 'Remove it' }))

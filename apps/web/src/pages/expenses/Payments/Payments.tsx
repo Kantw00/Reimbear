@@ -14,10 +14,7 @@ import { NewPayment, type NewPaymentContent } from './NewPayment.tsx'
 import { PastPayments } from './PastPayments.tsx'
 import styles from './Payments.module.css'
 import { PreparedPayment } from './PreparedPayment.tsx'
-import { type Payment, toldBy } from './paymentFiles.ts'
-
-/** The currencies whose banks take the format pain.001. The others get a list for a spreadsheet. */
-const PAIN_CURRENCIES = ['CHF', 'EUR']
+import { fileKindOf, type Payment, toldBy } from './paymentFiles.ts'
 
 /** Whether an answer did not come, or not the last time that it was asked for. */
 const isUnknown = ({ data, code }: { data: unknown; code: string | null }) => data === null || code !== null
@@ -48,7 +45,7 @@ export function Payments() {
     list.code === null &&
     !payments.some(({ state, fileKind }) => state === 'reimbursed' && fileKind === 'pain.001')
   const isOnItsWay = prepared.some(({ hasFile, fileKind }) => hasFile && fileKind === 'pain.001')
-  const isToCome = PAIN_CURRENCIES.includes(ready.data?.currency ?? '') && (ready.data?.people.length ?? 0) > 0
+  const isToCome = ready.data !== null && fileKindOf(ready.data.currency) === 'pain.001' && ready.data.people.length > 0
 
   return (
     <AccountingPage title={t('shell.pages.payments')} intro={t('accounting.payment.intro')}>

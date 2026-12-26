@@ -1,3 +1,6 @@
+import type { RegionalLocale } from './locale.ts'
+import { figuresOf, formatNumber } from './numbers.ts'
+
 /** A decimal number as a whole number and the count of its decimals: `0.75` is 75 with 2 decimals. */
 export type Decimal = { digits: bigint; decimals: number }
 
@@ -115,19 +118,38 @@ export function parseAmount(text: string, currency: string): number | null {
   return Number.isSafeInteger(amount) ? amount : null
 }
 
-/** Writes an amount in a language, with the code of its currency. */
-export function formatAmount(amount: number, currency: string, language: string): string {
+/** As a text, the amount is formatted exactly; divided into a number, a large one would lose its last digits. */
+function exactly(amount: number, digits: number): Intl.StringNumericLiteral {
   assertWhole(amount, 'the amount')
-  // As a text, the amount is formatted exactly; divided into a number, a large one would lose its last digits.
+  return `${amount}e-${digits}` as Intl.StringNumericLiteral
+}
+
+const asAmount = (currency: string, digits: number): Intl.NumberFormatOptions => ({
+  style: 'currency',
+  currency,
+  currencyDisplay: 'code',
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits,
+})
+
+/** Writes an amount as a locale does, with the code of its currency. */
+export function formatAmount(amount: number, currency: string, locale: RegionalLocale): string {
   const digits = minorDigits(currency)
-  const exact = `${amount}e-${digits}` as Intl.StringNumericLiteral
-  return new Intl.NumberFormat(language, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'code',
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(exact)
+  return formatNumber(exactly(amount, digits), locale, asAmount(currency, digits))
+}
+
+/**
+ * Writes an amount without the code of its currency, for a column or a field that already says which one it is. The
+ * marks are those of an amount: some countries have others for a number that is not money.
+ */
+export function formatFigures(
+  amount: number,
+  currency: string,
+  locale: RegionalLocale,
+  { grouped = true }: { grouped?: boolean } = {},
+): string {
+  const digits = minorDigits(currency)
+  return figuresOf(exactly(amount, digits), locale, { ...asAmount(currency, digits), useGrouping: grouped })
 }
 
 /** Converts an amount. The rate is a decimal text: how many units of `to` one unit of `from` is worth. */

@@ -113,7 +113,7 @@ function EventTable({ events }: { events: AuditEvent[] }) {
       rows={events}
       rowKey={({ seq }) => String(seq)}
       columns={[
-        { id: 'at', header: t('admin.activity.date'), cell: ({ occurredAt }) => formats.moment(occurredAt) },
+        { id: 'at', header: t('admin.activity.date'), cell: ({ occurredAt }) => formats.shortMoment(occurredAt) },
         { id: 'person', header: t('admin.activity.person'), cell: (event) => words(personOf(event)) },
         { id: 'action', header: t('admin.activity.action'), cell: (event) => words(actionOf(event)) },
         { id: 'details', header: t('admin.activity.details'), cell: (event) => details(event) || undefined },

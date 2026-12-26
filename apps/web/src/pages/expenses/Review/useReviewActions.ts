@@ -3,7 +3,7 @@ import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { tellReviewChanged } from '../../../app/slots/useReviewWaiting.ts'
 import { useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { type Change, type Expense, groupsOf } from './reviewData.ts'
 import { createSeen, NOT_ALL_SEEN } from './seen.ts'
 import { useCorrections } from './useCorrections.ts'
@@ -25,7 +25,8 @@ type ReviewActionsOptions = {
 
 /** What an accountant does with the page: corrects its expenses, chooses reports, completes them or sends them back. */
 export function useReviewActions({ page, reload, nameOf, editable, table, onDone }: ReviewActionsOptions) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
@@ -153,7 +154,7 @@ export function useReviewActions({ page, reload, nameOf, editable, table, onDone
       title: t('accounting.review.sentBack'),
       message: t('accounting.review.sentBackText', {
         count: names.length,
-        names: new Intl.ListFormat(i18n.language).format(names),
+        names: new Intl.ListFormat(locale).format(names),
       }),
     })
     return results.every(({ code }) => code === null)

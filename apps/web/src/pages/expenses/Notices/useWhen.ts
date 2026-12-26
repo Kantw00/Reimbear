@@ -1,5 +1,5 @@
-import { dateLocale } from '../../../i18n/dates.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 
 export type Day = 'today' | 'yesterday' | 'earlier'
 
@@ -14,14 +14,14 @@ export function dayOf(moment: string, now = new Date()): Day {
 
 /** Gives the function that writes when something happened: the time, or the day once it is not today. */
 export function useWhen(): (moment: string) => string {
-  const { t, i18n } = useTranslation()
-  const write = (moment: string, options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(dateLocale(i18n.language), options).format(new Date(moment))
+  const { t } = useTranslation()
+  const locale = useLocale()
   return (moment) => {
     const day = dayOf(moment)
-    if (day === 'earlier') return write(moment, { day: 'numeric', month: 'long' })
+    if (day === 'earlier') return writeDay(moment, locale, { year: 'unless-this-one' })
     // The clock of 24 hours, as in all the countries that Reimbear is made for.
-    const time = write(moment, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    const clock = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const
+    const time = new Intl.DateTimeFormat(locale, clock).format(new Date(moment))
     return day === 'today' ? time : t('notices.list.yesterdayAt', { time })
   }
 }

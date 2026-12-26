@@ -1,5 +1,5 @@
 import { Alert, Badge, Button } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { ApproveIcon } from '../../../icons/index.ts'
 import styles from './BankAccount.module.css'
 import type { OwnAccounts } from './BankAccount.tsx'
@@ -11,7 +11,8 @@ type SavedAccountProps = { accounts: OwnAccounts; company: string; onChange: () 
 
 /** The account that is used, or the one that waits: the older one is then not paid either. */
 export function SavedAccount({ accounts, company, onChange }: SavedAccountProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { confirmed, pending, refused } = accounts
   const older = confirmed ?? accounts.held
   const shown = pending ?? confirmed
@@ -41,7 +42,7 @@ export function SavedAccount({ accounts, company, onChange }: SavedAccountProps)
               <Alert kind="warning" title={t('notices.bank.refused.changedTitle')}>
                 {t('notices.bank.refused.changedText', {
                   end: refused.ibanEnd,
-                  date: dayOfRefusal(refused, i18n.language),
+                  date: dayOfRefusal(refused, locale),
                 })}
               </Alert>
             )}

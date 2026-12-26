@@ -130,7 +130,7 @@
   "flags": {
     "limit": "Über der Limite",
     "receipt-required": "Beleg fehlt",
-    "max-delay": "Spät gesendet",
+    "max-delay": "Verspätet",
     "duplicate": "Vielleicht doppelt",
     "charged-far-from-rate": "Weit vom Kurs",
     "rate-not-verified": "Kurs nicht geprüft",
@@ -143,7 +143,7 @@
     "invoice-needs-company-name": "Ohne Firmennamen",
     "new-vehicle": "Neues Fahrzeug",
     "vehicle-changed": "Fahrzeug geändert",
-    "mileage-limit": "Grenze der Strecke",
+    "mileage-limit": "Über der Streckengrenze",
     "rate-set-by-driver": "Eigener Kilometersatz"
   }
 }

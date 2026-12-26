@@ -12,7 +12,7 @@
     "drop": {
       "one": "Drop a receipt here",
       "several": "Drop receipts here",
-      "help": "A photo or a PDF, up to 20 MB, in any language.",
+      "help": "A photo, a PDF or a screenshot, up to 20 MB, in any language.",
       "choose": "Choose a file",
       "photograph": "Take a photo",
       "oneAtATime": "Add one receipt at a time here."
@@ -123,7 +123,7 @@
       "limit": "Above the limit",
       "receipt-required": "Receipt missing",
       "max-delay": "Late",
-      "duplicate": "Perhaps entered twice"
+      "duplicate": "Maybe twice"
     },
     "owed": {
       "title": "You get back",
@@ -262,7 +262,7 @@
       "none": "No VAT",
       "other": "Another rate",
       "otherRate": "Rate {{number}}, in percent",
-      "unclear": "This rate is not a number. Type it like 8.25.",
+      "unclear": "This rate is not a number. Type it like {{example}}.",
       "finer": "A VAT rate has two decimals at most. Compare it with the receipt.",
       "gross": "Amount {{number}}, with VAT",
       "rest": "The rest, with VAT",
@@ -319,7 +319,7 @@
       "vatTooHigh": "The VAT is higher than the amount that holds it. Compare both with the receipt.",
       "taxesUnfinished": "Each tax needs its name, as printed, and its amount.",
       "taxesTooHigh": "The taxes are higher than the total. Compare each amount with the receipt.",
-      "rateUnclear": "This rate is not a number. Type it like 8.25, or leave it empty.",
+      "rateUnclear": "This rate is not a number. Type it like {{example}}, or leave it empty.",
       "tipTooHigh": "The tip is higher than the total, which holds it. Correct one of them.",
       "notConverted": "Type the amount in {{currency}}. It is what you get back.",
       "receiptLost": "Add the receipt, or tick the box and say how it was lost.",
@@ -327,7 +327,7 @@
       "nameTooLong": "This name is too long. Shorten it.",
       "yearUnclear": "This year cannot be right. Type all four digits, like 2026.",
       "amountTooHigh": "This amount is too high. Compare it with the receipt.",
-      "rateTooHigh": "No VAT rate is above 30%. Compare it with the receipt."
+      "rateTooHigh": "No VAT rate is above {{most}}. Compare it with the receipt."
     },
     "receipt": {
       "region": "Receipt",
@@ -450,7 +450,7 @@
     "needed": {
       "from": "Enter where the trip started.",
       "to": "Enter where the trip ended.",
-      "distance": "Enter the distance in km, from 0.1 to 20,000. For example 48 or 48.5.",
+      "distance": "Enter the distance in km, from {{least}} to {{most}}. For example 48 or {{example}}.",
       "date": "Enter the day of the trip.",
       "vehicle": "Add the vehicle of this trip.",
       "category": "Choose a category."
@@ -586,9 +586,9 @@
       "over-5-cv": "More than 5 CV",
       "up-to-900-cc": "Up to 900 cc",
       "over-900-cc": "More than 900 cc",
-      "up-to-1200-cc": "Up to 1,200 cc",
-      "1201-to-1500-cc-or-electric": "1,201 to 1,500 cc, or electric",
-      "over-1500-cc": "More than 1,500 cc",
+      "up-to-1200-cc": "Up to {{n}} cc",
+      "1201-to-1500-cc-or-electric": "{{n}} to {{to}} cc, or electric",
+      "over-1500-cc": "More than {{n}} cc",
       "up-to-150-cc": "Up to 150 cc",
       "151-to-250-cc": "151 to 250 cc",
       "251-to-600-cc": "251 to 600 cc",

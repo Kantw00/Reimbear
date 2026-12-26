@@ -1,6 +1,7 @@
+import { formatPriceIn } from '@reimbear/core'
 import type { ReactNode } from 'react'
 import { Badge } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { handFields, readAmount, readTaxes } from './changedFields.ts'
 import styles from './ExpenseFacts.module.css'
 import type { ReportExpense } from './reportData.ts'
@@ -31,7 +32,8 @@ type Corrected = NonNullable<ReportExpense['corrected']>
  * approves it, with what was read on the receipt below it.
  */
 export function ExpenseFacts({ expense, names, currency: companyCurrency }: ExpenseFactsProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const words = useWords()
   const hand = handFields(expense)
   const { currency, amount, trip, lines, taxes, tip, rate, rateSource, rateDay } = expense
@@ -51,23 +53,20 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
   const paid = (value: number) => (currency === null ? String(value) : words.money(value, currency))
 
   function writeRead(field: string, read: string): string {
-    if (field === 'spentOn') return words.day(read)
+    if (field === 'spentOn') return words.dayOf(read)
     if (field === 'country') return words.country(read)
-    if (field === 'amount') return readAmount(read, readCurrency, i18n.language)
+    if (field === 'amount') return readAmount(read, readCurrency, locale)
     if (field !== 'taxes') return read
-    return taxList(
-      readTaxes(read).map((tax) => ({ ...tax, amount: readAmount(tax.amount, readCurrency, i18n.language) })),
-    )
+    return taxList(readTaxes(read).map((tax) => ({ ...tax, amount: readAmount(tax.amount, readCurrency, locale) })))
   }
 
   function rateText(): string | null {
     if (rate === null || currency === null || rateSource === null || rateSource === 'same') return null
-    const day = rateDay === null ? '' : words.day(rateDay)
-    const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 10 })
+    const day = rateDay === null ? '' : words.dayOf(rateDay)
+    const price = (value: string, of: string) => formatPriceIn(value, of, locale, { least: 0, most: 10 })
     return t('reports.facts.rateOf', {
-      from: currency,
-      rate: number.format(rate as Intl.StringNumericLiteral),
-      to: companyCurrency,
+      from: price('1', currency),
+      to: price(rate, companyCurrency),
       source: t(`reports.facts.sources.${rateSource}`, { day }),
     })
   }
@@ -93,7 +92,7 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
       : null,
     trip && { name: t('reports.facts.way'), value: `${trip.from} – ${trip.to}` },
     trip && { name: t('reports.facts.distance'), value: words.kilometres(trip.metres) },
-    { name: t('reports.facts.date'), value: expense.spentOn && words.day(expense.spentOn), fields: ['spentOn'] },
+    { name: t('reports.facts.date'), value: expense.spentOn && words.dayOf(expense.spentOn), fields: ['spentOn'] },
     {
       name: t('reports.facts.category'),
       value: expense.categoryId && names.get(expense.categoryId),

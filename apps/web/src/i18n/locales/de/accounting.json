@@ -56,7 +56,7 @@
     "noAccountName": "(ohne Namen)",
     "noVatAccount": "kein MWST-Konto",
     "noVat": "Keine MWST",
-    "foreignTax": "Ausländische Steuer",
+    "foreignTax": "Ausland",
     "onPart": "auf {{amount}}",
     "recovered": "{{percent}} zurück",
     "accountOf": "Konto von {{name}}",
@@ -176,21 +176,21 @@
     "flags": {
       "limit": "Über der Limite",
       "receipt-required": "Beleg fehlt",
-      "max-delay": "Spät erfasst",
-      "duplicate": "Vielleicht doppelt erfasst",
-      "charged-far-from-rate": "Weit vom Wechselkurs entfernt",
-      "rate-not-verified": "Wechselkurs nicht überprüft",
-      "vat-differs": "MWST passt nicht zum Satz",
+      "max-delay": "Verspätet",
+      "duplicate": "Vielleicht doppelt",
+      "charged-far-from-rate": "Weit vom Kurs",
+      "rate-not-verified": "Kurs nicht geprüft",
+      "vat-differs": "MWST prüfen",
       "unusual-rate": "Ungewöhnlicher MWST-Satz",
-      "rates-unknown": "MWST-Sätze nicht bekannt",
+      "rates-unknown": "MWST-Sätze unbekannt",
       "differs-from-reading": "Von Hand geändert",
-      "doubted-by-reading": "Schwer lesbar, bestätigt",
+      "doubted-by-reading": "Schwer lesbar",
       "typed-by-hand": "Von Hand eingegeben",
-      "invoice-needs-company-name": "Firmenname auf der Rechnung nötig",
-      "new-vehicle": "Zweites Fahrzeug in diesem Jahr",
+      "invoice-needs-company-name": "Ohne Firmennamen",
+      "new-vehicle": "Neues Fahrzeug",
       "vehicle-changed": "Fahrzeug geändert",
-      "mileage-limit": "Kilometerlimite überschritten",
-      "rate-set-by-driver": "Satz von der fahrenden Person festgelegt",
+      "mileage-limit": "Über der Streckengrenze",
+      "rate-set-by-driver": "Eigener Kilometersatz",
       "unsure": "Schwer lesbar",
       "other": "Etwas Ungewöhnliches"
     },
@@ -275,7 +275,7 @@
     }
   },
   "payment": {
-    "intro": "Jede Person erhält eine Zahlung für alles, was ihr zusteht. Reimbear bewegt selbst nie Geld: Das macht Ihre Bank mit der Datei.",
+    "intro": "Jede Person erhält eine Zahlung für alles, was ihr zusteht. Reimbear bewegt selbst nie Geld: Das macht Ihre Bank.",
     "cancel": "Abbrechen",
     "endsIn": "Endet auf {{end}}",
     "proof": {
@@ -363,15 +363,19 @@
       "problems": "Nicht in dieser Zahlung",
       "downloaded": "Ein Teil davon war in Zahlung {{number}}",
       "downloadedText": "Diese Zahlung wurde storniert, nachdem ihre Datei am {{date}} heruntergeladen worden war. Ihre Bank kann nicht sehen, dass eine neue Datei dasselbe noch einmal bezahlt: Stellen Sie sicher, dass die alte nie gesendet wurde. Es betrifft {{names}}.",
+      "downloadedTextList": "Diese Zahlung wurde storniert, nachdem ihre Liste am {{date}} heruntergeladen worden war. Stellen Sie sicher, dass niemand ihre Zahlungen in Ihrem E-Banking erfasst hat: Dasselbe Geld würde zweimal bezahlt. Es betrifft {{names}}.",
       "day": "Zahlungstag",
       "dayHint": "Heute oder innert 60 Tagen.",
       "dayMissing": "Wählen Sie einen Tag ab heute, innert 60 Tagen.",
       "send": "Bankdatei herunterladen",
       "sendHint": "Importieren Sie sie in Ihr E-Banking.",
+      "sendList": "Zahlungsliste herunterladen",
+      "sendListHint": "Keine Bank importiert sie: Erfassen Sie die Zahlungen selbst in Ihrem E-Banking.",
       "sendByHand": "Zahlung vorbereiten",
       "lost": "Sie können die Schaltfläche erneut drücken: Nichts wird zweimal bezahlt.",
       "leftOut": "Es betrifft Nr. {{numbers}}.",
-      "neverSent": "Die Datei von Zahlung {{number}} wurde nie an die Bank gesendet"
+      "neverSent": "Die Datei von Zahlung {{number}} wurde nie an die Bank gesendet",
+      "neverSentList": "Nichts von Zahlung {{number}} wurde im E-Banking erfasst"
     },
     "firstFile": {
       "title": "Das ist Ihre erste Zahlungsdatei",
@@ -398,7 +402,8 @@
         "people": "Das für {{names}} verwendete Konto wurde nach der Vorbereitung der Zahlung gesperrt oder ersetzt.",
         "company": "Das Konto Ihres Unternehmens, von dem sie bezahlt wird, wurde nach der Vorbereitung der Zahlung gesperrt oder ersetzt.",
         "cancel": "Ihre Datei kann nicht mehr heruntergeladen werden: Stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
-        "downloaded": "Ihre Datei wurde bereits am {{date}} heruntergeladen, Ihre Bank hat sie möglicherweise schon. Wenn sie nicht gesendet wurde, stornieren Sie die Zahlung und bereiten Sie sie erneut vor."
+        "downloaded": "Ihre Datei wurde bereits am {{date}} heruntergeladen, Ihre Bank hat sie möglicherweise schon. Wenn sie nicht gesendet wurde, stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
+        "downloadedList": "Ihre Liste wurde bereits am {{date}} heruntergeladen, ihre Zahlungen sind möglicherweise schon in Ihrem E-Banking. Wenn nicht, stornieren Sie die Zahlung und bereiten Sie sie erneut vor."
       }
     },
     "reimbursing": {
@@ -424,6 +429,8 @@
       "keep": "Zahlung behalten",
       "notSent": "Die Datei wurde nicht an die Bank gesendet",
       "notSentHint": "Wurde sie gesendet, würden dieselben Personen zweimal bezahlt. Markieren Sie die Zahlung stattdessen als erstattet.",
+      "notSentList": "Nichts von der Liste wurde in Ihrem E-Banking erfasst",
+      "notSentListHint": "Sonst würden dieselben Personen zweimal bezahlt. Markieren Sie die Zahlung stattdessen als erstattet.",
       "reason": "Grund",
       "reasonHint": "Die Administration und die anderen Personen der Buchhaltung lesen ihn.",
       "done": "Zahlung {{number}} ist storniert. Was darin war, kann erneut bezahlt werden."

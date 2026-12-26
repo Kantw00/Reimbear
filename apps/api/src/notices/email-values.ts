@@ -1,4 +1,4 @@
-import { formatAmount, type Role } from '@reimbear/core'
+import { formatAmount, localeOf, type Role } from '@reimbear/core'
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { paymentBatch } from '../db/accounting-schema.ts'
@@ -6,6 +6,7 @@ import type { Tx } from '../db/client.ts'
 import { approval, expense, memberView, report, reportStep, reportSubmission } from '../db/expense-schema.ts'
 import type { Locale } from '../jobs/email.ts'
 import { valuesNeededBy } from '../jobs/render.ts'
+import { companyOf } from '../settings/starter.ts'
 import { emailOf, type NoticeKind, pageOf } from './kinds.ts'
 import { titlesOfNumbers } from './titles.ts'
 
@@ -46,6 +47,8 @@ export async function emailValues(
       : undefined
   const reason = needed.includes('reason') ? (batch?.reason ?? (await reasonOf(tx, told))) : undefined
 
+  const country = needed.includes('amount') ? (await companyOf(tx, companyId)).country : null
+
   return ({ userId, locale, roles }) => {
     const shown = about?.shownTo(userId)
     // What a payment comes to, or else what its report says.
@@ -55,7 +58,10 @@ export async function emailValues(
       actorName,
       ownerName: about?.ownerName,
       title: shown?.title,
-      amount: total !== undefined && currency !== undefined ? formatAmount(total, currency, locale) : undefined,
+      amount:
+        total !== undefined && currency !== undefined
+          ? formatAmount(total, currency, localeOf(locale, country))
+          : undefined,
       numbers: data.numbers,
       titles,
       reason,

@@ -5,12 +5,16 @@ import { businessTasks } from '../apps/api/src/business/register.ts'
 import { loadConfig } from '../apps/api/src/config.ts'
 import { closeConnectionsOnStop } from '../apps/api/src/connections.ts'
 import { buildServer } from '../apps/api/src/server.ts'
-import { sharedEnvironment } from './support/environment.ts'
+import { createClaudeReader } from '../packages/reading/src/index.ts'
+import { isInstallation, sharedEnvironment } from './support/environment.ts'
 
-// The real server, on what the global setup started. One thing differs: no DNS knows the domains of the tests, so the
-// TXT records that the product asks for are answered from its own database.
+// The real server, on what the global setup started, for the installation that the first argument names. Two things
+// differ. No DNS knows the domains of the tests, so the TXT records that the product asks for are answered from its own
+// database. And receipts are read by what stands in for the provider, at an address that no setting of the product has.
 
-const { server, superuserUrl } = sharedEnvironment()
+const name = process.argv[2]
+if (!isInstallation(name)) throw new Error('Name the installation')
+const { server, superuserUrl, readingUrl } = sharedEnvironment().installations[name]
 const database = new pg.Pool({ connectionString: superuserUrl, max: 1 })
 
 const RECORD = '_reimbear-verify.'
@@ -28,6 +32,7 @@ async function resolveTxt(name: string): Promise<string[][]> {
 // Only what the global setup gives: a variable of this machine, such as a key for a paid service, never gets in.
 const config = loadConfig(server)
 const app = await buildServer(config, { resolveTxt })
+app.deps.readerFor = ({ apiKey }) => createClaudeReader({ apiKey, baseUrl: readingUrl })
 const closeConnections = closeConnectionsOnStop(app)
 await app.listen({ host: config.host, port: config.port })
 const work = await startBackgroundWork({

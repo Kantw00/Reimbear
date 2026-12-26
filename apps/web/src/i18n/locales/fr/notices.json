@@ -70,7 +70,7 @@
     "approval-rules-changed": "Les règles d’approbation ont été modifiées",
     "mileage-rate-changed": "Une indemnité kilométrique de votre entreprise a été modifiée",
     "reading-key-changed": "La clé d’IA pour la lecture des justificatifs a été définie ou remplacée",
-    "reading-budget": "{{percent}} % du budget de lecture des justificatifs est utilisé",
+    "reading-budget": "{{percent}} du budget de lecture des justificatifs est utilisé",
     "reading-stopped": "La lecture des justificatifs s’est arrêtée",
     "reading-stopped-about": "Les justificatifs attendent que la clé d’IA fonctionne à nouveau.",
     "report-submitted-expense": "On vous a envoyé une dépense à approuver",
@@ -121,7 +121,7 @@
       "bank-account-to-confirm": "Un compte bancaire attend votre confirmation",
       "mileage-rate-changed": "Une indemnité kilométrique de l’entreprise change",
       "reading-budget": "Le budget de lecture des justificatifs est presque épuisé",
-      "reading-budget-hint": "À 80 % et à 100 % du mois",
+      "reading-budget-hint": "À {{warned}} et à {{full}} du mois",
       "bank-account-entered": "Un compte est saisi ou confirmé pour vos propres remboursements",
       "bank-account-entered-reason": "Si quelqu’un d’autre l’a fait, c’est cet e-mail qui vous l’apprend.",
       "bank-account-replaced": "Quelqu’un remplace un compte bancaire confirmé",
@@ -239,11 +239,10 @@
       "before": "Avant",
       "beforeEnd": "Se terminait par {{end}}",
       "now": "Maintenant",
-      "accept": "Confirmer le compte",
+      "accept": "Confirmer l’IBAN",
       "refuse": "Ce n’est pas correct",
       "proofText": "Désormais, l’argent ira sur le compte qui se termine par {{end}}.",
-      "accepted": "Compte confirmé.",
-      "refused": "Le compte est refusé. Personne ne le paie."
+      "accepted": "L’IBAN est confirmé."
     }
   },
   "absence": {
@@ -275,7 +274,6 @@
   },
   "people": {
     "title": "Équipes",
-    "titleManagers": "Qui approuve pour qui",
     "intro": "Le responsable d’une équipe approuve pour toutes les personnes qui en font partie, y compris les nouvelles. Une modification prend effet aussitôt, aussi pour ce qui attend déjà.",
     "introManagers": "Ce que les personnes envoient va d’abord à un responsable. Une modification prend effet aussitôt, aussi pour ce qui attend déjà.",
     "new": "Nouvelle équipe",

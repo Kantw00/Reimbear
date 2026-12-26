@@ -11,7 +11,8 @@ import { hasSeen, limitsOf, lockReadingSettings, readingSettingsOf, stateOf } fr
 /** The first pages of a receipt, which are the ones that are sent. */
 export const MOST_PAGES = 5
 
-const INSTRUCTION_TOKENS = 1_000
+/** The rules and the form of the answer go with every receipt: about 11,000 letters, counted as three to a token. */
+const INSTRUCTION_TOKENS = 4_000
 
 /**
  * Asks for a receipt to be read once its pages can be seen, in the transaction that says so. Nothing is written when

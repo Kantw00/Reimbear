@@ -7,8 +7,8 @@ import { useApi } from '../../../api/useApi.ts'
 import { isOpenTo } from '../../../app/Allowed.tsx'
 import { Alert, Button, Card, Select, Skeleton, useToast } from '../../../components/index.ts'
 import { DateField } from '../../../expenses/index.ts'
-import { dateLocale } from '../../../i18n/dates.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Absence.module.css'
 
 type Substitute = { userId: string; from: string; until: string }
@@ -65,7 +65,8 @@ function OwnAbsence() {
 type PlanProps = { saved: Substitute | null; others: Named[]; onSaved: () => Promise<void> }
 
 function Plan({ saved, others, onSaved }: PlanProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const [userId, setUserId] = useState(saved?.userId ?? '')
@@ -105,12 +106,7 @@ function Plan({ saved, others, onSaved }: PlanProps) {
     void send('save', { userId: substitute.userId, from, until })
   }
 
-  const day = (value: string | null) =>
-    value === null
-      ? '…'
-      : new Intl.DateTimeFormat(dateLocale(i18n.language), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-          new Date(value),
-        )
+  const day = (value: string | null) => (value === null ? '…' : writeDay(value, locale, { year: 'unless-this-one' }))
 
   return (
     <div className={styles.columns}>

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Checkbox, Dialog, Select, TextField, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { Option, Vehicle, VehicleKind } from './trip.ts'
 import styles from './VehicleDialog.module.css'
 import { classesOf } from './vehicles.ts'
@@ -24,6 +24,7 @@ type VehicleDialogProps = {
 /** Adds, changes or removes a vehicle. The kind of one that exists does not change: it would be another vehicle. */
 export function VehicleDialog({ vehicle, options, onClose, onSaved }: VehicleDialogProps) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const formId = useId()
@@ -119,7 +120,7 @@ export function VehicleDialog({ vehicle, options, onClose, onSaved }: VehicleDia
             <option value="">{t('expenses.mileage.vehicles.chooseClass')}</option>
             {classes.map((option) => (
               <option key={option.id} value={option.id ?? ''}>
-                {classWords(t, option) || t(`expenses.mileage.vehicles.kinds.${kind}`)}
+                {classWords(t, locale, option) || t(`expenses.mileage.vehicles.kinds.${kind}`)}
               </option>
             ))}
           </Select>

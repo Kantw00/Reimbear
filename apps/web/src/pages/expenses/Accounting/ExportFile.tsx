@@ -2,7 +2,7 @@ import type { CsvFormat } from '@reimbear/exports'
 import { useState } from 'react'
 import { useSession } from '../../../api/session.tsx'
 import { Button, Checkbox, Dialog, Select, Tabs, TextField } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
 import { countryName } from '../configure/format.ts'
@@ -108,7 +108,8 @@ const DATES: Record<CsvFormat['dates'], string> = {
 }
 
 function Csv({ format, preview, readOnly, onChange }: CsvProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const [isOpen, setOpen] = useState(false)
   const habit = habitOf(format)
   const text = (key: 'semicolon' | 'comma' | 'tab' | 'debitCredit' | 'signed' | 'excel') =>
@@ -151,7 +152,7 @@ function Csv({ format, preview, readOnly, onChange }: CsvProps) {
           {habit === null && <option value="">{t('configure.accounting.file.ownFormat')}</option>}
           {(Object.keys(HABITS) as Habit[]).map((one) => (
             <option key={one} value={one}>
-              {one === 'default' ? t('configure.accounting.file.international') : countryName(one, i18n.language)}
+              {one === 'default' ? t('configure.accounting.file.international') : countryName(one, locale)}
             </option>
           ))}
         </Select>

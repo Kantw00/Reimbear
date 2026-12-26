@@ -10,16 +10,18 @@ type PaymentSlipProps = {
   address: Address
   /** Who pays. Without it the slip does not say. */
   from?: string | undefined
+  /** The account is the one that is paid from, and not one that money goes to. */
+  isPayer?: boolean
 }
 
 /** What the bank is sent, as a printed slip with a torn lower edge. What is not entered is a rule to fill in. */
-export function PaymentSlip({ name, iban, address, from }: PaymentSlipProps) {
+export function PaymentSlip({ name, iban, address, from, isPayer = false }: PaymentSlipProps) {
   const { t } = useTranslation()
   const { nameOf } = useCountryNames()
   const street = `${address.street ?? ''} ${address.buildingNumber ?? ''}`.trim()
   const town = `${address.postCode} ${address.town}`.trim()
   const lines = [
-    { label: t('notices.bank.slip.payTo'), value: name.trim() },
+    { label: t(`notices.bank.slip.${isPayer ? 'from' : 'payTo'}`), value: name.trim() },
     { label: t('notices.bank.iban'), value: iban },
     {
       label: t('notices.bank.slip.address'),

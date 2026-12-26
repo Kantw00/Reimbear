@@ -50,7 +50,7 @@ export function ExportList({ exports, currency, isFrench }: ExportListProps) {
             id: 'made',
             header: t('accounting.export.past.made'),
             cell: ({ createdAt, createdBy }) =>
-              t('accounting.export.past.madeBy', { date: dates.dayOf(createdAt), name: createdBy.name }),
+              t('accounting.export.past.madeBy', { date: dates.day(createdAt), name: createdBy.name }),
           },
           {
             id: 'entries',

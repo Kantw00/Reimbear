@@ -130,7 +130,7 @@
   "flags": {
     "limit": "Au-dessus de la limite",
     "receipt-required": "Justificatif manquant",
-    "max-delay": "Envoi tardif",
+    "max-delay": "En retard",
     "duplicate": "Peut-être en double",
     "charged-far-from-rate": "Loin du cours",
     "rate-not-verified": "Cours non vérifié",
@@ -143,7 +143,7 @@
     "invoice-needs-company-name": "Sans nom d’entreprise",
     "new-vehicle": "Nouveau véhicule",
     "vehicle-changed": "Véhicule modifié",
-    "mileage-limit": "Limite de distance",
+    "mileage-limit": "Distance limite dépassée",
     "rate-set-by-driver": "Indemnité fixée soi-même"
   }
 }

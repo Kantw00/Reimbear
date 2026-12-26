@@ -3,7 +3,7 @@ import { type FormEvent, useId, useRef, useState } from 'react'
 import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Badge, Button, Dialog, Select, Switch, TextField, useToast } from '../../../components/index.ts'
 import { AmountField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type configure from '../../../i18n/locales/en/configure.json'
 import { emptiedOf, lacksAccount, lacksVatAccount, notValidIn } from '../configure/accounts.ts'
 import listStyles from '../configure/configure.module.css'
@@ -35,7 +35,8 @@ type CategoryDialogProps = {
 
 /** Adds or changes a category with its limit, which the server keeps as a rule of its own. */
 export function CategoryDialog({ category, limit, settings, accountsOnly, onClose, onChanged }: CategoryDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { country, currency, vatRegistered } = settings
   const toast = useToast()
   const errorText = useErrorText()
@@ -75,7 +76,7 @@ export function CategoryDialog({ category, limit, settings, accountsOnly, onClos
   const limitWords = (one: { amount: number | null; level: Level } | undefined) =>
     one === undefined || one.amount === null
       ? t('configure.categories.noLimit')
-      : `${formatAmount(one.amount, currency, i18n.language)}, ${t(`configure.parts.levels.${one.level}`)}`
+      : `${formatAmount(one.amount, currency, locale)}, ${t(`configure.parts.levels.${one.level}`)}`
 
   function save(event: FormEvent) {
     event.preventDefault()

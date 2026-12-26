@@ -1,10 +1,11 @@
+import { formatFigures } from '@reimbear/core'
 import { generatePath, Link } from 'react-router'
 import { useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { VisuallyHidden } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { WarningIcon } from '../../../icons/index.ts'
-import { writeFigures, writeMoment } from './figures.ts'
 import styles from './Review.module.css'
 import { type Group, isCut } from './reviewData.ts'
 import { NOT_ALL_SEEN } from './seen.ts'
@@ -24,12 +25,13 @@ type ReportRowProps = {
 
 /** The line of a report above its expenses, or of an expense that was sent on its own. */
 export function ReportRow({ group: { report, owner }, currency, ticked, onTick, onReverse }: ReportRowProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { id, title, single, submittedAt, reversesId } = report
 
   function sentBy(): string {
     if (reversesId !== null) return t('accounting.review.reversalOf', { name: owner })
-    const day = submittedAt === null ? '' : writeMoment(submittedAt, i18n.language)
+    const day = submittedAt === null ? '' : writeDay(submittedAt, locale)
     return t(single ? 'accounting.review.sentAlone' : 'accounting.review.sentOn', { name: owner, day })
   }
 
@@ -62,7 +64,7 @@ export function ReportRow({ group: { report, owner }, currency, ticked, onTick, 
         </div>
       </th>
       <td data-end data-stop="amount" tabIndex={-1}>
-        {writeFigures(report.amount, currency, i18n.language)}
+        {formatFigures(report.amount, currency, locale)}
       </td>
       <td className={styles.icons} />
     </tr>

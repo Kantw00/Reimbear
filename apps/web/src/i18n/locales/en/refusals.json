@@ -62,7 +62,7 @@
   "NOT_EXPORTED": "One of these has not been exported to the accounting software yet. Export it first, then prepare the payment.",
   "IS_A_REVERSAL": "A reversing entry cannot be reversed. Ask the person to enter the expenses again, so that they are approved again.",
   "ALREADY_EXPORTED": "Some of this was already exported, and nothing is exported twice. Load the page again to see what is left.",
-  "TOO_MANY": "This is too much for one export: it takes at most 1,000 reports and 5,000 expenses. Choose fewer, then make a second export.",
+  "TOO_MANY": "This is too much for one export: it takes at most {{reports}} reports and {{expenses}} expenses. Choose fewer, then make a second export.",
   "ACCOUNTING_SETTINGS_MISSING": "Nothing can be exported yet: the employees’ account, the journal or one of their names is missing. Enter them in the accounting settings.",
   "FEC_ACCOUNT_INVALID": "In France, an account number starts with three digits, and at least one here does not. Correct the accounts in the settings, then try again.",
   "FEC_ONLY_IN_FRANCE": "The FEC file is only for companies in France. Download the CSV file instead.",
@@ -122,7 +122,7 @@
     "currency": "The currency is missing. Choose the one printed on the receipt.",
     "amount": "The amount is missing. Type the total, with taxes.",
     "companyAmount": "The amount in the currency of your company is missing, because no exchange rate gives it. Type what your card was charged, or the rate.",
-    "lines": "The VAT is missing. Choose the rate printed on the receipt, or 0% if there is none.",
+    "lines": "The VAT is missing. Choose the rate printed on the receipt, or {{none}} if there is none.",
     "attendees": "The names of those who took part are missing, and this category asks for them. Add at least one person."
   },
   "findings": {
@@ -130,7 +130,7 @@
     "receipt-required": "The receipt is missing, and the company asks for one for an amount like this. It has to be added, or its absence explained.",
     "max-delay": "This expense is older than the company allows. Check its date and the reason for the delay.",
     "duplicate": "Another expense has the same receipt, or the same day and amount. Make sure that this one was not entered twice.",
-    "charged-far-from-rate": "The amount charged, or the rate typed, is more than 5% away from the official rate. Compare it with the card statement.",
+    "charged-far-from-rate": "The amount charged, or the rate typed, is more than {{most}} away from the official rate. Compare it with the card statement.",
     "rate-not-verified": "There was no official exchange rate to compare with. Check the amount against the card statement.",
     "vat-differs": "The VAT does not match its rate and the amount. Compare all three with the receipt.",
     "unusual-rate": "This VAT rate did not exist in the country on that day. Compare the rate and the date with the receipt.",

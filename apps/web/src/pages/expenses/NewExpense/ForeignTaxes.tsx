@@ -1,6 +1,6 @@
 import { TextField } from '../../../components/index.ts'
 import { AmountField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { CloseIcon } from '../../../icons/index.ts'
 import { type Form, type FormContext, LABEL_LENGTH, newTax, nextKey, parsePercent, type TaxDraft } from './form.ts'
 import styles from './Lines.module.css'
@@ -23,11 +23,11 @@ type ForeignTaxesProps = {
 
 /** The taxes of another country, as they are printed. Nobody claims them back: they are part of the cost. */
 export function ForeignTaxes({ form, context, reading, error, tipError }: ForeignTaxesProps) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { read, edit } = reading
   const currency = form.currency ?? context.companyCurrency
-  const country = new Intl.DisplayNames(language, { type: 'region' }).of(context.home) ?? context.home
+  const country = new Intl.DisplayNames(locale, { type: 'region' }).of(context.home) ?? context.home
 
   const changeTax = (key: number, patch: Partial<TaxDraft>) =>
     edit('taxes', (now) => ({ taxes: now.taxes.map((tax) => (tax.key === key ? { ...tax, ...patch } : tax)) }))
@@ -89,8 +89,8 @@ export function ForeignTaxes({ form, context, reading, error, tipError }: Foreig
         value={
           read === null || readTaxes.length === 0
             ? null
-            : new Intl.ListFormat(language).format(
-                readTaxes.map(({ label, amount }) => `${label} ${amountRead(read, amount, language)}`),
+            : new Intl.ListFormat(locale).format(
+                readTaxes.map(({ label, amount }) => `${label} ${amountRead(read, amount, locale)}`),
               )
         }
       />

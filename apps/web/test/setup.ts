@@ -11,6 +11,11 @@ configure({
   asyncUtilTimeout: 4000,
 })
 
+// A text that is shown without one of its values would have `{{name}}` in its place.
+i18n.options.missingInterpolationHandler = (text: string, [, name]: string[]) => {
+  throw new Error(`The text "${text}" was not given ${name}`)
+}
+
 // The test environment cannot make an address for a picture held in memory, as the logo of the theme is. Each
 // picture gets an address of its own, as in a browser.
 let pictures = 0

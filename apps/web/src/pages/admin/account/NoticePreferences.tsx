@@ -7,7 +7,8 @@ import { useApi } from '../../../api/useApi.ts'
 import { isOpenTo } from '../../../app/Allowed.tsx'
 import { useAddressed } from '../../../app/useAddressed.ts'
 import { Alert, Button, Skeleton, Switch } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { budgetShares } from '../../../expenses/reading/budgetShares.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Icon } from '../../../icons/Icon.tsx'
 import styles from './NoticePreferences.module.css'
 import { ALWAYS, groupsFor, type NoticeEmail, type NoticePreference } from './notice-emails.ts'
@@ -55,6 +56,7 @@ type ChoicesProps = { preferences: NoticePreference[]; isMine: (email: NoticeEma
 
 function Choices({ preferences, isMine }: ChoicesProps) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   /** What the server answered to each change. */
   const [saved, setSaved] = useState<Partial<Record<Kind, boolean>>>({})
@@ -92,7 +94,7 @@ function Choices({ preferences, isMine }: ChoicesProps) {
             <li key={email.kind}>
               <Switch
                 label={t(`notices.emails.kinds.${email.label}`)}
-                hint={email.detail && t(`notices.emails.kinds.${email.detail}`)}
+                hint={email.detail && t(`notices.emails.kinds.${email.detail}`, budgetShares(locale))}
                 // It moves once the server has said so.
                 checked={isOn(email.kind)}
                 aria-busy={saving === email.kind || undefined}
@@ -107,7 +109,9 @@ function Choices({ preferences, isMine }: ChoicesProps) {
           <li key={label} className={styles.locked}>
             <span>
               <strong>{t(`notices.emails.kinds.${label}`)}</strong>{' '}
-              {detail && <span className={styles.quiet}>{t(`notices.emails.kinds.${detail}`)}</span>}
+              {detail && (
+                <span className={styles.quiet}>{t(`notices.emails.kinds.${detail}`, budgetShares(locale))}</span>
+              )}
             </span>
             <Icon>
               <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />

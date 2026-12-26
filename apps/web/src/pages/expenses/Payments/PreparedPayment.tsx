@@ -4,7 +4,7 @@ import { useErrorText } from '../../../api/errors.ts'
 import { classNames } from '../../../components/classNames.ts'
 import { Alert, Button, Table, useToast } from '../../../components/index.ts'
 import { Amount } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useDates } from '../Exports/dates.ts'
 import { Section } from '../Exports/Parts.tsx'
 import page from '../Exports/page.module.css'
@@ -26,7 +26,8 @@ type PreparedPaymentProps = {
 
 /** A payment on its way: the file for the bank, then the word that the bank has paid, or the end of it. */
 export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onReimbursed }: PreparedPaymentProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const dates = useDates()
@@ -34,6 +35,7 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
   const [asked, setAsked] = useState<'reimburse' | 'cancel' | null>(null)
   const { id, number, currency, payments, hasFile, firstDownloadedAt } = payment
   const inFile = payments.filter(({ byHand, amount }) => !byHand && amount > 0)
+  const isList = payment.fileKind === 'csv'
   const isDownloaded = firstDownloadedAt !== null
   const isPayable = isDownloaded || !hasFile
   const isStopped = payment.companyAccountStopped || payments.some(({ accountStopped }) => accountStopped)
@@ -94,7 +96,7 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
       <ul className={styles.files}>
         {hasFile && (
           <li>
-            <strong>{`payments-${number}.${payment.fileKind === 'pain.001' ? 'xml' : 'csv'}`}</strong>
+            <strong>{`payments-${number}.${isList ? 'csv' : 'xml'}`}</strong>
             <span>{t('accounting.payment.prepared.inFile', { currency, count: inFile.length })}</span>
           </li>
         )}
@@ -105,7 +107,7 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
               <strong>
                 {t('accounting.payment.prepared.notInFile', {
                   name: person.name,
-                  amount: formatAmount(amount, currency, i18n.language),
+                  amount: formatAmount(amount, currency, locale),
                 })}
               </strong>
               <span>{t('accounting.payment.prepared.notInFileText')}</span>
@@ -113,16 +115,18 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
           ))}
       </ul>
       {earlierFiles.map((file) => (
-        <DownloadedBefore key={file.number} file={file} />
+        <DownloadedBefore key={file.number} file={file} isList={isList} />
       ))}
       {isStopped && <StoppedAccounts payment={payment} />}
       {/* It keeps its place once it was pressed: a second press must not reach what cannot be undone. */}
       {hasFile && (isDownloaded || !isStopped) && (
         <div className={page.next}>
           <Button variant={isDownloaded ? 'secondary' : 'primary'} loading={busy} onClick={() => void download()}>
-            {t(isDownloaded ? 'accounting.payment.prepared.downloadAgain' : 'accounting.payment.ready.send')}
+            {isDownloaded
+              ? t('accounting.payment.prepared.downloadAgain')
+              : t(`accounting.payment.ready.${isList ? 'sendList' : 'send'}`)}
           </Button>
-          <p className={page.muted}>{t('accounting.payment.ready.sendHint')}</p>
+          <p className={page.muted}>{t(`accounting.payment.ready.${isList ? 'sendListHint' : 'sendHint'}`)}</p>
         </div>
       )}
       <div className={page.next}>
@@ -153,7 +157,8 @@ type PaidForProps = { reports: Payment['payments'][number]['reports']; currency:
 
 /** The numbers of what a person is paid for, and under them each reversal that lowers the amount. */
 function PaidFor({ reports, currency }: PaidForProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const paid = reports.filter(({ amount }) => amount >= 0)
   return (
     <span className={styles.paidFor}>
@@ -164,7 +169,7 @@ function PaidFor({ reports, currency }: PaidForProps) {
         .map(({ id, number, amount }) => (
           <span key={id} className={page.muted}>
             {' '}
-            {t('accounting.payment.prepared.less', { number, amount: formatAmount(-amount, currency, i18n.language) })}
+            {t('accounting.payment.prepared.less', { number, amount: formatAmount(-amount, currency, locale) })}
           </span>
         ))}
     </span>
@@ -175,7 +180,7 @@ function PaidFor({ reports, currency }: PaidForProps) {
 function StoppedAccounts({ payment }: { payment: Payment }) {
   const { t } = useTranslation()
   const dates = useDates()
-  const { payments, companyAccountStopped, firstDownloadedAt } = payment
+  const { payments, companyAccountStopped, firstDownloadedAt, fileKind } = payment
   const names = payments.filter(({ accountStopped }) => accountStopped).map(({ person }) => person.name)
   return (
     <Alert kind="warning" title={t('accounting.payment.prepared.stopped.title')}>
@@ -184,7 +189,9 @@ function StoppedAccounts({ payment }: { payment: Payment }) {
       <p>
         {firstDownloadedAt === null
           ? t('accounting.payment.prepared.stopped.cancel')
-          : t('accounting.payment.prepared.stopped.downloaded', { date: dates.dayOf(firstDownloadedAt) })}
+          : t(`accounting.payment.prepared.stopped.${fileKind === 'csv' ? 'downloadedList' : 'downloaded'}`, {
+              date: dates.day(firstDownloadedAt),
+            })}
       </p>
     </Alert>
   )

@@ -1,14 +1,16 @@
-import { formatAmount } from '@reimbear/core'
+import { formatAmount, formatPriceIn, type RegionalLocale } from '@reimbear/core'
 import { Fragment, type ReactNode } from 'react'
 import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi, usePolling } from '../../../api/useApi.ts'
 import { Alert, Badge, Button, Dialog, Select, Skeleton } from '../../../components/index.ts'
 import { Findings, ReceiptView } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import styles from './ExpenseDetails.module.css'
-import { writeDay, writeRate } from './figures.ts'
 import { type Expense, isFlagged, type Mark, marksOf } from './reviewData.ts'
+import { writeRead } from './writeRead.ts'
 
 type ExpenseDetailsProps = {
   expense: Expense
@@ -94,14 +96,16 @@ type Fact = { field: string; label: string; value: ReactNode }
 
 /** The fields of an expense. Below one that was changed or typed by hand stands, in quiet type, what was read. */
 function Facts({ expense, currency }: { expense: Expense; currency: string }) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   const marks = marksOf(expense)
-  const countries = new Intl.DisplayNames(language, { type: 'region' })
+  const countries = new Intl.DisplayNames(locale, { type: 'region' })
 
   const { spentOn, merchant, merchantLatin, country, amount, companyAmount, category, note, trip, rate } = expense
   const isConverted = expense.currency !== null && expense.currency !== currency
-  const money = (value: number, of: string | null) => formatAmount(value, of ?? currency, language)
+  const money = (value: number, of: string | null) => formatAmount(value, of ?? currency, locale)
+  /** What one unit of the currency that was paid is worth to the company. */
+  const writeExchange = (of: string) => formatPriceIn(of, currency, locale, { least: 0, most: 10 })
   const facts: Fact[] = [
     { field: 'merchant', label: t('accounting.review.fields.merchant'), value: merchant },
     { field: 'merchantLatin', label: t('accounting.review.fields.merchantLatin'), value: merchantLatin },
@@ -109,7 +113,7 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
     {
       field: 'spentOn',
       label: t('accounting.review.fields.spentOn'),
-      value: spentOn && writeDay(spentOn, language, 'long'),
+      value: spentOn && writeDay(spentOn, locale),
     },
     { field: 'country', label: t('accounting.review.fields.country'), value: country && countries.of(country) },
     { field: 'amount', label: t('accounting.review.fields.amount'), value: amount && money(amount, expense.currency) },
@@ -125,26 +129,24 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
       value:
         isConverted &&
         companyAmount !== null &&
-        [money(companyAmount, currency), rate && t('accounting.review.atRate', { rate })].filter(Boolean).join(', '),
+        [money(companyAmount, currency), rate && t('accounting.review.atRate', { rate: writeExchange(rate) })]
+          .filter(Boolean)
+          .join(', '),
     },
-    { field: 'taxes', label: t('accounting.review.fields.taxes'), value: writeTaxes(expense, language) },
+    { field: 'taxes', label: t('accounting.review.fields.taxes'), value: writeTaxes(expense, locale) },
     // The answer has no tip of its own: it is in the total. It stands here only when the reading was not sure of it.
     { field: 'tip', label: t('accounting.review.fields.tip'), value: null },
     { field: 'category', label: t('accounting.review.fields.category'), value: category?.name },
     { field: 'note', label: t('accounting.review.fields.note'), value: note },
   ]
 
-  /** A value of the reading, as the field shows its own. */
-  function writeRead(field: string, read: string): string {
-    if (read === '') return t('accounting.review.nothing')
-    if (field === 'spentOn') return writeDay(read, language, 'long')
-    return field === 'country' ? (countries.of(read) ?? read) : read
-  }
   const quiet = (field: string, { kind, read }: Mark) => {
     if (kind === 'doubted' || kind === 'confirmed') return null
     return read === null
       ? t('accounting.review.nothingRead')
-      : t('accounting.review.wasRead', { value: writeRead(field, read) })
+      : t('accounting.review.wasRead', {
+          value: read === '' ? t('accounting.review.nothing') : writeRead(field, read, locale),
+        })
   }
 
   return (
@@ -174,16 +176,16 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
 }
 
 /** At home the VAT is in the lines. In another country the taxes are as printed. */
-function writeTaxes({ lines, taxes, currency }: Expense, language: string): string {
+function writeTaxes({ lines, taxes, currency }: Expense, locale: RegionalLocale): string {
   if (currency === null) return ''
   const parts =
     taxes.length > 0
       ? taxes.map(({ label, rate, amount }) => ({
-          words: rate === null ? label : `${label} ${writeRate(rate, language)}`,
+          words: rate === null ? label : `${label} ${writePercent(rate, locale)}`,
           amount,
         }))
       : lines
           .filter(({ vatRate }) => vatRate !== 0)
-          .map(({ vatRate, vat }) => ({ words: writeRate(vatRate, language), amount: vat }))
-  return parts.map(({ words, amount }) => `${words}: ${formatAmount(amount, currency, language)}`).join(', ')
+          .map(({ vatRate, vat }) => ({ words: writePercent(vatRate, locale), amount: vat }))
+  return parts.map(({ words, amount }) => `${words}: ${formatAmount(amount, currency, locale)}`).join(', ')
 }

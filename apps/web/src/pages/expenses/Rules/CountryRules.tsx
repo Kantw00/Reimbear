@@ -5,19 +5,21 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Badge, Skeleton } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import { Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
-import { countryName, percentOf } from '../configure/format.ts'
+import { countryName } from '../configure/format.ts'
 import { Sources } from '../configure/Sources.tsx'
 import type { AccountingSettings } from '../configure/types.ts'
 import styles from './Rules.module.css'
 
 /** The country of the accounts: its rates of today, who checked its rules, and where they were read. */
 export function CountryRules({ settings }: { settings: AccountingSettings }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { country, currency, countryRules } = settings
-  const name = countryName(country, i18n.language)
+  const name = countryName(country, locale)
   const checked = countryRules.checked ? 'checked' : 'unchecked'
   return (
     <Section id="country" title={t('configure.rules.country.title')} text={t('configure.rules.country.abroad')}>
@@ -53,7 +55,8 @@ export function CountryRules({ settings }: { settings: AccountingSettings }) {
 }
 
 function RatesOfToday({ country }: { country: Country }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const day = todayIn(country, new Date())
   const { data, code } = useApi(() => api.GET('/api/vat-rates', { params: { query: { day } } }), [day])
@@ -65,12 +68,12 @@ function RatesOfToday({ country }: { country: Country }) {
     <dl className={styles.rates}>
       <div>
         <dt>{t('configure.accounting.vat.standard')}</dt>
-        <dd>{percentOf(standard, i18n.language)}</dd>
+        <dd>{writePercent(standard, locale)}</dd>
       </div>
       {reduced.map((rate) => (
         <div key={rate}>
           <dt>{t('configure.accounting.vat.reduced')}</dt>
-          <dd>{percentOf(rate, i18n.language)}</dd>
+          <dd>{writePercent(rate, locale)}</dd>
         </div>
       ))}
     </dl>

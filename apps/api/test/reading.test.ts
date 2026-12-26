@@ -34,8 +34,8 @@ type Server = Awaited<ReturnType<typeof startTestServer>>
 const KEY = 'the-key-of-the-company-1234'
 const USED = { inputTokens: 1300, outputTokens: 180 }
 /** The most that a receipt of one page can take: an image, 1,000 for the instruction and the longest answer. */
-const ONE_PAGE = 4_784 + 1_000 + 4_096
-const FIVE_PAGES = 5 * 4_784 + 1_000 + 4_096
+const ONE_PAGE = 4_784 + 4_000 + 4_096
+const FIVE_PAGES = 5 * 4_784 + 4_000 + 4_096
 
 let database: TestDatabase
 let superDb: Db
@@ -372,7 +372,7 @@ describe('reading a receipt', () => {
     ).toEqual(pages.slice(0, 5))
     expect(blocks.filter(({ type }) => type === 'text').map(({ text }) => text)).toEqual([
       ...[1, 2, 3, 4, 5].map((number) => `Page ${number}:`),
-      'Read this receipt.',
+      'Read this document.',
     ])
     expect(messages).toHaveLength(1)
     // The kinds are the same for every company.

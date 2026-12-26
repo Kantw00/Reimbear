@@ -2,7 +2,7 @@ import { formatAmount } from '@reimbear/core'
 import type { Entry } from '@reimbear/exports'
 import { type ReactNode, useState } from 'react'
 import { Badge, Select, Table } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import listStyles from '../configure/configure.module.css'
 import styles from './Accounting.module.css'
 import type { Draft } from './draft.ts'
@@ -19,13 +19,14 @@ export type PreviewProps = {
 
 /** One expense, as it is booked and as it is written in the file: what an accountant checks before trusting it. */
 export function Preview({ draft, around, lines, children }: PreviewProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const [index, setIndex] = useState(0)
   const examples = examplesOf(draft)
   const example = examples[index] ?? examples[0]
   if (example === undefined) return <p>{t('configure.accounting.preview.noCategory')}</p>
   const entry = entryOf(example, draft, around)
-  const amount = (value: number) => (value === 0 ? '' : formatAmount(value, around.currency, i18n.language))
+  const amount = (value: number) => (value === 0 ? '' : formatAmount(value, around.currency, locale))
   const file = lines(entry)
   return (
     <div className={styles.preview}>

@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 import { Badge } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import listStyles from '../configure/configure.module.css'
-import { longDay } from '../configure/format.ts'
 import { TextButton } from '../configure/TextButton.tsx'
 import type { ListedRate, OfficialOption, VehicleKind } from '../configure/types.ts'
 import styles from './MileageRates.module.css'
@@ -24,7 +24,8 @@ type VehicleRateProps = {
 
 /** What a vehicle pays today, on one line. The rates of its country open under it. */
 export function VehicleRate({ vehicle, rates, options, currency, today, onChange, onBack }: VehicleRateProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { vehicleName, decisionWords } = useRateWords(currency)
   const name = vehicleName(vehicle)
   const official = officialOf(options)
@@ -36,17 +37,17 @@ export function VehicleRate({ vehicle, rates, options, currency, today, onChange
   const [isOpen, setOpen] = useState(false)
   const table = useId()
   const state = own
-    ? t('configure.mileage.setBy', { name: own.setBy.name, day: longDay(own.fromDay, i18n.language) })
+    ? t('configure.mileage.setBy', { name: own.setBy.name, day: writeDay(own.fromDay, locale) })
     : official.kind === 'none'
       ? t('configure.mileage.cannotPay')
       : t('configure.mileage.official')
   // The rates that come later are also in the list of the company's own ones.
   const about = [
-    knownUntil && t('configure.mileage.knownUntil', { day: longDay(knownUntil, i18n.language) }),
+    knownUntil && t('configure.mileage.knownUntil', { day: writeDay(knownUntil, locale) }),
     state,
     ...later.map((rate) =>
       t('configure.mileage.later', {
-        day: longDay(rate.fromDay, i18n.language),
+        day: writeDay(rate.fromDay, locale),
         rate: decisionWords(rate, official),
         name: rate.setBy.name,
       }),

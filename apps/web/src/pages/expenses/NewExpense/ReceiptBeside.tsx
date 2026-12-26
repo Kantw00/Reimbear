@@ -4,9 +4,9 @@ import { Alert, Button } from '../../../components/index.ts'
 import { ReceiptView } from '../../../expenses/index.ts'
 import { ReceiptToRead } from '../../../expenses/reading/ReceiptToRead.tsx'
 import type { Reader } from '../../../expenses/reading/useReader.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import page from './NewExpense.module.css'
-import { percentIn } from './percent.ts'
 import styles from './ReceiptBeside.module.css'
 import type { useReceipt } from './useReceipt.ts'
 
@@ -26,7 +26,8 @@ type ReceiptBesideProps = {
  * part on show until the person asks for the whole of it. Without a receipt there is only the way to add it.
  */
 export function ReceiptBeside({ receipt, hasReceipt, reader, lost, children }: ReceiptBesideProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText('receipt')
   const [isWhole, setWhole] = useState(false)
   const [isChoosing, setChoosing] = useState(false)
@@ -77,7 +78,7 @@ export function ReceiptBeside({ receipt, hasReceipt, reader, lost, children }: R
               <p role="status" className={styles.progress}>
                 {/* Announced once: the number would be read out again and again. */}
                 {t('expenses.form.receipt.sending')}{' '}
-                <span aria-hidden="true">{percentIn(i18n.language, Math.round(share * 100) * 100)}</span>
+                <span aria-hidden="true">{writePercent(Math.round(share * 100) * 100, locale)}</span>
               </p>
             )}
             {state === 'failed' && code !== null && (

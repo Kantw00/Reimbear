@@ -9,9 +9,12 @@ import { useLocalDockerSocket } from '../apps/api/test/support/docker.ts'
 import { POSTGRES_IMAGE } from '../apps/api/test/support/images.ts'
 import { createKeycloakUser, startKeycloak } from '../apps/api/test/support/keycloak.ts'
 import { startMailpit } from '../apps/api/test/support/mailpit.ts'
-import { ORIGIN, PORT, shareEnvironment } from './support/environment.ts'
+import { buildProblem } from './support/build.ts'
+import { type Installation, type InstallationName, ORIGINS, shareEnvironment } from './support/environment.ts'
+import { stoppedLater } from './support/leftovers.ts'
+import { startReading } from './support/reading.ts'
+import { daysAgo, YEN_PER_EURO } from './support/receipts.ts'
 
-const DATABASE = 'reimbear'
 const SUPERUSER = { name: 'postgres', password: 'superuser-password' }
 const OWNER = { name: 'reimbear_owner', password: 'owner-password' }
 const AUTH: RoleLogin = { name: 'reimbear_auth', password: 'auth-password' }
@@ -19,47 +22,33 @@ const APP: RoleLogin = { name: 'reimbear_app', password: 'app-password' }
 const JOBS: RoleLogin = { name: 'reimbear_jobs', password: 'jobs-password' }
 
 /**
- * Starts PostgreSQL, a mail server and Keycloak, prepares the database as an installation does, and says where
- * everything is. Playwright starts the server afterwards. Returns what stops it all.
+ * Starts PostgreSQL, a mail server, Keycloak and what stands in for the provider that reads receipts, prepares a
+ * database for each installation, and says where everything is. Playwright starts the servers afterwards, and the
+ * global teardown stops all of it.
  */
-export default async function setup(): Promise<() => Promise<void>> {
+export default async function setup(): Promise<void> {
+  stopWhenTold()
+  const problem = await buildProblem()
+  if (problem !== null) throw new Error(problem)
+
   useLocalDockerSocket()
-  const cleanups: (() => Promise<unknown>)[] = []
-  const cleanUp = async () => {
-    await Promise.all(cleanups.map((clean) => clean()))
-  }
-  const started = async <Service extends { stop(): Promise<unknown> }>(starting: Promise<Service>) => {
-    const service = await starting
-    cleanups.push(() => service.stop())
-    return service
-  }
+  const { filesDir } = await stoppedLater(makeFilesDir())
+  const [database, mail, keycloak, reading] = await Promise.all([
+    stoppedLater(startPostgres()),
+    stoppedLater(startMailpit()),
+    stoppedLater(startKeycloak(ORIGINS.foundation)),
+    stoppedLater(startReading()),
+  ])
 
-  try {
-    const [database, mail, keycloak] = await Promise.all([
-      started(startPostgres()),
-      started(startMailpit()),
-      started(startKeycloak(ORIGIN)),
-    ])
-    const filesDir = await mkdtemp(join(tmpdir(), 'reimbear-e2e-'))
-    cleanups.push(() => rm(filesDir, { recursive: true, force: true }))
-
-    const urlOf = ({ name, password }: { name: string; password: string }) =>
-      `postgres://${name}:${password}@${database.getHost()}:${database.getPort()}/${DATABASE}`
-    await createOwner(urlOf(SUPERUSER))
+  const install = async (name: InstallationName): Promise<Installation> => {
+    const urlOf = ({ name: role, password }: { name: string; password: string }) =>
+      `postgres://${role}:${password}@${database.getHost()}:${database.getPort()}/${name}`
+    await createDatabase(urlOf(SUPERUSER), name)
     await migrate(urlOf(OWNER), [AUTH, APP, JOBS])
-
-    const { stop: _stop, ...provider } = keycloak
-    await createKeycloakUser(provider, {
-      email: 'eve@acme.test',
-      firstName: 'Eve',
-      lastName: 'Admin',
-      password: provider.user.password,
-    })
-
-    shareEnvironment({
+    return {
       server: {
-        PUBLIC_URL: ORIGIN,
-        PORT: String(PORT),
+        PUBLIC_URL: ORIGINS[name],
+        PORT: new URL(ORIGINS[name]).port,
         DATABASE_URL: urlOf(APP),
         AUTH_DATABASE_URL: urlOf(AUTH),
         JOBS_DATABASE_URL: urlOf(JOBS),
@@ -68,21 +57,45 @@ export default async function setup(): Promise<() => Promise<void>> {
         SMTP_URL: mail.smtpUrl,
         MAIL_FROM: 'Reimbear <expenses@reimbear.example>',
         SSO_PRIVATE_ORIGINS: keycloak.origin,
-        FILES_DIR: filesDir,
-        // Its rates come from the internet, which no test reaches.
+        // Somebody of the expenses also has a company of their own.
+        SIGNUPS: name === 'expenses' ? 'open' : 'closed',
+        FILES_DIR: join(filesDir, name),
+        // They come from the internet, which no test reaches. The setup stores the one that is needed.
         RATES: 'off',
         WEB_ROOT: join(import.meta.dirname, '..', 'apps', 'web', 'dist'),
         LOG_LEVEL: 'error',
       },
       superuserUrl: urlOf(SUPERUSER),
-      mailApiUrl: mail.apiUrl,
-      keycloak: provider,
-    })
-  } catch (error) {
-    await cleanUp()
-    throw error
+      readingUrl: reading.url,
+    }
   }
-  return cleanUp
+
+  await createOwner(`postgres://${SUPERUSER.name}:${SUPERUSER.password}@${database.getHost()}:${database.getPort()}`)
+  // One after the other: the roles belong to both.
+  const installations = { foundation: await install('foundation'), expenses: await install('expenses') }
+  await storeYenRate(installations.expenses.superuserUrl)
+
+  const { stop: _stop, ...provider } = keycloak
+  await createKeycloakUser(provider, {
+    email: 'eve@acme.test',
+    firstName: 'Eve',
+    lastName: 'Admin',
+    password: provider.user.password,
+  })
+  shareEnvironment({ installations, mailApiUrl: mail.apiUrl, keycloak: provider })
+}
+
+async function makeFilesDir() {
+  const filesDir = await mkdtemp(join(tmpdir(), 'reimbear-e2e-'))
+  return { filesDir, stop: () => rm(filesDir, { recursive: true, force: true }) }
+}
+
+/**
+ * Playwright stops its servers and calls the global teardown when it is interrupted from the keyboard, and ends at once
+ * with any other signal. Whoever stops a run from outside sends SIGTERM, which is the same wish.
+ */
+function stopWhenTold(): void {
+  for (const signal of ['SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.kill(process.pid, 'SIGINT'))
 }
 
 function startPostgres() {
@@ -97,18 +110,32 @@ function startPostgres() {
   )
 }
 
-/** Creates the owner of the database, with the attributes that it has in an installation, and its database. */
-async function createOwner(superuserUrl: string): Promise<void> {
-  const url = new URL(superuserUrl)
-  url.pathname = '/postgres'
-  const client = new pg.Client({ connectionString: url.href })
+/** Runs statements as the superuser, one after the other. */
+async function run(url: string, statements: readonly string[]): Promise<void> {
+  const client = new pg.Client({ connectionString: url })
   await client.connect()
   try {
-    await client.query(
-      `create role ${OWNER.name} login nosuperuser nobypassrls createrole nocreatedb password '${OWNER.password}'`,
-    )
-    await client.query(`create database ${DATABASE} owner ${OWNER.name}`)
+    for (const statement of statements) await client.query(statement)
   } finally {
     await client.end()
   }
 }
+
+/** Creates the owner of the databases, with the attributes that it has in an installation. */
+const createOwner = (server: string) =>
+  run(`${server}/postgres`, [
+    `create role ${OWNER.name} login nosuperuser nobypassrls createrole nocreatedb password '${OWNER.password}'`,
+  ])
+
+function createDatabase(superuserUrl: string, name: string): Promise<void> {
+  const url = new URL(superuserUrl)
+  url.pathname = '/postgres'
+  return run(url.href, [`create database ${name} owner ${OWNER.name}`])
+}
+
+/** Stores what the European Central Bank would have published three days ago. The product looks back a week. */
+const storeYenRate = (superuserUrl: string) =>
+  run(superuserUrl, [
+    `insert into ref.exchange_rate (source, day, currency, per_euro)
+       values ('ecb', '${daysAgo(3)}', 'JPY', ${YEN_PER_EURO})`,
+  ])

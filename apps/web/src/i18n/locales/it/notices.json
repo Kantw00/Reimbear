@@ -70,7 +70,7 @@
     "approval-rules-changed": "Le regole di approvazione sono state modificate",
     "mileage-rate-changed": "Un’indennità chilometrica della Sua azienda è stata modificata",
     "reading-key-changed": "La chiave IA per la lettura dei giustificativi è stata impostata o sostituita",
-    "reading-budget": "È stato usato il {{percent}}% del budget per la lettura dei giustificativi",
+    "reading-budget": "È stato usato il {{percent}} del budget per la lettura dei giustificativi",
     "reading-stopped": "La lettura dei giustificativi si è fermata",
     "reading-stopped-about": "I giustificativi attendono che la chiave IA funzioni di nuovo.",
     "report-submitted-expense": "Ha ricevuto una spesa da approvare",
@@ -121,7 +121,7 @@
       "bank-account-to-confirm": "Un conto bancario attende la Sua conferma",
       "mileage-rate-changed": "Un’indennità chilometrica dell’azienda cambia",
       "reading-budget": "Il budget per la lettura dei giustificativi è quasi esaurito",
-      "reading-budget-hint": "All’80% e al 100% del mese",
+      "reading-budget-hint": "All’{{warned}} e al {{full}} del mese",
       "bank-account-entered": "Un conto viene inserito o confermato per i Suoi rimborsi",
       "bank-account-entered-reason": "Se l’ha fatto qualcun altro, lo scopre con questa e-mail.",
       "bank-account-replaced": "Qualcuno sostituisce un conto bancario confermato",
@@ -239,11 +239,10 @@
       "before": "Prima",
       "beforeEnd": "Terminava con {{end}}",
       "now": "Ora",
-      "accept": "Confermare il conto",
+      "accept": "Confermare l’IBAN",
       "refuse": "Non è corretto",
       "proofText": "D’ora in poi il denaro va sul conto che termina con {{end}}.",
-      "accepted": "Conto confermato.",
-      "refused": "Il conto è rifiutato. Nessuno vi versa denaro."
+      "accepted": "L’IBAN è confermato."
     }
   },
   "absence": {
@@ -275,7 +274,6 @@
   },
   "people": {
     "title": "Team",
-    "titleManagers": "Chi approva per chi",
     "intro": "Il responsabile di un team approva per tutte le persone che ne fanno parte, anche quelle nuove. Una modifica ha effetto subito, anche per ciò che già attende.",
     "introManagers": "Ciò che le persone inviano va prima a un responsabile. Una modifica ha effetto subito, anche per ciò che già attende.",
     "new": "Nuovo team",

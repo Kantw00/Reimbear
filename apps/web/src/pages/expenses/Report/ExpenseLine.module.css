@@ -84,7 +84,6 @@
 .second {
   display: flex;
   grid-area: second;
-  gap: var(--rb-space-3);
   align-items: center;
   min-width: 0;
 }
@@ -94,13 +93,23 @@
   padding-inline-start: 2.25rem;
 }
 
+/* The day is always whole: the category is cut where there is no room for both. */
 .where {
-  overflow: hidden;
+  display: flex;
   min-width: 0;
   color: var(--rb-text-muted);
   font-size: var(--rb-font-size-small);
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.day {
+  flex: none;
+}
+
+.category {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .where:not(:only-child) {
@@ -164,13 +173,20 @@
     padding-block: 0;
   }
 
+  /* What is odd goes under the day when both do not fit beside each other. */
+  .second {
+    flex-wrap: wrap;
+    gap: 0.125rem var(--rb-space-3);
+    padding-block: var(--rb-space-1);
+  }
+
   .second,
   .choice ~ .second {
     padding-inline-start: var(--rb-space-4);
   }
 
   .where:not(:only-child) {
-    display: block;
-    flex: 1 9 4.5rem;
+    display: flex;
+    flex: 1 1 auto;
   }
 }

@@ -1,7 +1,7 @@
 import { formatAmount } from '@reimbear/core'
 import { classNames } from '../../components/classNames.ts'
 import { VisuallyHidden } from '../../components/index.ts'
-import { useTranslation } from '../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../i18n/index.ts'
 import styles from './Amount.module.css'
 
 type AmountProps = {
@@ -19,8 +19,9 @@ type AmountProps = {
  * company counts. It keeps to one line, for the lists.
  */
 export function Amount({ amount, currency, companyAmount = null, companyCurrency, className }: AmountProps) {
-  const { t, i18n } = useTranslation()
-  const write = (value: number, of: string) => formatAmount(value, of, i18n.language)
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const write = (value: number, of: string) => formatAmount(value, of, locale)
   const paid = amount === null || currency === null ? null : write(amount, currency)
   const counted =
     companyAmount === null || companyCurrency === undefined || companyCurrency === currency

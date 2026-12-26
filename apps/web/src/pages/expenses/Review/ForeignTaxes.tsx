@@ -5,9 +5,9 @@ import { saveFile } from '../../../api/download.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button, EmptyState, Select, Skeleton, Spinner, Table } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import listStyles from '../configure/configure.module.css'
-import { writeRate } from './figures.ts'
 import { type ForeignTax, taxesFile } from './foreignTaxesFile.ts'
 import { type Period, periodsUntil, writePeriod } from './periods.ts'
 import styles from './Review.module.css'
@@ -15,8 +15,8 @@ import { sum } from './reviewData.ts'
 
 /** What a claim for a refund abroad asks for: the taxes of each country, apart from the VAT of the company. */
 export function ForeignTaxes({ today }: { today: Date }) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const [periods] = useState(() => periodsUntil(today))
   const [period, setPeriod] = useState(periods[0] as Period)
@@ -25,7 +25,7 @@ export function ForeignTaxes({ today }: { today: Date }) {
     () => api.GET('/api/review/foreign-taxes', { params: { query: { from, to } } }),
     [from, to],
   )
-  const countries = new Intl.DisplayNames(language, { type: 'region' })
+  const countries = new Intl.DisplayNames(locale, { type: 'region' })
   const taxes = data?.taxes ?? []
   // One table for each country and currency: amounts of two currencies have no total.
   const tables = [...Map.groupBy(taxes, ({ country, currency }) => `${country} ${currency}`)]
@@ -98,7 +98,7 @@ export function ForeignTaxes({ today }: { today: Date }) {
         >
           {periods.map((each) => (
             <option key={each.id} value={each.id}>
-              {writePeriod(each, language)}
+              {writePeriod(each, locale)}
             </option>
           ))}
         </Select>
@@ -123,8 +123,8 @@ function Loading() {
 }
 
 function CountryTable({ country, rows }: { country: string; rows: ForeignTax[] }) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   const currency = rows[0]?.currency ?? 'EUR'
   return (
     <Table
@@ -147,7 +147,7 @@ function CountryTable({ country, rows }: { country: string; rows: ForeignTax[] }
           id: 'rate',
           header: t('accounting.review.foreign.rate'),
           align: 'end',
-          cell: ({ rate }) => (rate === null ? '' : writeRate(rate, language)),
+          cell: ({ rate }) => (rate === null ? '' : writePercent(rate, locale)),
           footer: '',
         },
         {
@@ -161,8 +161,8 @@ function CountryTable({ country, rows }: { country: string; rows: ForeignTax[] }
           id: 'amount',
           header: t('accounting.review.foreign.amount'),
           align: 'end',
-          cell: ({ amount }) => formatAmount(amount, currency, language),
-          footer: formatAmount(sum(rows.map(({ amount }) => amount)), currency, language),
+          cell: ({ amount }) => formatAmount(amount, currency, locale),
+          footer: formatAmount(sum(rows.map(({ amount }) => amount)), currency, locale),
         },
       ]}
     />

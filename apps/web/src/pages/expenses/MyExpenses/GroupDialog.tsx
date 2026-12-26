@@ -3,7 +3,7 @@ import { type FormEvent, useId, useRef, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, Select, TextField, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { OwnExpense } from './items.ts'
 import type { Draft } from './load.ts'
 import styles from './MyExpenses.module.css'
@@ -23,7 +23,8 @@ const LONGEST_NAME = 200
 
 /** Where the ticked expenses go: in a new report, or in a draft. */
 export function GroupDialog({ chosen, currency, drafts, returned, onClose, onDone }: GroupDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
   const form = useId()
@@ -77,7 +78,7 @@ export function GroupDialog({ chosen, currency, drafts, returned, onClose, onDon
       title={t('expenses.home.group.title')}
       description={t('expenses.home.group.about', {
         what: t('expenses.home.lines.count', { count: chosen.length }),
-        amount: formatAmount(sum, currency, i18n.language),
+        amount: formatAmount(sum, currency, locale),
       })}
       actions={
         <>

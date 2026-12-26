@@ -155,7 +155,7 @@ export function ExportForm({ ready, isFrench, creation, onAnswer }: ExportFormPr
           {
             id: 'reviewed',
             header: t('accounting.export.ready.reviewed'),
-            cell: ({ reviewedAt }) => dates.dayOf(reviewedAt),
+            cell: ({ reviewedAt }) => dates.day(reviewedAt),
           },
           {
             id: 'entries',

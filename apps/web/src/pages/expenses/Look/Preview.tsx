@@ -1,7 +1,7 @@
 import { formatAmount } from '@reimbear/core'
 import type { Theme } from '@reimbear/theme'
 import { type ReactNode, useId, useMemo, useState } from 'react'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { LogoOf } from '../../../theme/Logo.tsx'
 import { themeVariables } from '../../../theme/themeVariables.ts'
 import styles from './Preview.module.css'
@@ -70,7 +70,8 @@ const LINES = [
 ] as const
 
 function FirstPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   return (
     <div className={styles.app}>
       <strong>{t('shell.pages.home')}</strong>
@@ -78,7 +79,7 @@ function FirstPage() {
         {LINES.map(({ name, amount, act }) => (
           <p key={name}>
             <span>{name}</span>
-            <strong>{formatAmount(amount, 'CHF', i18n.language)}</strong>
+            <strong>{formatAmount(amount, 'CHF', locale)}</strong>
             <span className={styles.link}>{t(act)}</span>
           </p>
         ))}

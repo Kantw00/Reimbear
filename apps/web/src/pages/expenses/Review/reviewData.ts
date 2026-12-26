@@ -38,12 +38,6 @@ export function groupsOf(page: readonly Expense[], corrected: ReadonlyMap<string
 /** Whether other pages, or days that are not shown, hold a part of the report. */
 export const isCut = ({ report, expenses }: Group) => expenses.length < report.expenses
 
-/** The name in Latin letters comes first: not everyone in accounting reads the script of the receipt. */
-export function merchantOf({ merchant, merchantLatin }: Expense): string | null {
-  if (merchantLatin === null || merchantLatin === merchant) return merchant
-  return merchant === null ? merchantLatin : `${merchantLatin} (${merchant})`
-}
-
 export const isFlagged = ({ findings, doubts }: Expense) => findings.length > 0 || doubts.length > 0
 
 /** The names of the reading, by those of the expense. */

@@ -548,8 +548,8 @@
     },
     "budget": {
       "title": "Limiti",
-      "text": "Evitano che una persona o un file insolito facciano salire il conto. Quando si raggiunge un limite, ognuno completa i campi da sé. Gli amministratori vengono avvisati all’80% e al 100% del mese.",
-      "textOfInstallation": "Li stabilisce chi gestisce questa installazione: chieda lì se all’azienda ne servono di più. Quando si raggiunge un limite, ognuno completa i campi da sé. Gli amministratori vengono avvisati all’80% e al 100% del mese.",
+      "text": "Evitano che una persona o un file insolito facciano salire il conto. Quando si raggiunge un limite, ognuno completa i campi da sé. Gli amministratori vengono avvisati all’{{warned}} e al {{full}} del mese.",
+      "textOfInstallation": "Li stabilisce chi gestisce questa installazione: chieda lì se all’azienda ne servono di più. Quando si raggiunge un limite, ognuno completa i campi da sé. Gli amministratori vengono avvisati all’{{warned}} e al {{full}} del mese.",
       "day": "Giustificativi al giorno per persona",
       "month": "Token al mese per l’azienda",
       "monthHint": "Bastano per circa {{receipts}} giustificativi di una pagina, cioè circa {{price}}. {{provider}} conta testi e immagini in token.",

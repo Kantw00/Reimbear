@@ -501,7 +501,7 @@ test('a receipt from New York keeps its taxes under their printed names, its tip
   // The line of the cost is the work of the server.
   for (const { body } of saves()) expect((body as Changes).lines ?? []).toEqual([])
   expect(await screen.findByRole('status', { name: 'Amount in CHF' })).toHaveTextContent('CHF 54.17')
-  expect(screen.getByText('USD 1 = CHF 0.8, European Central Bank, February 6, 2026')).toBeInTheDocument()
+  expect(screen.getByText('USD 1 = CHF 0.8, European Central Bank, 6 February 2026')).toBeInTheDocument()
 })
 
 test('a receipt from Osaka has a second name in Latin letters, and what the card was charged wins', async () => {
@@ -833,6 +833,13 @@ test('an expense that was sent cannot be sent again from its address', async () 
   expect(await screen.findByRole('heading', { name: 'Expense sent' })).toBeInTheDocument()
   expect(screen.getByText('Sent')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument()
+})
+
+test('an expense that is there already is not called a new one', async () => {
+  serve(LUNCH)
+  await openStored()
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Edit expense')
+  expect(document.title).toBe('Edit expense – Reimbear')
 })
 
 test('an expense that came back says why, and is sent again', async () => {

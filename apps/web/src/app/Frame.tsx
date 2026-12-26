@@ -1,4 +1,4 @@
-import type { Permission } from '@reimbear/core'
+import type { Country, Permission } from '@reimbear/core'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { api, onRefusal } from '../api/client.ts'
@@ -7,6 +7,7 @@ import { codeOf, useErrorText } from '../api/errors.ts'
 import { useSession } from '../api/session.tsx'
 import { Alert, Select, Spinner, useToast } from '../components/index.ts'
 import { useTranslation } from '../i18n/index.ts'
+import { CompanyCountry } from '../i18n/locale.ts'
 import type common from '../i18n/locales/en/common.json'
 import {
   AccountIcon,
@@ -83,9 +84,15 @@ const CLOSED = [
   'EMERGENCY_SESSION_OTHER_COMPANY',
 ]
 
-type Entry = {
+type Answer = {
+  companyId: string
+  /** Where the company is, which decides how everything is written. Null while it is closed. */
+  country: Country | null
   /** The code that keeps the company closed, or null when it is open. */
   refusal: string | null
+}
+
+type Entry = Omit<Answer, 'companyId'> & {
   /** Asks the company again. */
   retry: () => Promise<void>
 }
@@ -95,24 +102,24 @@ type Entry = {
  * also close later, when an administrator changes how people sign in: any request can tell.
  */
 function useEntry(companyId: string | null, review: () => Promise<void>): Entry | null {
-  const [entry, setEntry] = useState<{ companyId: string; refusal: string | null } | null>(null)
+  const [entry, setEntry] = useState<Answer | null>(null)
   /** The company on screen, for an answer that comes after the person went to another one. */
   const shown = useRef<string | null>(null)
 
   const ask = useCallback(async () => {
     if (companyId === null) return
-    const { error } = await api.GET('/api/companies/current')
+    const { data, error } = await api.GET('/api/companies/current')
     const refusal = error ? codeOf(error) : null
     // The person is probably no longer a member. The list tells, and then another company takes the place of this one.
     if (refusal === 'NOT_FOUND') await review()
-    if (shown.current === companyId) setEntry({ companyId, refusal })
+    if (shown.current === companyId) setEntry({ companyId, country: data?.country ?? null, refusal })
   }, [companyId, review])
 
   useEffect(() => {
     shown.current = companyId
     const stop = onRefusal((refusal) => {
       if (companyId !== null && refusal.companyId === companyId && CLOSED.includes(refusal.code)) {
-        setEntry({ companyId, refusal: refusal.code })
+        setEntry({ companyId, country: null, refusal: refusal.code })
       }
     })
     void ask()
@@ -121,7 +128,7 @@ function useEntry(companyId: string | null, review: () => Promise<void>): Entry 
       stop()
     }
   }, [companyId, ask])
-  return entry !== null && entry.companyId === companyId ? { refusal: entry.refusal, retry: ask } : null
+  return entry !== null && entry.companyId === companyId ? { ...entry, retry: ask } : null
 }
 
 /**
@@ -183,46 +190,48 @@ export function Frame() {
   }
 
   return (
-    <AppShell
-      navigation={PAGES.filter(({ needs }) => isOpenTo(roles, needs)).map(({ to, also, name, icon }) => ({
-        ...{ to, also },
-        label: t(`shell.pages.${name}`),
-        icon,
-        waiting: waiting[name] ?? null,
-      }))}
-      companySwitcher={
-        companies.length > 1 && (
-          <Select
-            label={t('shell.company')}
-            hideLabel
-            className={styles.company}
-            value={current?.id}
-            onChange={(event) => choose(event.target.value)}
-          >
-            {companies.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </Select>
-        )
-      }
-      notices={<Bell />}
-      account={{
-        name: user.name,
-        items: [
-          {
-            id: 'account',
-            label: t('shell.pages.account'),
-            icon: <AccountIcon />,
-            onSelect: () => navigate(PATHS.account),
-          },
-          { id: 'sign-out', label: t('shell.signOut'), icon: <SignOutIcon />, onSelect: () => void signOut() },
-        ],
-      }}
-    >
-      {page()}
-    </AppShell>
+    <CompanyCountry value={entry?.country ?? null}>
+      <AppShell
+        navigation={PAGES.filter(({ needs }) => isOpenTo(roles, needs)).map(({ to, also, name, icon }) => ({
+          ...{ to, also },
+          label: t(`shell.pages.${name}`),
+          icon,
+          waiting: waiting[name] ?? null,
+        }))}
+        companySwitcher={
+          companies.length > 1 && (
+            <Select
+              label={t('shell.company')}
+              hideLabel
+              className={styles.company}
+              value={current?.id}
+              onChange={(event) => choose(event.target.value)}
+            >
+              {companies.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          )
+        }
+        notices={<Bell />}
+        account={{
+          name: user.name,
+          items: [
+            {
+              id: 'account',
+              label: t('shell.pages.account'),
+              icon: <AccountIcon />,
+              onSelect: () => navigate(PATHS.account),
+            },
+            { id: 'sign-out', label: t('shell.signOut'), icon: <SignOutIcon />, onSelect: () => void signOut() },
+          ],
+        }}
+      >
+        {page()}
+      </AppShell>
+    </CompanyCountry>
   )
 }
 

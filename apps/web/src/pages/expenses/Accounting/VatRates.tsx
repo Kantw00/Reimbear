@@ -15,11 +15,12 @@ import {
   useToast,
 } from '../../../components/index.ts'
 import { DateField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import { Clip } from '../configure/ArchivedList.tsx'
 import { focusSection, Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
-import { longDay, percentOf } from '../configure/format.ts'
 import { SureDialog } from '../configure/SureDialog.tsx'
 import { TextButton } from '../configure/TextButton.tsx'
 import type { OwnVatRate, VatRates as Rates } from '../configure/types.ts'
@@ -30,7 +31,8 @@ type Line = { key: string; name: string; rate: number; own: OwnVatRate | null }
 
 /** The VAT rates that a person can choose at home: the official ones of today, and those that the company adds. */
 export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
   const [isAdding, setAdding] = useState(false)
@@ -38,10 +40,10 @@ export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesPr
 
   const daysOf = ({ from, until }: OwnVatRate) =>
     until === null
-      ? t('configure.accounting.vat.since', { from: longDay(from, i18n.language) })
+      ? t('configure.accounting.vat.since', { from: writeDay(from, locale) })
       : t('configure.accounting.vat.between', {
-          from: longDay(from, i18n.language),
-          until: longDay(until, i18n.language),
+          from: writeDay(from, locale),
+          until: writeDay(until, locale),
         })
 
   const columns: TableColumn<Line>[] = [
@@ -49,7 +51,7 @@ export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesPr
     {
       id: 'rate',
       header: t('configure.accounting.vat.columns.rate'),
-      cell: ({ rate }) => percentOf(rate, i18n.language),
+      cell: ({ rate }) => writePercent(rate, locale),
     },
     {
       id: 'days',
@@ -143,7 +145,8 @@ type RemovalDialogProps = { rate: OwnVatRate; onClose: () => void; onRemoved: ()
 
 /** Asks before a rate of the company goes, and says what becomes of the expenses that have it. */
 function RemovalDialog({ rate: { id, label, rate }, onClose, onRemoved }: RemovalDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const [code, setCode] = useState<string | null>(null)
   const [isRemoving, setRemoving] = useState(false)
@@ -162,7 +165,7 @@ function RemovalDialog({ rate: { id, label, rate }, onClose, onRemoved }: Remova
       open
       onClose={onClose}
       title={t('configure.accounting.vat.removal.title')}
-      description={t('configure.accounting.vat.removal.text', { name: label, rate: percentOf(rate, i18n.language) })}
+      description={t('configure.accounting.vat.removal.text', { name: label, rate: writePercent(rate, locale) })}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -196,7 +199,8 @@ async function isOfficialOn(rate: number, day: string): Promise<boolean> {
 }
 
 function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: () => Promise<void> }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
   const formId = useId()
@@ -225,7 +229,7 @@ function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: ()
     setSaving(true)
     if (!(await isOfficialOn(rate, from))) return write()
     setSaving(false)
-    const words = { name: label, rate: percentOf(rate, i18n.language), day: longDay(from, i18n.language) }
+    const words = { name: label, rate: writePercent(rate, locale), day: writeDay(from, locale) }
     setDoubt(t('configure.accounting.vat.twice', words))
   }
 
@@ -244,7 +248,7 @@ function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: ()
     onClose()
     toast.show({
       kind: 'success',
-      message: t('configure.accounting.vat.added', { name: label, rate: percentOf(rate, i18n.language) }),
+      message: t('configure.accounting.vat.added', { name: label, rate: writePercent(rate, locale) }),
     })
   }
 

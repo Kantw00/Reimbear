@@ -70,7 +70,7 @@
     "approval-rules-changed": "Die Genehmigungsregeln wurden geändert",
     "mileage-rate-changed": "Ein Kilometersatz Ihres Unternehmens wurde geändert",
     "reading-key-changed": "Der KI-Schlüssel zum Lesen der Belege wurde gesetzt oder ersetzt",
-    "reading-budget": "{{percent}} % des Budgets zum Lesen der Belege sind verbraucht",
+    "reading-budget": "{{percent}} des Budgets zum Lesen der Belege sind verbraucht",
     "reading-stopped": "Belege werden nicht mehr gelesen",
     "reading-stopped-about": "Sie warten, bis der KI-Schlüssel wieder funktioniert.",
     "report-submitted-expense": "Sie haben eine Ausgabe zur Genehmigung erhalten",
@@ -121,7 +121,7 @@
       "bank-account-to-confirm": "Ein Bankkonto wartet auf Ihre Bestätigung",
       "mileage-rate-changed": "Ein Kilometersatz des Unternehmens ändert sich",
       "reading-budget": "Das Budget zum Lesen der Belege ist fast aufgebraucht",
-      "reading-budget-hint": "Bei 80 % und bei 100 % des Monats",
+      "reading-budget-hint": "Bei {{warned}} und bei {{full}} des Monats",
       "bank-account-entered": "Für Ihre eigenen Erstattungen wird ein Konto erfasst oder bestätigt",
       "bank-account-entered-reason": "Wenn es jemand anderes war, erfahren Sie es durch diese E-Mail.",
       "bank-account-replaced": "Jemand ersetzt ein bestätigtes Bankkonto",
@@ -239,11 +239,10 @@
       "before": "Vorher",
       "beforeEnd": "Endete auf {{end}}",
       "now": "Jetzt",
-      "accept": "Konto bestätigen",
+      "accept": "IBAN bestätigen",
       "refuse": "Das stimmt nicht",
       "proofText": "Von jetzt an geht Geld auf das Konto, das auf {{end}} endet.",
-      "accepted": "Konto bestätigt.",
-      "refused": "Das Konto ist abgelehnt. Niemand zahlt darauf."
+      "accepted": "Die IBAN ist bestätigt."
     }
   },
   "absence": {
@@ -275,7 +274,6 @@
   },
   "people": {
     "title": "Teams",
-    "titleManagers": "Wer für wen genehmigt",
     "intro": "Die Führungskraft eines Teams genehmigt für alle darin, auch für neue Personen. Eine Änderung gilt sofort, auch für das, was schon wartet.",
     "introManagers": "Was jemand sendet, geht zuerst an eine Führungskraft. Eine Änderung gilt sofort, auch für das, was schon wartet.",
     "new": "Neues Team",

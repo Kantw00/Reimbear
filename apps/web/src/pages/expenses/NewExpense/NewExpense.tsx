@@ -33,6 +33,9 @@ export function NewExpense() {
   // The address gets the id with the first save, and the page goes on. A press on "New expense" starts afresh.
   const own = begun !== null && (id === undefined ? begun.at === key : begun.id === id) ? begun : null
 
+  // One that was begun here stays new, also once it is saved and has an address.
+  const heading = t(id !== undefined && own === null ? 'reports.actions.edit' : 'shell.pages.newExpense')
+
   function page() {
     if (lists.lists === null) {
       return lists.code === null ? <Loading /> : <Failed code={lists.code} onRetry={lists.reload} />
@@ -71,8 +74,8 @@ export function NewExpense() {
 
   return (
     <div className={styles.page}>
-      <title>{t('common.documentTitle', { page: t('shell.pages.newExpense') })}</title>
-      <h1>{t('shell.pages.newExpense')}</h1>
+      <title>{t('common.documentTitle', { page: heading })}</title>
+      <h1>{heading}</h1>
       {page()}
     </div>
   )

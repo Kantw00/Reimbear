@@ -1,26 +1,26 @@
 import { formatAmount } from '@reimbear/core'
 import { Alert } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import page from './NewExpense.module.css'
-import { percentIn } from './percent.ts'
 import type { Draft } from './useDraft.ts'
 
 type DroppedProps = { dropped: Draft['dropped']; companyCurrency: string }
 
 /** Says what went without being asked for, when the country, the currency or the amount changed. */
 export function Dropped({ dropped, companyCurrency }: DroppedProps) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   if (dropped === null) return null
-  const list = (items: string[]) => new Intl.ListFormat(language).format(items)
-  const write = (amount: number) => formatAmount(amount, dropped.currency, language)
+  const list = (items: string[]) => new Intl.ListFormat(locale).format(items)
+  const write = (amount: number) => formatAmount(amount, dropped.currency, locale)
   const { lines, taxes, chargedAmount } = dropped
   return (
     <Alert className={page.wide}>
       {lines.length > 0 && (
         <p>
           {t('expenses.form.dropped.vat', {
-            lines: list(lines.map(({ vatRate, vat }) => `${percentIn(language, vatRate)} (${write(vat)})`)),
+            lines: list(lines.map(({ vatRate, vat }) => `${writePercent(vatRate, locale)} (${write(vat)})`)),
           })}
         </p>
       )}
@@ -32,7 +32,7 @@ export function Dropped({ dropped, companyCurrency }: DroppedProps) {
         </p>
       )}
       {chargedAmount !== null && (
-        <p>{t('expenses.form.dropped.charged', { amount: formatAmount(chargedAmount, companyCurrency, language) })}</p>
+        <p>{t('expenses.form.dropped.charged', { amount: formatAmount(chargedAmount, companyCurrency, locale) })}</p>
       )}
     </Alert>
   )

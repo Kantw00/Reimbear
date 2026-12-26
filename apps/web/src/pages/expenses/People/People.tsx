@@ -60,7 +60,7 @@ function Alone() {
   const { current } = useCompany()
   return (
     <>
-      <PageHeading title={t('notices.people.titleManagers')} />
+      <PageHeading title={t('notices.people.title')} />
       <EmptyState
         title={t('notices.people.alone.title', { company: current?.name ?? '' })}
         action={<Button onClick={() => void navigate(PATHS.members)}>{t('notices.people.alone.action')}</Button>}
@@ -121,7 +121,7 @@ function WhoApprovesWhom({ company, onReload }: { company: Company; onReload: ()
               {t('notices.people.intro')}
             </PageHeading>
           ) : (
-            <PageHeading title={t('notices.people.titleManagers')}>{t('notices.people.introManagers')}</PageHeading>
+            <PageHeading title={t('notices.people.title')}>{t('notices.people.introManagers')}</PageHeading>
           )}
           {(onlyApprover || approversOf(company).length === 0) && (
             <Stuck company={company} person={onlyApprover} onSaved={onReload} />

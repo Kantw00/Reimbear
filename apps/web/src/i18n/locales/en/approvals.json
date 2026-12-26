@@ -130,7 +130,7 @@
   "flags": {
     "limit": "Above the limit",
     "receipt-required": "Receipt missing",
-    "max-delay": "Sent late",
+    "max-delay": "Late",
     "duplicate": "Maybe twice",
     "charged-far-from-rate": "Far from the rate",
     "rate-not-verified": "Rate not checked",
@@ -143,7 +143,7 @@
     "invoice-needs-company-name": "No company name",
     "new-vehicle": "New vehicle",
     "vehicle-changed": "Vehicle changed",
-    "mileage-limit": "Distance limit",
+    "mileage-limit": "Above the distance limit",
     "rate-set-by-driver": "Own mileage rate"
   }
 }

@@ -12,6 +12,8 @@ export type Mailbox = {
   subjectsFor(to: string): Promise<string[]>
   /** The text of the newest email. Refuses when there is none. */
   latestTextFor(to: string): Promise<string>
+  /** The text of every email, the newest first. */
+  textsFor(to: string): Promise<string[]>
   /** Removes every email, whoever it was for. Test files run side by side: never call it on the server they share. */
   clear(): Promise<void>
 }
@@ -48,15 +50,19 @@ export function mailboxAt(apiUrl: string): Mailbox {
     // Mailpit looks for the address anywhere in the recipients, so it also finds longer addresses that hold it.
     return messages.filter((message) => message.To.some(({ Address }) => Address === to))
   }
+  const textOf = async ({ ID }: Summary) => {
+    const { Text } = (await (await call(`message/${ID}`)).json()) as { Text: string }
+    return Text.replaceAll('\r\n', '\n').trim()
+  }
   return {
     count: async (to) => (await messagesFor(to)).length,
     subjectsFor: async (to) => (await messagesFor(to)).map((message) => message.Subject),
     latestTextFor: async (to) => {
       const [latest] = await messagesFor(to)
       if (!latest) throw new Error(`No email for ${to}`)
-      const { Text } = (await (await call(`message/${latest.ID}`)).json()) as { Text: string }
-      return Text.replaceAll('\r\n', '\n').trim()
+      return textOf(latest)
     },
+    textsFor: async (to) => Promise.all((await messagesFor(to)).map(textOf)),
     clear: async () => {
       await call('messages', { method: 'DELETE' })
     },

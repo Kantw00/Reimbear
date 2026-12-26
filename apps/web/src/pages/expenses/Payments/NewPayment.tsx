@@ -8,12 +8,12 @@ import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { classNames } from '../../../components/classNames.ts'
 import { Alert, Button, Checkbox, EmptyState, Table, useToast } from '../../../components/index.ts'
 import { Amount, DateField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import page from '../Exports/page.module.css'
 import type { useCreation } from '../Exports/useCreation.ts'
 import { DownloadedBefore, earlierFilesOf } from './DownloadedBefore.tsx'
 import styles from './Payments.module.css'
-import { savePayment } from './paymentFiles.ts'
+import { fileKindOf, savePayment } from './paymentFiles.ts'
 
 type Ready = paths['/api/payments/ready']['get']['responses'][200]['content']['application/json']
 export type ReadyPerson = Ready['people'][number]
@@ -44,10 +44,12 @@ type NewPaymentProps = {
 
 /** The people who are owed something, to choose from. What a person gets is always all of it, less what they owe. */
 export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPaymentProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const { currency, people, companyAccount } = ready
+  const isList = fileKindOf(currency) === 'csv'
   const today = todayIn(country, new Date())
   const { kept } = creation
   /** The reports that are ticked, or null for all of them. */
@@ -88,6 +90,8 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
   const included = people.filter(isIn)
   const leftOut = people.filter((person) => problemsOf(person).length > 0)
   const hasTransfer = included.some((person) => person.total > 0 && !isByHand(person))
+  /** What the button is about: a file, unless everyone who is chosen is paid another way. */
+  const hasFile = hasTransfer || included.length === 0
   const total = included.reduce((sum, person) => sum + person.total, 0)
   const earlierFiles = earlierFilesOf(included)
   const isEachNeverSent = earlierFiles.every(({ number }) => neverSent.includes(number))
@@ -256,7 +260,7 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
                         <span className={styles.leftOutName} title={person.name}>
                           {person.name}
                         </span>
-                        , {formatAmount(person.total, currency, i18n.language)}
+                        , {formatAmount(person.total, currency, locale)}
                       </strong>{' '}
                       <span className={styles.why} title={reasons.join(' ')}>
                         {reasons.join(' ')}
@@ -296,9 +300,9 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
       )}
       {earlierFiles.map((file) => (
         <div key={file.number} className={styles.earlier}>
-          <DownloadedBefore file={file} />
+          <DownloadedBefore file={file} isList={isList} />
           <Checkbox
-            label={t('accounting.payment.ready.neverSent', { number: file.number })}
+            label={t(`accounting.payment.ready.${isList ? 'neverSentList' : 'neverSent'}`, { number: file.number })}
             checked={neverSent.includes(file.number)}
             onChange={({ target }) =>
               setNeverSent((now) =>
@@ -314,9 +318,11 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
           disabled={included.length === 0 || companyAccount.state !== 'confirmed' || !isDayPossible || !isEachNeverSent}
           onClick={() => void send()}
         >
-          {t(`accounting.payment.ready.${hasTransfer || included.length === 0 ? 'send' : 'sendByHand'}`)}
+          {t(`accounting.payment.ready.${hasFile ? (isList ? 'sendList' : 'send') : 'sendByHand'}`)}
         </Button>
-        {hasTransfer && <p className={page.muted}>{t('accounting.payment.ready.sendHint')}</p>}
+        {hasTransfer && (
+          <p className={page.muted}>{t(`accounting.payment.ready.${isList ? 'sendListHint' : 'sendHint'}`)}</p>
+        )}
       </div>
     </>
   )

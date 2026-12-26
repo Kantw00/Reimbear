@@ -10,13 +10,13 @@ import { useCompanyCountry } from '../../../api/useCompanyCountry.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { useAddressed } from '../../../app/useAddressed.ts'
 import { Alert, Button, useToast } from '../../../components/index.ts'
-import { dateLocale } from '../../../i18n/dates.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { groupIban } from '../../admin/account/iban-check.ts'
 import { PaymentSlip } from '../../admin/account/PaymentSlip.tsx'
 import { ProofDialog } from '../../admin/account/ProofDialog.tsx'
 import { useProof } from '../../admin/account/useProof.ts'
 import { HeldAccount } from '../Payments/HeldAccount.tsx'
+import { RefuseDialog } from '../Payments/RefuseDialog.tsx'
 import { useDecidedFirst } from '../Payments/useDecidedFirst.ts'
 import styles from './AccountsToConfirm.module.css'
 import type { Company } from './company.ts'
@@ -110,16 +110,16 @@ type OneAccountProps = {
 }
 
 function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAccountProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const isDecidedFirst = useDecidedFirst()
   const title = useId()
-  const [refusing, setRefusing] = useState(false)
-  const [code, setCode] = useState<string | null>(null)
+  const [isRefusing, setRefusing] = useState(false)
   const { person, iban, enteredAt, changed, previousEnd } = account
   const params = { path: { id: account.id } }
-  const date = new Intl.DateTimeFormat(dateLocale(i18n.language), {
+  const date = new Intl.DateTimeFormat(locale, {
     ...{ dateStyle: 'long', timeStyle: 'short' },
     ...(country && { timeZone: TIME_ZONES[country] }),
   }).format(new Date(enteredAt))
@@ -133,16 +133,6 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
     return null
   })
 
-  async function refuse() {
-    setRefusing(true)
-    const { error, response } = await api.POST('/api/bank-accounts/{id}/refuse', { params })
-    setRefusing(false)
-    if (response.ok) toast.show({ kind: 'warning', message: t('notices.bank.confirm.refused') })
-    else if (!isDecidedFirst(codeOf(error))) return setCode(codeOf(error))
-    onDecided()
-  }
-
-  const refusal = code ?? proof.code
   return (
     <section className={styles.account} aria-labelledby={title}>
       <div className={styles.facts}>
@@ -169,17 +159,17 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
             </div>
           </dl>
         )}
-        {refusal !== null && <Alert kind="danger">{errorText(refusal)}</Alert>}
+        {proof.code !== null && <Alert kind="danger">{errorText(proof.code)}</Alert>}
         <div className={styles.actions}>
           <Button loading={proof.sending} onClick={() => void proof.start()}>
             {t('notices.bank.confirm.accept')}
           </Button>
-          <Button variant="danger" loading={refusing} onClick={() => void refuse()}>
+          <Button variant="danger" onClick={() => setRefusing(true)}>
             {t('notices.bank.confirm.refuse')}
           </Button>
         </div>
       </div>
-      <PaymentSlip name={account.name} iban={groupIban(iban)} address={account.address} />
+      <PaymentSlip name={account.name} iban={groupIban(iban)} address={account.address} isPayer={person === null} />
       <ProofDialog
         {...proof.dialog}
         description={t('notices.bank.confirm.proofText', { end: iban.slice(-4) })}
@@ -187,6 +177,7 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
         returnTo={EXPENSE_PATHS.people}
         onLeave={onLeave}
       />
+      {isRefusing && <RefuseDialog account={account} onClose={() => setRefusing(false)} onDecided={onDecided} />}
     </section>
   )
 }

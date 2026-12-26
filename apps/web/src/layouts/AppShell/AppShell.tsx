@@ -1,3 +1,4 @@
+import { formatNumber } from '@reimbear/core'
 import { type ReactNode, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, matchPath, useLocation } from 'react-router'
@@ -7,7 +8,7 @@ import { useModal } from '../../components/Dialog/useModal.ts'
 import { Menu, type MenuItem } from '../../components/Menu/Menu.tsx'
 import { useCoveredEdge } from '../../components/useCoveredEdge.ts'
 import { VisuallyHidden } from '../../components/VisuallyHidden/VisuallyHidden.tsx'
-import { useTranslation } from '../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../i18n/index.ts'
 import { LanguageSwitch } from '../../i18n/LanguageSwitch.tsx'
 import { CloseIcon, MenuIcon } from '../../icons/index.ts'
 import { Logo } from '../../theme/Logo.tsx'
@@ -55,6 +56,7 @@ function isAt({ to, also }: NavigationItem, pathname: string): boolean {
  */
 export function AppShell({ navigation, companySwitcher, notices, account, children }: AppShellProps) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const { theme } = useTheme()
   const { pathname } = useLocation()
   const wide = useIsWide()
@@ -84,7 +86,7 @@ export function AppShell({ navigation, companySwitcher, notices, account, childr
                 <>
                   {' '}
                   <span className={styles.waiting}>
-                    {item.waiting} <VisuallyHidden>{t('shell.waiting')}</VisuallyHidden>
+                    {formatNumber(item.waiting, locale)} <VisuallyHidden>{t('shell.waiting')}</VisuallyHidden>
                   </span>
                 </>
               ) : null}

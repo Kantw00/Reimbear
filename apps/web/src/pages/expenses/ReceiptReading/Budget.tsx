@@ -1,8 +1,10 @@
+import { formatNumber } from '@reimbear/core'
 import { useState } from 'react'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, TextField, useToast } from '../../../components/index.ts'
+import { budgetShares } from '../../../expenses/reading/budgetShares.ts'
 import { type Budget as Limits, type ReadingStatus, saveBudget } from '../../../expenses/reading/readingRoutes.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { dollarsIn, whatFor } from './price.ts'
 import styles from './ReceiptReading.module.css'
 
@@ -22,8 +24,8 @@ function limitOf(text: string): number | null {
 
 /** How much is read at most, for a person in a day and for the company in a month. */
 export function Budget({ status, provider, onSaved }: BudgetProps) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   /** What was typed. A field that nobody touched shows what the server has. */
@@ -32,7 +34,7 @@ export function Budget({ status, provider, onSaved }: BudgetProps) {
   const [isSaving, setSaving] = useState(false)
   const [code, setCode] = useState<string | null>(null)
 
-  const write = (value: number) => new Intl.NumberFormat(language).format(value)
+  const write = (value: number) => formatNumber(value, locale)
   const textOf = (name: Name) => typed[name] ?? write(status[name] ?? 0)
   const changed = NAMES.filter((name) => typed[name] !== undefined && limitOf(typed[name]) !== status[name])
   const problem = (name: Name) =>
@@ -75,7 +77,7 @@ export function Budget({ status, provider, onSaved }: BudgetProps) {
   return (
     <section className={styles.section} aria-labelledby="reading-budget">
       <h2 id="reading-budget">{t('configure.reading.budget.title')}</h2>
-      <p className={styles.quiet}>{t('configure.reading.budget.text')}</p>
+      <p className={styles.quiet}>{t('configure.reading.budget.text', budgetShares(locale))}</p>
       <form
         className={styles.form}
         noValidate
@@ -92,7 +94,7 @@ export function Budget({ status, provider, onSaved }: BudgetProps) {
             t('configure.reading.budget.monthHint', {
               provider,
               receipts: write(reach.receipts),
-              price: dollarsIn(language, reach.dollars),
+              price: dollarsIn(locale, reach.dollars),
             }),
           )}
         </div>

@@ -1,4 +1,4 @@
-import { can, formatAmount, minorDigits } from '@reimbear/core'
+import { can, formatAmount, formatFigures } from '@reimbear/core'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../../api/client.ts'
@@ -7,7 +7,7 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, Button, Skeleton } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Calculation.module.css'
 import { Paper } from './Paper.tsx'
 import { type Part, partsOf } from './parts.ts'
@@ -34,7 +34,8 @@ type CalculationProps = EstimateState & {
 /** The amount as the server gives it, with the rule behind it, or what keeps it from being there. */
 export function Calculation({ way, metres, spentOn, vehicle, settings, option, ...rest }: CalculationProps) {
   const { lacksClass, estimate, code, loading, retry, onChooseClass } = rest
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { current } = useCompany()
   const trip = estimate && metres !== null ? { metres, metresBefore: estimate.metresBefore } : null
   const parts = estimate && trip ? partsOf(estimate.rule, trip) : []
@@ -42,9 +43,9 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
   function ruleWords(): ReactNode {
     if (!option) return null
     if (option.source === 'company') return t('expenses.mileage.rule.own', { company: current?.name ?? '' })
-    const country = countryWords(i18n.language, settings.country)
+    const country = countryWords(locale, settings.country)
     return t(`expenses.mileage.rule.${option.rule.kind}`, {
-      of: [country, classWords(t, option)].filter(Boolean).join(', '),
+      of: [country, classWords(t, locale, option)].filter(Boolean).join(', '),
     })
   }
 
@@ -56,7 +57,7 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
           {estimate && <Parts caption={ruleWords()} parts={parts} currency={estimate.currency} />}
           {loading && <Skeleton lines={2} />}
           <output aria-label={t('expenses.mileage.slip.amount')} className={estimate ? styles.amount : undefined}>
-            {estimate && formatAmount(estimate.amount, estimate.currency, i18n.language)}
+            {estimate && formatAmount(estimate.amount, estimate.currency, locale)}
             {loading && <Skeleton shape="block" height="2.375rem" width="70%" />}
             {!estimate && !loading && code === null && t('expenses.mileage.slip.waiting')}
           </output>
@@ -83,17 +84,15 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
 }
 
 function Parts({ caption, parts, currency }: { caption: ReactNode; parts: Part[]; currency: string }) {
-  const { t, i18n } = useTranslation()
-  // The currency stands with the total.
-  const digits = minorDigits(currency)
-  const number = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  const { t } = useTranslation()
+  const locale = useLocale()
 
   function words(part: Part): string {
     if (part.kind === 'step') {
-      return t('expenses.mileage.slip.step', { distance: distanceWords(i18n.language, part.at) })
+      return t('expenses.mileage.slip.step', { distance: distanceWords(locale, part.at) })
     }
     const { metres, perKm } = part
-    const values = { distance: distanceWords(i18n.language, metres), rate: rateWords(i18n.language, perKm) }
+    const values = { distance: distanceWords(locale, metres), rate: rateWords(locale, perKm) }
     return t('expenses.mileage.slip.part', values)
   }
 
@@ -104,7 +103,8 @@ function Parts({ caption, parts, currency }: { caption: ReactNode; parts: Part[]
         {parts.map((part) => (
           <tr key={part.kind === 'step' ? `step ${part.at}` : part.perKm}>
             <th scope="row">{words(part)}</th>
-            <td>{number.format(`${part.amount}e-${digits}` as Intl.StringNumericLiteral)}</td>
+            {/* The currency stands with the total. */}
+            <td>{formatFigures(part.amount, currency, locale)}</td>
           </tr>
         ))}
       </tbody>

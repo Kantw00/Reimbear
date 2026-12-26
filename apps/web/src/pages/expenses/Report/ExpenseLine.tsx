@@ -47,10 +47,11 @@ export function ExpenseLine({
   children,
 }: ExpenseLineProps) {
   const { t } = useTranslation()
-  const { list, money, nameOf, shortDay } = useWords()
+  const { money, nameOf, dayOf } = useWords()
   const name = nameOf(expense)
   const { spentOn, categoryId, amount, companyAmount, currency: paidIn } = expense
-  const where = [spentOn && shortDay(spentOn), categoryId && names.get(categoryId)].filter((part) => !!part)
+  const day = spentOn && dayOf(spentOn)
+  const category = categoryId && names.get(categoryId)
   return (
     <li {...{ [ITEM]: expense.id }}>
       <div className={styles.line}>
@@ -67,7 +68,10 @@ export function ExpenseLine({
           />
         )}
         <span className={styles.second}>
-          <span className={styles.where}>{list(where as string[])}</span>
+          <span className={styles.where}>
+            {day && <span className={styles.day}>{day}</span>}
+            {category && <span className={styles.category}>{day ? `, ${category}` : category}</span>}
+          </span>
           <Marks expense={expense} />
         </span>
         {amount !== null && paidIn !== null && paidIn !== currency && (

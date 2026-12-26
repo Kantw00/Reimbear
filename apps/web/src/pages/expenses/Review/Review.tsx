@@ -4,7 +4,7 @@ import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button, Select, Tabs } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { ForeignTaxes } from './ForeignTaxes.tsx'
 import { periodsUntil, writePeriod } from './periods.ts'
 import styles from './Review.module.css'
@@ -46,7 +46,8 @@ export function Review() {
 
 /** The table, with the choice of what it shows: what is to review, or what was reviewed before and can be reversed. */
 function Expenses() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const [query, setQuery] = useQuery()
   const [periods] = useState(() => periodsUntil(new Date()))
   const asked = query.get('state')
@@ -103,7 +104,7 @@ function Expenses() {
             <option value="">{t('accounting.review.anyTime')}</option>
             {periods.map((each) => (
               <option key={each.id} value={each.id}>
-                {writePeriod(each, i18n.language)}
+                {writePeriod(each, locale)}
               </option>
             ))}
           </Select>

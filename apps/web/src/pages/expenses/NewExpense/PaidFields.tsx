@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Select, TextField } from '../../../components/index.ts'
 import { AmountField, DateField } from '../../../expenses/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Converted } from './Converted.tsx'
 import { Dropped } from './Dropped.tsx'
 import { type FormContext, isOtherScript, MERCHANT_LENGTH, problemsOf } from './form.ts'
@@ -24,19 +25,17 @@ type PaidFieldsProps = {
 
 /** Where, when and how much: what every receipt says. */
 export function PaidFields({ draft, context, reading, recent, error }: PaidFieldsProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { form, expense, change } = draft
   const { read, edit } = reading
-  const { language } = i18n
-  const countries = useMemo(() => countriesIn(language), [language])
-  const currencies = useMemo(() => currenciesIn(language), [language])
+  const countries = useMemo(() => countriesIn(locale), [locale])
+  const currencies = useMemo(() => currenciesIn(locale), [locale])
   const { home, companyCurrency, today } = context
   // While the year is typed it starts with zeros, which is only wrong once the person goes on.
   const [isDateLeft, setDateLeft] = useState(false)
   const isYearUnclear = isDateLeft && problemsOf(form, context).spentOn === 'yearUnclear'
   const currency = form.currency ?? companyCurrency
-  const day = (date: string) =>
-    new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date))
   const nameIn = (list: typeof countries, code: string) => list.find((one) => one.code === code)?.name ?? code
 
   /** The currency follows the country, unless the person has chosen another one. */
@@ -98,7 +97,7 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
             {t('expenses.form.read.printed')} {read?.datePrinted ?? expense?.datePrinted}
           </p>
         )}
-        <ReadMark name="date" reading={reading} value={read?.date.value ? day(read.date.value) : null} />
+        <ReadMark name="date" reading={reading} value={read?.date.value ? writeDay(read.date.value, locale) : null} />
       </div>
       <div data-field="country">
         <Select
@@ -135,7 +134,7 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
         <ReadMark
           name="total"
           reading={reading}
-          value={read && read.total.value !== null ? amountRead(read, read.total.value, language) : null}
+          value={read && read.total.value !== null ? amountRead(read, read.total.value, locale) : null}
         />
       </div>
       <div data-field="currency">

@@ -17,7 +17,7 @@ export type Rendered =
   | { ok: true; pages: { bytes: Buffer; width: number; height: number }[]; pageCount: number }
   | { ok: false; reason: (typeof REASONS)[number] }
 
-/** Pages of a receipt that are drawn. The others are only counted. */
+/** Pages of a receipt that are drawn. The others are only counted. A page that is very tall is cut into several. */
 export const MAX_PAGES = 20
 
 /** The long side of a page of a receipt, in pixels. */

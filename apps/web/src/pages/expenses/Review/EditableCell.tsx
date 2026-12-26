@@ -1,8 +1,7 @@
-import { minorDigits, parseAmount } from '@reimbear/core'
+import { formatFigures, minorDigits, parseAmount } from '@reimbear/core'
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Spinner } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
-import { writeFigures } from './figures.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Review.module.css'
 
 type EditableProps = {
@@ -207,11 +206,12 @@ export function FigureCell({ value, currency, most, onSave, ...cell }: FigureCel
 type FigureFieldProps = Control & Pick<FigureCellProps, 'value' | 'currency' | 'most' | 'onSave' | 'label'>
 
 function FigureField({ label, value, currency, most, onSave, leave }: FigureFieldProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorId = useId()
   /** Null until something is typed: the value can still change behind an open field. */
   const [text, setText] = useState<string | null>(null)
-  const written = writeFigures(value, currency, i18n.language, { grouped: false })
+  const written = formatFigures(value, currency, locale, { grouped: false })
   const [isWrong, setWrong] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   const close = useClosing(leave)
@@ -253,7 +253,7 @@ function FigureField({ label, value, currency, most, onSave, leave }: FigureFiel
       />
       {isWrong && (
         <span id={errorId} role="alert" className={styles.wrong}>
-          {t('accounting.review.wrongVat', { currency, most: writeFigures(most, currency, i18n.language) })}
+          {t('accounting.review.wrongVat', { currency, most: formatFigures(most, currency, locale) })}
         </span>
       )}
     </>

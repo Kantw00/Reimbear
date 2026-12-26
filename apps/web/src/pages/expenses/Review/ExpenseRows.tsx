@@ -1,11 +1,12 @@
-import { formatAmount } from '@reimbear/core'
+import { formatAmount, formatFigures } from '@reimbear/core'
 import { type ReactNode, useState } from 'react'
 import { VisuallyHidden } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { writePercent } from '../../../i18n/percent.ts'
 import { ApproveIcon, ReceiptIcon, WarningIcon } from '../../../icons/index.ts'
 import { CommentIcon } from './CommentIcon.tsx'
 import { ChoiceCell, FigureCell } from './EditableCell.tsx'
-import { writeDay, writeFigures, writeRate } from './figures.ts'
 import styles from './Review.module.css'
 import {
   type BookingLine,
@@ -59,7 +60,8 @@ type ExpenseRowsProps = {
 /** An expense: one row, and one more for each further rate of its VAT. */
 export function ExpenseRows(props: ExpenseRowsProps) {
   const { expense, name, currency, ticked, isChecked, onOpen, talking, onTalk } = props
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const flagWords = useFlagWords()
   const { spentOn, companyAmount, amount, lines, receiptId } = expense
   return lines.map((line, index) => {
@@ -77,7 +79,7 @@ export function ExpenseRows(props: ExpenseRowsProps) {
         <td />
         {isFirst && spentOn !== null ? (
           <td className={styles.date} data-stop="date" tabIndex={-1}>
-            {writeDay(spentOn, i18n.language)}
+            {writeDay(spentOn, locale, { month: 'short', year: 'unless-this-one' })}
           </td>
         ) : (
           <td className={styles.date} />
@@ -97,9 +99,9 @@ export function ExpenseRows(props: ExpenseRowsProps) {
         <VatCell {...props} line={line} />
         {isFirst ? (
           <td data-end data-stop="amount" tabIndex={-1} className={styles.amount}>
-            {companyAmount !== null && writeFigures(companyAmount, currency, i18n.language)}
+            {companyAmount !== null && formatFigures(companyAmount, currency, locale)}
             {amount !== null && expense.currency !== null && expense.currency !== currency && (
-              <small>{formatAmount(amount, expense.currency, i18n.language)}</small>
+              <small>{formatAmount(amount, expense.currency, locale)}</small>
             )}
           </td>
         ) : (
@@ -236,17 +238,17 @@ const isForeign = ({ taxes, country }: Expense, home: string | null) =>
 
 function RateCell(props: CellProps) {
   const { expense, name, line, editable, saving, rates, onRates, onCorrect, home } = props
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const { lines, taxes, currency } = expense
-  const part =
-    lines.length > 1 && currency !== null ? (
-      <small>{t('accounting.review.onPart', { amount: writeFigures(line.gross, currency, i18n.language) })}</small>
-    ) : null
-  const written = (rate: number) => (rate === 0 ? t('accounting.review.noVat') : writeRate(rate, i18n.language))
+  const onPart =
+    lines.length > 1 && currency !== null
+      ? t('accounting.review.onPart', { amount: formatFigures(line.gross, currency, locale) })
+      : null
+  const part = onPart && <small>{onPart}</small>
+  const written = (rate: number) => (rate === 0 ? t('accounting.review.noVat') : writePercent(rate, locale))
   if (isForeign(expense, home)) {
-    const printed = taxes.map(({ label, rate }) =>
-      rate === null ? label : `${label} ${writeRate(rate, i18n.language)}`,
-    )
+    const printed = taxes.map(({ label, rate }) => (rate === null ? label : `${label} ${writePercent(rate, locale)}`))
     return (
       <PlainCell column="rate" className={styles.rate}>
         <span>{taxes.length > 0 ? t('accounting.review.foreignTax') : t('accounting.review.noVat')}</span>
@@ -273,22 +275,22 @@ function RateCell(props: CellProps) {
             ? t('accounting.review.rateOfLine', { name, line: line.position })
             : t('accounting.review.rateOf', { name })
         }
-        words={words}
+        words={onPart ? `${words}, ${onPart}` : words}
         saving={saving}
         value={String(line.vatRate)}
         options={offered.map((rate) => ({ value: String(rate), label: written(rate) }))}
         onOpen={onRates}
         onSave={(rate) => onCorrect(withRate(line.position, Number(rate)))}
       >
-        <span>{words}</span>
-        {part}
+        <span>{words}</span> {part}
       </ChoiceCell>
     </td>
   )
 }
 
 function VatCell({ expense, name, line, currency, editable, saving, onCorrect, home }: CellProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   if (line.vatRate === 0 || isForeign(expense, home)) {
     return (
       <PlainCell column="vat" className={styles.vat}>
@@ -297,21 +299,24 @@ function VatCell({ expense, name, line, currency, editable, saving, onCorrect, h
     )
   }
   const { booked, problems } = line
-  const words = writeFigures(booked.vat, currency, i18n.language)
+  const words = formatFigures(booked.vat, currency, locale)
   const isWrong = problems.includes('VAT_ACCOUNT_MISSING')
+  const noAccount = isWrong ? t('accounting.review.noVatAccount') : null
+  const recovered =
+    booked.percent < 100
+      ? t('accounting.review.recovered', { percent: writePercent(booked.percent * 100, locale) })
+      : null
   const drawn = (
     <>
-      {isWrong && (
+      {noAccount && (
         <>
           <WarningIcon size={15} />
-          <VisuallyHidden>{t('accounting.review.noVatAccount')}</VisuallyHidden>
+          <VisuallyHidden>{noAccount}</VisuallyHidden>
         </>
       )}
       <span className={styles.stacked}>
-        {words}
-        {booked.percent < 100 && (
-          <small>{t('accounting.review.recovered', { percent: writeRate(booked.percent * 100, i18n.language) })}</small>
-        )}
+        {/* One stands above the other. The space parts them where the cell is read as text, as its name does. */}
+        {words} {recovered && <small>{recovered}</small>}
       </span>
     </>
   )
@@ -332,7 +337,7 @@ function VatCell({ expense, name, line, currency, editable, saving, onCorrect, h
             ? t('accounting.review.vatOfLine', { name, line: line.position })
             : t('accounting.review.vatOf', { name })
         }
-        words={isWrong ? `${words}, ${t('accounting.review.noVatAccount')}` : words}
+        words={[words, recovered, noAccount].filter((part) => part !== null).join(', ')}
         saving={saving}
         marked={isWrong}
         value={line.vat}

@@ -56,7 +56,7 @@
     "noAccountName": "(sans nom)",
     "noVatAccount": "pas de compte de TVA",
     "noVat": "Sans TVA",
-    "foreignTax": "Taxe étrangère",
+    "foreignTax": "Étranger",
     "onPart": "sur {{amount}}",
     "recovered": "{{percent}} récupérés",
     "accountOf": "Compte de {{name}}",
@@ -176,21 +176,21 @@
     "flags": {
       "limit": "Au-dessus de la limite",
       "receipt-required": "Justificatif manquant",
-      "max-delay": "Saisie tardive",
-      "duplicate": "Peut-être saisie deux fois",
-      "charged-far-from-rate": "Loin du cours de change",
-      "rate-not-verified": "Cours de change non vérifié",
-      "vat-differs": "TVA différente de son taux",
+      "max-delay": "En retard",
+      "duplicate": "Peut-être en double",
+      "charged-far-from-rate": "Loin du cours",
+      "rate-not-verified": "Cours non vérifié",
+      "vat-differs": "TVA à vérifier",
       "unusual-rate": "Taux de TVA inhabituel",
       "rates-unknown": "Taux de TVA inconnus",
       "differs-from-reading": "Modifié à la main",
-      "doubted-by-reading": "Difficile à lire, confirmé",
+      "doubted-by-reading": "Difficile à lire",
       "typed-by-hand": "Saisi à la main",
-      "invoice-needs-company-name": "Nom de l’entreprise requis sur la facture",
-      "new-vehicle": "Deuxième véhicule cette année",
+      "invoice-needs-company-name": "Sans nom d’entreprise",
+      "new-vehicle": "Nouveau véhicule",
       "vehicle-changed": "Véhicule modifié",
-      "mileage-limit": "Limite de kilomètres dépassée",
-      "rate-set-by-driver": "Taux fixé par le conducteur",
+      "mileage-limit": "Distance limite dépassée",
+      "rate-set-by-driver": "Indemnité fixée soi-même",
       "unsure": "Difficile à lire",
       "other": "Quelque chose d’inhabituel"
     },
@@ -275,7 +275,7 @@
     }
   },
   "payment": {
-    "intro": "Chaque personne reçoit un seul paiement pour tout ce qui lui est dû. Reimbear ne déplace jamais d’argent : votre banque le fait, avec le fichier.",
+    "intro": "Chaque personne reçoit un seul paiement pour tout ce qui lui est dû. Reimbear ne déplace jamais d’argent : votre banque le fait.",
     "cancel": "Annuler",
     "endsIn": "Se termine par {{end}}",
     "proof": {
@@ -363,15 +363,19 @@
       "problems": "Hors de ce paiement",
       "downloaded": "Une partie était dans le paiement {{number}}",
       "downloadedText": "Ce paiement a été annulé après le téléchargement de son fichier, le {{date}}. Votre banque ne peut pas voir qu’un nouveau fichier paie la même chose : assurez-vous que l’ancien n’a jamais été envoyé. Cela concerne {{names}}.",
+      "downloadedTextList": "Ce paiement a été annulé après le téléchargement de sa liste, le {{date}}. Assurez-vous que personne n’a saisi ses paiements dans votre e-banking : la même somme serait payée deux fois. Cela concerne {{names}}.",
       "day": "Jour du paiement",
       "dayHint": "Aujourd’hui, ou dans les 60 jours.",
       "dayMissing": "Choisissez un jour à partir d’aujourd’hui, dans les 60 jours.",
       "send": "Télécharger le fichier bancaire",
       "sendHint": "Importez-le dans votre e-banking.",
+      "sendList": "Télécharger la liste des paiements",
+      "sendListHint": "Aucune banque ne l’importe : saisissez vous-même les paiements dans votre e-banking.",
       "sendByHand": "Préparer le paiement",
       "lost": "Vous pouvez appuyer à nouveau sur le bouton : rien n’est payé deux fois.",
       "leftOut": "Cela concerne le n° {{numbers}}.",
-      "neverSent": "Le fichier du paiement {{number}} n’a jamais été envoyé à la banque"
+      "neverSent": "Le fichier du paiement {{number}} n’a jamais été envoyé à la banque",
+      "neverSentList": "Rien du paiement {{number}} n’a été saisi dans l’e-banking"
     },
     "firstFile": {
       "title": "C’est votre premier fichier de paiement",
@@ -398,7 +402,8 @@
         "people": "Le compte utilisé pour {{names}} a été suspendu ou remplacé après la préparation du paiement.",
         "company": "Le compte de votre entreprise qui sert à le payer a été suspendu ou remplacé après la préparation du paiement.",
         "cancel": "Son fichier ne peut plus être téléchargé : annulez le paiement, puis préparez-le à nouveau.",
-        "downloaded": "Son fichier a déjà été téléchargé le {{date}} : votre banque l’a peut-être reçu. S’il n’a pas été envoyé, annulez le paiement, puis préparez-le à nouveau."
+        "downloaded": "Son fichier a déjà été téléchargé le {{date}} : votre banque l’a peut-être reçu. S’il n’a pas été envoyé, annulez le paiement, puis préparez-le à nouveau.",
+        "downloadedList": "Sa liste a déjà été téléchargée le {{date}} : ses paiements sont peut-être dans votre e-banking. S’ils n’y sont pas, annulez le paiement, puis préparez-le à nouveau."
       }
     },
     "reimbursing": {
@@ -424,6 +429,8 @@
       "keep": "Garder le paiement",
       "notSent": "Le fichier n’a pas été envoyé à la banque",
       "notSentHint": "S’il l’a été, les mêmes personnes seraient payées deux fois. Marquez plutôt le paiement comme remboursé.",
+      "notSentList": "Rien de la liste n’a été saisi dans votre e-banking",
+      "notSentListHint": "Sinon, les mêmes personnes seraient payées deux fois. Marquez plutôt le paiement comme remboursé.",
       "reason": "Motif",
       "reasonHint": "Les administrateurs et les autres comptables le lisent.",
       "done": "Le paiement {{number}} est annulé. Son contenu peut être payé à nouveau."

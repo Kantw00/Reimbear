@@ -62,7 +62,7 @@
   "NOT_EXPORTED": "Eine dieser Spesenabrechnungen wurde noch nicht in die Buchhaltung exportiert. Exportieren Sie sie zuerst, dann bereiten Sie die Zahlung vor.",
   "IS_A_REVERSAL": "Eine Stornobuchung kann nicht storniert werden. Bitten Sie die Person, die Ausgaben neu zu erfassen, damit sie erneut genehmigt werden.",
   "ALREADY_EXPORTED": "Ein Teil davon wurde bereits exportiert, und nichts wird zweimal exportiert. Laden Sie die Seite neu, um zu sehen, was noch offen ist.",
-  "TOO_MANY": "Das ist zu viel für einen Export: Er fasst höchstens 1000 Spesenabrechnungen und 5000 Ausgaben. Wählen Sie weniger aus und erstellen Sie einen zweiten Export.",
+  "TOO_MANY": "Das ist zu viel für einen Export: Er fasst höchstens {{reports}} Spesenabrechnungen und {{expenses}} Ausgaben. Wählen Sie weniger aus und erstellen Sie einen zweiten Export.",
   "ACCOUNTING_SETTINGS_MISSING": "Es kann noch nichts exportiert werden: Das Konto der Mitarbeitenden, das Journal oder einer der Namen dazu fehlt. Erfassen Sie sie in den Buchhaltungseinstellungen.",
   "FEC_ACCOUNT_INVALID": "In Frankreich beginnt eine Kontonummer mit drei Ziffern, und mindestens ein Konto hier tut das nicht. Korrigieren Sie die Konten in den Einstellungen und versuchen Sie es dann erneut.",
   "FEC_ONLY_IN_FRANCE": "Die FEC-Datei ist nur für Unternehmen in Frankreich. Laden Sie stattdessen die CSV-Datei herunter.",
@@ -122,7 +122,7 @@
     "currency": "Die Währung fehlt. Wählen Sie die Währung, die auf dem Beleg steht.",
     "amount": "Der Betrag fehlt. Geben Sie das Total ein, einschliesslich Steuern.",
     "companyAmount": "Der Betrag in der Währung Ihres Unternehmens fehlt, weil er sich mit keinem Wechselkurs berechnen lässt. Geben Sie den Betrag ein, mit dem Ihre Karte belastet wurde, oder den Kurs.",
-    "lines": "Die Mehrwertsteuer fehlt. Wählen Sie den Satz, der auf dem Beleg steht, oder 0 %, falls keiner angegeben ist.",
+    "lines": "Die Mehrwertsteuer fehlt. Wählen Sie den Satz, der auf dem Beleg steht, oder {{none}}, falls keiner angegeben ist.",
     "attendees": "Die Namen der Teilnehmenden fehlen, und diese Kategorie verlangt sie. Fügen Sie mindestens eine Person hinzu."
   },
   "findings": {
@@ -130,7 +130,7 @@
     "receipt-required": "Der Beleg fehlt, und das Unternehmen verlangt bei einem solchen Betrag einen. Er muss hinzugefügt oder sein Fehlen erklärt werden.",
     "max-delay": "Diese Ausgabe ist älter, als das Unternehmen erlaubt. Prüfen Sie das Datum und den Grund für die Verspätung.",
     "duplicate": "Eine andere Ausgabe hat denselben Beleg oder dasselbe Datum und denselben Betrag. Vergewissern Sie sich, dass diese nicht doppelt erfasst wurde.",
-    "charged-far-from-rate": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als 5 % vom offiziellen Kurs ab. Vergleichen Sie ihn mit der Kartenabrechnung.",
+    "charged-far-from-rate": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom offiziellen Kurs ab. Vergleichen Sie ihn mit der Kartenabrechnung.",
     "rate-not-verified": "Es gab keinen offiziellen Wechselkurs zum Vergleichen. Prüfen Sie den Betrag anhand der Kartenabrechnung.",
     "vat-differs": "Die Mehrwertsteuer passt nicht zum Satz und zum Betrag. Vergleichen Sie alle drei mit dem Beleg.",
     "unusual-rate": "Diesen Mehrwertsteuersatz gab es im Land an diesem Tag nicht. Vergleichen Sie Satz und Datum mit dem Beleg.",

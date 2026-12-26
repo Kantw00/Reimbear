@@ -1,5 +1,7 @@
-import { useTranslation } from '../../../i18n/index.ts'
-import { DOLLARS_FOR_A_THOUSAND, dayIn, dollarsIn, PRICES_READ_ON } from './price.ts'
+import { formatNumber } from '@reimbear/core'
+import { writeDay } from '../../../i18n/days.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { DOLLARS_FOR_A_THOUSAND, dollarsIn, PRICES_READ_ON } from './price.ts'
 import styles from './ReceiptReading.module.css'
 
 type FactsProps = {
@@ -11,8 +13,8 @@ type FactsProps = {
 
 /** What an administrator asks before they add the key. */
 export function Facts({ provider, isOwn, hasKey }: FactsProps) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
+  const { t } = useTranslation()
+  const locale = useLocale()
   return (
     <section className={styles.section} aria-labelledby="reading-facts">
       <h2 id="reading-facts">{t('configure.reading.facts.about')}</h2>
@@ -23,9 +25,9 @@ export function Facts({ provider, isOwn, hasKey }: FactsProps) {
             <dd>
               {t('configure.reading.facts.costText', {
                 provider,
-                price: dollarsIn(language, DOLLARS_FOR_A_THOUSAND),
-                receipts: new Intl.NumberFormat(language).format(1000),
-                day: dayIn(language, PRICES_READ_ON),
+                price: dollarsIn(locale, DOLLARS_FOR_A_THOUSAND),
+                receipts: formatNumber(1000, locale),
+                day: writeDay(PRICES_READ_ON, locale),
               })}
             </dd>
           </div>

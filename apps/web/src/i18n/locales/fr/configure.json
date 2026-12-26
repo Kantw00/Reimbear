@@ -548,8 +548,8 @@
     },
     "budget": {
       "title": "Limites",
-      "text": "Elles évitent qu’une personne ou un fichier étrange ne fasse grimper la facture. Quand une limite est atteinte, chacun complète les champs lui-même. Les administrateurs sont prévenus à 80 % et à 100 % du mois.",
-      "textOfInstallation": "Qui gère cette installation les fixe : c’est là qu’il faut demander s’il en faut plus à votre entreprise. Quand une limite est atteinte, chacun complète les champs lui-même. Les administrateurs sont prévenus à 80 % et à 100 % du mois.",
+      "text": "Elles évitent qu’une personne ou un fichier étrange ne fasse grimper la facture. Quand une limite est atteinte, chacun complète les champs lui-même. Les administrateurs sont prévenus à {{warned}} et à {{full}} du mois.",
+      "textOfInstallation": "Qui gère cette installation les fixe : c’est là qu’il faut demander s’il en faut plus à votre entreprise. Quand une limite est atteinte, chacun complète les champs lui-même. Les administrateurs sont prévenus à {{warned}} et à {{full}} du mois.",
       "day": "Justificatifs par jour et par personne",
       "month": "Jetons par mois pour l’entreprise",
       "monthHint": "De quoi lire environ {{receipts}} justificatifs d’une page, soit environ {{price}}. {{provider}} compte les textes et les images en jetons.",

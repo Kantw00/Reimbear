@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Checkbox, Dialog, FormField, useToast } from '../../../components/index.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useDates } from '../Exports/dates.ts'
 import styles from './Payments.module.css'
 import type { Payment } from './paymentFiles.ts'
@@ -12,7 +12,8 @@ type CancelDialogProps = { payment: Payment; onClose: () => void; onChange: () =
 
 /** The bank may have the file already: the payment then ends only with the word that it was not sent, and a reason. */
 export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const dates = useDates()
@@ -23,6 +24,8 @@ export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) 
   const { id, number, firstDownloadedAt } = payment
   const isDownloaded = firstDownloadedAt !== null
   const byHand = payment.payments.filter(({ byHand, amount }) => byHand && amount > 0)
+  // The payments of a list are entered by hand: that no file was sent says nothing about them.
+  const notSentKey = payment.fileKind === 'csv' ? 'notSentList' : 'notSent'
 
   async function cancel() {
     setBusy(true)
@@ -46,7 +49,7 @@ export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) 
       title={t('accounting.payment.cancelling.title', { number })}
       description={
         isDownloaded
-          ? t('accounting.payment.cancelling.downloaded', { date: dates.dayOf(firstDownloadedAt) })
+          ? t('accounting.payment.cancelling.downloaded', { date: dates.day(firstDownloadedAt) })
           : t('accounting.payment.cancelling.text')
       }
       actions={
@@ -69,7 +72,7 @@ export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) 
         <Alert kind="warning">
           {t('accounting.payment.cancelling.byHand', {
             people: byHand
-              .map(({ person, amount }) => `${person.name}, ${formatAmount(amount, payment.currency, i18n.language)}`)
+              .map(({ person, amount }) => `${person.name}, ${formatAmount(amount, payment.currency, locale)}`)
               .join('; '),
           })}
         </Alert>
@@ -77,8 +80,8 @@ export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) 
       {isDownloaded && (
         <>
           <Checkbox
-            label={t('accounting.payment.cancelling.notSent')}
-            hint={t('accounting.payment.cancelling.notSentHint')}
+            label={t(`accounting.payment.cancelling.${notSentKey}`)}
+            hint={t(`accounting.payment.cancelling.${notSentKey}Hint`)}
             checked={notSent}
             onChange={(event) => setNotSent(event.target.checked)}
           />

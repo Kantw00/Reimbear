@@ -1,8 +1,8 @@
-import { formatAmount, minorDigits, parseAmount } from '@reimbear/core'
+import { formatAmount, formatFigures, minorDigits, parseAmount, type RegionalLocale } from '@reimbear/core'
 import { type ComponentProps, useEffect, useEffectEvent, useId, useState } from 'react'
 import { type FieldProps, FormField } from '../../components/index.ts'
 import input from '../../components/TextField/TextField.module.css'
-import { useTranslation } from '../../i18n/index.ts'
+import { useLocale, useTranslation } from '../../i18n/index.ts'
 import styles from './AmountField.module.css'
 
 /** What the message shows when nothing could be read. */
@@ -17,15 +17,9 @@ type AmountFieldProps = FieldProps & {
   onChange: (value: number | null) => void
 } & Pick<ComponentProps<'input'>, 'name' | 'disabled' | 'required' | 'onBlur' | 'ref'>
 
-/** An amount as a person writes one, without grouping and with the decimal mark of the language. */
-function writeAmount(amount: number | null, currency: string, language: string): string {
-  if (amount === null) return ''
-  const digits = minorDigits(currency)
-  const figures = String(Math.abs(amount)).padStart(digits + 1, '0')
-  const sign = amount < 0 ? '-' : ''
-  if (digits === 0) return sign + figures
-  const mark = new Intl.NumberFormat(language).formatToParts(1.5).find(({ type }) => type === 'decimal')?.value ?? '.'
-  return `${sign}${figures.slice(0, -digits)}${mark}${figures.slice(-digits)}`
+/** An amount as a person writes one, without grouping and with the decimal mark of the locale. */
+function writeAmount(amount: number | null, currency: string, locale: RegionalLocale): string {
+  return amount === null ? '' : formatFigures(amount, currency, locale, { grouped: false })
 }
 
 /**
@@ -45,15 +39,16 @@ export function AmountField({
   onBlur,
   ...rest
 }: AmountFieldProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const understoodId = useId()
-  const [text, setText] = useState(() => writeAmount(value, currency, i18n.language))
+  const [text, setText] = useState(() => writeAmount(value, currency, locale))
   /** What the form was told last. Another value comes from elsewhere, such as the reading of a receipt. */
   const [told, setTold] = useState(value)
   const [left, setLeft] = useState(false)
   if (value !== told) {
     setTold(value)
-    setText(writeAmount(value, currency, i18n.language))
+    setText(writeAmount(value, currency, locale))
   }
 
   const amount = parseAmount(text, currency)
@@ -66,7 +61,7 @@ export function AmountField({
   useEffect(() => readAgain(currency), [currency])
 
   const isUnclear = left && amount === null && text.trim() !== ''
-  const example = writeAmount(minorDigits(currency) === 0 ? 1284 : EXAMPLE, currency, i18n.language)
+  const example = writeAmount(minorDigits(currency) === 0 ? 1284 : EXAMPLE, currency, locale)
   return (
     <FormField
       label={label}
@@ -101,7 +96,7 @@ export function AmountField({
           />
           {amount !== null && (
             <p id={understoodId} className={styles.understood}>
-              {t('expenses.parts.amount.understood', { amount: formatAmount(amount, currency, i18n.language) })}
+              {t('expenses.parts.amount.understood', { amount: formatAmount(amount, currency, locale) })}
             </p>
           )}
         </>
