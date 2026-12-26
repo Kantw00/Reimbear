@@ -44,6 +44,8 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
   const { theme } = useTheme()
   const wide = useIsWide()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  // A screen that becomes wide has no drawer: it must not come back open when the screen narrows again.
+  if (wide && drawerOpen) setDrawerOpen(false)
 
   // In the drawer, choosing a page also closes the drawer.
   const links = (onChoose: () => void = () => {}) => (

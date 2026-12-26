@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -124,6 +124,36 @@ test('the drawer closes with its button and when a page is chosen', async () => 
   await user.click(screen.getByRole('button', { name: 'Open the menu' }))
   await user.click(screen.getByRole('link', { name: 'Single sign-on' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('a drawer that was open when the screen became wide does not come back when it narrows', async () => {
+  const user = userEvent.setup()
+  window.innerWidth = 390
+  const setScheme = stubSystemTheme('light')
+  // Telling the page that its system changed makes it ask again how wide the screen is.
+  const resize = (width: number) =>
+    act(() => {
+      window.innerWidth = width
+      setScheme('light')
+    })
+  const { container } = render(
+    <ThemeProvider>
+      <MemoryRouter>
+        <AppShell navigation={[]} account={{ name: 'Mia Keller', items: [] }}>
+          <h1>Members</h1>
+        </AppShell>
+      </MemoryRouter>
+    </ThemeProvider>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Open the menu' }))
+  expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
+
+  resize(1280)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(container).not.toHaveAttribute('inert')
+  resize(390)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('the shell passes the accessibility rules, wide, narrow and with the drawer open', async () => {

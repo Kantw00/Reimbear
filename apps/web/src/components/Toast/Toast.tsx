@@ -55,6 +55,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const count = useRef(0)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [announced, setAnnounced] = useState<Toast[]>([])
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+
+  // Nothing is left waiting when the region goes.
+  useEffect(() => {
+    const waiting = timers.current
+    return () => {
+      for (const timer of waiting) clearTimeout(timer)
+    }
+  }, [])
 
   const dismiss = useCallback((id: string) => setToasts((all) => all.filter((toast) => toast.id !== id)), [])
   const show = useCallback(
@@ -63,7 +72,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const toast = { ...options, kind, id: `${prefix}${count.current}` }
       setToasts((all) => [...all, toast])
       setAnnounced((all) => [...all, toast])
-      setTimeout(() => setAnnounced((all) => all.filter((other) => other !== toast)), ANNOUNCED)
+      const timer = setTimeout(() => {
+        timers.current.delete(timer)
+        setAnnounced((all) => all.filter((other) => other !== toast))
+      }, ANNOUNCED)
+      timers.current.add(timer)
       return toast.id
     },
     [prefix],
