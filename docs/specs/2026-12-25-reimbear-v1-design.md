@@ -189,6 +189,7 @@ v1 covers every accounting package through files. Connectors follow one at a tim
 - **Languages:** English, French, German and Italian in v1.
 - **Accessibility:** WCAG 2.2 AA on the web.
 - **Design:** a polished, animated interface that follows the approved guidelines, quieter on the accounting side. Mock-ups approved before screens are built.
+- **Appearance:** light by default, on the web and in the app, whatever the device's setting. Each person can choose dark, or choose to follow their device.
 
 ## Licence and business model
 
