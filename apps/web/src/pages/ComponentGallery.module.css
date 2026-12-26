@@ -1,0 +1,50 @@
+.header {
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-panel);
+}
+
+.headerContent,
+.sections {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(var(--rb-space-4), 4vw, var(--rb-space-7));
+}
+
+.headerContent {
+  display: grid;
+  gap: var(--rb-space-6);
+  padding-block: var(--rb-space-7) var(--rb-space-6);
+}
+
+.intro {
+  display: grid;
+  gap: var(--rb-space-4);
+  max-width: 44rem;
+}
+
+.intro p {
+  color: var(--rb-text-muted);
+  font-size: 1.125rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-5);
+  align-items: flex-end;
+}
+
+.language {
+  width: 13rem;
+  max-width: 100%;
+}
+
+/* The first section follows the header: it needs no line of its own. */
+.sections > :first-child {
+  border-top: 0;
+}
+
+.sections {
+  padding-bottom: var(--rb-space-8);
+}

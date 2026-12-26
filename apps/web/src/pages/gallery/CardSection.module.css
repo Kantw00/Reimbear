@@ -1,0 +1,20 @@
+/* An amount, as the type scale of the brand sets it. */
+.amount {
+  font-size: 2.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.caption {
+  font-size: var(--rb-font-size-small);
+}
+
+.tight {
+  gap: 0;
+}
+
+.action {
+  align-self: flex-start;
+}

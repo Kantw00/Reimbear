@@ -1,0 +1,39 @@
+import { Checkbox, Switch } from '../../components/index.ts'
+import { useTranslation } from '../../i18n/index.ts'
+import { Example, Section } from './Section.tsx'
+
+export function ChoiceSections() {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Section name="Checkbox">
+        <Example label={t('gallery.state.unticked')} stretch>
+          <Checkbox label={t('gallery.sample.remember')} />
+        </Example>
+        <Example label={t('gallery.state.ticked')} stretch>
+          <Checkbox label={t('gallery.sample.remember')} hint={t('gallery.sample.rememberHint')} defaultChecked />
+        </Example>
+        <Example label={t('gallery.state.error')} stretch>
+          <Checkbox label={t('gallery.sample.codesSaved')} error={t('gallery.sample.codesSavedError')} />
+        </Example>
+        <Example label={t('gallery.state.disabled')} stretch>
+          <Checkbox label={t('gallery.sample.remember')} disabled />
+          <Checkbox label={t('gallery.sample.codesSaved')} disabled defaultChecked />
+        </Example>
+      </Section>
+
+      <Section name="Switch">
+        <Example label={t('gallery.state.off')} stretch>
+          <Switch label={t('gallery.sample.secondFactor')} />
+        </Example>
+        <Example label={t('gallery.state.on')} stretch>
+          <Switch label={t('gallery.sample.secondFactor')} hint={t('gallery.sample.secondFactorHint')} defaultChecked />
+        </Example>
+        <Example label={t('gallery.state.disabled')} stretch>
+          <Switch label={t('gallery.sample.secondFactor')} disabled />
+          <Switch label={t('gallery.sample.secondFactor')} disabled defaultChecked />
+        </Example>
+      </Section>
+    </>
+  )
+}

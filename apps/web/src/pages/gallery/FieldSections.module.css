@@ -1,0 +1,9 @@
+/* A control that the kit does not have, given the look of the others to show FormField around it. */
+.textarea {
+  composes: input from "../../components/TextField/TextField.module.css";
+  height: auto;
+  min-height: 6.5rem;
+  padding-block: var(--rb-space-3);
+  line-height: 1.5;
+  resize: vertical;
+}

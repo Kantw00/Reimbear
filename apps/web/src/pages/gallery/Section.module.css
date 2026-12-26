@@ -1,0 +1,53 @@
+.section {
+  display: grid;
+  gap: var(--rb-space-5);
+  padding-block: var(--rb-space-7);
+  border-top: 1px solid var(--rb-border);
+}
+
+.name {
+  font-size: var(--rb-font-size-section-title);
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--rb-space-6) var(--rb-space-5);
+  align-items: start;
+}
+
+.example {
+  display: grid;
+  gap: var(--rb-space-3);
+  justify-items: start;
+  min-width: 0;
+}
+
+/* Fields and other components that fill their container. */
+.stretch {
+  justify-items: stretch;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.label {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+}
+
+/* Wide screens: the name of the component stays in sight on the left while its examples scroll. */
+@media (min-width: 64rem) {
+  .section {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--rb-space-6);
+  }
+
+  .name {
+    position: sticky;
+    top: var(--rb-space-5);
+    align-self: start;
+  }
+}
