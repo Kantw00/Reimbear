@@ -16,6 +16,7 @@ The name and the logo are not covered by the code licence: read the [trademark p
 | `logo/favicon.svg` | Browser tab icon |
 | `logo/png/` | Ready-made PNG exports |
 | `tokens.json` | Colours, corner radius and typeface of the default theme |
+| `tools/` | The script that builds the logo files |
 
 The SVG files have no fixed size and contain only shapes: the name is drawn as outlines, so no font is needed to show them.
 
@@ -33,16 +34,19 @@ The logo is a bear that is also a receipt: its lower edge is torn like paper com
 
 | Ground | Bear | Small bear | With the name |
 |---|---|---|---|
-| Paper, comb and other light grounds | `mark.svg` | `mark-small.svg` | `logo-horizontal.svg`, `logo-stacked.svg` |
+| Paper and white | `mark.svg` | `mark-small.svg` | `logo-horizontal.svg`, `logo-stacked.svg` |
+| Comb | `mark-on-comb.svg` | `mark-small.svg` | None |
 | Honey | `mark-on-honey.svg` | `mark-small-on-honey.svg` | `logo-horizontal-on-honey.svg`, `logo-stacked-on-honey.svg` |
 | Bark and other dark grounds | `mark-dark.svg` | `mark-small-dark.svg` | `logo-horizontal-dark.svg`, `logo-stacked-dark.svg` |
+| One colour, bark, on paper and white | None | None | `logo-horizontal-bark.svg` |
 | One colour on a light ground | `mark-black.svg` | `mark-small-black.svg` | `logo-horizontal-black.svg`, `logo-stacked-black.svg` |
 | One colour on bilberry or another strong colour | `mark-white.svg` | `mark-small-white.svg` | `logo-horizontal-white.svg`, `logo-stacked-white.svg` |
 
-- The colour bear is bark with a paper face and honey inner ears. On honey the inner ears turn to a darker honey, `#C98A1E`, so that they stay visible.
+- The colour bear is bark. On paper and white its face and its inner ears are honey. On comb its face is paper and its inner ears are honey. On honey its face is paper and its inner ears turn to a darker honey, `#C98A1E`, so that they stay visible.
 - On dark grounds the whole bear is honey and its eyes and muzzle let the ground show through. Never put the bark bear on a dark colour.
-- The small bear has no inner ears and no mouth. On light grounds its face is honey.
-- The one-colour files are for stamps, engraving, single-colour print and grounds where the brand colours do not work.
+- The small bear has no inner ears and no mouth. Its face is honey on paper, white and comb, and paper on honey.
+- `logo-horizontal-bark.svg` is the logo for documents that are printed, such as the PDF of a report. It is bark only, with no honey, and the paper shows through its face and its inner ears.
+- The other one-colour files are for stamps, engraving, single-colour print and grounds where the brand colours do not work.
 
 ### Sizes
 
@@ -227,7 +231,7 @@ Email:
 
 PDF:
 
-- Paper ground and no colour fields, so that it prints well. `logo-horizontal.svg` top left, the company's name top right.
+- Paper ground and no colour fields, so that it prints well. `logo-horizontal-bark.svg` top left, the company's name top right.
 - The report title, who submitted it, the dates and who approved it.
 - A table of expenses with the date, the VAT rate, the VAT and the amount; amounts right-aligned in figures of equal width; the total in bold.
 - A footer with the page number.
