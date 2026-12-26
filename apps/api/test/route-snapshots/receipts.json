@@ -1,0 +1,7 @@
+[
+  "POST /api/receipts | expense.create | -",
+  "GET /api/receipts/:id | member | -",
+  "GET /api/receipts/:id/pages/:page | member | -",
+  "GET /api/receipts/:id/original | member | -",
+  "DELETE /api/receipts/:id | member | -"
+]

@@ -3,9 +3,9 @@ import { useLocalDockerSocket } from './support/docker.ts'
 import * as images from './support/images.ts'
 
 test('every container image of the tests is pinned by digest', () => {
-  expect(Object.keys(images)).toEqual(['POSTGRES_IMAGE', 'RYUK_IMAGE'])
+  expect(Object.keys(images)).toEqual(['POSTGRES_IMAGE', 'RYUK_IMAGE', 'MAILPIT_IMAGE', 'KEYCLOAK_IMAGE'])
   for (const image of Object.values(images)) {
-    expect(image).toMatch(/^[a-z0-9]+(\/[a-z0-9]+)*:[a-z0-9.-]+@sha256:[0-9a-f]{64}$/)
+    expect(image).toMatch(/^[a-z0-9.]+(\/[a-z0-9]+)*:[a-z0-9.-]+@sha256:[0-9a-f]{64}$/)
   }
 })
 

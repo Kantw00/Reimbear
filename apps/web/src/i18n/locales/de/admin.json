@@ -1,0 +1,542 @@
+{
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "actions": "Aktionen",
+  "retry": "Erneut versuchen",
+  "fillIn": "Füllen Sie dieses Feld aus.",
+  "leftCompany": "Sie haben das Unternehmen gewechselt, bevor alles gespeichert war. Gehen Sie zurück und prüfen Sie es.",
+  "roles": {
+    "employee": "Mitarbeitende",
+    "manager": "Führungskraft",
+    "accountant": "Buchhaltung",
+    "admin": "Administration"
+  },
+  "home": {
+    "noCompany": "Sie sind zurzeit in keinem Unternehmen Mitglied. Bitten Sie eine Administration um eine Einladung."
+  },
+  "members": {
+    "title": "Mitglieder",
+    "intro": "Die Personen, die Reimbear bei {{company}} verwenden, und was sie tun dürfen.",
+    "invite": "Einladen",
+    "nameAndAddress": "Name und Adresse",
+    "address": "Adresse",
+    "roles": "Rollen",
+    "team": "Team",
+    "secondFactor": "Zweiter Faktor",
+    "secondFactorSet": "Eingerichtet",
+    "secondFactorNotSet": "Fehlt",
+    "emergencyAccess": "Notfallzugang",
+    "giveEmergencyAccessTo": "Notfallzugang geben: {{name}}",
+    "takeEmergencyAccessFrom": "Notfallzugang entziehen: {{name}}",
+    "changeRoles": "Rollen ändern",
+    "changeRolesOf": "Rollen von {{name}} ändern",
+    "remove": "Entfernen",
+    "removeName": "{{name}} entfernen",
+    "alone": {
+      "title": "Sie sind das einzige Mitglied",
+      "text": "Laden Sie die Personen ein, deren Spesen {{company}} erstattet."
+    },
+    "rolesHint": "Wählen Sie mindestens eine. Wer mehrere Rollen hat, darf alles, was jede davon erlaubt.",
+    "rolesMissing": "Wählen Sie mindestens eine Rolle.",
+    "roleHints": {
+      "employee": "Sendet Spesen und erhält das Geld zurück.",
+      "manager": "Genehmigt auch die Abrechnungen anderer, nie die eigenen.",
+      "accountant": "Prüft auch genehmigte Abrechnungen, exportiert sie und bereitet Zahlungen vor.",
+      "admin": "Verwaltet auch die Mitglieder und die Einstellungen des Unternehmens."
+    },
+    "rolesDialog": {
+      "title": "Rollen von {{name}}",
+      "action": "Rollen speichern",
+      "done": "Die Rollen von {{name}} sind geändert.",
+      "changed": "Jemand anderes hat die Rollen von {{name}} inzwischen geändert. Das sind die jetzigen Rollen: Prüfen Sie sie und speichern Sie dann."
+    },
+    "removeDialog": {
+      "title": "{{name}} entfernen?",
+      "text": "{{name}} verliert sofort den Zugriff auf {{company}}. Was diese Person hier getan hat, bleibt im Aktivitätsprotokoll.",
+      "done": "{{name}} ist entfernt."
+    },
+    "giveDialog": {
+      "title": "{{name}} den Notfallzugang geben?",
+      "text": "Wenn Single Sign-on vorgeschrieben ist und ausfällt, kann sich diese Person weiterhin mit Passwort und Code anmelden, jeweils für eine Stunde. Jede Verwendung wird protokolliert und der Administration per E-Mail gemeldet.",
+      "action": "Zugang geben",
+      "done": "{{name}} hat den Notfallzugang."
+    },
+    "takeDialog": {
+      "title": "{{name}} den Notfallzugang entziehen?",
+      "text": "Wenn Single Sign-on vorgeschrieben ist und ausfällt, kann sich diese Person nicht mehr mit ihrem Passwort anmelden.",
+      "action": "Zugang entziehen",
+      "done": "{{name}} hat keinen Notfallzugang mehr."
+    },
+    "inviteDialog": {
+      "title": "Jemanden zu {{company}} einladen",
+      "text": "Die Person erhält eine E-Mail mit einem Link, der sieben Tage gilt.",
+      "email": "E-Mail",
+      "emailMissing": "Geben Sie eine E-Mail-Adresse ein, zum Beispiel name@example.com.",
+      "noTeam": "Kein Team",
+      "approver": "{{name}} genehmigt für dieses Team.",
+      "noApprover": "Für dieses Team kann noch niemand genehmigen.",
+      "action": "Einladung senden",
+      "done": "Die Einladung an {{email}} ist gesendet."
+    },
+    "invitations": {
+      "title": "Offene Einladungen",
+      "none": "Keine Einladung wartet auf eine Antwort.",
+      "until": "Gültig bis",
+      "resend": "Erneut senden",
+      "resendTo": "Erneut an {{email}} senden",
+      "resent": "Die Einladung an {{email}} ist erneut gesendet. Der frühere Link gilt nicht mehr.",
+      "cancel": "Zurückziehen",
+      "cancelOf": "Einladung von {{email}} zurückziehen",
+      "cancelled": "Die Einladung von {{email}} ist zurückgezogen."
+    }
+  },
+  "companySettings": {
+    "title": "Unternehmen",
+    "name": "Name des Unternehmens",
+    "nameHint": "Er erscheint in Reimbear und in den E-Mails, die es sendet.",
+    "nameMissing": "Geben Sie den Namen des Unternehmens ein.",
+    "language": "Sprache",
+    "languageHint": "Für Einladungen und für Konten, deren Sprache nicht bekannt ist.",
+    "saved": "Das Unternehmen ist gespeichert.",
+    "fixed": "Land und Währung",
+    "fixedHint": "Sie wurden beim Erstellen des Unternehmens festgelegt und können nicht geändert werden.",
+    "country": "Land",
+    "currency": "Währung"
+  },
+  "oldData": {
+    "title": "Alte Daten",
+    "erase": "Löschen",
+    "erased": "Gelöscht",
+    "kept": "Behalten",
+    "forGood": "Das kann nicht rückgängig gemacht werden.",
+    "period": {
+      "country": "Das Gesetz dieses Landes ({{country}}) verlangt, Belege {{years}} Jahre aufzubewahren. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
+      "unconfirmed": "Wir konnten nicht bestätigen, wie lange das Gesetz dieses Landes ({{country}}) verlangt, Belege aufzubewahren. Reimbear rechnet deshalb mit {{years}} Jahren. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
+      "source": "Wo das Gesetz es sagt:",
+      "same": "{{company}} bewahrt sie gleich lange auf.",
+      "longer": "{{company}} bewahrt sie länger auf: {{years}} Jahre.",
+      "where": "Eine Person mit Administrationsrechten kann eine längere Frist wählen, nie eine kürzere, unter Regeln:"
+    },
+    "due": {
+      "nothing": "Nichts hat diese Frist überschritten.",
+      "what": "Diese Frist ist abgelaufen für: {{what}}, beim ältesten Eintrag seit dem {{date}}.",
+      "others": "Die weiteren Einträge gehören zu keiner Spesenabrechnung: Ausgaben und Belege, Dateien für die Buchhaltung oder die Bank, sowie Bankkonten und Fahrzeuge, die nicht mehr gebraucht werden."
+    },
+    "counts": {
+      "reports_one": "{{count}} Spesenabrechnung",
+      "reports_other": "{{count}} Spesenabrechnungen",
+      "expenses_one": "{{count}} Ausgabe",
+      "expenses_other": "{{count}} Ausgaben",
+      "receipts_one": "{{count}} Beleg",
+      "receipts_other": "{{count}} Belege",
+      "others_one": "{{count}} weiterer Eintrag",
+      "others_other": "{{count}} weitere Einträge"
+    },
+    "dueDialog": {
+      "title": "Löschen, was die Frist überschritten hat?",
+      "text": "Es geht um: {{what}}.",
+      "erased": "Belege und was darauf gelesen wurde, Händler, Notizen, Gäste, Titel, die Orte der Fahrten, Kommentare und Begründungen, die Dateien für die Buchhaltung und die Bank, sowie Bankkonten und Fahrzeuge, die nicht mehr gebraucht werden.",
+      "kept": "Beträge, Tage, Kategorien, Projekte und Strecken, wer was wann entschieden hat, die gebuchten Konten und Buchungsnummern, was wem bezahlt wurde, und der Fingerabdruck jedes Belegs. Eine Sicherung von vorher enthält noch alles.",
+      "action": "Endgültig löschen",
+      "changed": "Die Zahlen haben sich inzwischen geändert. Das sind die Zahlen von jetzt: Prüfen Sie sie und löschen Sie dann.",
+      "alreadyGone": "Bereits endgültig gelöscht: {{what}}. Das hat der Server bestätigt.",
+      "notLoaded": "Was noch übrig ist, konnte nicht geladen werden. Schliessen Sie dieses Fenster und laden Sie die Zahlen noch einmal.",
+      "progress_one": "{{gone}} von {{count}} Spesenabrechnung gelöscht",
+      "progress_other": "{{gone}} von {{count}} Spesenabrechnungen gelöscht",
+      "stopping": "Nach diesem Teil wird angehalten.",
+      "done": "Gelöscht: {{what}}.",
+      "doneRest": "Was die Frist überschritten hatte, ist gelöscht."
+    },
+    "leavers": {
+      "title": "Wer ausgetreten ist",
+      "nobody": "Niemand hat {{company}} verlassen.",
+      "text": "Was diese Personen nie gesendet haben, muss niemand aufbewahren: Es kann sofort gelöscht werden. Schreibt Ihnen eine von ihnen wegen ihrer Daten, laden Sie sie für sie herunter.",
+      "name": "Name",
+      "canGo": "Sofort löschbar",
+      "onlySettings": "Einstellungen und Mitteilungen",
+      "nothing": "Nichts",
+      "download": "Daten herunterladen",
+      "downloadOf": "Daten von {{name}} herunterladen",
+      "eraseOf": "Löschen, was {{name}} nie gesendet hat"
+    },
+    "leaverDialog": {
+      "title": "Löschen, was {{name}} nie gesendet hat?",
+      "erased": "Spesenabrechnungen, Ausgaben und Belege, die nie gesendet wurden, Einstellungen und Mitteilungen, Fahrzeuge ohne aufbewahrte Fahrt, und Bankkonten, auf die nie etwas bezahlt wurde.",
+      "kept": "Was gesendet wurde, bleibt bis zum Ende der gesetzlichen Frist, mit dem Namen. Solange eine Spesenabrechnung noch auf ihre Zahlung wartet, bleiben auch das Bankkonto und die Einstellungen: Löschen Sie nach der Zahlung noch einmal.",
+      "done": "Was {{name}} nie gesendet hat, ist gelöscht."
+    },
+    "handOverDialog": {
+      "title": "Daten von {{name}} herunterladen?",
+      "text": "Es ist die Datei, die {{name}} vor dem Austritt herunterladen konnte, mit den Belegen. Geben Sie sie niemand anderem. Das Aktivitätsprotokoll hält fest, dass Sie sie heruntergeladen haben.",
+      "action": "Herunterladen",
+      "done": "Die Daten von {{name}} sind als personal-data.zip gespeichert."
+    }
+  },
+  "ssoSettings": {
+    "title": "Single Sign-on",
+    "intro": "Alle melden sich bei {{company}} mit dem Geschäftskonto an, das sie bereits haben.",
+    "add": "Anbieter hinzufügen",
+    "empty": {
+      "title": "Noch kein Anbieter",
+      "text": "Fügen Sie den Identitätsanbieter Ihres Unternehmens hinzu, also den Dienst, der die Geschäftskonten verwaltet. Passwörter funktionieren weiter, bis Sie Single Sign-on vorschreiben."
+    },
+    "testPassed": "Der Test war erfolgreich.",
+    "testFailed": "Der Test ist fehlgeschlagen",
+    "enabled": "Aktiviert",
+    "disabled": "Deaktiviert",
+    "tested": "Getestet",
+    "notTested": "Nicht getestet",
+    "test": "Testen",
+    "testName": "{{name}} testen",
+    "edit": "Bearbeiten",
+    "editName": "{{name}} bearbeiten",
+    "enable": "Aktivieren",
+    "enableName": "{{name}} aktivieren",
+    "enableDone": "{{name}} ist aktiviert.",
+    "disable": "Deaktivieren",
+    "disableName": "{{name}} deaktivieren",
+    "delete": "Löschen",
+    "deleteName": "{{name}} löschen",
+    "remove": "Entfernen",
+    "removeName": "{{name}} entfernen",
+    "copy": "Kopieren",
+    "copyName": "Kopieren: {{name}}",
+    "copied": "Kopiert: {{name}}.",
+    "notCopied": "Ihr Browser hat den Text nicht kopiert. Markieren und kopieren Sie ihn selbst.",
+    "deleteDialog": {
+      "title": "{{name}} löschen?",
+      "text": "Wer sich über {{name}} anmeldet, wird sofort abgemeldet und kann sich so nicht mehr anmelden. Wer ein Passwort hat, kann es verwenden.",
+      "done": "{{name}} ist gelöscht."
+    },
+    "disableDialog": {
+      "title": "{{name}} deaktivieren?",
+      "text": "Wer sich über {{name}} anmeldet, wird sofort abgemeldet. Die Anmeldung ist wieder möglich, sobald Sie den Anbieter aktivieren.",
+      "done": "{{name}} ist deaktiviert."
+    },
+    "certificates": {
+      "one": "Zertifikat",
+      "several": "Zertifikate",
+      "expires": "Läuft am {{date}} ab",
+      "expired": "Abgelaufen",
+      "daysLeft_one": "Noch {{count}} Tag",
+      "daysLeft_other": "Noch {{count}} Tage",
+      "warning_one": "{{subject}} läuft in {{count}} Tag ab",
+      "warning_other": "{{subject}} läuft in {{count}} Tagen ab",
+      "warningExpired": "{{subject}} ist abgelaufen",
+      "replace": "Ab dem {{date}} kann sich niemand mehr über {{name}} anmelden. Holen Sie das neue Zertifikat bei Ihrem Identitätsanbieter und fügen Sie es mit „Bearbeiten“ hinzu.",
+      "switchOver": "Lassen Sie Ihren Identitätsanbieter vor dem {{date}} mit dem anderen Zertifikat signieren. Entfernen Sie dieses danach mit „Bearbeiten“.",
+      "current": "Aktuelle Zertifikate",
+      "currentHint": "Entfernen Sie das alte, sobald Ihr Identitätsanbieter mit dem neuen signiert. Das letzte bleibt.",
+      "removeSubject": "{{subject}} entfernen, läuft am {{date}} ab",
+      "add": "Zertifikat hinzufügen",
+      "addHint": "Fügen Sie es von BEGIN CERTIFICATE bis END CERTIFICATE ein. Ein Anbieter hat höchstens drei."
+    },
+    "certificateDialog": {
+      "title": "Dieses Zertifikat entfernen?",
+      "text": "{{subject}} läuft am {{date}} ab. Wenn Ihr Identitätsanbieter noch damit signiert, kann sich niemand über {{name}} anmelden.",
+      "done": "Das Zertifikat ist entfernt."
+    },
+    "domains": {
+      "title": "Domains",
+      "add": "Domain hinzufügen",
+      "addTo": "Domain zu {{name}} hinzufügen",
+      "none": "Fügen Sie die Domain der Adressen Ihrer Mitarbeitenden hinzu: Ohne sie kann sich niemand über {{name}} anmelden.",
+      "verified": "Bestätigt",
+      "notVerified": "Nicht bestätigt",
+      "record": "Zeigen Sie, dass die Domain Ihnen gehört: Fügen Sie diesen TXT-Eintrag dort hinzu, wo Sie ihr DNS verwalten, und prüfen Sie ihn dann. Ein neuer Eintrag ist manchmal erst nach einer Stunde sichtbar.",
+      "recordName": "Name",
+      "recordValue": "Wert",
+      "check": "Jetzt prüfen",
+      "checkName": "Jetzt prüfen: {{domain}}",
+      "verifiedDone": "{{domain}} ist bestätigt."
+    },
+    "domainDialog": {
+      "title": "Domain hinzufügen",
+      "text": "Danach beweisen Sie mit einem DNS-Eintrag, dass sie Ihnen gehört.",
+      "domain": "Domain",
+      "hint": "Was in den Adressen Ihrer Mitarbeitenden nach dem @ steht, wie in acme.example. Eine Subdomain ist eine eigene Domain.",
+      "action": "Domain hinzufügen",
+      "done": "{{domain}} ist hinzugefügt."
+    },
+    "removeDomainDialog": {
+      "title": "{{domain}} entfernen?",
+      "text": "Personen mit einer Adresse bei {{domain}} können sich nicht mehr über {{name}} anmelden, und wer angemeldet ist, wird abgemeldet.",
+      "textNotVerified": "Sie wurde nie bestätigt, also meldet sich niemand mit ihr über {{name}} an.",
+      "done": "{{domain}} ist entfernt."
+    },
+    "values": {
+      "title": "Was in den Identitätsanbieter gehört",
+      "entityId": "Entitäts-ID",
+      "acsUrl": "Antwort-URL",
+      "metadataUrl": "Metadaten-URL",
+      "redirectUri": "Weiterleitungs-URL"
+    },
+    "rule": {
+      "label": "Single Sign-on vorschreiben",
+      "hint": "Passwörter öffnen {{company}} nicht mehr, ausser für Personen mit Notfallzugang.",
+      "notReady": "Testen Sie zuerst einen Anbieter mit einer bestätigten Domain.",
+      "on": "Single Sign-on ist vorgeschrieben.",
+      "off": "Single Sign-on ist nicht mehr vorgeschrieben.",
+      "emergency": "Wenn Ihr Identitätsanbieter ausfällt, können sich Personen mit Notfallzugang weiterhin mit Passwort und Code anmelden. Bei {{company}} betrifft das {{names}}.",
+      "nobody": "Wenn Ihr Identitätsanbieter ausfällt, können sich Personen mit Notfallzugang weiterhin mit Passwort und Code anmelden. Bei {{company}} hat ihn noch niemand.",
+      "members": "Unter „Mitglieder“ ändern",
+      "dialog": {
+        "title": "Single Sign-on bei {{company}} vorschreiben?",
+        "text": "Wer sich mit einem Passwort angemeldet hat, verliert sofort den Zugang zu {{company}} und muss sich über den Identitätsanbieter neu anmelden.",
+        "action": "Vorschreiben",
+        "keepers": "Mit dem Notfallzugang können diese Personen weiterhin ihr Passwort verwenden, jeweils für eine Stunde: {{names}}.",
+        "nobody": "Noch niemand hat den Notfallzugang. Geben Sie ihn zuerst jemandem mit der Rolle Administration.",
+        "youTitle": "Sie müssen sich neu anmelden",
+        "youText": "Sie haben sich mit Ihrem Passwort angemeldet und haben keinen Notfallzugang. Auch Sie verlieren sofort den Zugang zu {{company}} und kommen nur über den Identitätsanbieter zurück.",
+        "keeperTitle": "Sie verwenden ab dann Ihren Notfallzugang",
+        "keeperText": "Sie haben sich mit Ihrem Passwort angemeldet. Diese Sitzung öffnet {{company}} noch bis eine Stunde nach dieser Anmeldung, danach müssen Sie sich neu anmelden. Jede Verwendung wird protokolliert und der Administration per E-Mail gemeldet."
+      }
+    },
+    "form": {
+      "kind": "Art des Anbieters",
+      "add": "Anbieter hinzufügen",
+      "added": "{{name}} ist hinzugefügt. Fügen Sie eine Domain hinzu und testen Sie den Anbieter dann.",
+      "save": "Anbieter speichern",
+      "saved": "{{name}} ist gespeichert.",
+      "clearsTest": "Diese Änderung hebt den Test auf. Testen Sie {{name}} nach dem Speichern erneut.",
+      "name": "Name",
+      "nameHint": "Er steht auf der Schaltfläche für die Anmeldung.",
+      "idpEntityId": "Entitäts-ID des Identitätsanbieters",
+      "ssoUrl": "Anmelde-URL",
+      "certificates": "Zertifikate",
+      "certificatesHint": "Fügen Sie eines bis drei ein, jedes von BEGIN CERTIFICATE bis END CERTIFICATE. Behalten Sie bei einem Wechsel das alte neben dem neuen.",
+      "requireSigned": "Was der Identitätsanbieter signiert",
+      "requireSignedHint": "Behalten Sie die Assertion, ausser Ihr Identitätsanbieter signiert nur die Antwort. Wählen Sie beides, wenn er beides signiert.",
+      "assertion": "Die Assertion",
+      "response": "Die Antwort",
+      "both": "Beides",
+      "emailAttribute": "Attribut mit der E-Mail-Adresse",
+      "emailAttributeHint": "Lassen Sie es leer, um die Name ID zu verwenden.",
+      "nameAttribute": "Attribut mit dem Namen",
+      "issuer": "Aussteller",
+      "issuerHint": "Die Adresse des Identitätsanbieters, so wie er sie angibt.",
+      "clientId": "Client-ID",
+      "clientSecret": "Client-Geheimnis",
+      "clientSecretHint": "Es wird nie angezeigt. Lassen Sie das Feld leer, um das bisherige zu behalten.",
+      "emailClaim": "Claim mit der E-Mail-Adresse",
+      "emailClaimHint": "Lassen Sie es leer, um „email“ zu verwenden.",
+      "autoProvision": "Personen bei der ersten Anmeldung hinzufügen",
+      "autoProvisionHint": "Wer eine Adresse bei einer bestätigten Domain hat, tritt mit der Rolle „Mitarbeitende“ bei. Laden Sie die Personen sonst zuerst ein."
+    }
+  },
+  "activity": {
+    "title": "Aktivität",
+    "intro": "Jede Änderung an den Mitgliedern und den Einstellungen von {{company}}.",
+    "date": "Datum",
+    "person": "Person",
+    "action": "Aktion",
+    "details": "Details",
+    "unknownPerson": "Unbekannte Person",
+    "empty": {
+      "title": "Noch ist nichts geschehen",
+      "text": "Was hier geändert wird, wird protokolliert und erscheint in dieser Liste."
+    },
+    "check": "Protokoll prüfen",
+    "whole": "Das Protokoll ist vollständig und unverändert.",
+    "broken": {
+      "title": "Das Protokoll wurde ausserhalb von Reimbear verändert",
+      "text": "Eintrag {{entry}} von {{total}} ist nicht mehr so, wie er geschrieben wurde. Die Einträge davor sind in Ordnung. Bitten Sie die Person, die Ihren Server betreibt, eine Kopie der Datenbank im jetzigen Zustand aufzubewahren und sie mit einer Sicherung zu vergleichen."
+    },
+    "about": "{{who}}: {{what}}",
+    "given": "gegeben",
+    "taken": "entzogen",
+    "language": "Sprache: {{name}}",
+    "actions": {
+      "account": {
+        "password": {
+          "changed": "Passwort geändert",
+          "reset": "Passwort zurückgesetzt"
+        },
+        "second-factor": {
+          "enrolled": "Zweiter Faktor eingerichtet",
+          "recovery-codes-renewed": "Wiederherstellungscodes erneuert",
+          "reset": "Zweiter Faktor entfernt, um ihn neu einzurichten",
+          "reset-by-operator": "Zweiter Faktor vom Betrieb des Servers entfernt"
+        },
+        "sign-in": {
+          "repeated-failures": "Mehrere fehlgeschlagene Anmeldungen"
+        }
+      },
+      "bank-account": {
+        "confirmed": "Bankkonto bestätigt",
+        "entered": "Bankkonto erfasst",
+        "refused": "Bankkonto abgelehnt",
+        "used-again": "Früheres Bankkonto wieder verwendet"
+      },
+      "bank-accounts": {
+        "read": "Bankkonten eingesehen"
+      },
+      "company": {
+        "created": "Unternehmen erstellt",
+        "renamed": "Unternehmen umbenannt",
+        "settings-changed": "Einstellungen des Unternehmens geändert"
+      },
+      "emergency-access": {
+        "used": "Notfallzugang verwendet"
+      },
+      "expense": {
+        "withdrawn": "Ausgabe zurückgezogen"
+      },
+      "export": {
+        "created": "Export erstellt",
+        "downloaded": "Export heruntergeladen"
+      },
+      "invitation": {
+        "accepted": "Einladung angenommen",
+        "created": "Einladung gesendet",
+        "resent": "Einladung erneut gesendet",
+        "revoked": "Einladung zurückgezogen"
+      },
+      "look": {
+        "published": "Erscheinungsbild veröffentlicht",
+        "reset": "Erscheinungsbild von Reimbear wiederhergestellt"
+      },
+      "member": {
+        "emergency-access-changed": "Notfallzugang geändert",
+        "provisioned": "Mitglied bei der ersten Anmeldung hinzugefügt",
+        "removed": "Mitglied entfernt",
+        "roles-changed": "Rollen geändert"
+      },
+      "payment-batch": {
+        "cancelled": "Zahlung abgebrochen",
+        "downloaded": "Zahlungsdatei heruntergeladen",
+        "prepared": "Zahlung vorbereitet",
+        "reimbursed": "Zahlung als ausgeführt markiert"
+      },
+      "privacy": {
+        "erased": "Personendaten nach der gesetzlichen Frist gelöscht",
+        "exported": "Eigene Daten heruntergeladen",
+        "handed-over": "Daten einer ausgetretenen Person für sie heruntergeladen"
+      },
+      "reading": {
+        "refused": "KI-Schlüssel vom Anbieter abgelehnt"
+      },
+      "receipt": {
+        "deleted": "Beleg gelöscht",
+        "received": "Beleg hinzugefügt"
+      },
+      "report": {
+        "approve": "Abrechnung genehmigt",
+        "ask-correction": "Korrektur einer Abrechnung verlangt",
+        "correct": "Verbuchung einer Abrechnung korrigiert",
+        "delete": "Abrechnung gelöscht",
+        "export": "Abrechnung exportiert",
+        "refuse": "Abrechnung abgelehnt",
+        "reimburse": "Abrechnung erstattet",
+        "return": "Abrechnung von der Buchhaltung zurückgegeben",
+        "reverse": "Abrechnung storniert",
+        "review": "Abrechnung geprüft",
+        "submit": "Abrechnung gesendet",
+        "withdraw": "Abrechnung zurückgezogen"
+      },
+      "settings": {
+        "changed": "Einstellungen geändert"
+      },
+      "sso": {
+        "certificate-added": "Zertifikat hinzugefügt",
+        "certificate-removed": "Zertifikat entfernt",
+        "domain-added": "Domain hinzugefügt",
+        "domain-removed": "Domain entfernt",
+        "domain-verified": "Domain bestätigt",
+        "identity-linked": "Konto mit Single Sign-on verknüpft",
+        "provider-changed": "Single-Sign-on-Anbieter geändert",
+        "provider-created": "Single-Sign-on-Anbieter hinzugefügt",
+        "provider-deleted": "Single-Sign-on-Anbieter gelöscht",
+        "provider-tested": "Anbieter getestet",
+        "required-changed": {
+          "off": "Single Sign-on nicht mehr vorgeschrieben",
+          "on": "Single Sign-on vorgeschrieben"
+        }
+      },
+      "vehicle": {
+        "changed": "Fahrzeug geändert",
+        "created": "Fahrzeug hinzugefügt"
+      }
+    }
+  },
+  "account": {
+    "title": "Konto",
+    "managed": "Der Identitätsanbieter Ihres Unternehmens verwaltet Ihre Anmeldung.",
+    "profile": "Profil",
+    "profileText": "Sie melden sich mit {{email}} an.",
+    "profileManaged": "Es stammt vom Identitätsanbieter Ihres Unternehmens.",
+    "name": "Ihr Name",
+    "nameMissing": "Geben Sie Ihren Namen ein.",
+    "nameSaved": "Ihr Name ist gespeichert.",
+    "nameShown": "Name",
+    "email": "E-Mail",
+    "language": "Sprache",
+    "languageText": "Gilt auf allen Geräten und in den E-Mails, die Sie erhalten.",
+    "appearance": "Darstellung",
+    "appearanceText": "Gilt nur auf diesem Gerät.",
+    "password": "Passwort",
+    "passwordText": "Sie brauchen es bei jeder Anmeldung, zusammen mit einem Code aus Ihrer App.",
+    "changePassword": "Passwort ändern",
+    "passwordDialog": {
+      "title": "Passwort ändern",
+      "text": "Sie bleiben hier angemeldet und werden überall sonst abgemeldet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "newHint": "Mindestens 12 Zeichen.",
+      "action": "Passwort ändern",
+      "done": "Ihr Passwort ist geändert."
+    },
+    "wrongPassword": "Das ist nicht Ihr aktuelles Passwort. Versuchen Sie es erneut.",
+    "secondFactor": "Zweiter Faktor",
+    "secondFactorText": "Ihre Authentifizierungs-App ist eingerichtet. Ein Wiederherstellungscode ersetzt sie einmal, falls Sie Ihr Telefon verlieren.",
+    "newCodes": "Neue Wiederherstellungscodes erstellen",
+    "codesDialog": {
+      "text": "Sie erhalten zehn neue Codes. Die alten funktionieren ab sofort nicht mehr.",
+      "action": "Neue Codes erstellen"
+    },
+    "startOver": "Neu einrichten",
+    "startOverDialog": {
+      "title": "Zweiten Faktor neu einrichten",
+      "text": "Die App auf Ihrem jetzigen Telefon und Ihre Wiederherstellungscodes funktionieren nicht mehr, und Sie werden überall sonst abgemeldet. Halten Sie Ihr neues Telefon bereit.",
+      "action": "Neu beginnen"
+    },
+    "codes": {
+      "title": "Wiederherstellungscodes sichern",
+      "intro": "Falls Sie Ihr Telefon verlieren, können Sie sich mit jedem dieser Codes einmal anmelden. Nach dieser Seite sehen Sie sie nicht wieder.",
+      "copy": "Kopieren",
+      "copied": "Die Codes sind kopiert.",
+      "notCopied": "Ihr Browser hat die Codes nicht kopiert. Markieren und kopieren Sie sie selbst, oder laden Sie sie herunter.",
+      "download": "Als Textdatei herunterladen",
+      "file": "reimbear-wiederherstellungscodes",
+      "saved": "Ich habe diese Codes gesichert",
+      "continue": "Weiter"
+    },
+    "sessions": {
+      "title": "Wo Sie angemeldet sind",
+      "method": "Angemeldet mit",
+      "since": "Seit",
+      "lastUsed": "Zuletzt verwendet",
+      "now": "Jetzt",
+      "current": "Diese Sitzung",
+      "end": "Beenden",
+      "endOf": "Sitzung vom {{date}} beenden",
+      "ended": "Die Sitzung ist beendet.",
+      "everywhere": "Überall abmelden",
+      "methods": {
+        "password": "Passwort",
+        "password+totp": "Passwort und Code",
+        "password+recovery": "Passwort und Wiederherstellungscode",
+        "saml": "Single Sign-on",
+        "oidc": "Single Sign-on"
+      }
+    },
+    "data": {
+      "title": "Ihre Daten",
+      "text": "Was Reimbear bei {{company}} über Sie weiss, in einer ZIP-Datei.",
+      "download": "Ihre Daten herunterladen",
+      "done": "Ihre Daten sind als personal-data.zip gespeichert.",
+      "file": "Die Datei data.json enthält Ihr Profil, Ihre Sitzungen und Einstellungen, Ihre Ausgaben und Fahrten, Ihre Spesenabrechnungen mit jeder Entscheidung, Ihre Kommentare und Mitteilungen, Ihre Fahrzeuge, das Ende der IBAN Ihrer Bankkonten, was Ihnen bezahlt wurde, und was Sie wann getan haben. Der Ordner receipts enthält jeden Beleg so, wie Sie ihn gesendet haben.",
+      "notIn": "Andere Personen werden nicht genannt. Ihr Passwort, Ihre Codes und Ihre ganze IBAN sind nicht dabei: Sie sind geheim."
+    }
+  }
+}

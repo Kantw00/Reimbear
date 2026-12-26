@@ -1,0 +1,68 @@
+.emails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  margin-top: var(--rb-space-7);
+  max-width: 46rem;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  max-width: 42rem;
+}
+
+.words p,
+.quiet {
+  color: var(--rb-text-muted);
+}
+
+.quiet {
+  font-size: var(--rb-font-size-small);
+}
+
+.preferences {
+  margin: var(--rb-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preferences li {
+  border-bottom: 1px solid var(--rb-border);
+}
+
+/* The hint of a switch stands beside its label where there is room, so that each choice keeps to one line. */
+.preferences li > div > :first-child {
+  flex-flow: row wrap;
+  gap: 0 var(--rb-space-3);
+  align-items: baseline;
+}
+
+.locked {
+  display: flex;
+  gap: var(--rb-space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.locked > span {
+  display: flex;
+  flex-direction: column;
+  padding-block: 1px;
+}
+
+.locked strong {
+  font-weight: 500;
+}
+
+.locked svg {
+  flex: none;
+  margin-inline-end: var(--rb-space-3);
+  color: var(--rb-text-muted);
+}
+
+/* A link can lead to this part. It is not a control, so it shows no ring. */
+.emails:focus {
+  outline: none;
+}

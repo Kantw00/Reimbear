@@ -28,16 +28,29 @@ There is no bug bounty.
 
 ## Supported versions
 
-Reimbear has no release yet. Until the first one, fixes go to the `main` branch only.
+Fixes go to the latest version and to the `main` branch. Earlier versions get none: the [self-hosting guide](docs/self-hosting.md#updates) says how to update.
+
+## What has been checked
+
+Every change is tested against the attacks that we know, and the code, its dependencies and the image are scanned for known flaws. Nobody outside the project has audited Reimbear yet.
 
 ## What is in scope
 
-Everything in this repository: the application, the container image, the Compose files and the scripts in `infra`.
+Everything in this repository: the application, the container image, the Compose files and the scripts in `infra`. What matters most to us:
+
+- **Between companies.** Someone in one company reads or changes anything of another one, files included.
+- **Signing in.** Someone gets into an account without its password and second factor, or without the identity provider of the company: passwords, sessions, recovery codes, invitations, links in emails, SAML, OpenID Connect and emergency access.
+- **Rights inside a company.** Someone does what their role does not allow, approves their own expense, or sees an expense that is not theirs to see.
+- **Money.** A bank account, an amount or a payment file is changed without the people who must confirm it knowing.
+- **Files.** A receipt that someone sends runs code, reaches another file or the network, or does harm in the browser of the person who opens it.
+- **What is encrypted or authenticated.** A receipt, an IBAN or a key can be read from a stolen database, disk or backup, a changed backup is restored, or a change in the middle of the activity log is not found.
+- **What leaves the server.** More than the image of a receipt goes to the AI provider, or the server connects to an address that someone else chose.
 
 Test on your own installation only, never on one that holds other people's data.
 
 These are not vulnerabilities:
 
 - Someone who controls the server and holds the secret key can read the data. This is a known limit, described in the [self-hosting guide](docs/self-hosting.md#the-limit-of-this-protection).
+- The removal of the most recent events of the activity log by someone who can write to the database. The guide says [what the log detects](docs/self-hosting.md#the-activity-log).
 - A weakness that only exists after the hardening settings of the Compose file were removed.
-- A flaw in software that Reimbear uses, when Reimbear's use of it cannot be exploited. Report it to that project. Tell us too if a version pinned in this repository has to change.
+- A flaw in software that Reimbear uses, when Reimbear's use of it cannot be exploited. Report it to that project, and not in our issues. Tell us too if a version pinned in this repository has to change.

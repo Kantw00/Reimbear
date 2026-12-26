@@ -20,11 +20,11 @@ export function canonicalJson(value: unknown): string {
   }
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
   if (typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
-    const members = Object.entries(value)
-      .filter(([, member]) => member !== undefined)
-      // Keys are compared by UTF-16 code unit, which is how JavaScript compares strings.
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([key, member]) => `${canonicalJson(key)}:${canonicalJson(member)}`)
+    const object = value as Record<string, unknown>
+    // Without a function of its own, `sort` compares by UTF-16 code unit.
+    const members = Object.keys(object)
+      .sort()
+      .flatMap((key) => (object[key] === undefined ? [] : `${canonicalJson(key)}:${canonicalJson(object[key])}`))
     return `{${members.join(',')}}`
   }
   throw new TypeError(`A value of type ${typeof value} cannot be stored as JSON`)

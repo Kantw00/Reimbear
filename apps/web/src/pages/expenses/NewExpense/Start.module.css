@@ -1,0 +1,30 @@
+.start {
+  display: grid;
+  gap: var(--rb-space-6);
+}
+
+.drop {
+  display: grid;
+  gap: var(--rb-space-3);
+  min-width: 0;
+}
+
+.beside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+  max-width: 26rem;
+}
+
+.beside h2 {
+  font-size: var(--rb-font-size-card-title);
+}
+
+@media (min-width: 60rem) {
+  .start {
+    grid-template-columns: 3fr 2fr;
+    gap: var(--rb-space-7);
+    align-items: center;
+  }
+}

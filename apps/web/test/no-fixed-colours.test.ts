@@ -8,7 +8,8 @@ const source = join(import.meta.dirname, '../src')
 const inserted = (name: string) => ['$', `{${name}}`].join('')
 
 test('components contain no fixed colours', async () => {
-  expect(await fixedColoursIn(source, { except: ['illustrations'] })).toEqual([])
+  // A flag has the colours of its country, whatever the theme.
+  expect(await fixedColoursIn(source, { except: ['illustrations', 'FlagIcon.tsx'] })).toEqual([])
 })
 
 test('a hex colour, a colour function and a colour name are found in a style sheet', () => {

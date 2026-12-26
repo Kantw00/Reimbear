@@ -1,0 +1,6 @@
+.understood {
+  margin-top: var(--rb-space-1);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-variant-numeric: tabular-nums;
+}

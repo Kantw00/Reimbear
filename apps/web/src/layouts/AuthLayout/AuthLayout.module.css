@@ -5,6 +5,10 @@
   min-height: 100dvh;
 }
 
+.layout[data-alone] {
+  grid-template-rows: 1fr;
+}
+
 /*
  * The brand panel is a rounded field set into the page. Its ground comes with the picture of the bear, and the
  * picture is always whole: the torn lower edge is never cut by the panel.
@@ -23,6 +27,14 @@
   inset-block-start: 46%;
   inset-inline-start: 86%;
   width: 31%;
+}
+
+/* A company chooses this image without knowing the shape of the screen, so its edges give way. */
+.picture {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;
 }
 
 .panel {
@@ -55,6 +67,15 @@
   outline: none;
 }
 
+/* Before the title and quieter than it. A company can write several lines. */
+.greeting {
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .intro {
   display: flex;
   flex-direction: column;
@@ -76,10 +97,6 @@
   border-top: 1px solid var(--rb-border);
 }
 
-.language {
-  width: 11rem;
-}
-
 /* Wide screens: the brand panel stands beside the form and stays in sight while the form scrolls. */
 @media (min-width: 56rem) {
   .layout {
@@ -95,6 +112,14 @@
     height: calc(100dvh - 2 * var(--rb-space-3));
     margin: var(--rb-space-3);
     margin-inline-end: 0;
+  }
+
+  .layout[data-alone] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .picture {
+    height: 100%;
   }
 
   .panel {

@@ -1,3 +1,4 @@
+import '../../i18n/gallery.ts'
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import {

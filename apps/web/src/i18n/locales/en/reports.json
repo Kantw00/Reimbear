@@ -1,0 +1,292 @@
+{
+  "number": "no. {{number}}",
+  "sentAlone": "sent on its own",
+  "alone": "in no report",
+  "someone": "Someone",
+  "others": "{{count}} more",
+  "unnamed": "Expense without a merchant",
+  "gone": {
+    "title": "There is nothing to show here",
+    "action": "Go to the home page"
+  },
+  "retry": "Try again",
+  "track": {
+    "report": "The way of this report",
+    "expense": "The way of this expense",
+    "done": "done",
+    "next": "next: {{names}}",
+    "sentBack": "sent back {{day}}",
+    "withdrawn": "withdrawn {{day}}",
+    "deducted": "Deducted",
+    "settled": "Settled",
+    "reversal": "The way of this reversing entry"
+  },
+  "back": {
+    "refuse": {
+      "report": "{{name}} refused this report",
+      "expense": "{{name}} refused this expense"
+    },
+    "ask-correction": {
+      "report": "{{name}} asks for a correction of this report",
+      "expense": "{{name}} asks for a correction of this expense"
+    },
+    "return": {
+      "report": "{{name}} in accounting sent this report back",
+      "expense": "{{name}} in accounting sent this expense back"
+    },
+    "before": "That was on {{day}}. It has been sent again since."
+  },
+  "asSent": {
+    "title": "You see what was sent on {{day}}",
+    "text": "{{name}} has it back and may be changing it. You will see the changes once it is sent again."
+  },
+  "reversed": {
+    "title": {
+      "report": "Accounting took back this report on {{day}}",
+      "expense": "Accounting took back this expense on {{day}}"
+    },
+    "text": "A reversing entry deducts {{amount}} from what is paid.",
+    "link": "See the reversing entry"
+  },
+  "reversal": {
+    "title": "This is a reversing entry",
+    "text": "Accounting took back what was approved before, so {{amount}} is deducted from what is paid.",
+    "link": "See what was taken back"
+  },
+  "changed": {
+    "title": "Some amounts changed when this was sent",
+    "text": "A newer exchange rate, or the distance of the year so far, gave another amount. The new one counts.",
+    "item": "{{name}}: {{to}} instead of {{from}}",
+    "first": "{{name}}: {{to}}, which had no rate before"
+  },
+  "notSent": {
+    "report": "The report was not sent",
+    "expense": "The expense was not sent",
+    "item": "{{name}}: {{what}}"
+  },
+  "read": {
+    "merchant": "merchant",
+    "country": "country",
+    "date": "date",
+    "total": "amount",
+    "currency": "currency",
+    "taxes": "taxes",
+    "tip": "tip",
+    "kind": "category"
+  },
+  "moved": {
+    "title": "This expense is no longer here",
+    "text": "It was put in a report or removed."
+  },
+  "list": {
+    "title": "Expenses",
+    "label": "Expenses of this report",
+    "canEdit": "Press one to see, change or remove it",
+    "canSee": "Press one to see its receipt",
+    "corrected": "Changed by accounting",
+    "empty": "There is no expense in this report yet."
+  },
+  "flags": {
+    "limit": "Above the limit",
+    "receipt-required": "No receipt",
+    "max-delay": "Late",
+    "duplicate": "Maybe twice",
+    "charged-far-from-rate": "Far from the rate",
+    "rate-not-verified": "Rate not checked",
+    "vat-differs": "VAT differs",
+    "unusual-rate": "Unusual VAT rate",
+    "rates-unknown": "VAT rate not checked",
+    "differs-from-reading": "Changed by hand",
+    "doubted-by-reading": "Confirmed by hand",
+    "typed-by-hand": "Typed by hand",
+    "invoice-needs-company-name": "Company name to check",
+    "new-vehicle": "New vehicle",
+    "vehicle-changed": "Vehicle changed",
+    "mileage-limit": "Above the distance limit",
+    "rate-set-by-driver": "Own mileage rate",
+    "other": "To check"
+  },
+  "missing": {
+    "spentOn": "No date",
+    "merchant": "No merchant",
+    "categoryId": "No category",
+    "country": "No country",
+    "currency": "No currency",
+    "amount": "No amount",
+    "companyAmount": "No exchange rate",
+    "lines": "No VAT",
+    "attendees": "Who was there?",
+    "other": "Not complete"
+  },
+  "facts": {
+    "label": "Receipt and details",
+    "merchant": "Merchant",
+    "latin": "In Latin letters",
+    "way": "Trip",
+    "distance": "Distance",
+    "date": "Date",
+    "category": "Category",
+    "project": "Project",
+    "country": "Country",
+    "paid": "Paid",
+    "rate": "Exchange rate",
+    "vat": "VAT",
+    "taxes": "Taxes",
+    "tip": "Tip",
+    "attendees": "With",
+    "note": "Note",
+    "none": "none",
+    "tax": "{{amount}} at {{rate}}",
+    "rateOf": "1 {{from}} = {{rate}} {{to}}, {{source}}",
+    "sources": {
+      "ecb": "European Central Bank, {{day}}",
+      "ec-monthly": "European Commission, {{day}}",
+      "card": "from what the card was charged",
+      "typed": "typed by hand"
+    },
+    "wasRead": "Read on the receipt: {{value}}",
+    "notRead": "Not read on the receipt",
+    "corrected": "{{name}} in accounting changed this on {{day}}. Before: {{value}}"
+  },
+  "noReceipt": {
+    "purchase": "There is no receipt.",
+    "trip": "A trip in one’s own vehicle needs no receipt."
+  },
+  "side": "Total and next step",
+  "total": {
+    "youGet": "You get back",
+    "youGot": "You got back",
+    "any": "Total",
+    "deducted": "Deducted",
+    "paidIn": "Paid in {{currency}}"
+  },
+  "next": {
+    "held": {
+      "report": "Complete or correct what is marked. Then send the report.",
+      "expense": "Complete or correct what is marked. Then send the expense."
+    },
+    "empty": "Add at least one expense. Then send the report.",
+    "back": "Correct what is asked, or answer in the comments. Then send it again.",
+    "draft": "Once you send it, it goes to {{names}}.",
+    "sentTo": "Sent to {{names}}.",
+    "second": "It needs a second approval, from {{names}}.",
+    "nobody": "Nobody can approve it at the moment. Ask an administrator of your company to choose someone.",
+    "canWithdraw": "Withdraw it if something has to change.",
+    "approvedBy": "{{name}} approved it.",
+    "approvedFor": "{{name}} approved it for {{other}}.",
+    "approved": "Accounting reviews it, then it is paid.",
+    "reviewed": "Accounting reviewed it. It is exported to the accounts, then paid.",
+    "exported": "It is in the accounts. The payment comes next.",
+    "reimbursed": "Reimbursed on {{day}}. It can no longer be changed. If something is wrong, tell accounting: they make a reversing entry.",
+    "reversed": "Accounting took it back. In the end, nothing is paid for it.",
+    "reimbursedReversed": "Reimbursed on {{day}}. Accounting took it back, so the amount is deducted again.",
+    "reversal": {
+      "reviewed": "It is exported to the accounts, then the amount is deducted from the next payment.",
+      "exported": "It is in the accounts. The amount is deducted from the next payment.",
+      "reimbursed": "The amount was deducted on {{day}}. This entry can no longer be changed."
+    }
+  },
+  "actions": {
+    "send": {
+      "report": "Send report",
+      "expense": "Send"
+    },
+    "sendAgain": "Send again",
+    "withdraw": {
+      "report": "Withdraw report",
+      "expense": "Withdraw expense"
+    },
+    "correct": "Correct the expense",
+    "edit": "Edit expense",
+    "editTrip": "Edit trip",
+    "remove": "Remove from report",
+    "add": "Add expenses",
+    "putIn": "Put in a report",
+    "rename": "Rename",
+    "delete": "Delete report",
+    "approve": "Approve",
+    "ask-correction": "Ask for a correction",
+    "refuse": "Refuse",
+    "review": "Go to Review",
+    "exports": "Go to Exports",
+    "payments": "Go to Payments",
+    "cancel": "Cancel"
+  },
+  "told": {
+    "sent": {
+      "report": "Report sent",
+      "expense": "Expense sent"
+    },
+    "sentText": "This page shows who has it, and how far it is.",
+    "withdrawn": {
+      "report": "Report withdrawn",
+      "expense": "Expense withdrawn"
+    },
+    "withdrawnText": "You can change it, then send it again.",
+    "added": "Added to the report",
+    "addedText": "The total is up to date.",
+    "removed": "Removed from the report",
+    "removedText": "It is in My expenses, not sent yet.",
+    "renamed": "Report renamed",
+    "renamedText": "It is now called {{title}}.",
+    "deleted": "Report deleted",
+    "deletedText": "Its expenses are in My expenses, not sent yet.",
+    "approve": "Approved",
+    "ask-correction": "Correction asked",
+    "refuse": "Refused",
+    "decidedText": "{{name}} gets a message.",
+    "commented": "Comment sent",
+    "commentedText": "Whoever may open this can read it."
+  },
+  "dialogs": {
+    "explain": {
+      "title": "Explain before you send",
+      "text": "A rule of your company asks for a closer look here. Whoever approves reads what you write.",
+      "field": "{{name}}: {{flag}}"
+    },
+    "add": {
+      "title": "Add expenses",
+      "text": "These are saved and in no report yet.",
+      "none": "Every expense that you saved is in a report.",
+      "list": "Expenses without a report",
+      "more": "Show more",
+      "new": "New expense",
+      "newTrip": "New trip",
+      "confirm": "Add to the report"
+    },
+    "putIn": {
+      "title": "Put in a report",
+      "text": "The expense then goes with the others of that report, and no longer on its own.",
+      "which": "Report",
+      "new": "A new report"
+    },
+    "name": {
+      "title": "Rename the report",
+      "field": "Name of the report",
+      "hint": "For example the trip or the project.",
+      "save": "Save"
+    },
+    "delete": {
+      "title": "Delete this report?",
+      "text": "Its expenses stay in My expenses. You can send them on their own or put them in another report."
+    },
+    "decide": {
+      "reason": "What is wrong?",
+      "text": "{{name}} gets it back with your reason, can correct it and send it again."
+    }
+  },
+  "comments": {
+    "title": "Comments",
+    "whole": "About the whole report",
+    "each": "About one expense",
+    "left": "About an expense that is no longer here",
+    "on": "Comments on {{name}}",
+    "add": "Comment on {{name}}",
+    "open": "Comments on {{name}}: {{count}}",
+    "writeWhole": "Write about the whole report",
+    "write": "Write about {{name}}",
+    "thisExpense": "this expense",
+    "send": "Send comment",
+    "closed": "Comments are closed: this is reimbursed."
+  }
+}

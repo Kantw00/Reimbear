@@ -16,6 +16,8 @@ const NEVER_FETCHED = [
   /^https:\/\/react\.dev\/errors\/$/,
   /^https:\/\/react\.i18next\.com\/latest\/usetranslation-hook$/,
   /^https:\/\/reactrouter\.com\/en\/main\/routers\/picking-a-router\.$/,
+  // The same, in the warning of React Router for a browser without `URLSearchParams`.
+  /^https:\/\/github\.com\/ungap\/url-search-params\.$/,
 ]
 
 const TEXT_FILE = /\.(?:html?|js|mjs|css|svg|json|map|txt|xml|webmanifest)$/

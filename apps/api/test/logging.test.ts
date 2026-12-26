@@ -2,9 +2,10 @@ import { Writable } from 'node:stream'
 import type { FastifyBaseLogger, FastifyInstance, FastifyRequest } from 'fastify'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { loadConfig } from '../src/config.ts'
+import { ApiError } from '../src/errors.ts'
 import { RequestLogController, withoutCredentials } from '../src/logging.ts'
 import { buildServer } from '../src/server.ts'
-import { valid } from './valid-env.ts'
+import { apart, valid } from './valid-env.ts'
 
 type Line = Record<string, unknown>
 
@@ -17,7 +18,7 @@ type Started = {
 }
 
 /** The most talkative level, so that a test sees everything the server can write. */
-const talkative = { ...valid, LOG_LEVEL: 'trace' }
+const talkative = { ...valid, ...apart, LOG_LEVEL: 'trace' }
 
 /** Builds a server that writes its log to memory and is closed when the current test ends. */
 async function start(env: NodeJS.ProcessEnv = talkative): Promise<Started> {
@@ -53,7 +54,7 @@ const MARKER = 'connect failed for postgres://reimbear_app:app-password@db.inter
  */
 async function logged(write: (log: FastifyBaseLogger, request: FastifyRequest) => void): Promise<Started> {
   const started = await start()
-  started.app.get('/logs', async (request) => {
+  started.app.get('/logs', { config: { access: 'public' } }, async (request) => {
     write(request.log, request)
     return {}
   })
@@ -95,9 +96,13 @@ test('leaves no query string, cookie or authorization header in the log', async 
 
 test('logs the pattern of the route, never the URL that matched it', async () => {
   const { app, text, lines } = await start()
-  app.post('/api/reports/:reportId/lines', async () => ({}))
-  await app.inject({ method: 'POST', url: `/api/reports/8f14e45f/lines?token=${QUERY_SECRET}` })
-  expect(lines()).toEqual([completed({ method: 'POST', route: '/api/reports/:reportId/lines', statusCode: 200 })])
+  app.post('/api/lookups/:reportId/lines', { config: { access: 'session:any' } }, async () => ({}))
+  await app.inject({
+    method: 'POST',
+    url: `/api/lookups/8f14e45f/lines?token=${QUERY_SECRET}`,
+    headers: { origin: valid.PUBLIC_URL },
+  })
+  expect(lines()).toEqual([completed({ method: 'POST', route: '/api/lookups/:reportId/lines', statusCode: 401 })])
   expect(text()).not.toContain('8f14e45f')
   expect(text()).not.toContain(QUERY_SECRET)
 })
@@ -115,7 +120,7 @@ test('logs a request whose URL cannot be decoded as unmatched', async () => {
   const { app, text, lines } = await start()
   const response = await app.inject(`/api/%zz?token=${QUERY_SECRET}`)
   expect(response.statusCode).toBe(400)
-  expect(response.json()).toMatchObject({ statusCode: 400, code: 'FST_ERR_BAD_URL', error: 'Bad Request' })
+  expect(response.json()).toEqual({ code: 'INVALID_REQUEST' })
   expect(lines()).toEqual([completed({ route: 'unmatched', statusCode: 400 })])
   expect(text()).not.toContain(QUERY_SECRET)
 })
@@ -133,7 +138,7 @@ test('gives each request an id of its own, which no request of another server ha
 
 test('logs a server error once, with its stack and the request id that the client receives', async () => {
   const { app, text, lines } = await start()
-  app.get('/throws', async () => {
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     throw new Error(MARKER)
   })
   const response = await app.inject(`/throws?token=${QUERY_SECRET}`)
@@ -153,6 +158,7 @@ test('logs a server error once, with its stack and the request id that the clien
   expect(request).toEqual({ ...completed({ route: '/throws', statusCode: 500 }), requestId: failure?.requestId })
   expect(response.json()).toEqual({
     statusCode: 500,
+    code: 'SERVER_ERROR',
     error: 'Internal Server Error',
     message: 'The server could not complete the request',
     requestId: failure?.requestId,
@@ -162,7 +168,7 @@ test('logs a server error once, with its stack and the request id that the clien
 
 test('logs the code and the cause of a server error', async () => {
   const { app, lines } = await start()
-  app.get('/throws', async () => {
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     const refusal = Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' })
     throw new Error('Failed query', { cause: refusal })
   })
@@ -184,7 +190,7 @@ test('logs the code and the cause of a server error', async () => {
 
 test('stops following the causes of an error that is its own cause', async () => {
   const { app, lines } = await start()
-  app.get('/throws', async () => {
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     const error = new Error('A failure that caused itself')
     error.cause = error
     throw error
@@ -203,10 +209,10 @@ test('stops following the causes of an error that is its own cause', async () =>
 
 test('logs a thrown value that is not an error', async () => {
   const { app, text, lines } = await start()
-  app.get('/throws/text', async () => {
+  app.get('/throws/text', { config: { access: 'public' } }, async () => {
     throw 'out of disk space'
   })
-  app.get('/throws/object', async () => {
+  app.get('/throws/object', { config: { access: 'public' } }, async () => {
     throw { headers: { 'set-cookie': SET_COOKIE } }
   })
   await app.inject('/throws/text')
@@ -221,24 +227,24 @@ test('logs a thrown value that is not an error', async () => {
 
 test('logs a server error that the error handler itself fails on', async () => {
   const { app, lines } = await start()
-  app.get('/throws', async () => {
-    throw Object.defineProperty(new Error(MARKER), 'statusCode', {
+  app.get('/throws', { config: { access: 'public' } }, async () => {
+    throw Object.defineProperty(new Error(MARKER), 'code', {
       get() {
-        throw new Error('The status cannot be read')
+        throw new Error('The code cannot be read')
       },
     })
   })
   const response = await app.inject('/throws')
   expect(response.statusCode).toBe(500)
   expect(lines()).toMatchObject([
-    { level: 50, err: { message: 'The status cannot be read' }, msg: 'The request failed' },
+    { level: 50, err: { message: 'The code cannot be read' }, msg: 'The request failed' },
     completed({ route: '/throws', statusCode: 500 }),
   ])
 })
 
 test('keeps what an error carries besides its message, code, stack and cause out of the log', async () => {
   const { app, text, lines } = await start()
-  app.get('/throws', async () => {
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     throw Object.assign(new Error('The identity provider refused the request'), {
       headers: { 'set-cookie': SET_COOKIE },
       config: { headers: { Authorization: AUTHORIZATION } },
@@ -252,12 +258,22 @@ test('keeps what an error carries besides its message, code, stack and cause out
 
 test('logs a client error as its request line only', async () => {
   const { app, lines } = await start()
-  app.get('/missing', async () => {
-    throw Object.assign(new Error('This report does not exist'), { statusCode: 404 })
+  app.get('/missing', { config: { access: 'public' } }, async () => {
+    throw new ApiError(404, 'NOT_FOUND')
   })
   app.get(
     '/validated',
-    { schema: { querystring: { type: 'object', required: ['limit'], properties: { limit: { type: 'integer' } } } } },
+    {
+      config: { access: 'public' },
+      schema: {
+        querystring: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['limit'],
+          properties: { limit: { type: 'integer' } },
+        },
+      },
+    },
     async () => ({}),
   )
   await app.inject('/missing')
@@ -270,7 +286,7 @@ test('logs a client error as its request line only', async () => {
 
 test('redacts the authorization, cookie and set-cookie headers from anything that is logged', async () => {
   const { app, text, lines } = await start()
-  app.get('/logs-headers', async (request, reply) => {
+  app.get('/logs-headers', { config: { access: 'public' } }, async (request, reply) => {
     reply.header('set-cookie', SET_COOKIE)
     request.log.info({ headers: request.headers }, 'Request headers')
     request.log.info({ incoming: { headers: request.headers }, outgoing: { headers: reply.getHeaders() } }, 'Both')
@@ -512,31 +528,55 @@ test('passes on, character for character, a line that names none of these header
 
 test('logs a request object as its method and route, without its URL', async () => {
   const { app, text, lines } = await start()
-  app.get('/api/reports/:reportId', async (request) => {
+  app.get('/api/lookups/:reportId', { config: { access: 'public' } }, async (request) => {
     request.log.info({ req: request }, 'Looking for the report')
     return {}
   })
-  await app.inject(`/api/reports/8f14e45f?token=${QUERY_SECRET}`)
-  expect(lines()[0]).toMatchObject({ req: { method: 'GET', route: '/api/reports/:reportId' } })
+  await app.inject(`/api/lookups/8f14e45f?token=${QUERY_SECRET}`)
+  expect(lines()[0]).toMatchObject({ req: { method: 'GET', route: '/api/lookups/:reportId' } })
   expect(text()).not.toContain('8f14e45f')
   expect(text()).not.toContain(QUERY_SECRET)
 })
 
 test('logs the request that Node made as its method, without its URL', async () => {
   const { app, text, lines } = await start()
-  app.get('/api/reports/:reportId', async (request) => {
+  app.get('/api/lookups/:reportId', { config: { access: 'public' } }, async (request) => {
     request.log.info({ req: request.raw }, 'Looking for the report')
     return {}
   })
-  await app.inject(`/api/reports/8f14e45f?token=${QUERY_SECRET}`)
+  await app.inject(`/api/lookups/8f14e45f?token=${QUERY_SECRET}`)
   expect(lines()[0]).toMatchObject({ req: { method: 'GET', route: 'unmatched' } })
   expect(text()).not.toContain('8f14e45f')
   expect(text()).not.toContain(QUERY_SECRET)
 })
 
+test('logs a request that is null as null', async () => {
+  const { lines } = await logged((log) => log.info({ req: null }, 'No request'))
+  expect(lines()[0]).toMatchObject({ req: null, msg: 'No request' })
+})
+
+test('keeps the errors of an error that gathers several, and stops at the same depth as for causes', async () => {
+  const several = new AggregateError([new Error('No answer from ::1'), 'refused'], 'Every address failed')
+  const endless = new AggregateError([], 'A failure that holds itself')
+  endless.errors.push(endless)
+  const { lines } = await logged((log) => {
+    log.error({ err: several }, 'Failed')
+    log.error({ err: endless }, 'Failed')
+  })
+  expect(lines()[0]?.err).toMatchObject({
+    type: 'AggregateError',
+    message: 'Every address failed',
+    errors: [
+      { type: 'Error', message: 'No answer from ::1', stack: expect.any(String) },
+      { type: 'string', message: 'refused' },
+    ],
+  })
+  expect(JSON.stringify(lines()[1]).split('"message":"A failure that holds itself"')).toHaveLength(7)
+})
+
 test('keeps the URL out of the warning about a reply that is sent twice', async () => {
   const { app, text, lines } = await start()
-  app.get('/twice', (_request, reply) => {
+  app.get('/twice', { config: { access: 'public' } }, (_request, reply) => {
     reply.send({ attempt: 1 })
     reply.send({ attempt: 2 })
   })
@@ -550,7 +590,7 @@ test('keeps the URL out of the warning about headers that were already sent', as
   const { app, text, lines } = await start()
   // Fastify writes this warning just before the request fails in a way that no test can let happen, so the
   // warning is asked for directly, with a real request.
-  app.get('/early', async (request, reply) => {
+  app.get('/early', { config: { access: 'public' } }, async (request, reply) => {
     new RequestLogController().headersAlreadySent(new Error('Headers were already sent'), request, reply)
     return {}
   })
@@ -564,7 +604,11 @@ test('keeps the URL out of the warning about headers that were already sent', as
 
 test('logs the failure of a response beside its request line', async () => {
   const { app, lines } = await start()
-  app.get('/after', { onResponse: async () => Promise.reject(new Error('The hook failed')) }, async () => ({}))
+  app.get(
+    '/after',
+    { config: { access: 'public' }, onResponse: async () => Promise.reject(new Error('The hook failed')) },
+    async () => ({}),
+  )
   await app.inject('/after')
   await vi.waitFor(() => expect(lines()).toHaveLength(2))
   expect(lines()).toMatchObject([
@@ -574,8 +618,8 @@ test('logs the failure of a response beside its request line', async () => {
 })
 
 test('writes nothing below the configured level', async () => {
-  const { app, lines } = await start({ ...valid, LOG_LEVEL: 'error' })
-  app.get('/throws', async () => {
+  const { app, lines } = await start({ ...valid, ...apart, LOG_LEVEL: 'error' })
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     throw new Error(MARKER)
   })
   await app.inject('/api/health')
@@ -585,8 +629,8 @@ test('writes nothing below the configured level', async () => {
 })
 
 test('writes nothing at all when the level is silent', async () => {
-  const { app, text } = await start({ ...valid, LOG_LEVEL: 'silent' })
-  app.get('/throws', async () => {
+  const { app, text } = await start({ ...valid, ...apart, LOG_LEVEL: 'silent' })
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     throw new Error(MARKER)
   })
   await app.inject('/throws')
@@ -594,7 +638,7 @@ test('writes nothing at all when the level is silent', async () => {
 })
 
 test('writes request lines at the default level', async () => {
-  const { app, lines } = await start(valid)
+  const { app, lines } = await start({ ...valid, ...apart })
   await app.inject('/api/health')
   expect(lines()).toEqual([completed({ route: '/api/health', statusCode: 200 })])
 })

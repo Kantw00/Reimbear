@@ -11,6 +11,7 @@ test('the approved set and the icons of the components are there', () => {
       ...['Export', 'Bank', 'People', 'Rules', 'Security', 'Search', 'Offline', 'Warning'],
       ...['Info', 'Show', 'Hide', 'ChevronDown', 'System', 'Light', 'Dark'],
       ...['Close', 'ChevronLeft', 'ChevronRight', 'Menu', 'Account', 'Company', 'Activity', 'SignOut'],
+      ...['Category', 'Book', 'ZoomIn', 'ZoomOut', 'Rotate'],
     ]
       .map((name) => `${name}Icon`)
       .sort(),

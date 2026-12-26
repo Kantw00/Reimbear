@@ -1,0 +1,23 @@
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+/* Its rules win over those of a field with one line, in whichever order the two files are loaded. */
+textarea.area {
+  height: auto;
+  min-height: var(--rb-control-height);
+  padding-block: var(--rb-space-3);
+  resize: vertical;
+}
+
+.enough {
+  color: var(--rb-success);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+}
+
+.enough:empty {
+  display: none;
+}

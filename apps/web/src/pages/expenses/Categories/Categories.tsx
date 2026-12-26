@@ -1,0 +1,207 @@
+import { formatAmount } from '@reimbear/core'
+import { useState } from 'react'
+import { api } from '../../../api/client.ts'
+import { codeOf, useErrorText } from '../../../api/errors.ts'
+import { useApi } from '../../../api/useApi.ts'
+import { Alert, Badge, Button, Table, type TableColumn, useToast } from '../../../components/index.ts'
+import { useTranslation } from '../../../i18n/index.ts'
+import { ArchivedList, Clip } from '../configure/ArchivedList.tsx'
+import { lacksAccount, lacksVatAccount, notValidIn } from '../configure/accounts.ts'
+import { ConfigurePage, focusSection, Section } from '../configure/ConfigurePage.tsx'
+import listStyles from '../configure/configure.module.css'
+import { LevelWord } from '../configure/LevelChoice.tsx'
+import { TextButton } from '../configure/TextButton.tsx'
+import type { AccountingSettings, Category, SpendingRule } from '../configure/types.ts'
+import { usePermission } from '../configure/usePermission.ts'
+import styles from './Categories.module.css'
+import { CategoryDialog } from './CategoryDialog.tsx'
+import { Projects } from './Projects.tsx'
+
+/** What people can spend on, and the projects they spend for. */
+export function Categories() {
+  const { t } = useTranslation()
+  const isAdmin = usePermission('settings.manage')
+  const categories = useApi(() => api.GET('/api/categories'), [])
+  const rules = useApi(() => api.GET('/api/rules'), [])
+  const settings = useApi(() => api.GET('/api/accounting-settings'), [])
+  const projects = useApi(() => api.GET('/api/projects'), [])
+  const [isAdding, setAdding] = useState(false)
+  return (
+    <ConfigurePage
+      title={t('shell.pages.categories')}
+      intro={t(isAdmin ? 'configure.categories.intro' : 'configure.categories.introAccountant')}
+      action={isAdmin && <Button onClick={() => setAdding(true)}>{t('configure.categories.add')}</Button>}
+      asked={[categories, rules, settings, projects]}
+    >
+      {categories.data && rules.data && settings.data && projects.data && (
+        <>
+          <CategoryList
+            categories={categories.data.categories}
+            limits={rules.data.rules.filter(({ kind }) => kind === 'limit')}
+            settings={settings.data}
+            isAdmin={isAdmin}
+            isAdding={isAdding}
+            onAdded={() => setAdding(false)}
+            onChanged={async () => {
+              await Promise.all([categories.reload(), rules.reload()])
+            }}
+          />
+          <Projects projects={projects.data.projects} isAdmin={isAdmin} onChanged={projects.reload} />
+        </>
+      )}
+    </ConfigurePage>
+  )
+}
+
+type CategoryListProps = {
+  categories: Category[]
+  limits: SpendingRule[]
+  settings: AccountingSettings
+  isAdmin: boolean
+  /** The dialog for a new one is open. */
+  isAdding: boolean
+  onAdded: () => void
+  /** Reads the categories and their limits again. */
+  onChanged: () => Promise<void>
+}
+
+function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded, onChanged }: CategoryListProps) {
+  const { t, i18n } = useTranslation()
+  const { country, currency, vatRegistered } = settings
+  const toast = useToast()
+  const errorText = useErrorText()
+  const [changedId, setChangedId] = useState<string | null>(null)
+  const inUse = categories.filter(({ archived }) => !archived)
+  const archived = categories.filter((category) => category.archived)
+  // An archived one counts too: an expense that was sent before can still have to be booked.
+  const missing = categories.filter(lacksAccount)
+  const limitOf = (id: string) => limits.find(({ categoryId }) => categoryId === id)
+  const changed = categories.find(({ id }) => id === changedId)
+
+  async function archive({ id, name }: Category, archived: boolean) {
+    const { error } = await api.PATCH('/api/categories/{id}', { params: { path: { id } }, body: { archived } })
+    if (error) return toast.show({ kind: 'danger', message: `${name}: ${errorText(codeOf(error))}` })
+    await onChanged()
+    focusSection('categories')
+    toast.show({
+      kind: 'success',
+      message: t(archived ? 'configure.parts.archivedNow' : 'configure.parts.usedAgain', { name }),
+    })
+  }
+
+  /** What stops the review at an expense of a category, although it has an account. */
+  function warningsOf(category: Category): string[] {
+    const isInvalid = notValidIn(country, [category.account, category.vatAccount]).length > 0
+    const lacksVat = lacksVatAccount(category, category.vatRecoveryPercent ?? 100, vatRegistered)
+    return [
+      ...(isInvalid ? [t('configure.accounting.accounts.french')] : []),
+      ...(lacksVat ? [t('configure.accounting.accounts.vatMissing')] : []),
+    ]
+  }
+
+  const accountColumn: TableColumn<Category> = {
+    id: 'account',
+    header: t('configure.categories.columns.account'),
+    cell: (category) =>
+      lacksAccount(category) ? (
+        <Badge tone="warning">{t('configure.categories.noAccount')}</Badge>
+      ) : (
+        <span className={styles.warned}>
+          <Clip>{`${category.account} ${category.accountName}`}</Clip>
+          {warningsOf(category).map((warning) => (
+            <Badge key={warning} tone="warning">
+              {warning}
+            </Badge>
+          ))}
+        </span>
+      ),
+  }
+  const columns: TableColumn<Category>[] = [
+    { id: 'name', header: t('configure.categories.columns.name'), cell: ({ name }) => <Clip>{name}</Clip> },
+    accountColumn,
+    {
+      id: 'limit',
+      header: t('configure.categories.columns.limit'),
+      cell: ({ id }) => {
+        const limit = limitOf(id)
+        if (limit === undefined || limit.amount === null) {
+          return <span className={listStyles.muted}>{t('configure.categories.noLimit')}</span>
+        }
+        const amount = formatAmount(limit.amount, currency, i18n.language)
+        return (
+          <span className={styles.beside}>
+            {t('configure.categories.limit', { amount })} <LevelWord level={limit.level} />
+          </span>
+        )
+      },
+    },
+    {
+      id: 'action',
+      header: t('configure.categories.columns.action'),
+      align: 'end',
+      cell: (category) => (
+        <span className={listStyles.actions}>
+          <TextButton
+            aria-label={t('configure.parts.changeOf', { name: category.name })}
+            onClick={() => setChangedId(category.id)}
+          >
+            {t('configure.parts.change')}
+          </TextButton>
+          {isAdmin && (
+            <TextButton
+              aria-label={t('configure.parts.archiveOf', { name: category.name })}
+              onClick={() => void archive(category, true)}
+            >
+              {t('configure.parts.archive')}
+            </TextButton>
+          )}
+        </span>
+      ),
+    },
+  ]
+
+  return (
+    <Section id="categories" title={t('shell.pages.categories')} hideTitle>
+      {missing.length > 0 && (
+        <Alert title={t('configure.categories.missing', { count: missing.length })}>
+          {t('configure.categories.missingText')}
+        </Alert>
+      )}
+      {inUse.length === 0 ? (
+        <p>{t('configure.categories.empty')}</p>
+      ) : (
+        <Table
+          className={listStyles.list}
+          caption={t('shell.pages.categories')}
+          hideCaption
+          rows={inUse}
+          rowKey={({ id }) => id}
+          columns={columns}
+        />
+      )}
+      <ArchivedList
+        caption={t('shell.pages.categories')}
+        header={t('configure.categories.columns.name')}
+        rows={archived}
+        columns={[accountColumn]}
+        open={archived.some((category) => lacksAccount(category) || warningsOf(category).length > 0)}
+        onChange={({ id }) => setChangedId(id)}
+        onUseAgain={isAdmin ? (category) => void archive(category, false) : undefined}
+      />
+      {(isAdding || changed) && (
+        <CategoryDialog
+          category={isAdding ? undefined : changed}
+          limit={changed && limitOf(changed.id)}
+          settings={settings}
+          // Of an archived one, only the accounts still matter.
+          accountsOnly={!isAdmin || changed?.archived === true}
+          onClose={() => {
+            onAdded()
+            setChangedId(null)
+          }}
+          onChanged={onChanged}
+        />
+      )}
+    </Section>
+  )
+}

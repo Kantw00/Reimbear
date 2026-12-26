@@ -140,7 +140,10 @@ export function fixedColours(text: string, kind: 'css' | 'script'): string[] {
     .map(([offset, colour]) => `${text.slice(0, offset).split('\n').length}: ${colour}`)
 }
 
-/** The fixed colours in the style sheets and scripts of a folder, as `file:line: colour`. Folders named in `except` are skipped. */
+/**
+ * The fixed colours in the style sheets and scripts of a folder, as `file:line: colour`. Folders and files named in
+ * `except` are skipped.
+ */
 export async function fixedColoursIn(folder: string, options: { except?: string[] } = {}): Promise<string[]> {
   const found: string[] = []
   for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {

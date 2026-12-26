@@ -1,0 +1,29 @@
+.converted {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-5);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--rb-space-3) var(--rb-space-4);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-highlight);
+}
+
+.converted > div > p {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.converted > div:first-child {
+  flex: 1 1 14rem;
+}
+
+.sum {
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  flex: 1 1 14rem;
+}

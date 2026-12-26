@@ -1,0 +1,14 @@
+.head {
+  margin-bottom: var(--rb-space-6);
+}
+
+.head p {
+  margin-top: var(--rb-space-2);
+  color: var(--rb-text-muted);
+}
+
+.loading {
+  display: grid;
+  gap: var(--rb-space-5);
+  max-width: 36rem;
+}

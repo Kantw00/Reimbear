@@ -1,0 +1,636 @@
+{
+  "parts": {
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "discard": "Verwerfen",
+    "retry": "Erneut versuchen",
+    "change": "Ändern",
+    "changeOf": "Ändern: {{name}}",
+    "archive": "Archivieren",
+    "archiveOf": "Archivieren: {{name}}",
+    "useAgain": "Wieder verwenden",
+    "useAgainOf": "Wieder verwenden: {{name}}",
+    "archivedCount": "Archiviert ({{count}})",
+    "archivedNow": "Archiviert: {{name}}. Der Eintrag steht nicht mehr zur Wahl, und was ihn schon verwendet, behält ihn.",
+    "usedAgain": "Wieder wählbar: {{name}}.",
+    "levels": {
+      "off": "Aus",
+      "warn": "Warnt",
+      "block": "Sperrt"
+    },
+    "sure": {
+      "title": "Ist das so gewollt?",
+      "back": "Zurück",
+      "save": "Trotzdem speichern"
+    },
+    "changedMeanwhile": "Jemand anderes hat das inzwischen geändert. Jetzt gilt: {{now}}. Ihre Wahl: {{yours}}. Speichern Sie erneut, um Ihre Wahl an die Stelle zu setzen.",
+    "unsaved": "Änderungen noch nicht gespeichert",
+    "notSaved": "Nicht gespeichert. Korrigieren Sie, was markiert ist, und speichern Sie erneut.",
+    "checked": "Geprüft",
+    "unchecked": "Noch nicht geprüft",
+    "sources": {
+      "topics": {
+        "vat": "Mehrwertsteuer",
+        "mileage": "Kilometer",
+        "retention": "Aufbewahrung der Belege"
+      },
+      "readOn": "gelesen am {{day}}",
+      "unconfirmed": "gibt keinen sicheren Wert"
+    }
+  },
+  "categories": {
+    "intro": "Wofür man Geld ausgeben kann, und für welche Projekte. Was schon gesendet ist, bleibt, wie es ist.",
+    "introAccountant": "Geben Sie jeder Kategorie ihr Konto. Namen, Limiten und Projekte legt eine Administratorin oder ein Administrator fest.",
+    "add": "Kategorie hinzufügen",
+    "columns": {
+      "name": "Kategorie",
+      "account": "Konto",
+      "limit": "Limite",
+      "action": "Ändern"
+    },
+    "missing": "Kategorien ohne Konto: {{count}}",
+    "missingText": "Die Prüfung bleibt bei einer Ausgabe einer solchen Kategorie stehen. Die Buchhaltung gibt jeder eine Nummer und einen Namen.",
+    "noAccount": "Noch kein Konto",
+    "noLimit": "Keine Limite",
+    "limit": "{{amount}} pro Ausgabe",
+    "empty": "Es gibt noch keine Kategorie. Um eine Ausgabe zu senden, braucht es mindestens eine.",
+    "form": {
+      "name": "Name",
+      "nameMissing": "Geben Sie den Namen der Kategorie ein.",
+      "kind": "Art des Belegs",
+      "kindHint": "Diese Kategorie wird vorgeschlagen, wenn ein solcher Beleg gelesen wird.",
+      "kindNone": "Keine: man wählt sie selbst",
+      "limit": "Limite für eine Ausgabe",
+      "limitWrong": "Das ist kein Betrag. Korrigieren Sie ihn oder lassen Sie das Feld leer, wenn es keine Limite gibt.",
+      "level": "Über der Limite",
+      "attendees": "Fragen, wer dabei war",
+      "attendeesHint": "Eine Ausgabe dieser Kategorie kann ohne die Namen nicht gesendet werden.",
+      "accounts": "Für die Buchhaltung",
+      "accountsText": "Sie gelten für Ausgaben, die noch nicht geprüft sind. Bereits geprüfte behalten ihre Konten.",
+      "account": "Aufwandkonto",
+      "accountName": "Name des Aufwandkontos",
+      "inUse": "Es wird schon verwendet: Sie können es ersetzen, aber nicht leer lassen.",
+      "vatAccount": "MWST-Konto",
+      "vatAccountName": "Name des MWST-Kontos",
+      "vatMissing": "MWST wird zurückgefordert, aber das MWST-Konto oder sein Name ist leer. Erfassen Sie beides oder setzen Sie den Anteil auf 0.",
+      "recovery": "Zurückgeforderte MWST, in Prozent",
+      "recoveryWrong": "Geben Sie eine ganze Zahl von 0 bis 100 ein.",
+      "limitNotSaved": "Die Kategorie ist gespeichert, aber ihre Limite nicht.",
+      "limitShut": "Niemand kann mehr eine Ausgabe der Kategorie {{name}} senden: Ihre Limite ist 0, und sie sperrt. Soll es keine Limite geben, lassen Sie das Feld leer."
+    },
+    "kinds": {
+      "meal": "Verpflegung",
+      "hotel": "Hotel",
+      "train": "Bahn",
+      "flight": "Flug",
+      "taxi": "Taxi",
+      "public-transport": "Öffentlicher Verkehr",
+      "fuel": "Treibstoff",
+      "parking": "Parkplatz",
+      "toll": "Maut",
+      "car-rental": "Mietwagen",
+      "office": "Büromaterial",
+      "phone": "Telefon und Internet",
+      "software": "Software",
+      "training": "Weiterbildung",
+      "entertainment": "Unterhaltung",
+      "gift": "Geschenk",
+      "fee": "Gebühr",
+      "other": "Anderes"
+    },
+    "saved": "Kategorie gespeichert: {{name}}.",
+    "projects": {
+      "title": "Projekte",
+      "intro": "Man wählt eines für eine Ausgabe, und der Export übernimmt es. Ein archiviertes Projekt wird nicht mehr angeboten, und seine Ausgaben behalten es.",
+      "introReadOnly": "Man wählt eines für eine Ausgabe, und der Export übernimmt es. Die Administration fügt sie hinzu und archiviert sie.",
+      "empty": "Es gibt noch kein Projekt. Eine Ausgabe kommt auch ohne aus.",
+      "add": "Projekt hinzufügen",
+      "column": "Projekt",
+      "code": "Code",
+      "codeHint": "So, wie Ihre Buchhaltungssoftware es kennt.",
+      "nameMissing": "Geben Sie den Namen des Projekts ein.",
+      "saved": "Projekt gespeichert: {{name}}."
+    }
+  },
+  "rules": {
+    "intro": "Was Reimbear bei jeder Ausgabe prüft. Was schon gesendet ist, behält die Regeln seines Tages.",
+    "title": "Regeln für jede Ausgabe",
+    "explain": "Jede Ausgabe kann gespeichert werden. Eine Regel, die warnt, lässt sie durch und zeigt sie der vorgesetzten Person. Eine Regel, die sperrt, hält die Ausgabe zurück: Bis sie korrigiert ist, kann sie nicht gesendet werden, weder allein noch in einer Spesenabrechnung.",
+    "readOnly": "Die Administration legt diese Regeln fest.",
+    "limits": "Die Limite einer Kategorie wird bei der Kategorie selbst festgelegt.",
+    "limitsLink": "Kategorien öffnen",
+    "more": "Mehr",
+    "moreOf": "{{action}}: {{rule}}",
+    "receipt": {
+      "name": "Fehlender Beleg",
+      "text": "Eine Ausgabe über {{currency}} <amount/> braucht einen Beleg.",
+      "more": "Eine Autofahrt braucht nie einen Beleg. Wer einen verloren hat, sagt wie, und die genehmigende Person entscheidet.",
+      "amount": "Betrag, ab dem ein Beleg nötig ist",
+      "wrong": "Geben Sie einen Betrag ein, zum Beispiel 20 oder 0."
+    },
+    "late": {
+      "name": "Späte Ausgabe",
+      "text": "Eine Ausgabe ist nach <days/> Tagen zu spät.",
+      "days": "Tage, bis eine Ausgabe zu spät ist",
+      "wrong": "Geben Sie eine Anzahl Tage von 1 bis 366 ein.",
+      "count_one": "{{count}} Tag",
+      "count_other": "{{count}} Tage",
+      "few_one": "Niemand kann eine Ausgabe mehr senden, die älter als {{count}} Tag ist. Wer sie bezahlt hat, bekommt sie dann nicht erstattet, bis die Administration diese Regel ändert.",
+      "few_other": "Niemand kann eine Ausgabe mehr senden, die älter als {{count}} Tage ist. Wer sie bezahlt hat, bekommt sie dann nicht erstattet, bis die Administration diese Regel ändert."
+    },
+    "duplicate": {
+      "name": "Mögliche Doppelerfassung",
+      "text": "Zwei Ausgaben sind wahrscheinlich dieselbe.",
+      "more": "Dieselbe Datei steckt schon in einer Ausgabe des Unternehmens, oder dieselbe Person hat eine andere Ausgabe mit gleichem Datum, Betrag und Händler."
+    },
+    "unsaved": "Ihre Änderungen an den Regeln sind noch nicht gespeichert.",
+    "save": "Regeln speichern",
+    "saved": "Regeln gespeichert. Sie gelten für alles, was noch nicht gesendet ist.",
+    "country": {
+      "title": "Land",
+      "fixed": "Bei der Erstellung des Unternehmens festgelegt. Es kann nicht geändert werden.",
+      "checked": "Eine Fachperson dieses Landes hat diese Regeln geprüft.",
+      "unchecked": "Noch keine Fachperson des Landes hat diese Regeln geprüft. Gehen Sie sie mit Ihrer Buchhaltung durch.",
+      "abroad": "Belege aus jedem Land und in jeder Währung können trotzdem hinzugefügt werden. Eine Ausgabe verwendet den Satz ihres eigenen Tages.",
+      "vat": "Mehrwertsteuer: {{country}}",
+      "vatOther": "Ein Satz, der hier fehlt, wird von der Buchhaltung in den Buchhaltungseinstellungen hinzugefügt.",
+      "vatLink": "Buchhaltungseinstellungen öffnen",
+      "mileage": "Fahrten mit dem eigenen Fahrzeug",
+      "mileageText": "Was ein Kilometer vergütet, hat eine eigene Seite. Buchhaltung und Vorgesetzte können es ebenfalls ändern.",
+      "mileageLink": "Kilometersätze öffnen",
+      "sources": "Woher diese Regeln stammen"
+    },
+    "retention": {
+      "title": "Wie lange Belege aufbewahrt werden",
+      "text": "{{years}} Jahre, ab Ende des Jahres, in dem sie gesendet wurden.",
+      "minimum": "Das Minimum für Ihr Land sind {{minimum}} Jahre. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "years": "Anzahl Jahre",
+      "wrong": "Geben Sie eine ganze Zahl von {{minimum}} bis 30 ein.",
+      "hint": "Mindestens {{minimum}} für Ihr Land. Eine längere Dauer gilt auch für bereits gesendete Belege. Eine kürzere gilt nur für Belege, die ab jetzt gesendet werden: Bereits gesendete behalten die längere.",
+      "saved": "Gespeichert. Belege werden {{years}} Jahre aufbewahrt.",
+      "savedShorter": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{years}} Jahre aufbewahrt. Bereits gesendete behalten die längere Dauer."
+    }
+  },
+  "accounting": {
+    "intro": "Einmal einrichten. Jeder Teil sagt, ab wann eine Änderung gilt, und was schon exportiert ist, ändert sich nie.",
+    "introReadOnly": "Konten, Mehrwertsteuer und Datei legt Ihre Buchhaltung fest: Hier können Sie sie lesen.",
+    "nothingYet": {
+      "title": "Es kann noch nichts exportiert werden",
+      "text": "Jeder Export braucht das Konto der Mitarbeitenden, das Journal und die Namen dazu. Erfassen Sie sie unter «Wohin die Buchungen gehen» und speichern Sie."
+    },
+    "missing": "Kategorien ohne Konto: {{count}} von {{total}}",
+    "missingText": "Es wird keine Nummer vorgeschlagen, denn eine falsche ist schlimmer als keine. Die Prüfung bleibt bei einer Ausgabe einer solchen Kategorie stehen.",
+    "refused": "Nicht alles wurde gespeichert",
+    "refusedOne": "{{what}}: {{why}}",
+    "settings": "Die Einstellungen",
+    "accounts": {
+      "title": "Konten der Kategorien",
+      "text": "Die Konten, die Anteile und das Häkchen unten gelten für jede Ausgabe, die noch nicht geprüft ist, ob genehmigt oder nicht. Geprüfte Ausgaben bleiben, wie sie verbucht wurden, auch im nächsten Export. Der Anteil ist der Teil der MWST, den Sie zurückfordern. Der Rest wird mit der Ausgabe verbucht. MWST eines anderen Landes wird nie zurückgefordert. Prüfen Sie die vorgeschlagenen Anteile einmal für Ihr Unternehmen.",
+      "registered": "Das Unternehmen fordert MWST zurück",
+      "registeredHint": "Entfernen Sie das Häkchen, wenn es nicht MWST-pflichtig ist. Dann wird nichts zurückgefordert, was auch immer die Anteile sagen.",
+      "archivedText": "Sie stehen nicht mehr zur Wahl, aber eine früher gesendete Ausgabe muss noch verbucht werden.",
+      "category": "Kategorie",
+      "expense": "Aufwandkonto",
+      "vat": "MWST-Konto",
+      "share": "Anteil",
+      "number": "Nummer",
+      "name": "Name",
+      "expenseOf": "Aufwandkonto: {{category}}",
+      "nameOf": "Name des Aufwandkontos: {{category}}",
+      "vatOf": "MWST-Konto: {{category}}",
+      "shareOf": "Anteil der MWST in Prozent: {{category}}",
+      "vatName": "Name des MWST-Kontos {{account}}",
+      "useFor": "{{account}} für die anderen Kategorien verwenden ({{count}})",
+      "vatMissing": "MWST-Konto fehlt",
+      "vatMissingText": "{{categories}}: MWST wird zurückgefordert, aber das MWST-Konto oder sein Name ist leer. Erfassen Sie beides oder setzen Sie den Anteil auf 0.",
+      "french": "Konto in Frankreich nicht gültig",
+      "frenchText": "{{accounts}}: In Frankreich beginnt eine Kontonummer mit drei Ziffern. Die Prüfung bleibt bei einem solchen Konto stehen.",
+      "inUse": "{{categories}}: Geben Sie Nummer und Namen des Kontos ein. Es wird schon verwendet und kann ersetzt, aber nicht leer gelassen werden.",
+      "shareWrong": "{{categories}}: Geben Sie einen Anteil von 0 bis 100 ein."
+    },
+    "vat": {
+      "title": "MWST-Sätze",
+      "text": "Reimbear hält die offiziellen Sätze aktuell. Fügen Sie einen eigenen hinzu für das, was sie nicht abdecken, etwa einen Beleg von vor einer Änderung.",
+      "unknown": "Die offiziellen Sätze von heute sind nicht bekannt. Fügen Sie die Sätze hinzu, die Sie brauchen.",
+      "standard": "Normalsatz",
+      "reduced": "Reduzierter Satz",
+      "official": "Offiziell",
+      "own": "Eigener",
+      "columns": {
+        "name": "Name",
+        "rate": "Satz",
+        "days": "Gilt",
+        "by": "Festgelegt von",
+        "action": "Entfernen"
+      },
+      "today": "heute",
+      "since": "ab {{from}}",
+      "between": "{{from}} bis {{until}}",
+      "add": "Satz hinzufügen",
+      "addText": "Man kann ihn dann bei einem Beleg dieser Tage wählen. Er ändert keine Ausgabe, die schon da ist.",
+      "name": "Name",
+      "nameHint": "Er steht neben dem Satz.",
+      "nameMissing": "Geben Sie dem Satz einen Namen.",
+      "rate": "Satz, in Prozent",
+      "rateWrong": "Geben Sie einen Satz zwischen 0 und 30 ein.",
+      "from": "Erster Tag",
+      "fromMissing": "Geben Sie den ersten Tag ein.",
+      "until": "Letzter Tag",
+      "untilWrong": "Der letzte Tag liegt vor dem ersten.",
+      "added": "Satz hinzugefügt: {{name}}, {{rate}}.",
+      "twice": "{{rate}} ist am {{day}} schon ein offizieller Satz. Alle fänden ihn zweimal in ihrer Liste, das zweite Mal als {{name}}.",
+      "removeOf": "Entfernen: {{name}}",
+      "removal": {
+        "title": "Diesen MWST-Satz entfernen?",
+        "text": "{{name}}, {{rate}}: Niemand kann ihn mehr auf einem Beleg wählen. Was schon gesendet ist, behält ihn. Eine Ausgabe mit diesem Satz, die noch nicht gesendet ist, wird als ungewöhnlich markiert.",
+        "confirm": "Satz entfernen"
+      },
+      "removed": "Satz entfernt: {{name}}."
+    },
+    "journal": {
+      "title": "Wohin die Buchungen gehen",
+      "text": "Dies gilt ab dem nächsten Export, auch für bereits geprüfte Ausgaben.",
+      "needed": "Vor dem ersten Export nötig",
+      "empty": "Füllen Sie das aus: Ohne das beginnt kein Export.",
+      "employeesAccount": "Konto der Mitarbeitenden",
+      "employeesAccountName": "Name des Kontos der Mitarbeitenden",
+      "journal": "Journal",
+      "journalName": "Name des Journals"
+    },
+    "file": {
+      "title": "Die Exportdatei",
+      "text": "Passen Sie sie an das an, was Ihre Buchhaltungssoftware importiert. Die Vorschau unten ist mit den Einstellungen dieser Seite geschrieben.",
+      "kinds": "Art der Datei",
+      "siren": "SIREN des Unternehmens",
+      "sirenHint": "Neun Ziffern. Der Name der FEC-Datei beginnt damit, ohne sie gibt es keine FEC-Datei.",
+      "sirenWrong": "Eine SIREN hat neun Ziffern.",
+      "fecFixed": "Das Gesetz legt die achtzehn Felder dieser Datei fest, mehr gibt es nicht zu wählen.",
+      "start": "Ausgehen von den Gewohnheiten",
+      "ownFormat": "Ihre eigenen Einstellungen",
+      "international": "International",
+      "delimiter": "Zwischen den Spalten",
+      "semicolon": "Strichpunkt",
+      "comma": "Komma",
+      "tab": "Tabulator",
+      "decimal": "Dezimalstellen",
+      "dates": "Daten",
+      "amounts": "Beträge",
+      "debitCredit": "Soll und Haben",
+      "signed": "Eine Spalte mit Vorzeichen",
+      "encoding": "Umlaute und Akzente",
+      "excel": "UTF-8 für Excel",
+      "columnsButton": "Spalten wählen",
+      "columnsTitle": "Spalten der Datei",
+      "columnsText": "Nummer, Journal, Datum, Konto, Text und Beträge sind immer da.",
+      "showPreview": "Vorschau zeigen",
+      "columns": {
+        "receiptDate": "Datum des Belegs",
+        "receiptRef": "Nummer des Belegs",
+        "accountName": "Name des Kontos",
+        "employeeName": "Mitarbeitende Person",
+        "project": "Projekt",
+        "vatRate": "MWST-Satz",
+        "currency": "Währung"
+      }
+    },
+    "preview": {
+      "booked": "Wie eine Ausgabe verbucht wird",
+      "example": "Beispiel",
+      "exampleOf": "{{category}}, {{amount}}",
+      "line": "Zeile",
+      "account": "Konto",
+      "debit": "Soll",
+      "credit": "Haben",
+      "balanced": "Ausgeglichen",
+      "expense": "Was sie kostet",
+      "vat": "MWST, die Sie zurückfordern",
+      "employee": "Was der Person geschuldet wird",
+      "file": "Dieselben Zeilen in der Datei",
+      "lines": "Zeilen der Datei",
+      "noCategory": "Die Vorschau braucht mindestens eine Kategorie.",
+      "fecAccounts": "Die Zeilen erscheinen hier, sobald jedes Konto oben mit drei Ziffern beginnt, wie in Frankreich üblich."
+    },
+    "save": "Einstellungen speichern",
+    "savedAll": "Buchhaltungseinstellungen gespeichert. Konten und MWST der Kategorien gelten für alles, was noch nicht geprüft ist, der Rest ab dem nächsten Export.",
+    "savedNoExport": "Gespeichert, aber es kann noch nichts exportiert werden: Das Konto der Mitarbeitenden, das Journal und ihre Namen sind nicht vollständig.",
+    "savedNoReview": "Gespeichert, aber die Prüfung bleibt bei einigen Ausgaben stehen: Ein Konto fehlt noch oder ist nicht gültig."
+  },
+  "mileage": {
+    "intro": "Was Ihr Unternehmen für eine Fahrt mit dem eigenen Fahrzeug zahlt.",
+    "introCountry": "Land des Unternehmens: {{country}}. Die Regeln dieses Landes gelten für alle.",
+    "fromToday": "Sie können einen Satz ab heute festlegen. Die Administration kann auch einen für einen vergangenen Tag festlegen.",
+    "noOfficial": {
+      "title": "Für Ihr Land gibt es keinen offiziellen Satz",
+      "text": "Fahrten können erst bezahlt werden, wenn Sie einen Satz für das Fahrzeug festlegen. Man kann sie trotzdem speichern."
+    },
+    "today": "Heute",
+    "unchecked": "Noch keine Fachperson des Landes hat die offiziellen Sätze geprüft.",
+    "sources": "Woher die offiziellen Sätze stammen",
+    "vehicles": {
+      "car": "Auto",
+      "motorcycle": "Motorrad",
+      "moped": "Mofa",
+      "bicycle": "Velo"
+    },
+    "perKm": "{{amount}} pro km",
+    "scale": "Offizielle Jahresskala",
+    "classes": "Offizielle Sätze nach Klasse",
+    "none": "Kein Satz",
+    "official": "Offizieller Satz",
+    "own": "Eigener Satz",
+    "setBy": "Von {{name}}, seit {{day}}",
+    "insteadOf": "Offiziell: {{rate}}",
+    "later": "Ab {{day}}: {{rate}}, festgelegt von {{name}}",
+    "knownUntil": "Veröffentlicht bis {{day}}. Prüfen Sie, ob er sich geändert hat.",
+    "cannotPay": "Ohne Satz wird keine Fahrt bezahlt.",
+    "see": "Offizielle Sätze ansehen",
+    "table": {
+      "caption": "{{vehicle}}: {{currency}} pro km, nach den Kilometern des Jahres",
+      "class": "Klasse",
+      "all": "Alle",
+      "upTo": "Bis {{km}} km",
+      "above": "Darüber",
+      "always": "Jeder km",
+      "exactly": "{{n}} {{unit}}",
+      "orLess": "{{n}} {{unit}} oder weniger",
+      "orMore": "{{n}} {{unit}} oder mehr",
+      "range": "{{n}} bis {{to}} {{unit}}",
+      "over": "Über {{n}} {{unit}}",
+      "electric": "{{class}} oder elektrisch",
+      "quarterly": "Ändert jedes Quartal",
+      "annual": "Ändert jedes Jahr",
+      "reduced": "Tagung oder Weiterbildung"
+    },
+    "useOwn": "Eigenen Satz verwenden",
+    "set": "Satz festlegen",
+    "change": "Ändern",
+    "back": "Zurück zum offiziellen Satz",
+    "actionOf": "{{action}}: {{vehicle}}",
+    "decisions": {
+      "title": "Eigene Sätze",
+      "rate": "Pro km",
+      "state": "Stand",
+      "current": "Gilt heute",
+      "later": "Beginnt später",
+      "replaced": "Ersetzt",
+      "remove": "Entfernen",
+      "removeOf": "Entfernen: {{vehicle}}, {{day}}"
+    },
+    "history": {
+      "title": "Verlauf",
+      "empty": "Noch niemand hat einen Satz festgelegt.",
+      "decided": "Entschieden am",
+      "by": "Von",
+      "vehicle": "Fahrzeug",
+      "before": "Vorher",
+      "after": "Neu",
+      "firstDay": "Erster Tag"
+    },
+    "form": {
+      "title": "Eigener Satz: {{vehicle}}",
+      "titleBack": "Zurück zum offiziellen Satz: {{vehicle}}",
+      "amount": "Betrag pro km, in {{currency}}",
+      "amountWrong": "Geben Sie einen Betrag über null mit höchstens vier Dezimalstellen ein.",
+      "from": "Erster Tag",
+      "fromMissing": "Geben Sie den ersten Tag ein.",
+      "past": "Dieser Tag ist vorbei. Wählen Sie heute oder einen späteren Tag, oder fragen Sie die Administration.",
+      "fill": "Geben Sie den Betrag und den ersten Tag ein.",
+      "fillBack": "Geben Sie den ersten Tag ein.",
+      "becomes": "Ab {{day}}: {{rate}}. Vorher: {{before}}.",
+      "until": "Dies gilt bis zum {{day}}, wenn Ihre nächste Entscheidung beginnt.",
+      "recalculated": "Fahrten ab dem {{day}}, die noch nicht gesendet sind, werden neu berechnet.",
+      "kept": "Bereits gesendete Fahrten behalten ihren Betrag.",
+      "far": {
+        "more": "{{rate}} ist mehr als das Doppelte des offiziellen Satzes ({{official}}). Jede Fahrt ab dem {{day}}, die noch nicht gesendet ist, wird zu diesem Satz bezahlt.",
+        "less": "{{rate}} ist weniger als die Hälfte des offiziellen Satzes ({{official}}). Jede Fahrt ab dem {{day}}, die noch nicht gesendet ist, wird zu diesem Satz bezahlt."
+      },
+      "classNeeded": "Der offizielle Satz hängt von der Klasse des Fahrzeugs ab: Wer sie noch nicht gewählt hat, holt das bei den eigenen Fahrzeugen nach.",
+      "save": "Satz speichern"
+    },
+    "removal": {
+      "title": "Diese Entscheidung entfernen?",
+      "text": "{{vehicle}}, ab {{day}}: {{after}} statt {{rate}}.",
+      "changed": "Jemand anderes hat diesen Satz inzwischen geändert. Noch ist nichts entfernt: Lesen Sie noch einmal, was wegfällt und was danach gilt.",
+      "confirm": "Satz entfernen"
+    },
+    "saved": "Satz gespeichert. Er gilt ab {{day}}.",
+    "savedBack": "Gespeichert. Der offizielle Satz gilt ab {{day}}.",
+    "removed": "Satz entfernt: {{vehicle}}."
+  },
+  "reading": {
+    "drop": "Ihr Beleg wird für Sie gelesen, und die Felder füllen sich von selbst aus.",
+    "sent": "Das ganze Bild des Belegs wird an {{provider}} gesendet: alles, was darauf gedruckt ist, manchmal auch ein Name, eine Adresse oder die letzten Ziffern einer Karte. Nichts, was in Reimbear eingegeben wird, kommt hinzu.",
+    "approver": {
+      "changed": "Wer genehmigt, sieht, was gelesen wurde und was Sie geändert haben.",
+      "typed": "Was Sie selbst eingeben, wird mit „Von Hand eingegeben“ gekennzeichnet, und wer genehmigt, sieht es."
+    },
+    "notice": {
+      "reading": "Der Beleg wird gelesen. Das dauert einige Sekunden. Sie können die Felder schon ausfüllen: Was Sie eingeben, bleibt.",
+      "filled": "Der Beleg ist gelesen, und die Felder sind ausgefüllt. Vergleichen Sie sie mit ihm.",
+      "late": {
+        "title": "Das dauert länger als sonst",
+        "text": "Ihr Beleg ist in „Meine Ausgaben“ gespeichert. Reimbear versucht es von selbst weiter, etwa eine Viertelstunde lang. Sie können warten, diese Seite verlassen oder die Felder jetzt ausfüllen. Was später gelesen wird, wird Ihnen angeboten und ersetzt nichts."
+      },
+      "away": {
+        "title": "Der Anbieter antwortet nicht",
+        "text": "Ihr Beleg ist in „Meine Ausgaben“ gespeichert. Reimbear versucht es von selbst nach 30 Sekunden, 2 Minuten und 10 Minuten wieder. Sie können warten, diese Seite verlassen oder die Felder jetzt ausfüllen. Was später gelesen wird, wird Ihnen angeboten und ersetzt nichts."
+      },
+      "offer": {
+        "title": "Der Beleg ist gelesen",
+        "text": "Einige Felder können damit ausgefüllt werden. Was Sie eingegeben haben, bleibt.",
+        "button": "Leere Felder ausfüllen"
+      },
+      "gone": {
+        "title": "Der Beleg konnte nicht gelesen werden",
+        "text": "Der Anbieter hat nicht geantwortet, und Reimbear versucht es nicht mehr. Der Beleg ist mit der Ausgabe gespeichert. Füllen Sie die Felder nach dem Beleg aus."
+      },
+      "unreadable": {
+        "title": "Dieser Beleg kann nicht gelesen werden",
+        "text": "Er ist mit der Ausgabe gespeichert, und es wird nicht noch einmal versucht. Ersetzen Sie ihn durch ein schärferes Foto, das sofort gelesen wird, oder füllen Sie die Felder nach dem Papier aus."
+      },
+      "notReceipt": {
+        "title": "Das sieht nicht wie ein Beleg aus",
+        "text": "Prüfen Sie, ob Sie die richtige Datei gewählt haben. Ersetzen Sie sie, oder füllen Sie die Felder aus, wenn es die richtige ist. Sie ist mit der Ausgabe gespeichert."
+      },
+      "companyBudget": {
+        "title": "Ihr Unternehmen hat das Lesen für diesen Monat aufgebraucht",
+        "text": "Die Administration Ihres Unternehmens kann die Grenze erhöhen. Der Beleg ist mit der Ausgabe gespeichert. Füllen Sie die Felder nach dem Beleg aus."
+      },
+      "personBudget": {
+        "title": "Sie haben das Lesen für heute aufgebraucht",
+        "text": "Belege, die Sie morgen hinzufügen, werden wieder gelesen. Dieser ist mit der Ausgabe gespeichert. Füllen Sie die Felder nach dem Beleg aus."
+      },
+      "stopped": {
+        "title": "Belege werden im Moment nicht gelesen",
+        "text": "Die Administration Ihres Unternehmens muss den KI-Schlüssel hinzufügen oder prüfen. Der Beleg ist mit der Ausgabe gespeichert. Füllen Sie die Felder nach dem Beleg aus."
+      },
+      "noKey": {
+        "title": "Der KI-Schlüssel ist noch nicht da",
+        "text": "Der Beleg ist mit der Ausgabe gespeichert. Belege werden gelesen, sobald der Schlüssel da ist, und Sie können ihn hinzufügen.",
+        "link": "KI-Schlüssel hinzufügen"
+      },
+      "checkKey": {
+        "title": "Belege werden im Moment nicht gelesen",
+        "text": "Der Beleg ist mit der Ausgabe gespeichert. Der KI-Schlüssel funktioniert im Moment nicht, und Sie können ihn prüfen.",
+        "link": "KI-Schlüssel prüfen"
+      },
+      "before": {
+        "title": "Dieser Beleg wurde nicht gelesen",
+        "text": "Als er hinzugefügt wurde, konnten Belege noch nicht gelesen werden. Ersetzen Sie ihn durch dieselbe Datei, damit er gelesen wird, oder füllen Sie die Felder nach dem Beleg aus."
+      }
+    },
+    "intro": {
+      "on": "Reimbear füllt jede Ausgabe nach dem Foto ihres Belegs aus, in jeder Sprache. {{provider}} liest das Foto, mit dem KI-Schlüssel Ihres Unternehmens.",
+      "off": "Reimbear füllt jede Ausgabe nach dem Foto ihres Belegs aus, in jeder Sprache. Etwas fehlt noch: der KI-Schlüssel Ihres Unternehmens bei {{provider}}, das Foto wird dort gelesen.",
+      "installation": "Reimbear füllt jede Ausgabe nach dem Foto ihres Belegs aus, in jeder Sprache. {{provider}} liest das Foto."
+    },
+    "retry": "Erneut versuchen",
+    "key": {
+      "title": "KI-Schlüssel",
+      "state": {
+        "off": "Einrichtung nicht abgeschlossen",
+        "untested": "Noch nicht getestet",
+        "working": "In Gebrauch",
+        "refused": "Abgelehnt",
+        "no-credit": "Kein Guthaben mehr"
+      },
+      "label": "KI-Schlüssel von {{provider}}",
+      "hint": "Erstellen Sie einen nur für Reimbear, damit Sie ihn jederzeit ersetzen können. Er wird beim Speichern getestet.",
+      "leaves": "Was Ihren Server verlässt, sobald der Schlüssel in Gebrauch ist",
+      "add": "KI-Schlüssel hinzufügen",
+      "replace": "Schlüssel ersetzen",
+      "test": "Schlüssel testen",
+      "stored": "Er endet auf {{end}}. Er ist verschlüsselt gespeichert und wird nie wieder angezeigt, auch Ihnen nicht.",
+      "administrators": "Belege werden gespeichert, aber nicht gelesen. Die Administration fügt den Schlüssel auf dieser Seite hinzu, testet und ersetzt ihn.",
+      "replaceTitle": "Den Schlüssel ersetzen",
+      "replaceText": "Der neue Schlüssel wird beim Speichern getestet. Lehnt {{provider}} ihn ab, bleibt der alte.",
+      "refused": {
+        "title": "{{provider}} lehnt diesen Schlüssel ab",
+        "text": "Belege werden gespeichert, aber nicht gelesen. Prüfen Sie den Schlüssel in Ihrem Konto bei {{provider}} und testen Sie ihn dann, oder ersetzen Sie ihn hier. Die nächsten Belege werden dann gelesen."
+      },
+      "no-credit": {
+        "title": "Das Konto bei {{provider}} hat kein Guthaben mehr",
+        "text": "Belege werden gespeichert, aber nicht gelesen. Laden Sie dort Guthaben auf oder erhöhen Sie die Grenze, und testen Sie dann den Schlüssel. Die nächsten Belege werden dann gelesen."
+      },
+      "untested": {
+        "title": "{{provider}} hat nicht geantwortet",
+        "text": "Der Schlüssel ist gespeichert, konnte aber nicht getestet werden. Belege werden gelesen, sobald er den Test bestanden hat. Versuchen Sie es in einigen Minuten wieder."
+      },
+      "toast": {
+        "added": "Die Einrichtung ist abgeschlossen",
+        "addedText": "Der Schlüssel funktioniert. Belege werden ab jetzt gelesen.",
+        "replaced": "Schlüssel ersetzt",
+        "replacedText": "Der neue Schlüssel funktioniert.",
+        "works": "Der Schlüssel funktioniert",
+        "worksText": "Belege werden gelesen."
+      }
+    },
+    "facts": {
+      "about": "Gut zu wissen",
+      "cost": "Was es kostet",
+      "costText": "Etwa {{price}} für {{receipts}} Belege von einer Seite, zu den Preisen vom {{day}}. {{provider}} stellt Ihrem Unternehmen direkt Rechnung; Reimbear schlägt nichts auf.",
+      "away": "Wenn der Anbieter nicht antwortet",
+      "awayText": "Belege werden gespeichert, und Reimbear versucht es etwa eine Viertelstunde lang wieder. Danach füllen die Personen die Felder selbst aus.",
+      "until": "Bis der Schlüssel da ist",
+      "untilText": "Belege werden mit ihrer Ausgabe gespeichert, und die Personen füllen die Felder selbst aus. Belege, die sie danach hinzufügen, werden gelesen.",
+      "decides": "Wer entscheidet",
+      "decidesText": "Die Person prüft die Felder immer, bevor eine Ausgabe gesendet wird. Was sie ändert, sieht, wer genehmigt, neben dem, was gelesen wurde."
+    },
+    "journey": {
+      "on": "Was Ihren Server verlässt",
+      "off": "Heute verlässt nichts Ihren Server",
+      "server": "Ihr Server",
+      "stays": "Was eingegeben wird, bleibt auf Ihrem Server: Abrechnung, Projekt, Gäste, Kommentare und IBAN.",
+      "receives": "{{sent}} {{provider}} sendet die Felder zurück.",
+      "waiting": "Erhält nichts, bis der Schlüssel da ist. Dann erhält es das ganze Bild jedes Belegs.",
+      "refused": "Erhält nichts, solange der Schlüssel abgelehnt wird.",
+      "nothing": "Erhält im Moment nichts."
+    },
+    "budget": {
+      "title": "Grenzen",
+      "text": "Sie verhindern, dass eine Person oder eine seltsame Datei die Rechnung in die Höhe treibt. Ist eine Grenze erreicht, füllen die Personen die Felder selbst aus. Die Administration wird bei 80% und bei 100% des Monats benachrichtigt.",
+      "textOfInstallation": "Wer diese Installation betreibt, legt sie fest: Fragen Sie dort nach, wenn Ihr Unternehmen mehr braucht. Ist eine Grenze erreicht, füllen die Personen die Felder selbst aus. Die Administration wird bei 80% und bei 100% des Monats benachrichtigt.",
+      "day": "Belege pro Tag und Person",
+      "month": "Tokens pro Monat für das Unternehmen",
+      "monthHint": "Genug für etwa {{receipts}} Belege von einer Seite, also etwa {{price}}. {{provider}} zählt Texte und Bilder in Tokens.",
+      "monthHintOfInstallation": "Genug für etwa {{receipts}} Belege von einer Seite.",
+      "problem": "Geben Sie eine ganze Zahl ein, mindestens 1.",
+      "save": "Grenzen speichern",
+      "saved": "Grenzen gespeichert",
+      "savedText": "Sie gelten ab jetzt."
+    },
+    "use": {
+      "title": "Was gelesen wurde",
+      "none": "Es wurde noch kein Beleg gelesen.",
+      "month": "Monat",
+      "read": "Gelesen",
+      "failed": "Nicht gelesen",
+      "tokens": "Tokens",
+      "cost": "Geschätzte Kosten",
+      "note": "Eine Schätzung, zu den Preisen vom {{day}}. Es gilt die Rechnung von {{provider}}."
+    }
+  },
+  "look": {
+    "intro": "Ihre Mitarbeitenden sehen dieses Erscheinungsbild auf der Anmeldeseite und in der App.",
+    "name": "Angezeigter Name",
+    "nameRefused": "Schreiben Sie den Namen auf eine Zeile, mit 1 bis 200 Zeichen und ohne Webadresse.",
+    "textRefused": "Schreiben Sie höchstens 300 Zeichen, als einfachen Text.",
+    "logo": "Logo",
+    "logoFor": {
+      "light": "Logo für helle Bildschirme",
+      "dark": "Logo für dunkle Bildschirme"
+    },
+    "addLogo": {
+      "light": "Eigenes hinzufügen, für helle Bildschirme",
+      "dark": "Eigenes hinzufügen, für dunkle Bildschirme"
+    },
+    "replaceLogo": {
+      "light": "Ersetzen, für helle Bildschirme",
+      "dark": "Ersetzen, für dunkle Bildschirme"
+    },
+    "add": "Bild hinzufügen",
+    "replace": "Ersetzen",
+    "remove": "Entfernen",
+    "notShown": "Dieses Bild lässt sich hier nicht anzeigen.",
+    "formats": "PNG, JPEG oder WebP, höchstens 2 MB.",
+    "main": {
+      "label": "Hauptfarbe",
+      "about": "Schaltflächen, {{colour}}"
+    },
+    "accent": {
+      "label": "Akzentfarbe",
+      "about": "Links und Fokusrahmen, {{colour}}"
+    },
+    "adjusted": {
+      "darker": "Diese Farbe ist zu hell, um auf Weiss lesbar zu sein. Die Seiten verwenden einen dunkleren Ton, {{shade}}.",
+      "light": "Diese Farbe ist auf hellen Bildschirmen schwer lesbar. Die Seiten verwenden dort einen helleren Ton, {{shade}}.",
+      "dark": "Auf dunklen Bildschirmen verwenden die Seiten einen anderen Ton, {{shade}}."
+    },
+    "bear": "Bären anzeigen",
+    "bearHint": "In leeren Listen und wenn eine Spesenabrechnung genehmigt ist.",
+    "welcomeText": "Begrüssungstext",
+    "welcomeTextPlace": "Über dem Anmeldeformular.",
+    "welcomeTextHint": "Über dem Anmeldeformular. Ohne ihn steht auf der Seite «{{greeting}}».",
+    "welcomeTo": "Willkommen bei {{name}}",
+    "welcomeImage": "Begrüssungsbild",
+    "welcomeImageHint": "Neben dem Anmeldeformular, anstelle des Bären.",
+    "icon": "Tab-Symbol",
+    "iconHint": "In den Tabs des Browsers. Am besten eignet sich ein quadratisches Bild.",
+    "publish": "Veröffentlichen",
+    "publishedTitle": "Erscheinungsbild veröffentlicht",
+    "publishedText": "Alle bei {{name}} sehen es jetzt.",
+    "reset": "Zum Erscheinungsbild von Reimbear zurückkehren",
+    "resetTitle": "Zum Erscheinungsbild von Reimbear zurückkehren?",
+    "resetText": "Name, Logo und Farben von {{name}} werden überall entfernt. Sie können sie später wieder festlegen.",
+    "resetKeep": "Erscheinungsbild von {{name}} behalten",
+    "resetConfirm": "Zu Reimbear zurückkehren",
+    "resetDone": "Das Erscheinungsbild von Reimbear ist zurück.",
+    "preview": "Vorschau",
+    "sample": {
+      "signInPage": "Anmeldeseite",
+      "signIn": "Anmelden",
+      "forgotten": "Passwort vergessen?",
+      "app": "In der App"
+    }
+  }
+}

@@ -250,3 +250,40 @@ export function SignOutIcon(props: IconProps) {
     </Icon>
   )
 }
+export function CategoryIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01" />
+    </Icon>
+  )
+}
+export function BookIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 4h14v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6" />
+    </Icon>
+  )
+}
+export function ZoomInIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5" />
+    </Icon>
+  )
+}
+export function ZoomOutIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5M8.5 11h5" />
+    </Icon>
+  )
+}
+export function RotateIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M19 12a7 7 0 1 1-2.5-5.4M19 4v4h-4" />
+    </Icon>
+  )
+}

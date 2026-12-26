@@ -1,27 +1,55 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { isIP } from 'node:net'
+import { join, resolve } from 'node:path'
 import { z } from 'zod'
+import { ROLE_PASSWORD_FORMAT, type RoleLogin, type RoleName } from './db/migrate.ts'
+import { readSmtpUrl } from './jobs/smtp-url.ts'
 
 /**
- * The configuration of the server. The secrets (the database URLs, the secret key, the setup token and the SMTP URL)
- * are read by name like any other value, but they are left out wherever the object is listed or printed, so that
- * logging a configuration cannot leak them. A copy made by spreading therefore has no secrets either.
+ * The configuration of the server. The secrets (the database URLs, the secret key, the setup token, the SMTP URL and
+ * the key for reading receipts) are read by name like any other value, but they are left out wherever the object is
+ * listed or printed, so that logging a configuration cannot leak them. A copy made by spreading therefore has no
+ * secrets either.
  */
 export type Config = {
   publicUrl: URL
   readonly databaseUrl: string
   readonly authDatabaseUrl: string
-  readonly ownerDatabaseUrl: string
   readonly jobsDatabaseUrl: string
   readonly secretKey: Buffer
   readonly setupToken: string
   readonly smtpUrl: string
+  /** The key of the operator for reading receipts, for every company. Null: each company gives its own. */
+  readonly readingApiKey: string | null
   mailFrom: string
   signups: 'closed' | 'open'
   host: string
   port: number
   trustedProxies: string[]
+  /** The origins of identity providers that the server may reach although their address is not public. */
+  ssoPrivateOrigins: string[]
+  /** The folder that holds the files of the companies, each encrypted. */
+  filesDir: string
+  /** The Unix socket of the service that opens files, or null when the server has none. */
+  previewSocket: string | null
+  /** Whether the server fetches the official exchange rates. Off in a network without access to the internet. */
+  rates: 'on' | 'off'
+  /** How many bytes of files a company may keep. */
+  storagePerCompany: number
+  /** How much a company may have read in a month with the key of the installation, which it does not pay for. */
+  readingTokensPerCompany: number
+  /** The folder of the built web app, or undefined when the server has the API only. */
+  webRoot: string | undefined
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'
+}
+
+/**
+ * What a migration needs, and nothing else does: the server never holds the password of the owner. Everything here is
+ * secret, so everything is left out where the object is listed or printed, as the secrets of `Config` are.
+ */
+export type MigrationConfig = {
+  readonly ownerDatabaseUrl: string
+  readonly roles: readonly RoleLogin[]
 }
 
 // Each message completes the sentence "<NAME> ...", so no message can repeat a value.
@@ -34,7 +62,30 @@ function url(protocols: readonly string[], message: string) {
   }, message)
 }
 
-const postgresUrl = url(['postgres:', 'postgresql:'], 'must be a postgres:// or postgresql:// URL with a host name')
+/**
+ * Parameters that name again what the other parts of a database URL say, or that change how the session starts. The
+ * driver lets `user` and `password` replace the ones before the `@`, so the role that is checked here would not be
+ * the one that connects, and row-level security does not apply to every role.
+ */
+const REFUSED_PARAMETERS = ['user', 'password', 'host', 'hostaddr', 'port', 'dbname', 'database', 'options'] as const
+
+const postgresUrl = url(
+  ['postgres:', 'postgresql:'],
+  'must be a postgres:// or postgresql:// URL with a host name',
+).superRefine((value, context) => {
+  const parameters = URL.parse(value)?.searchParams
+  for (const name of REFUSED_PARAMETERS) {
+    if (parameters?.has(name)) context.addIssue({ code: 'custom', message: `must not have the parameter ${name}` })
+  }
+})
+
+const smtpUrl = required.superRefine((value, context) => {
+  try {
+    readSmtpUrl(value)
+  } catch (error) {
+    context.addIssue({ code: 'custom', message: error instanceof Error ? error.message : 'cannot be read' })
+  }
+})
 
 /**
  * Tells whether a value is an origin: a scheme, a host and an optional port. Links are built by adding a path to
@@ -63,7 +114,23 @@ const SECRET_KEY_FORMAT = /^[A-Za-z0-9+/]{43}=$/
 const SETUP_TOKEN_MIN_LENGTH = 32
 const PORT_FORMAT = /^[1-9]\d{0,4}$/
 const PORT_MESSAGE = 'must be a whole number from 1 to 65535'
+
+const STORAGE_FORMAT = /^[1-9]\d{0,5}$/
+const TOKENS_FORMAT = /^[1-9]\d{0,11}$/
+const BYTES_PER_GIGABYTE = 1_000_000_000
+
+/** Where files go when FILES_DIR is not set, from the folder that the server was started in. For development. */
+export const DEFAULT_FILES_DIR = './data/files'
+
+/** Where the image puts the built web app: beside the entry file of the server, which is beside this one. */
+const BUILT_WEB_APP = join(import.meta.dirname, 'web')
+
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const
+
+/** The entries of a comma-separated list. Spaces around an entry are not part of it. */
+function entriesOf(list: string): string[] {
+  return list.split(',').map((entry) => entry.trim())
+}
 
 const environment = z.object({
   PUBLIC_URL: required
@@ -71,7 +138,6 @@ const environment = z.object({
     .transform((value) => new URL(value)),
   DATABASE_URL: postgresUrl,
   AUTH_DATABASE_URL: postgresUrl,
-  OWNER_DATABASE_URL: postgresUrl,
   JOBS_DATABASE_URL: postgresUrl,
   SECRET_KEY: required
     .regex(SECRET_KEY_FORMAT, 'must be 32 bytes, base64 encoded')
@@ -81,12 +147,15 @@ const environment = z.object({
     (value) => [...value.trim()].length >= SETUP_TOKEN_MIN_LENGTH,
     `must be at least ${SETUP_TOKEN_MIN_LENGTH} characters`,
   ),
-  SMTP_URL: url(['smtp:', 'smtps:'], 'must be an smtp:// or smtps:// URL with a host name'),
+  SMTP_URL: smtpUrl,
   MAIL_FROM: required,
   SIGNUPS: z.enum(['closed', 'open'], 'must be closed or open').default('closed'),
   // Outside a container nothing stands between the server and the network, so it is reached from this machine only
   // unless the operator says otherwise.
-  HOST: z.string().default('127.0.0.1'),
+  HOST: z
+    .string()
+    .refine((value) => value === 'localhost' || isIP(value) !== 0, 'must be an IP address or localhost')
+    .default('127.0.0.1'),
   PORT: z
     .string()
     .regex(PORT_FORMAT, PORT_MESSAGE)
@@ -95,13 +164,82 @@ const environment = z.object({
     .default(3000),
   TRUSTED_PROXIES: z
     .string()
-    .transform((value) => value.split(',').map((entry) => entry.trim()))
+    .transform(entriesOf)
     .refine(
       (entries) => entries.every(isAddressOrRange),
       'must be a comma-separated list of IP addresses or CIDR ranges',
     )
     .default(() => []),
+  SSO_PRIVATE_ORIGINS: z
+    .string()
+    .transform(entriesOf)
+    .refine((entries) => entries.every(isOrigin), 'must be a comma-separated list of origins')
+    // One form for each origin, so that it can be compared with the origin of an address.
+    .transform((entries) => entries.map((entry) => new URL(entry).origin))
+    .default(() => []),
+  FILES_DIR: z.string().default(DEFAULT_FILES_DIR),
+  PREVIEW_SOCKET: z
+    .string()
+    .nullish()
+    .transform((path) => path ?? null),
+  READING_API_KEY: z
+    .string()
+    // It is sent in a header.
+    .regex(/^[\x21-\x7e]+$/, 'must be printable ASCII characters without a space')
+    .nullish()
+    .transform((value) => value ?? null),
+  RATES: z.enum(['on', 'off'], 'must be on or off').default('on'),
+  STORAGE_PER_COMPANY: z
+    .string()
+    .regex(STORAGE_FORMAT, 'must be a whole number of gigabytes from 1 to 999999')
+    .default('20')
+    .transform((gigabytes) => Number(gigabytes) * BYTES_PER_GIGABYTE),
+  READING_TOKENS_PER_COMPANY: z
+    .string()
+    .regex(TOKENS_FORMAT, 'must be a whole number from 1 to 999999999999')
+    .default('10000000')
+    .transform(Number),
+  WEB_ROOT: z
+    .string()
+    .optional()
+    .transform((path) => {
+      if (path !== undefined) return resolve(path)
+      return existsSync(BUILT_WEB_APP) ? BUILT_WEB_APP : undefined
+    }),
   LOG_LEVEL: z.enum(LOG_LEVELS, 'must be fatal, error, warn, info, debug, trace or silent').default('info'),
+})
+
+/** The URL of one of the three roles, read as the name and the password of that role. */
+function roleUrl(name: RoleName) {
+  return postgresUrl.transform((value, context): RoleLogin => {
+    const { username, password } = new URL(value)
+    if (decoded(username) !== name) {
+      context.addIssue({ code: 'custom', message: `must connect as ${name}` })
+      return z.NEVER
+    }
+    const login = { name, password: decoded(password) ?? '' }
+    if (!ROLE_PASSWORD_FORMAT.test(login.password)) {
+      context.addIssue({ code: 'custom', message: 'must have a password of printable ASCII characters' })
+      return z.NEVER
+    }
+    return login
+  })
+}
+
+/** Undoes the percent-encoding of a part of a URL. Nothing is returned when a percent sign encodes no character. */
+function decoded(part: string): string | undefined {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return undefined
+  }
+}
+
+const migrationEnvironment = z.object({
+  OWNER_DATABASE_URL: postgresUrl,
+  DATABASE_URL: roleUrl('reimbear_app'),
+  AUTH_DATABASE_URL: roleUrl('reimbear_auth'),
+  JOBS_DATABASE_URL: roleUrl('reimbear_jobs'),
 })
 
 /** Variables that can be given instead as `<NAME>_FILE`, the path of a file holding the value. */
@@ -113,7 +251,8 @@ const FILE_BACKED: ReadonlySet<string> = new Set([
   'SECRET_KEY',
   'SETUP_TOKEN',
   'SMTP_URL',
-] satisfies (keyof typeof environment.shape)[])
+  'READING_API_KEY',
+] satisfies (keyof typeof environment.shape | keyof typeof migrationEnvironment.shape)[])
 
 type Reading = { value: string | undefined } | { problem: string }
 
@@ -179,15 +318,16 @@ function withSecrets<Shown extends object, Secrets extends object>(shown: Shown,
 }
 
 /**
- * Reads the configuration from the given environment, and from the files that its `<NAME>_FILE` variables name.
- * Throws one error whose message lists every problem in one line. Messages name variables and never include a value.
+ * Reads the variables of a schema from the given environment, and from the files that its `<NAME>_FILE` variables
+ * name. Throws one error whose message lists every problem in one line. Messages name variables and never include a
+ * value.
  */
-export function loadConfig(env: NodeJS.ProcessEnv): Config {
+function readVariables<Shape extends z.ZodRawShape>(schema: z.ZodObject<Shape>, env: NodeJS.ProcessEnv) {
   const problems: string[] = []
   const values: Record<string, string | undefined> = {}
   const reported = new Set<PropertyKey>()
 
-  for (const name of Object.keys(environment.shape)) {
+  for (const name of Object.keys(schema.shape)) {
     const reading = FILE_BACKED.has(name) ? readFileBacked(env, name) : { value: read(env, name) }
     if ('problem' in reading) {
       problems.push(reading.problem)
@@ -197,15 +337,19 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     }
   }
 
-  const parsed = environment.safeParse(values)
+  const parsed = schema.safeParse(values)
   for (const issue of parsed.error?.issues ?? []) {
     const name = issue.path[0]
     // A variable that already has a problem from its reading is not also reported as missing or invalid.
     if (name !== undefined && !reported.has(name)) problems.push(`${String(name)} ${issue.message}`)
   }
   if (!parsed.success || problems.length > 0) throw new Error(problems.join('; '))
+  return parsed.data
+}
 
-  const variables = parsed.data
+/** Reads the configuration of the server. Throws one error that lists every problem. */
+export function loadConfig(env: NodeJS.ProcessEnv): Config {
+  const variables = readVariables(environment, env)
   return withSecrets(
     {
       publicUrl: variables.PUBLIC_URL,
@@ -214,16 +358,35 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       host: variables.HOST,
       port: variables.PORT,
       trustedProxies: variables.TRUSTED_PROXIES,
+      ssoPrivateOrigins: variables.SSO_PRIVATE_ORIGINS,
+      filesDir: variables.FILES_DIR,
+      previewSocket: variables.PREVIEW_SOCKET,
+      rates: variables.RATES,
+      storagePerCompany: variables.STORAGE_PER_COMPANY,
+      readingTokensPerCompany: variables.READING_TOKENS_PER_COMPANY,
+      webRoot: variables.WEB_ROOT,
       logLevel: variables.LOG_LEVEL,
     },
     {
       databaseUrl: variables.DATABASE_URL,
       authDatabaseUrl: variables.AUTH_DATABASE_URL,
-      ownerDatabaseUrl: variables.OWNER_DATABASE_URL,
       jobsDatabaseUrl: variables.JOBS_DATABASE_URL,
       secretKey: variables.SECRET_KEY,
       setupToken: variables.SETUP_TOKEN,
       smtpUrl: variables.SMTP_URL,
+      readingApiKey: variables.READING_API_KEY,
+    },
+  )
+}
+
+/** Reads the configuration of a migration. Throws one error that lists every problem. */
+export function loadMigrationConfig(env: NodeJS.ProcessEnv): MigrationConfig {
+  const variables = readVariables(migrationEnvironment, env)
+  return withSecrets(
+    {},
+    {
+      ownerDatabaseUrl: variables.OWNER_DATABASE_URL,
+      roles: [variables.AUTH_DATABASE_URL, variables.DATABASE_URL, variables.JOBS_DATABASE_URL],
     },
   )
 }

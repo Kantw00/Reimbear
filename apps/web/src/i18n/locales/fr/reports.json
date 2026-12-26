@@ -1,0 +1,292 @@
+{
+  "number": "nº {{number}}",
+  "sentAlone": "envoyée seule",
+  "alone": "sans note de frais",
+  "someone": "Une personne",
+  "others": "{{count}} de plus",
+  "unnamed": "Dépense sans commerçant",
+  "gone": {
+    "title": "Il n’y a rien à afficher ici",
+    "action": "Aller à la page d’accueil"
+  },
+  "retry": "Réessayer",
+  "track": {
+    "report": "Le parcours de cette note de frais",
+    "expense": "Le parcours de cette dépense",
+    "done": "fait",
+    "next": "ensuite : {{names}}",
+    "sentBack": "renvoyée le {{day}}",
+    "withdrawn": "retirée le {{day}}",
+    "deducted": "Déduite",
+    "settled": "Compensée",
+    "reversal": "Le parcours de cette extourne"
+  },
+  "back": {
+    "refuse": {
+      "report": "{{name}} a refusé cette note de frais",
+      "expense": "{{name}} a refusé cette dépense"
+    },
+    "ask-correction": {
+      "report": "{{name}} demande une correction de cette note de frais",
+      "expense": "{{name}} demande une correction de cette dépense"
+    },
+    "return": {
+      "report": "{{name}}, à la comptabilité, a renvoyé cette note de frais",
+      "expense": "{{name}}, à la comptabilité, a renvoyé cette dépense"
+    },
+    "before": "C’était le {{day}}. Elle a été envoyée à nouveau depuis."
+  },
+  "asSent": {
+    "title": "Vous voyez ce qui a été envoyé le {{day}}",
+    "text": "{{name}} l’a récupérée et la modifie peut-être. Vous verrez les changements lorsqu’elle sera envoyée à nouveau."
+  },
+  "reversed": {
+    "title": {
+      "report": "La comptabilité a annulé cette note de frais le {{day}}",
+      "expense": "La comptabilité a annulé cette dépense le {{day}}"
+    },
+    "text": "Une extourne déduit {{amount}} de ce qui est payé.",
+    "link": "Voir l’extourne"
+  },
+  "reversal": {
+    "title": "Ceci est une extourne",
+    "text": "La comptabilité a annulé ce qui avait été approuvé : {{amount}} sont déduits de ce qui est payé.",
+    "link": "Voir ce qui a été annulé"
+  },
+  "changed": {
+    "title": "Des montants ont changé lors de l’envoi",
+    "text": "Un cours plus récent, ou la distance parcourue depuis le début de l’année, a donné un autre montant. C’est le nouveau qui compte.",
+    "item": "{{name}} : {{to}} au lieu de {{from}}",
+    "first": "{{name}} : {{to}}, sans cours jusqu’ici"
+  },
+  "notSent": {
+    "report": "La note de frais n’a pas été envoyée",
+    "expense": "La dépense n’a pas été envoyée",
+    "item": "{{name}} : {{what}}"
+  },
+  "read": {
+    "merchant": "commerçant",
+    "country": "pays",
+    "date": "date",
+    "total": "montant",
+    "currency": "monnaie",
+    "taxes": "taxes",
+    "tip": "pourboire",
+    "kind": "catégorie"
+  },
+  "moved": {
+    "title": "Cette dépense n’est plus ici",
+    "text": "Elle a été mise dans une note de frais ou supprimée."
+  },
+  "list": {
+    "title": "Dépenses",
+    "label": "Dépenses de cette note de frais",
+    "canEdit": "Appuyez sur une dépense pour la voir, la modifier ou la retirer",
+    "canSee": "Appuyez sur une dépense pour voir son justificatif",
+    "corrected": "Modifiée par la comptabilité",
+    "empty": "Cette note de frais ne contient encore aucune dépense."
+  },
+  "flags": {
+    "limit": "Au-dessus de la limite",
+    "receipt-required": "Sans justificatif",
+    "max-delay": "En retard",
+    "duplicate": "Peut-être en double",
+    "charged-far-from-rate": "Loin du cours",
+    "rate-not-verified": "Cours non vérifié",
+    "vat-differs": "TVA différente",
+    "unusual-rate": "Taux de TVA inhabituel",
+    "rates-unknown": "Taux de TVA non vérifié",
+    "differs-from-reading": "Modifié à la main",
+    "doubted-by-reading": "Confirmé à la main",
+    "typed-by-hand": "Saisi à la main",
+    "invoice-needs-company-name": "Nom de l’entreprise à vérifier",
+    "new-vehicle": "Nouveau véhicule",
+    "vehicle-changed": "Véhicule modifié",
+    "mileage-limit": "Distance limite dépassée",
+    "rate-set-by-driver": "Indemnité fixée par soi-même",
+    "other": "À vérifier"
+  },
+  "missing": {
+    "spentOn": "Sans date",
+    "merchant": "Sans commerçant",
+    "categoryId": "Sans catégorie",
+    "country": "Sans pays",
+    "currency": "Sans monnaie",
+    "amount": "Sans montant",
+    "companyAmount": "Sans cours de change",
+    "lines": "Sans TVA",
+    "attendees": "Qui était là ?",
+    "other": "Incomplète"
+  },
+  "facts": {
+    "label": "Justificatif et détails",
+    "merchant": "Commerçant",
+    "latin": "En lettres latines",
+    "way": "Trajet",
+    "distance": "Distance",
+    "date": "Date",
+    "category": "Catégorie",
+    "project": "Projet",
+    "country": "Pays",
+    "paid": "Payé",
+    "rate": "Cours de change",
+    "vat": "TVA",
+    "taxes": "Taxes",
+    "tip": "Pourboire",
+    "attendees": "Avec",
+    "note": "Remarque",
+    "none": "aucune",
+    "tax": "{{amount}} à {{rate}}",
+    "rateOf": "1 {{from}} = {{rate}} {{to}}, {{source}}",
+    "sources": {
+      "ecb": "Banque centrale européenne, {{day}}",
+      "ec-monthly": "Commission européenne, {{day}}",
+      "card": "d’après le montant débité de la carte",
+      "typed": "saisi à la main"
+    },
+    "wasRead": "Lu sur le justificatif : {{value}}",
+    "notRead": "Non lu sur le justificatif",
+    "corrected": "{{name}}, à la comptabilité, a modifié cet élément le {{day}}. Avant : {{value}}"
+  },
+  "noReceipt": {
+    "purchase": "Il n’y a pas de justificatif.",
+    "trip": "Un trajet avec son propre véhicule ne demande pas de justificatif."
+  },
+  "side": "Total et prochaine étape",
+  "total": {
+    "youGet": "Vous récupérez",
+    "youGot": "Vous avez récupéré",
+    "any": "Total",
+    "deducted": "Déduit",
+    "paidIn": "Payé en {{currency}}"
+  },
+  "next": {
+    "held": {
+      "report": "Complétez ou corrigez ce qui est signalé. Envoyez ensuite la note de frais.",
+      "expense": "Complétez ou corrigez ce qui est signalé. Envoyez ensuite la dépense."
+    },
+    "empty": "Ajoutez au moins une dépense. Envoyez ensuite la note de frais.",
+    "back": "Corrigez ce qui est demandé, ou répondez dans les commentaires. Envoyez-la ensuite à nouveau.",
+    "draft": "Une fois envoyée, elle arrive chez {{names}}.",
+    "sentTo": "Envoyée à {{names}}.",
+    "second": "Il faut une seconde approbation, de {{names}}.",
+    "nobody": "Personne ne peut l’approuver pour le moment. Demandez à un administrateur de votre entreprise de désigner quelqu’un.",
+    "canWithdraw": "Retirez-la si quelque chose doit changer.",
+    "approvedBy": "{{name}} l’a approuvée.",
+    "approvedFor": "{{name}} l’a approuvée à la place de {{other}}.",
+    "approved": "La comptabilité la vérifie, puis elle est payée.",
+    "reviewed": "La comptabilité l’a vérifiée. Elle est exportée vers les comptes, puis payée.",
+    "exported": "Elle est dans les comptes. Il reste à la payer.",
+    "reimbursed": "Remboursée le {{day}}. Elle ne peut plus être modifiée. Si quelque chose est faux, dites-le à la comptabilité : elle fera une extourne.",
+    "reversed": "La comptabilité l’a annulée. Au final, rien n’est payé.",
+    "reimbursedReversed": "Remboursée le {{day}}. La comptabilité l’a annulée : le montant est donc déduit à nouveau.",
+    "reversal": {
+      "reviewed": "Elle est exportée vers les comptes, puis le montant est déduit du prochain paiement.",
+      "exported": "Elle est dans les comptes. Le montant est déduit du prochain paiement.",
+      "reimbursed": "Le montant a été déduit le {{day}}. Cette extourne ne peut plus être modifiée."
+    }
+  },
+  "actions": {
+    "send": {
+      "report": "Envoyer la note de frais",
+      "expense": "Envoyer"
+    },
+    "sendAgain": "Envoyer à nouveau",
+    "withdraw": {
+      "report": "Retirer la note de frais",
+      "expense": "Retirer la dépense"
+    },
+    "correct": "Corriger la dépense",
+    "edit": "Modifier la dépense",
+    "editTrip": "Modifier le trajet",
+    "remove": "Retirer de la note de frais",
+    "add": "Ajouter des dépenses",
+    "putIn": "Mettre dans une note de frais",
+    "rename": "Renommer",
+    "delete": "Supprimer la note de frais",
+    "approve": "Approuver",
+    "ask-correction": "Demander une correction",
+    "refuse": "Refuser",
+    "review": "Aller à la vérification",
+    "exports": "Aller aux exports",
+    "payments": "Aller aux paiements",
+    "cancel": "Annuler"
+  },
+  "told": {
+    "sent": {
+      "report": "Note de frais envoyée",
+      "expense": "Dépense envoyée"
+    },
+    "sentText": "Cette page indique qui l’a reçue et où elle en est.",
+    "withdrawn": {
+      "report": "Note de frais retirée",
+      "expense": "Dépense retirée"
+    },
+    "withdrawnText": "Vous pouvez la modifier, puis l’envoyer à nouveau.",
+    "added": "Ajouté à la note de frais",
+    "addedText": "Le total est à jour.",
+    "removed": "Retirée de la note de frais",
+    "removedText": "Elle est dans Mes dépenses, pas encore envoyée.",
+    "renamed": "Note de frais renommée",
+    "renamedText": "Elle s’appelle maintenant {{title}}.",
+    "deleted": "Note de frais supprimée",
+    "deletedText": "Ses dépenses sont dans Mes dépenses, pas encore envoyées.",
+    "approve": "Approuvée",
+    "ask-correction": "Correction demandée",
+    "refuse": "Refusée",
+    "decidedText": "{{name}} reçoit un message.",
+    "commented": "Commentaire envoyé",
+    "commentedText": "Toute personne qui a accès à cette page peut le lire."
+  },
+  "dialogs": {
+    "explain": {
+      "title": "Expliquez avant d’envoyer",
+      "text": "Une règle de votre entreprise demande une attention particulière ici. La personne qui approuve lira ce que vous écrivez.",
+      "field": "{{name}} : {{flag}}"
+    },
+    "add": {
+      "title": "Ajouter des dépenses",
+      "text": "Elles sont enregistrées et ne sont dans aucune note de frais.",
+      "none": "Toutes les dépenses que vous avez enregistrées sont dans une note de frais.",
+      "list": "Dépenses sans note de frais",
+      "more": "Afficher plus",
+      "new": "Nouvelle dépense",
+      "newTrip": "Nouveau trajet",
+      "confirm": "Ajouter à la note de frais"
+    },
+    "putIn": {
+      "title": "Mettre dans une note de frais",
+      "text": "La dépense part alors avec les autres de cette note de frais, et plus seule.",
+      "which": "Note de frais",
+      "new": "Une nouvelle note de frais"
+    },
+    "name": {
+      "title": "Renommer la note de frais",
+      "field": "Nom de la note de frais",
+      "hint": "Par exemple le voyage ou le projet.",
+      "save": "Enregistrer"
+    },
+    "delete": {
+      "title": "Supprimer cette note de frais ?",
+      "text": "Ses dépenses restent dans Mes dépenses. Vous pouvez les envoyer seules ou les mettre dans une autre note de frais."
+    },
+    "decide": {
+      "reason": "Qu’est-ce qui ne va pas ?",
+      "text": "{{name}} la récupère avec votre motif, peut la corriger et l’envoyer à nouveau."
+    }
+  },
+  "comments": {
+    "title": "Commentaires",
+    "whole": "Sur toute la note de frais",
+    "each": "Sur une dépense",
+    "left": "Sur une dépense qui n’est plus ici",
+    "on": "Commentaires sur {{name}}",
+    "add": "Commenter {{name}}",
+    "open": "Commentaires sur {{name}} : {{count}}",
+    "writeWhole": "Écrire sur toute la note de frais",
+    "write": "Écrire sur {{name}}",
+    "thisExpense": "cette dépense",
+    "send": "Envoyer le commentaire",
+    "closed": "Les commentaires sont fermés : le remboursement est fait."
+  }
+}

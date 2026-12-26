@@ -1,0 +1,636 @@
+{
+  "parts": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "discard": "Abandonner",
+    "retry": "Réessayer",
+    "change": "Modifier",
+    "changeOf": "Modifier : {{name}}",
+    "archive": "Archiver",
+    "archiveOf": "Archiver : {{name}}",
+    "useAgain": "Réutiliser",
+    "useAgainOf": "Réutiliser : {{name}}",
+    "archivedCount": "Archives ({{count}})",
+    "archivedNow": "Archivé : {{name}}. On ne peut plus le choisir, et ce qui l’utilise déjà le garde.",
+    "usedAgain": "On peut de nouveau choisir : {{name}}.",
+    "levels": {
+      "off": "Inactive",
+      "warn": "Avertit",
+      "block": "Bloque"
+    },
+    "sure": {
+      "title": "Est-ce bien ce que vous voulez ?",
+      "back": "Revenir",
+      "save": "Enregistrer quand même"
+    },
+    "changedMeanwhile": "Quelqu’un d’autre a changé cela entre-temps. Valeur actuelle : {{now}}. Votre choix : {{yours}}. Enregistrez à nouveau pour mettre votre choix à la place.",
+    "unsaved": "Modifications pas encore enregistrées",
+    "notSaved": "Pas enregistré. Corrigez ce qui est signalé, puis enregistrez à nouveau.",
+    "checked": "Vérifié",
+    "unchecked": "Pas encore vérifié",
+    "sources": {
+      "topics": {
+        "vat": "TVA",
+        "mileage": "Kilomètres",
+        "retention": "Conservation des justificatifs"
+      },
+      "readOn": "lu le {{day}}",
+      "unconfirmed": "ne donne pas de valeur certaine"
+    }
+  },
+  "categories": {
+    "intro": "Ce pour quoi on peut dépenser, et les projets concernés. Ce qui est déjà envoyé reste tel quel.",
+    "introAccountant": "Donnez son compte à chaque catégorie. Les noms, les limites et les projets relèvent d’un administrateur.",
+    "add": "Ajouter une catégorie",
+    "columns": {
+      "name": "Catégorie",
+      "account": "Compte",
+      "limit": "Limite",
+      "action": "Modifier"
+    },
+    "missing": "Catégories sans compte : {{count}}",
+    "missingText": "La vérification s’arrête à une dépense d’une telle catégorie. Un comptable donne à chacune un numéro et un nom.",
+    "noAccount": "Pas encore de compte",
+    "noLimit": "Sans limite",
+    "limit": "{{amount}} par dépense",
+    "empty": "Il n’y a pas encore de catégorie. Il en faut au moins une pour envoyer une dépense.",
+    "form": {
+      "name": "Nom",
+      "nameMissing": "Saisissez le nom de la catégorie.",
+      "kind": "Type de justificatif",
+      "kindHint": "Cette catégorie est proposée à la lecture d’un justificatif de ce type.",
+      "kindNone": "Aucun : on la choisit soi-même",
+      "limit": "Limite pour une dépense",
+      "limitWrong": "Ce n’est pas un montant. Corrigez-le, ou laissez le champ vide pour ne pas fixer de limite.",
+      "level": "Au-dessus de la limite",
+      "attendees": "Demander qui était présent",
+      "attendeesHint": "Une dépense de cette catégorie ne peut pas être envoyée sans les noms.",
+      "accounts": "Pour la comptabilité",
+      "accountsText": "Valable pour les dépenses pas encore vérifiées. Celles qui sont déjà vérifiées gardent les leurs.",
+      "account": "Compte de charge",
+      "accountName": "Nom du compte de charge",
+      "inUse": "Il est déjà utilisé : vous pouvez le remplacer, mais pas le laisser vide.",
+      "vatAccount": "Compte de TVA",
+      "vatAccountName": "Nom du compte de TVA",
+      "vatMissing": "La TVA est récupérée, mais le compte de TVA ou son nom est vide. Saisissez les deux, ou mettez la part à 0.",
+      "recovery": "TVA récupérée, en pour cent",
+      "recoveryWrong": "Saisissez un nombre entier de 0 à 100.",
+      "limitNotSaved": "La catégorie est enregistrée, mais pas sa limite.",
+      "limitShut": "Plus personne ne peut envoyer une dépense de la catégorie {{name}} : sa limite est 0, et elle bloque. Pour ne pas avoir de limite, laissez le champ vide."
+    },
+    "kinds": {
+      "meal": "Repas",
+      "hotel": "Hôtel",
+      "train": "Train",
+      "flight": "Avion",
+      "taxi": "Taxi",
+      "public-transport": "Transports publics",
+      "fuel": "Carburant",
+      "parking": "Stationnement",
+      "toll": "Péage",
+      "car-rental": "Location de voiture",
+      "office": "Fournitures de bureau",
+      "phone": "Téléphone et internet",
+      "software": "Logiciel",
+      "training": "Formation",
+      "entertainment": "Loisirs",
+      "gift": "Cadeau",
+      "fee": "Frais et taxes",
+      "other": "Autre chose"
+    },
+    "saved": "Catégorie enregistrée : {{name}}.",
+    "projects": {
+      "title": "Projets",
+      "intro": "On en choisit un pour une dépense, et l’export le reprend. Un projet archivé n’est plus proposé, et ses dépenses le gardent.",
+      "introReadOnly": "On en choisit un pour une dépense, et l’export le reprend. Un administrateur les ajoute et les archive.",
+      "empty": "Il n’y a pas encore de projet. Une dépense peut s’en passer.",
+      "add": "Ajouter un projet",
+      "column": "Projet",
+      "code": "Code",
+      "codeHint": "Tel que votre logiciel comptable le connaît.",
+      "nameMissing": "Saisissez le nom du projet.",
+      "saved": "Projet enregistré : {{name}}."
+    }
+  },
+  "rules": {
+    "intro": "Ce que Reimbear vérifie pour chaque dépense. Ce qui est déjà envoyé garde les règles de son jour.",
+    "title": "Règles pour chaque dépense",
+    "explain": "Toute dépense peut être enregistrée. Une règle qui avertit la laisse passer et la signale au responsable. Une règle qui bloque retient la dépense : tant qu’elle n’est pas corrigée, elle ne peut pas être envoyée, ni seule ni dans une note de frais.",
+    "readOnly": "Un administrateur fixe ces règles.",
+    "limits": "La limite d’une catégorie se fixe avec la catégorie elle-même.",
+    "limitsLink": "Ouvrir les catégories",
+    "more": "Détails",
+    "moreOf": "{{action}} : {{rule}}",
+    "receipt": {
+      "name": "Justificatif manquant",
+      "text": "Au-delà de {{currency}} <amount/>, il faut un justificatif.",
+      "more": "Un trajet en voiture n’exige jamais de justificatif. Qui en a perdu un explique comment, et l’approbateur décide.",
+      "amount": "Montant à partir duquel un justificatif est exigé",
+      "wrong": "Saisissez un montant, par exemple 20 ou 0."
+    },
+    "late": {
+      "name": "Dépense tardive",
+      "text": "Une dépense est tardive après <days/> jours.",
+      "days": "Nombre de jours avant qu’une dépense soit tardive",
+      "wrong": "Saisissez un nombre de jours de 1 à 366.",
+      "count_one": "{{count}} jour",
+      "count_other": "{{count}} jours",
+      "few_one": "Plus personne ne peut envoyer une dépense qui a plus de {{count}} jour. La personne n’est alors pas remboursée tant qu’un administrateur n’a pas changé cette règle.",
+      "few_other": "Plus personne ne peut envoyer une dépense qui a plus de {{count}} jours. La personne n’est alors pas remboursée tant qu’un administrateur n’a pas changé cette règle."
+    },
+    "duplicate": {
+      "name": "Doublon probable",
+      "text": "Deux dépenses sont probablement la même.",
+      "more": "Le même fichier est déjà dans une dépense de l’entreprise, ou la même personne a une autre dépense à la même date, du même montant et chez le même commerçant."
+    },
+    "unsaved": "Vos modifications des règles ne sont pas encore enregistrées.",
+    "save": "Enregistrer les règles",
+    "saved": "Règles enregistrées. Elles valent pour tout ce qui n’est pas encore envoyé.",
+    "country": {
+      "title": "Pays",
+      "fixed": "Fixé à la création de l’entreprise. Il ne peut pas être modifié.",
+      "checked": "Un comptable de ce pays a vérifié ces règles.",
+      "unchecked": "Aucun comptable du pays n’a encore vérifié ces règles. Passez-les en revue avec votre comptable.",
+      "abroad": "On peut toujours ajouter des justificatifs de n’importe quel pays et dans n’importe quelle monnaie. Une dépense utilise le taux de son propre jour.",
+      "vat": "TVA : {{country}}",
+      "vatOther": "Un taux qui manque ici est ajouté par un comptable, dans les paramètres de comptabilité.",
+      "vatLink": "Ouvrir les paramètres de comptabilité",
+      "mileage": "Trajets avec son propre véhicule",
+      "mileageText": "L’indemnité par kilomètre a sa propre page. Les comptables et les responsables peuvent aussi la modifier.",
+      "mileageLink": "Ouvrir les indemnités kilométriques",
+      "sources": "D’où viennent ces règles"
+    },
+    "retention": {
+      "title": "Durée de conservation des justificatifs",
+      "text": "{{years}} ans, comptés dès la fin de l’année de leur envoi.",
+      "minimum": "Le minimum pour votre pays est de {{minimum}} ans. Après le passage à une durée plus courte, les justificatifs déjà envoyés gardent la plus longue.",
+      "years": "Nombre d’années",
+      "wrong": "Saisissez un nombre entier de {{minimum}} à 30.",
+      "hint": "Au moins {{minimum}} pour votre pays. Une durée plus longue vaut aussi pour les justificatifs déjà envoyés. Une durée plus courte ne vaut que pour ceux envoyés dès maintenant : les autres gardent la plus longue.",
+      "saved": "Enregistré. Les justificatifs sont conservés {{years}} ans.",
+      "savedShorter": "Enregistré. Les justificatifs envoyés dès maintenant sont conservés {{years}} ans. Ceux déjà envoyés gardent la durée plus longue."
+    }
+  },
+  "accounting": {
+    "intro": "À régler une seule fois. Chaque partie indique dès quand une modification compte, et ce qui est déjà exporté ne change jamais.",
+    "introReadOnly": "Les comptes, la TVA et le fichier relèvent de votre comptable : vous pouvez les lire ici.",
+    "nothingYet": {
+      "title": "Rien ne peut encore être exporté",
+      "text": "Chaque export a besoin du compte du personnel, du journal et de leurs noms. Saisissez-les sous « Où vont les écritures », puis enregistrez."
+    },
+    "missing": "Catégories sans compte : {{count}} sur {{total}}",
+    "missingText": "Aucun numéro n’est proposé, car un numéro faux est pire que rien. La vérification s’arrête à une dépense d’une telle catégorie.",
+    "refused": "Tout n’a pas été enregistré",
+    "refusedOne": "{{what}} : {{why}}",
+    "settings": "Les paramètres",
+    "accounts": {
+      "title": "Comptes des catégories",
+      "text": "Les comptes, les parts et la case ci-dessous valent pour toute dépense pas encore vérifiée, approuvée ou non. Une dépense vérifiée garde ce avec quoi elle a été comptabilisée, même dans le prochain export. La part est celle de la TVA que vous récupérez. Le reste est comptabilisé avec la dépense. La TVA d’un autre pays n’est jamais récupérée. Vérifiez une fois les parts proposées pour votre entreprise.",
+      "registered": "L’entreprise récupère la TVA",
+      "registeredHint": "Décochez si elle n’est pas assujettie à la TVA. Rien n’est alors récupéré, quelles que soient les parts.",
+      "archivedText": "On ne peut plus les choisir, mais une dépense envoyée auparavant doit encore être comptabilisée.",
+      "category": "Catégorie",
+      "expense": "Compte de charge",
+      "vat": "Compte de TVA",
+      "share": "Part",
+      "number": "Numéro",
+      "name": "Nom",
+      "expenseOf": "Compte de charge : {{category}}",
+      "nameOf": "Nom du compte de charge : {{category}}",
+      "vatOf": "Compte de TVA : {{category}}",
+      "shareOf": "Part de la TVA, en pour cent : {{category}}",
+      "vatName": "Nom du compte de TVA {{account}}",
+      "useFor": "Utiliser {{account}} pour les autres catégories ({{count}})",
+      "vatMissing": "Compte de TVA manquant",
+      "vatMissingText": "{{categories}} : la TVA est récupérée, mais le compte de TVA ou son nom est vide. Saisissez les deux, ou mettez la part à 0.",
+      "french": "Compte non valable en France",
+      "frenchText": "{{accounts}} : en France, un numéro de compte commence par trois chiffres. La vérification s’arrête à un tel compte.",
+      "inUse": "{{categories}} : saisissez le numéro et le nom du compte. Il est déjà utilisé : il peut être remplacé, mais pas laissé vide.",
+      "shareWrong": "{{categories}} : saisissez une part de 0 à 100."
+    },
+    "vat": {
+      "title": "Taux de TVA",
+      "text": "Reimbear tient les taux officiels à jour. Ajoutez un taux à vous pour ce qu’ils ne couvrent pas, comme un justificatif d’avant un changement.",
+      "unknown": "Les taux officiels d’aujourd’hui ne sont pas connus. Ajoutez ceux dont vous avez besoin.",
+      "standard": "Taux normal",
+      "reduced": "Taux réduit",
+      "official": "Officiel",
+      "own": "À nous",
+      "columns": {
+        "name": "Nom",
+        "rate": "Taux",
+        "days": "Valable",
+        "by": "Fixé par",
+        "action": "Supprimer"
+      },
+      "today": "aujourd’hui",
+      "since": "dès le {{from}}",
+      "between": "du {{from}} au {{until}}",
+      "add": "Ajouter un taux",
+      "addText": "On peut ensuite le choisir pour un justificatif de ces jours. Il ne change aucune dépense existante.",
+      "name": "Nom",
+      "nameHint": "On le voit à côté du taux.",
+      "nameMissing": "Donnez un nom au taux.",
+      "rate": "Taux, en pour cent",
+      "rateWrong": "Saisissez un taux entre 0 et 30.",
+      "from": "Premier jour",
+      "fromMissing": "Saisissez le premier jour.",
+      "until": "Dernier jour",
+      "untilWrong": "Le dernier jour est avant le premier.",
+      "added": "Taux ajouté : {{name}}, {{rate}}.",
+      "twice": "{{rate}} est déjà un taux officiel le {{day}}. Chacun le trouverait deux fois dans sa liste, la seconde fois sous le nom {{name}}.",
+      "removeOf": "Supprimer : {{name}}",
+      "removal": {
+        "title": "Supprimer ce taux de TVA ?",
+        "text": "{{name}}, {{rate}} : plus personne ne peut le choisir sur un justificatif. Ce qui est déjà envoyé le garde. Une dépense qui l’a et n’est pas encore envoyée est signalée comme ayant un taux inhabituel.",
+        "confirm": "Supprimer le taux"
+      },
+      "removed": "Taux supprimé : {{name}}."
+    },
+    "journal": {
+      "title": "Où vont les écritures",
+      "text": "Valable dès le prochain export, aussi pour les dépenses déjà vérifiées.",
+      "needed": "Nécessaire avant le premier export",
+      "empty": "Saisissez-le : aucun export ne commence sans lui.",
+      "employeesAccount": "Compte du personnel",
+      "employeesAccountName": "Nom du compte du personnel",
+      "journal": "Journal",
+      "journalName": "Nom du journal"
+    },
+    "file": {
+      "title": "Le fichier d’export",
+      "text": "Adaptez-le à ce que votre logiciel comptable importe. L’aperçu ci-dessous est écrit avec les paramètres de cette page.",
+      "kinds": "Type de fichier",
+      "siren": "SIREN de l’entreprise",
+      "sirenHint": "Neuf chiffres. Le nom du fichier FEC commence par lui : sans lui, pas de FEC.",
+      "sirenWrong": "Un SIREN a neuf chiffres.",
+      "fecFixed": "La loi fixe les dix-huit champs de ce fichier : il n’y a rien d’autre à choisir.",
+      "start": "Partir des usages de",
+      "ownFormat": "Vos propres réglages",
+      "international": "International",
+      "delimiter": "Entre les colonnes",
+      "semicolon": "Point-virgule",
+      "comma": "Virgule",
+      "tab": "Tabulation",
+      "decimal": "Décimales",
+      "dates": "Dates",
+      "amounts": "Montants",
+      "debitCredit": "Débit et crédit",
+      "signed": "Une colonne, avec un signe",
+      "encoding": "Accents",
+      "excel": "UTF-8 pour Excel",
+      "columnsButton": "Choisir les colonnes",
+      "columnsTitle": "Colonnes du fichier",
+      "columnsText": "Le numéro, le journal, la date, le compte, le texte et les montants sont toujours là.",
+      "showPreview": "Voir l’aperçu",
+      "columns": {
+        "receiptDate": "Date du justificatif",
+        "receiptRef": "Numéro du justificatif",
+        "accountName": "Nom du compte",
+        "employeeName": "Membre du personnel",
+        "project": "Projet",
+        "vatRate": "Taux de TVA",
+        "currency": "Monnaie"
+      }
+    },
+    "preview": {
+      "booked": "Comment une dépense est comptabilisée",
+      "example": "Exemple",
+      "exampleOf": "{{category}}, {{amount}}",
+      "line": "Ligne",
+      "account": "Compte",
+      "debit": "Débit",
+      "credit": "Crédit",
+      "balanced": "Équilibré",
+      "expense": "Ce qu’elle coûte",
+      "vat": "TVA que vous récupérez",
+      "employee": "Ce qui est dû à la personne",
+      "file": "Les mêmes lignes dans le fichier",
+      "lines": "Lignes du fichier",
+      "noCategory": "L’aperçu a besoin d’au moins une catégorie.",
+      "fecAccounts": "Les lignes apparaissent ici dès que chaque compte ci-dessus commence par trois chiffres, comme le veut la France."
+    },
+    "save": "Enregistrer les paramètres",
+    "savedAll": "Paramètres de comptabilité enregistrés. Les comptes et la TVA des catégories valent pour ce qui n’est pas encore vérifié, le reste dès le prochain export.",
+    "savedNoExport": "Enregistré, mais rien ne peut encore être exporté : le compte du personnel, le journal et leurs noms ne sont pas complets.",
+    "savedNoReview": "Enregistré, mais la vérification s’arrête à certaines dépenses : un compte manque encore ou n’est pas valable."
+  },
+  "mileage": {
+    "intro": "Ce que votre entreprise paie pour un trajet avec son propre véhicule.",
+    "introCountry": "Pays de l’entreprise : {{country}}. Les règles de ce pays valent pour tous.",
+    "fromToday": "Vous pouvez fixer une indemnité dès aujourd’hui. Un administrateur peut aussi en fixer une pour un jour passé.",
+    "noOfficial": {
+      "title": "Il n’y a pas d’indemnité officielle pour votre pays",
+      "text": "Les trajets ne peuvent pas être payés tant que vous n’avez pas fixé d’indemnité pour le véhicule. On peut tout de même les enregistrer."
+    },
+    "today": "Aujourd’hui",
+    "unchecked": "Aucun comptable du pays n’a encore vérifié les indemnités officielles.",
+    "sources": "D’où viennent les indemnités officielles",
+    "vehicles": {
+      "car": "Voiture",
+      "motorcycle": "Moto",
+      "moped": "Cyclomoteur",
+      "bicycle": "Vélo"
+    },
+    "perKm": "{{amount}} par km",
+    "scale": "Barème annuel officiel",
+    "classes": "Indemnités officielles par classe",
+    "none": "Pas d’indemnité",
+    "official": "Indemnité officielle",
+    "own": "Notre indemnité",
+    "setBy": "Par {{name}}, dès le {{day}}",
+    "insteadOf": "Officiel : {{rate}}",
+    "later": "Dès le {{day}} : {{rate}}, fixée par {{name}}",
+    "knownUntil": "Publié jusqu’au {{day}}. Vérifiez s’il a changé.",
+    "cannotPay": "Pas de trajet payé sans indemnité.",
+    "see": "Voir les indemnités officielles",
+    "table": {
+      "caption": "{{vehicle}} : {{currency}} par km, selon les kilomètres de l’année",
+      "class": "Classe",
+      "all": "Toutes",
+      "upTo": "Jusqu’à {{km}} km",
+      "above": "Au-delà",
+      "always": "Chaque km",
+      "exactly": "{{n}} {{unit}}",
+      "orLess": "{{n}} {{unit}} ou moins",
+      "orMore": "{{n}} {{unit}} ou plus",
+      "range": "{{n}} à {{to}} {{unit}}",
+      "over": "Plus de {{n}} {{unit}}",
+      "electric": "{{class}} ou électrique",
+      "quarterly": "Change chaque trimestre",
+      "annual": "Change chaque année",
+      "reduced": "Conférence ou formation"
+    },
+    "useOwn": "Fixer notre indemnité",
+    "set": "Fixer une indemnité",
+    "change": "Modifier",
+    "back": "Revenir à l’officielle",
+    "actionOf": "{{action}} : {{vehicle}}",
+    "decisions": {
+      "title": "Nos propres indemnités",
+      "rate": "Par km",
+      "state": "État",
+      "current": "Valable aujourd’hui",
+      "later": "Commence plus tard",
+      "replaced": "Remplacée",
+      "remove": "Supprimer",
+      "removeOf": "Supprimer : {{vehicle}}, {{day}}"
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Personne n’a encore fixé d’indemnité.",
+      "decided": "Décidé le",
+      "by": "Par",
+      "vehicle": "Véhicule",
+      "before": "Avant",
+      "after": "Après",
+      "firstDay": "Premier jour"
+    },
+    "form": {
+      "title": "Notre propre indemnité : {{vehicle}}",
+      "titleBack": "Revenir à l’indemnité officielle : {{vehicle}}",
+      "amount": "Montant par km, en {{currency}}",
+      "amountWrong": "Saisissez un montant supérieur à zéro, avec quatre décimales au plus.",
+      "from": "Premier jour",
+      "fromMissing": "Saisissez le premier jour.",
+      "past": "Ce jour est passé. Choisissez aujourd’hui ou un jour plus tard, ou adressez-vous à un administrateur.",
+      "fill": "Saisissez le montant et le premier jour.",
+      "fillBack": "Saisissez le premier jour.",
+      "becomes": "Dès le {{day}} : {{rate}}. Avant : {{before}}.",
+      "until": "Valable jusqu’au {{day}}, où commence votre décision suivante.",
+      "recalculated": "Les trajets faits dès le {{day}} et pas encore envoyés sont recalculés.",
+      "kept": "Les trajets déjà envoyés gardent leur montant.",
+      "far": {
+        "more": "{{rate}} : c’est plus du double de l’indemnité officielle ({{official}}). Chaque trajet dès le {{day}} qui n’est pas encore envoyé est payé ainsi.",
+        "less": "{{rate}} : c’est moins de la moitié de l’indemnité officielle ({{official}}). Chaque trajet dès le {{day}} qui n’est pas encore envoyé est payé ainsi."
+      },
+      "classNeeded": "L’indemnité officielle dépend de la classe du véhicule : qui ne l’a pas encore choisie le fait dans ses véhicules.",
+      "save": "Enregistrer l’indemnité"
+    },
+    "removal": {
+      "title": "Supprimer cette décision ?",
+      "text": "{{vehicle}}, dès le {{day}} : {{after}} au lieu de {{rate}}.",
+      "changed": "Quelqu’un d’autre a changé cette indemnité entre-temps. Rien n’est encore supprimé : relisez ce qui disparaît et ce qui compte ensuite.",
+      "confirm": "Supprimer l’indemnité"
+    },
+    "saved": "Indemnité enregistrée. Elle vaut dès le {{day}}.",
+    "savedBack": "Enregistré. L’indemnité officielle vaut dès le {{day}}.",
+    "removed": "Indemnité supprimée : {{vehicle}}."
+  },
+  "reading": {
+    "drop": "Votre justificatif est lu pour vous, et les champs se remplissent tout seuls.",
+    "sent": "L’image entière du justificatif est envoyée à {{provider}} : tout ce qui y est imprimé, parfois un nom, une adresse ou les derniers chiffres d’une carte. Rien de ce qui est saisi dans Reimbear n’y est ajouté.",
+    "approver": {
+      "changed": "La personne qui approuve voit ce qui a été lu et ce que vous avez modifié.",
+      "typed": "Ce que vous saisissez vous-même est signalé « Saisi à la main », et la personne qui approuve le voit."
+    },
+    "notice": {
+      "reading": "Lecture du justificatif. Cela prend quelques secondes. Vous pouvez déjà remplir les champs : ce que vous saisissez reste.",
+      "filled": "Le justificatif est lu et les champs sont remplis. Comparez-les avec lui.",
+      "late": {
+        "title": "C’est plus long que d’habitude",
+        "text": "Votre justificatif est enregistré dans Mes dépenses. Reimbear continue d’essayer seul, pendant un quart d’heure environ. Vous pouvez attendre, quitter cette page ou compléter les champs maintenant. Ce qui est lu plus tard vous est proposé et ne remplace rien."
+      },
+      "away": {
+        "title": "Le fournisseur ne répond pas",
+        "text": "Votre justificatif est enregistré dans Mes dépenses. Reimbear réessaie seul après 30 secondes, 2 minutes et 10 minutes. Vous pouvez attendre, quitter cette page ou compléter les champs maintenant. Ce qui est lu plus tard vous est proposé et ne remplace rien."
+      },
+      "offer": {
+        "title": "Le justificatif est lu",
+        "text": "Certains champs peuvent être remplis grâce à lui. Ce que vous avez saisi reste.",
+        "button": "Remplir les champs vides"
+      },
+      "gone": {
+        "title": "Le justificatif n’a pas pu être lu",
+        "text": "Le fournisseur n’a pas répondu, et Reimbear n’essaie plus. Le justificatif est enregistré avec la dépense. Complétez les champs en le regardant."
+      },
+      "unreadable": {
+        "title": "Ce justificatif ne peut pas être lu",
+        "text": "Il est enregistré avec la dépense, et sa lecture n’est plus tentée. Remplacez-le par une photo plus nette, qui sera lue aussitôt, ou complétez les champs d’après le papier."
+      },
+      "notReceipt": {
+        "title": "Cela ne ressemble pas à un justificatif",
+        "text": "Vérifiez que vous avez choisi le bon fichier. Remplacez-le, ou complétez les champs si c’est le bon. Il est enregistré avec la dépense."
+      },
+      "companyBudget": {
+        "title": "Votre entreprise a épuisé ses lectures du mois",
+        "text": "Un administrateur peut relever la limite. Le justificatif est enregistré avec la dépense. Complétez les champs en le regardant."
+      },
+      "personBudget": {
+        "title": "Vous avez épuisé vos lectures du jour",
+        "text": "Les justificatifs que vous ajouterez demain seront lus. Celui-ci est enregistré avec la dépense. Complétez les champs en le regardant."
+      },
+      "stopped": {
+        "title": "Les justificatifs ne sont pas lus en ce moment",
+        "text": "Un administrateur de votre entreprise doit ajouter la clé d’IA ou la vérifier. Le justificatif est enregistré avec la dépense. Complétez les champs en le regardant."
+      },
+      "noKey": {
+        "title": "La clé d’IA n’est pas encore là",
+        "text": "Le justificatif est enregistré avec la dépense. Les justificatifs seront lus dès que la clé sera là, et c’est vous qui pouvez l’ajouter.",
+        "link": "Ajouter la clé d’IA"
+      },
+      "checkKey": {
+        "title": "Les justificatifs ne sont pas lus en ce moment",
+        "text": "Le justificatif est enregistré avec la dépense. La clé d’IA ne fonctionne pas en ce moment, et c’est vous qui pouvez la vérifier.",
+        "link": "Vérifier la clé d’IA"
+      },
+      "before": {
+        "title": "Ce justificatif n’a pas été lu",
+        "text": "Quand il a été ajouté, les justificatifs ne pouvaient pas encore être lus. Remplacez-le par le même fichier pour le faire lire, ou complétez les champs en le regardant."
+      }
+    },
+    "intro": {
+      "on": "Reimbear remplit chaque dépense à partir de la photo de son justificatif, dans toutes les langues. {{provider}} lit la photo, avec la clé d’IA de votre entreprise.",
+      "off": "Reimbear remplit chaque dépense à partir de la photo de son justificatif, dans toutes les langues. Il manque une chose : la clé d’IA de votre entreprise chez {{provider}}, qui lit la photo.",
+      "installation": "Reimbear remplit chaque dépense à partir de la photo de son justificatif, dans toutes les langues. {{provider}} lit la photo."
+    },
+    "retry": "Réessayer",
+    "key": {
+      "title": "Clé d’IA",
+      "state": {
+        "off": "Installation non terminée",
+        "untested": "Pas encore testée",
+        "working": "Utilisée",
+        "refused": "Refusée",
+        "no-credit": "Plus de crédit"
+      },
+      "label": "Clé d’IA de {{provider}}",
+      "hint": "Créez-en une pour Reimbear seulement, afin de pouvoir la remplacer à tout moment. Elle est testée quand vous l’enregistrez.",
+      "leaves": "Ce qui quitte votre serveur une fois la clé utilisée",
+      "add": "Ajouter la clé d’IA",
+      "replace": "Remplacer la clé",
+      "test": "Tester la clé",
+      "stored": "Elle se termine par {{end}}. Elle est enregistrée chiffrée et n’est plus jamais affichée, même pour vous.",
+      "administrators": "Les justificatifs sont enregistrés, mais pas lus. Les administrateurs ajoutent, testent et remplacent la clé sur cette page.",
+      "replaceTitle": "Remplacer la clé",
+      "replaceText": "La nouvelle clé est testée quand vous l’enregistrez. Si {{provider}} la refuse, l’ancienne reste.",
+      "refused": {
+        "title": "{{provider}} refuse cette clé",
+        "text": "Les justificatifs sont enregistrés, mais pas lus. Vérifiez la clé dans votre compte {{provider}}, puis testez-la, ou remplacez-la ici. Les justificatifs suivants seront alors lus."
+      },
+      "no-credit": {
+        "title": "Le compte chez {{provider}} n’a plus de crédit",
+        "text": "Les justificatifs sont enregistrés, mais pas lus. Ajoutez du crédit ou relevez la limite de ce compte, puis testez la clé. Les justificatifs suivants seront alors lus."
+      },
+      "untested": {
+        "title": "{{provider}} n’a pas répondu",
+        "text": "La clé est enregistrée, mais n’a pas pu être testée. Les justificatifs seront lus une fois le test réussi. Réessayez dans quelques minutes."
+      },
+      "toast": {
+        "added": "L’installation est terminée",
+        "addedText": "La clé fonctionne. Les justificatifs sont lus dès maintenant.",
+        "replaced": "Clé remplacée",
+        "replacedText": "La nouvelle clé fonctionne.",
+        "works": "La clé fonctionne",
+        "worksText": "Les justificatifs sont lus."
+      }
+    },
+    "facts": {
+      "about": "Bon à savoir",
+      "cost": "Ce que cela coûte",
+      "costText": "Environ {{price}} pour {{receipts}} justificatifs d’une page, aux prix du {{day}}. {{provider}} facture directement votre entreprise ; Reimbear n’ajoute rien.",
+      "away": "Si le fournisseur ne répond pas",
+      "awayText": "Les justificatifs sont enregistrés, et Reimbear réessaie pendant un quart d’heure environ. Ensuite, chacun complète les champs lui-même.",
+      "until": "Tant que la clé n’est pas là",
+      "untilText": "Les justificatifs sont enregistrés avec leur dépense, et chacun complète les champs lui-même. Ceux qui sont ajoutés ensuite sont lus.",
+      "decides": "Qui décide",
+      "decidesText": "La personne vérifie toujours les champs avant l’envoi d’une dépense. Ce qu’elle modifie est montré à la personne qui approuve, à côté de ce qui a été lu."
+    },
+    "journey": {
+      "on": "Ce qui quitte votre serveur",
+      "off": "Rien ne quitte votre serveur aujourd’hui",
+      "server": "Votre serveur",
+      "stays": "Ce que les personnes saisissent reste sur votre serveur : note de frais, projet, invités, commentaires et IBAN.",
+      "receives": "{{sent}} {{provider}} renvoie les champs.",
+      "waiting": "Ne reçoit rien tant que la clé n’est pas là. Ensuite, reçoit l’image entière de chaque justificatif.",
+      "refused": "Ne reçoit rien tant que la clé est refusée.",
+      "nothing": "Ne reçoit rien en ce moment."
+    },
+    "budget": {
+      "title": "Limites",
+      "text": "Elles évitent qu’une personne ou un fichier étrange ne fasse grimper la facture. Quand une limite est atteinte, chacun complète les champs lui-même. Les administrateurs sont prévenus à 80 % et à 100 % du mois.",
+      "textOfInstallation": "Qui gère cette installation les fixe : c’est là qu’il faut demander s’il en faut plus à votre entreprise. Quand une limite est atteinte, chacun complète les champs lui-même. Les administrateurs sont prévenus à 80 % et à 100 % du mois.",
+      "day": "Justificatifs par jour et par personne",
+      "month": "Jetons par mois pour l’entreprise",
+      "monthHint": "De quoi lire environ {{receipts}} justificatifs d’une page, soit environ {{price}}. {{provider}} compte les textes et les images en jetons.",
+      "monthHintOfInstallation": "De quoi lire environ {{receipts}} justificatifs d’une page.",
+      "problem": "Saisissez un nombre entier, au moins 1.",
+      "save": "Enregistrer les limites",
+      "saved": "Limites enregistrées",
+      "savedText": "Elles comptent dès maintenant."
+    },
+    "use": {
+      "title": "Ce qui a été lu",
+      "none": "Aucun justificatif n’a encore été lu.",
+      "month": "Mois",
+      "read": "Lus",
+      "failed": "Non lus",
+      "tokens": "Jetons",
+      "cost": "Coût estimé",
+      "note": "Une estimation, aux prix du {{day}}. Seule la facture de {{provider}} fait foi."
+    }
+  },
+  "look": {
+    "intro": "Vos collaborateurs voient cette apparence sur la page de connexion et dans l’application.",
+    "name": "Nom affiché",
+    "nameRefused": "Écrivez le nom sur une seule ligne, en 1 à 200 caractères, sans adresse web.",
+    "textRefused": "Écrivez au plus 300 caractères, en texte simple.",
+    "logo": "Logo",
+    "logoFor": {
+      "light": "Logo pour les écrans clairs",
+      "dark": "Logo pour les écrans sombres"
+    },
+    "addLogo": {
+      "light": "Ajouter le vôtre, pour les écrans clairs",
+      "dark": "Ajouter le vôtre, pour les écrans sombres"
+    },
+    "replaceLogo": {
+      "light": "Remplacer, pour les écrans clairs",
+      "dark": "Remplacer, pour les écrans sombres"
+    },
+    "add": "Ajouter une image",
+    "replace": "Remplacer",
+    "remove": "Retirer",
+    "notShown": "Cette image ne peut pas être affichée ici.",
+    "formats": "PNG, JPEG ou WebP, 2 Mo au plus.",
+    "main": {
+      "label": "Couleur principale",
+      "about": "Boutons, {{colour}}"
+    },
+    "accent": {
+      "label": "Couleur d’accent",
+      "about": "Liens et contour de sélection, {{colour}}"
+    },
+    "adjusted": {
+      "darker": "Cette couleur est trop claire pour être lue sur du blanc. Les pages utilisent une teinte plus foncée, {{shade}}.",
+      "light": "Cette couleur est difficile à lire sur les écrans clairs. Les pages y utilisent une teinte plus claire, {{shade}}.",
+      "dark": "Sur les écrans sombres, les pages utilisent une autre teinte, {{shade}}."
+    },
+    "bear": "Afficher l’ours",
+    "bearHint": "Dans les listes vides et quand une note de frais est approuvée.",
+    "welcomeText": "Texte d’accueil",
+    "welcomeTextPlace": "Au-dessus du formulaire de connexion.",
+    "welcomeTextHint": "Au-dessus du formulaire de connexion. Sans lui, la page affiche « {{greeting}} ».",
+    "welcomeTo": "Bienvenue chez {{name}}",
+    "welcomeImage": "Image d’accueil",
+    "welcomeImageHint": "À côté du formulaire de connexion, à la place de l’ours.",
+    "icon": "Icône d’onglet",
+    "iconHint": "Dans les onglets du navigateur. Une image carrée convient le mieux.",
+    "publish": "Publier",
+    "publishedTitle": "Apparence publiée",
+    "publishedText": "Tout le monde chez {{name}} la voit maintenant.",
+    "reset": "Revenir à l’apparence de Reimbear",
+    "resetTitle": "Revenir à l’apparence de Reimbear ?",
+    "resetText": "Le nom, le logo et les couleurs de {{name}} sont retirés partout. Vous pourrez les définir à nouveau plus tard.",
+    "resetKeep": "Garder l’apparence de {{name}}",
+    "resetConfirm": "Revenir à Reimbear",
+    "resetDone": "L’apparence de Reimbear est de retour.",
+    "preview": "Aperçu",
+    "sample": {
+      "signInPage": "Page de connexion",
+      "signIn": "Se connecter",
+      "forgotten": "Mot de passe oublié ?",
+      "app": "Dans l’application"
+    }
+  }
+}

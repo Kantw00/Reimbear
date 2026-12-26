@@ -2,17 +2,26 @@ node_modules/
 dist/
 coverage/
 
+# What the browser tests leave behind.
+test-results/
+playwright-report/
+
 # Local environment files hold secrets. Only the example is tracked.
 .env
 .env.*
 !.env.example
 
+# The files of a server that runs from source, in the folder it was started from: see DEFAULT_FILES_DIR.
+/data/
+/apps/api/data/
+
 # Local folders kept out of file sync.
 *.nosync/
 
-# Secret files made by infra/init-secrets.sh, and the scratch folder of infra/smoke.sh.
+# Secret files made by infra/init-secrets.sh, the scratch folder of infra/smoke.sh and the one of infra/restore.sh.
 secrets/
 .smoke/
+.reimbear-restore.*/
 
 # Local changes to the Compose file of an installation, for example to run behind another proxy.
 compose.override.yaml

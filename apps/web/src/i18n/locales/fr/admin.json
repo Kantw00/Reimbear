@@ -1,0 +1,542 @@
+{
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "actions": "Actions",
+  "retry": "Réessayer",
+  "fillIn": "Remplissez ce champ.",
+  "leftCompany": "Vous êtes passé à une autre entreprise avant que tout soit enregistré. Retournez-y pour vérifier.",
+  "roles": {
+    "employee": "Employé",
+    "manager": "Responsable",
+    "accountant": "Comptable",
+    "admin": "Administrateur"
+  },
+  "home": {
+    "noCompany": "Vous n’êtes membre d’aucune entreprise pour le moment. Demandez une invitation à un administrateur."
+  },
+  "members": {
+    "title": "Membres",
+    "intro": "Les personnes qui utilisent Reimbear chez {{company}}, et ce que chacune peut faire.",
+    "invite": "Inviter",
+    "nameAndAddress": "Nom et adresse",
+    "address": "Adresse",
+    "roles": "Rôles",
+    "team": "Équipe",
+    "secondFactor": "Second facteur",
+    "secondFactorSet": "Configuré",
+    "secondFactorNotSet": "Manquant",
+    "emergencyAccess": "Accès d’urgence",
+    "giveEmergencyAccessTo": "Donner l’accès d’urgence : {{name}}",
+    "takeEmergencyAccessFrom": "Retirer l’accès d’urgence : {{name}}",
+    "changeRoles": "Changer les rôles",
+    "changeRolesOf": "Changer les rôles de {{name}}",
+    "remove": "Retirer",
+    "removeName": "Retirer {{name}}",
+    "alone": {
+      "title": "Vous êtes le seul membre",
+      "text": "Invitez les personnes dont {{company}} rembourse les frais."
+    },
+    "rolesHint": "Choisissez-en au moins un. Une personne qui a plusieurs rôles peut faire tout ce que chacun permet.",
+    "rolesMissing": "Choisissez au moins un rôle.",
+    "roleHints": {
+      "employee": "Envoie des dépenses et se fait rembourser.",
+      "manager": "Approuve aussi les notes de frais des autres, jamais les siennes.",
+      "accountant": "Contrôle aussi les notes approuvées, les exporte et prépare les paiements.",
+      "admin": "Gère aussi les membres et les paramètres de l’entreprise."
+    },
+    "rolesDialog": {
+      "title": "Rôles de {{name}}",
+      "action": "Enregistrer les rôles",
+      "done": "Les rôles de {{name}} sont changés.",
+      "changed": "Quelqu’un d’autre a changé les rôles de {{name}} entre-temps. Voici les rôles actuels : vérifiez-les, puis enregistrez."
+    },
+    "removeDialog": {
+      "title": "Retirer {{name}} ?",
+      "text": "{{name}} perd immédiatement l’accès à {{company}}. Ce que cette personne a fait ici reste dans le journal d’activité.",
+      "done": "{{name}} ne fait plus partie des membres."
+    },
+    "giveDialog": {
+      "title": "Donner l’accès d’urgence à {{name}} ?",
+      "text": "Si l’authentification unique est imposée et cesse de fonctionner, cette personne peut encore se connecter avec son mot de passe et son code, pendant une heure à la fois. Chaque utilisation est enregistrée et signalée par e-mail aux administrateurs.",
+      "action": "Donner l’accès",
+      "done": "{{name}} a l’accès d’urgence."
+    },
+    "takeDialog": {
+      "title": "Retirer l’accès d’urgence à {{name}} ?",
+      "text": "Si l’authentification unique est imposée et cesse de fonctionner, cette personne ne peut plus se connecter avec son mot de passe.",
+      "action": "Retirer l’accès",
+      "done": "{{name}} n’a plus l’accès d’urgence."
+    },
+    "inviteDialog": {
+      "title": "Inviter une personne chez {{company}}",
+      "text": "Elle reçoit un e-mail avec un lien valable sept jours.",
+      "email": "E-mail",
+      "emailMissing": "Saisissez une adresse e-mail, par exemple nom@example.com.",
+      "noTeam": "Aucune équipe",
+      "approver": "{{name}} approuve pour cette équipe.",
+      "noApprover": "Personne ne peut encore approuver pour cette équipe.",
+      "action": "Envoyer l’invitation",
+      "done": "L’invitation à {{email}} est envoyée."
+    },
+    "invitations": {
+      "title": "Invitations en attente",
+      "none": "Aucune invitation n’attend de réponse.",
+      "until": "Valable jusqu’au",
+      "resend": "Renvoyer",
+      "resendTo": "Renvoyer à {{email}}",
+      "resent": "L’invitation à {{email}} est renvoyée. Le lien envoyé auparavant ne fonctionne plus.",
+      "cancel": "Annuler",
+      "cancelOf": "Annuler l’invitation de {{email}}",
+      "cancelled": "L’invitation de {{email}} est annulée."
+    }
+  },
+  "companySettings": {
+    "title": "Entreprise",
+    "name": "Nom de l’entreprise",
+    "nameHint": "Il apparaît dans Reimbear et dans les e-mails envoyés.",
+    "nameMissing": "Saisissez le nom de l’entreprise.",
+    "language": "Langue",
+    "languageHint": "Pour les invitations, et pour les comptes dont la langue n’est pas connue.",
+    "saved": "L’entreprise est enregistrée.",
+    "fixed": "Pays et monnaie",
+    "fixedHint": "Ils ont été définis à la création de l’entreprise et ne peuvent pas être changés.",
+    "country": "Pays",
+    "currency": "Monnaie"
+  },
+  "oldData": {
+    "title": "Anciennes données",
+    "erase": "Effacer",
+    "erased": "Effacé",
+    "kept": "Conservé",
+    "forGood": "Cette action est définitive.",
+    "period": {
+      "country": "La loi de ce pays ({{country}}) demande de conserver les justificatifs {{years}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
+      "unconfirmed": "Nous n’avons pas pu confirmer combien de temps la loi de ce pays ({{country}}) demande de conserver les justificatifs : Reimbear compte donc {{years}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
+      "source": "Où la loi le dit :",
+      "same": "{{company}} les conserve aussi longtemps.",
+      "longer": "{{company}} a choisi de les conserver plus longtemps : {{years}} ans.",
+      "where": "Un administrateur peut choisir une durée plus longue, jamais plus courte, sous Règles :"
+    },
+    "due": {
+      "nothing": "Rien n’a dépassé cette durée.",
+      "what": "Cette durée est dépassée pour {{what}}, depuis le {{date}} pour le plus ancien élément.",
+      "others": "Les autres éléments ne sont dans aucune note de frais : des dépenses et des justificatifs, des fichiers créés pour la comptabilité ou la banque, et des comptes bancaires et des véhicules qui ne servent plus."
+    },
+    "counts": {
+      "reports_one": "{{count}} note de frais",
+      "reports_other": "{{count}} notes de frais",
+      "expenses_one": "{{count}} dépense",
+      "expenses_other": "{{count}} dépenses",
+      "receipts_one": "{{count}} justificatif",
+      "receipts_other": "{{count}} justificatifs",
+      "others_one": "{{count}} autre élément",
+      "others_other": "{{count}} autres éléments"
+    },
+    "dueDialog": {
+      "title": "Effacer ce qui a dépassé sa durée ?",
+      "text": "Il s’agit de {{what}}.",
+      "erased": "Les justificatifs et ce qui y a été lu, les commerçants, les notes, les invités, les titres, les lieux des trajets, les commentaires et les motifs, les fichiers créés pour la comptabilité et la banque, et les comptes bancaires et véhicules qui ne servent plus.",
+      "kept": "Les montants, les jours, les catégories, les projets et les distances, qui a décidé quoi et quand, les comptes et les numéros des écritures, ce qui a été payé et à qui, et l’empreinte de chaque justificatif. Une sauvegarde faite avant contient encore tout.",
+      "action": "Effacer définitivement",
+      "changed": "Les nombres ont changé entre-temps. Voici ceux de maintenant : vérifiez-les, puis effacez.",
+      "alreadyGone": "Déjà effacé définitivement : {{what}}. C’est ce que le serveur a confirmé.",
+      "notLoaded": "Impossible de charger ce qu’il reste. Fermez cette fenêtre, puis chargez à nouveau les nombres.",
+      "progress_one": "{{gone}} note de frais effacée sur {{count}}",
+      "progress_other": "{{gone}} notes de frais effacées sur {{count}}",
+      "stopping": "L’effacement s’arrête après ce lot.",
+      "done": "Effacé : {{what}}.",
+      "doneRest": "Ce qui avait dépassé sa durée est effacé."
+    },
+    "leavers": {
+      "title": "Personnes parties",
+      "nobody": "Personne n’a quitté {{company}}.",
+      "text": "Personne n’a à conserver ce qu’elles n’ont jamais envoyé : cela peut être effacé tout de suite. Si l’une d’elles vous écrit pour avoir ses données, téléchargez-les pour elle.",
+      "name": "Nom",
+      "canGo": "Effaçable tout de suite",
+      "onlySettings": "Réglages et notifications",
+      "nothing": "Rien",
+      "download": "Télécharger les données",
+      "downloadOf": "Télécharger les données de {{name}}",
+      "eraseOf": "Effacer ce que {{name}} n’a jamais envoyé"
+    },
+    "leaverDialog": {
+      "title": "Effacer ce que {{name}} n’a jamais envoyé ?",
+      "erased": "Les notes de frais, dépenses et justificatifs jamais envoyés, les réglages et les notifications, les véhicules sans trajet conservé, et les comptes bancaires sur lesquels rien n’a jamais été payé.",
+      "kept": "Ce qui a été envoyé reste jusqu’à la fin de la durée légale, avec le nom. Tant qu’une note de frais attend son paiement, le compte bancaire et les réglages restent aussi : effacez à nouveau après le paiement.",
+      "done": "Ce que {{name}} n’a jamais envoyé est effacé."
+    },
+    "handOverDialog": {
+      "title": "Télécharger les données de {{name}} ?",
+      "text": "C’est le fichier que {{name}} pouvait télécharger avant son départ, avec ses justificatifs. Ne le donnez à personne d’autre. Le journal d’activité indique que vous l’avez téléchargé.",
+      "action": "Télécharger",
+      "done": "Les données de {{name}} sont enregistrées dans personal-data.zip."
+    }
+  },
+  "ssoSettings": {
+    "title": "Authentification unique",
+    "intro": "Chacun se connecte à {{company}} avec le compte professionnel qu’il a déjà.",
+    "add": "Ajouter un fournisseur",
+    "empty": {
+      "title": "Aucun fournisseur pour le moment",
+      "text": "Ajoutez le fournisseur d’identité de votre entreprise, le service qui gère les comptes professionnels. Les mots de passe continuent de fonctionner tant que vous n’imposez pas l’authentification unique."
+    },
+    "testPassed": "Le test a réussi.",
+    "testFailed": "Le test a échoué",
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "tested": "Testé",
+    "notTested": "Non testé",
+    "test": "Tester",
+    "testName": "Tester {{name}}",
+    "edit": "Modifier",
+    "editName": "Modifier {{name}}",
+    "enable": "Activer",
+    "enableName": "Activer {{name}}",
+    "enableDone": "{{name}} est activé.",
+    "disable": "Désactiver",
+    "disableName": "Désactiver {{name}}",
+    "delete": "Supprimer",
+    "deleteName": "Supprimer {{name}}",
+    "remove": "Retirer",
+    "removeName": "Retirer {{name}}",
+    "copy": "Copier",
+    "copyName": "Copier : {{name}}",
+    "copied": "Copié : {{name}}.",
+    "notCopied": "Votre navigateur n’a pas copié le texte. Sélectionnez-le et copiez-le vous-même.",
+    "deleteDialog": {
+      "title": "Supprimer {{name}} ?",
+      "text": "Les personnes qui se connectent par {{name}} sont déconnectées immédiatement et ne peuvent plus se connecter ainsi. Celles qui ont un mot de passe peuvent l’utiliser.",
+      "done": "{{name}} est supprimé."
+    },
+    "disableDialog": {
+      "title": "Désactiver {{name}} ?",
+      "text": "Les personnes qui se connectent par {{name}} sont déconnectées immédiatement. Elles pourront à nouveau se connecter ainsi quand vous l’activerez.",
+      "done": "{{name}} est désactivé."
+    },
+    "certificates": {
+      "one": "Certificat",
+      "several": "Certificats",
+      "expires": "Expire le {{date}}",
+      "expired": "Expiré",
+      "daysLeft_one": "Encore {{count}} jour",
+      "daysLeft_other": "Encore {{count}} jours",
+      "warning_one": "{{subject}} expire dans {{count}} jour",
+      "warning_other": "{{subject}} expire dans {{count}} jours",
+      "warningExpired": "{{subject}} a expiré",
+      "replace": "À partir du {{date}}, personne ne peut se connecter par {{name}}. Demandez le nouveau certificat à votre fournisseur d’identité et ajoutez-le avec « Modifier ».",
+      "switchOver": "Avant le {{date}}, faites signer votre fournisseur d’identité avec l’autre certificat. Retirez ensuite celui-ci avec « Modifier ».",
+      "current": "Certificats actuels",
+      "currentHint": "Retirez l’ancien une fois que votre fournisseur d’identité signe avec le nouveau. Le dernier reste.",
+      "removeSubject": "Retirer {{subject}}, qui expire le {{date}}",
+      "add": "Ajouter un certificat",
+      "addHint": "Collez-le de BEGIN CERTIFICATE à END CERTIFICATE. Un fournisseur en a trois au maximum."
+    },
+    "certificateDialog": {
+      "title": "Retirer ce certificat ?",
+      "text": "{{subject}} expire le {{date}}. Si votre fournisseur d’identité signe encore avec lui, personne ne peut se connecter par {{name}}.",
+      "done": "Le certificat est retiré."
+    },
+    "domains": {
+      "title": "Domaines",
+      "add": "Ajouter un domaine",
+      "addTo": "Ajouter un domaine à {{name}}",
+      "none": "Ajoutez le domaine des adresses de votre personnel : sans lui, personne ne peut se connecter par {{name}}.",
+      "verified": "Vérifié",
+      "notVerified": "Non vérifié",
+      "record": "Montrez que le domaine est à vous : ajoutez cet enregistrement TXT là où vous gérez son DNS, puis vérifiez-le. Un nouvel enregistrement peut mettre une heure à apparaître.",
+      "recordName": "Nom",
+      "recordValue": "Valeur",
+      "check": "Vérifier maintenant",
+      "checkName": "Vérifier maintenant : {{domain}}",
+      "verifiedDone": "{{domain}} est vérifié."
+    },
+    "domainDialog": {
+      "title": "Ajouter un domaine",
+      "text": "Vous prouvez ensuite qu’il est à vous avec un enregistrement DNS.",
+      "domain": "Domaine",
+      "hint": "Ce qui suit le @ dans les adresses de votre personnel, comme dans acme.example. Un sous-domaine est un domaine à part.",
+      "action": "Ajouter le domaine",
+      "done": "{{domain}} est ajouté."
+    },
+    "removeDomainDialog": {
+      "title": "Retirer {{domain}} ?",
+      "text": "Les personnes qui ont une adresse {{domain}} ne peuvent plus se connecter par {{name}}, et celles qui sont connectées sont déconnectées.",
+      "textNotVerified": "Il n’a jamais été vérifié : personne ne se connecte par {{name}} grâce à lui.",
+      "done": "{{domain}} est retiré."
+    },
+    "values": {
+      "title": "À copier dans le fournisseur d’identité",
+      "entityId": "Identifiant d’entité",
+      "acsUrl": "URL de réponse",
+      "metadataUrl": "URL des métadonnées",
+      "redirectUri": "URL de redirection"
+    },
+    "rule": {
+      "label": "Imposer l’authentification unique",
+      "hint": "Les mots de passe n’ouvrent plus {{company}}, sauf pour les personnes qui ont l’accès d’urgence.",
+      "notReady": "Testez d’abord un fournisseur avec un domaine vérifié.",
+      "on": "L’authentification unique est imposée.",
+      "off": "L’authentification unique n’est plus imposée.",
+      "emergency": "Si votre fournisseur d’identité cesse de fonctionner, les personnes qui ont l’accès d’urgence peuvent encore se connecter avec leur mot de passe et leur code. Chez {{company}}, c’est le cas de {{names}}.",
+      "nobody": "Si votre fournisseur d’identité cesse de fonctionner, les personnes qui ont l’accès d’urgence peuvent encore se connecter avec leur mot de passe et leur code. Chez {{company}}, personne ne l’a encore.",
+      "members": "Changer dans Membres",
+      "dialog": {
+        "title": "Imposer l’authentification unique chez {{company}} ?",
+        "text": "Toute personne connectée avec un mot de passe perd immédiatement l’accès à {{company}} et doit se reconnecter par le fournisseur d’identité.",
+        "action": "Imposer",
+        "keepers": "Avec l’accès d’urgence, ces personnes peuvent encore utiliser leur mot de passe, pendant une heure à la fois : {{names}}.",
+        "nobody": "Personne n’a encore l’accès d’urgence. Donnez-le d’abord à un administrateur.",
+        "youTitle": "Vous devrez vous reconnecter",
+        "youText": "Vous vous êtes connecté avec votre mot de passe et n’avez pas l’accès d’urgence. Vous perdez aussi immédiatement l’accès à {{company}}, et n’y revenez que par le fournisseur d’identité.",
+        "keeperTitle": "Vous utiliserez dès lors votre accès d’urgence",
+        "keeperText": "Vous vous êtes connecté avec votre mot de passe. Cette session ouvre {{company}} pendant une heure à partir de cette connexion, puis vous devrez vous reconnecter. Chaque utilisation est enregistrée et signalée par e-mail aux administrateurs."
+      }
+    },
+    "form": {
+      "kind": "Type de fournisseur",
+      "add": "Ajouter le fournisseur",
+      "added": "{{name}} est ajouté. Ajoutez un domaine, puis testez-le.",
+      "save": "Enregistrer le fournisseur",
+      "saved": "{{name}} est enregistré.",
+      "clearsTest": "Cette modification annule le test. Une fois qu’elle est enregistrée, testez à nouveau {{name}}.",
+      "name": "Nom",
+      "nameHint": "Il apparaît sur le bouton de connexion.",
+      "idpEntityId": "Identifiant d’entité du fournisseur d’identité",
+      "ssoUrl": "URL de connexion",
+      "certificates": "Certificats",
+      "certificatesHint": "Collez-en un à trois, chacun de BEGIN CERTIFICATE à END CERTIFICATE. Pendant un changement, gardez l’ancien à côté du nouveau.",
+      "requireSigned": "Ce que le fournisseur d’identité signe",
+      "requireSignedHint": "Gardez l’assertion, sauf si votre fournisseur d’identité ne signe que la réponse. Choisissez les deux s’il signe les deux.",
+      "assertion": "L’assertion",
+      "response": "La réponse",
+      "both": "Les deux",
+      "emailAttribute": "Attribut avec l’adresse e-mail",
+      "emailAttributeHint": "Laissez-le vide pour utiliser le Name ID.",
+      "nameAttribute": "Attribut avec le nom",
+      "issuer": "Émetteur",
+      "issuerHint": "L’adresse du fournisseur d’identité, telle qu’il l’indique.",
+      "clientId": "Identifiant client",
+      "clientSecret": "Secret client",
+      "clientSecretHint": "Il n’est jamais affiché. Laissez ce champ vide pour garder celui que vous avez.",
+      "emailClaim": "Champ (claim) avec l’adresse e-mail",
+      "emailClaimHint": "Laissez-le vide pour utiliser « email ».",
+      "autoProvision": "Ajouter les personnes à leur première connexion",
+      "autoProvisionHint": "Toute personne qui a une adresse dans un domaine vérifié devient membre comme employé. Sinon, invitez-la d’abord."
+    }
+  },
+  "activity": {
+    "title": "Activité",
+    "intro": "Chaque changement des membres et des paramètres de {{company}}.",
+    "date": "Date",
+    "person": "Personne",
+    "action": "Action",
+    "details": "Détails",
+    "unknownPerson": "Personne inconnue",
+    "empty": {
+      "title": "Rien ne s’est encore passé",
+      "text": "Ce que chacun change ici est enregistré et apparaît dans cette liste."
+    },
+    "check": "Contrôler le journal",
+    "whole": "Le journal est complet et intact.",
+    "broken": {
+      "title": "Le journal a été modifié en dehors de Reimbear",
+      "text": "L’entrée {{entry}} sur {{total}} n’est plus telle qu’elle a été écrite. Les entrées précédentes sont intactes. Demandez à la personne qui gère votre serveur de garder une copie de la base de données dans son état actuel et de la comparer à une sauvegarde."
+    },
+    "about": "{{who}} : {{what}}",
+    "given": "donné",
+    "taken": "retiré",
+    "language": "Langue : {{name}}",
+    "actions": {
+      "account": {
+        "password": {
+          "changed": "Mot de passe changé",
+          "reset": "Mot de passe réinitialisé"
+        },
+        "second-factor": {
+          "enrolled": "Second facteur configuré",
+          "recovery-codes-renewed": "Codes de récupération renouvelés",
+          "reset": "Second facteur retiré pour être configuré à nouveau",
+          "reset-by-operator": "Second facteur retiré par la personne qui gère le serveur"
+        },
+        "sign-in": {
+          "repeated-failures": "Plusieurs connexions échouées"
+        }
+      },
+      "bank-account": {
+        "confirmed": "Compte bancaire confirmé",
+        "entered": "Compte bancaire saisi",
+        "refused": "Compte bancaire refusé",
+        "used-again": "Ancien compte bancaire de nouveau utilisé"
+      },
+      "bank-accounts": {
+        "read": "Comptes bancaires consultés"
+      },
+      "company": {
+        "created": "Entreprise créée",
+        "renamed": "Entreprise renommée",
+        "settings-changed": "Paramètres de l’entreprise changés"
+      },
+      "emergency-access": {
+        "used": "Accès d’urgence utilisé"
+      },
+      "expense": {
+        "withdrawn": "Dépense retirée"
+      },
+      "export": {
+        "created": "Export créé",
+        "downloaded": "Export téléchargé"
+      },
+      "invitation": {
+        "accepted": "Invitation acceptée",
+        "created": "Invitation envoyée",
+        "resent": "Invitation renvoyée",
+        "revoked": "Invitation annulée"
+      },
+      "look": {
+        "published": "Apparence publiée",
+        "reset": "Apparence de Reimbear rétablie"
+      },
+      "member": {
+        "emergency-access-changed": "Accès d’urgence changé",
+        "provisioned": "Membre ajouté à sa première connexion",
+        "removed": "Membre retiré",
+        "roles-changed": "Rôles changés"
+      },
+      "payment-batch": {
+        "cancelled": "Paiement annulé",
+        "downloaded": "Fichier de paiement téléchargé",
+        "prepared": "Paiement préparé",
+        "reimbursed": "Paiement marqué comme effectué"
+      },
+      "privacy": {
+        "erased": "Données personnelles effacées après le délai légal",
+        "exported": "Données personnelles téléchargées par leur propriétaire",
+        "handed-over": "Données d’une personne partie téléchargées pour elle"
+      },
+      "reading": {
+        "refused": "Clé d’IA refusée par le fournisseur"
+      },
+      "receipt": {
+        "deleted": "Reçu supprimé",
+        "received": "Reçu ajouté"
+      },
+      "report": {
+        "approve": "Note de frais approuvée",
+        "ask-correction": "Correction demandée pour une note de frais",
+        "correct": "Comptabilisation d’une note de frais corrigée",
+        "delete": "Note de frais supprimée",
+        "export": "Note de frais exportée",
+        "refuse": "Note de frais refusée",
+        "reimburse": "Note de frais remboursée",
+        "return": "Note de frais renvoyée par la comptabilité",
+        "reverse": "Note de frais contre-passée",
+        "review": "Note de frais contrôlée",
+        "submit": "Note de frais envoyée",
+        "withdraw": "Note de frais retirée"
+      },
+      "settings": {
+        "changed": "Paramètres changés"
+      },
+      "sso": {
+        "certificate-added": "Certificat ajouté",
+        "certificate-removed": "Certificat retiré",
+        "domain-added": "Domaine ajouté",
+        "domain-removed": "Domaine retiré",
+        "domain-verified": "Domaine vérifié",
+        "identity-linked": "Compte associé à l’authentification unique",
+        "provider-changed": "Fournisseur d’authentification unique modifié",
+        "provider-created": "Fournisseur d’authentification unique ajouté",
+        "provider-deleted": "Fournisseur d’authentification unique supprimé",
+        "provider-tested": "Fournisseur testé",
+        "required-changed": {
+          "off": "Authentification unique non imposée",
+          "on": "Authentification unique imposée"
+        }
+      },
+      "vehicle": {
+        "changed": "Véhicule modifié",
+        "created": "Véhicule ajouté"
+      }
+    }
+  },
+  "account": {
+    "title": "Compte",
+    "managed": "Le fournisseur d’identité de votre entreprise gère votre connexion.",
+    "profile": "Profil",
+    "profileText": "Vous vous connectez avec {{email}}.",
+    "profileManaged": "Il vient du fournisseur d’identité de votre entreprise.",
+    "name": "Votre nom",
+    "nameMissing": "Saisissez votre nom.",
+    "nameSaved": "Votre nom est enregistré.",
+    "nameShown": "Nom",
+    "email": "E-mail",
+    "language": "Langue",
+    "languageText": "Utilisée sur tous vos appareils et dans les e-mails que vous recevez.",
+    "appearance": "Apparence",
+    "appearanceText": "Gardée sur cet appareil seulement.",
+    "password": "Mot de passe",
+    "passwordText": "Vous en avez besoin, avec un code de votre application, à chaque connexion.",
+    "changePassword": "Changer le mot de passe",
+    "passwordDialog": {
+      "title": "Changer votre mot de passe",
+      "text": "Vous restez connecté ici, et vous êtes déconnecté partout ailleurs.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "newHint": "Au moins 12 caractères.",
+      "action": "Changer le mot de passe",
+      "done": "Votre mot de passe est changé."
+    },
+    "wrongPassword": "Ce n’est pas votre mot de passe actuel. Réessayez.",
+    "secondFactor": "Second facteur",
+    "secondFactorText": "Votre application d’authentification est configurée. Un code de récupération la remplace une fois si vous perdez votre téléphone.",
+    "newCodes": "Obtenir de nouveaux codes de récupération",
+    "codesDialog": {
+      "text": "Vous recevez dix nouveaux codes. Les anciens cessent immédiatement de fonctionner.",
+      "action": "Obtenir de nouveaux codes"
+    },
+    "startOver": "Configurer à nouveau",
+    "startOverDialog": {
+      "title": "Configurer à nouveau votre second facteur",
+      "text": "L’application de votre téléphone actuel et vos codes de récupération cessent de fonctionner, et vous êtes déconnecté partout ailleurs. Gardez votre nouveau téléphone à portée de main.",
+      "action": "Recommencer"
+    },
+    "codes": {
+      "title": "Enregistrez vos codes de récupération",
+      "intro": "Si vous perdez votre téléphone, chacun de ces codes vous connecte une fois. Vous ne les reverrez plus après cette page.",
+      "copy": "Copier",
+      "copied": "Les codes sont copiés.",
+      "notCopied": "Votre navigateur n’a pas copié les codes. Sélectionnez-les et copiez-les vous-même, ou téléchargez-les.",
+      "download": "Télécharger en fichier texte",
+      "file": "reimbear-codes-de-recuperation",
+      "saved": "J’ai enregistré ces codes",
+      "continue": "Continuer"
+    },
+    "sessions": {
+      "title": "Où vous êtes connecté",
+      "method": "Connexion avec",
+      "since": "Depuis",
+      "lastUsed": "Dernière utilisation",
+      "now": "Maintenant",
+      "current": "Cette session",
+      "end": "Terminer",
+      "endOf": "Terminer la session du {{date}}",
+      "ended": "La session est terminée.",
+      "everywhere": "Se déconnecter partout",
+      "methods": {
+        "password": "Mot de passe",
+        "password+totp": "Mot de passe et code",
+        "password+recovery": "Mot de passe et code de récupération",
+        "saml": "Authentification unique",
+        "oidc": "Authentification unique"
+      }
+    },
+    "data": {
+      "title": "Vos données",
+      "text": "Ce que Reimbear sait de vous chez {{company}}, dans un seul fichier ZIP.",
+      "download": "Télécharger vos données",
+      "done": "Vos données sont enregistrées dans personal-data.zip.",
+      "file": "Le fichier data.json contient votre profil, vos sessions et vos réglages, vos dépenses et vos trajets, vos notes de frais avec chaque décision, vos commentaires et vos notifications, vos véhicules, la fin de l’IBAN de vos comptes bancaires, ce qui vous a été payé, et ce que vous avez fait et quand. Le dossier receipts contient chaque justificatif tel que vous l’avez envoyé.",
+      "notIn": "Les autres personnes n’y sont pas nommées. Votre mot de passe, vos codes et votre IBAN complet n’y sont pas : ce sont des secrets."
+    }
+  }
+}

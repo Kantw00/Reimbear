@@ -8,6 +8,7 @@ Its purpose is simple: when something is called Reimbear, people must be able to
 
 - The name "Reimbear".
 - The Reimbear logo: the bear, the bear with the name, and the app icon, including every file in [`brand/logo/`](brand/logo/).
+- The same bear in the source code of the app, in [`apps/web/src/illustrations`](apps/web/src/illustrations/) and [`packages/theme`](packages/theme/). As code, these files are under the AGPL-3.0. As a mark, the bear falls under this policy: a modified version that you offer to others shows another one.
 
 ## What you may do without asking
 

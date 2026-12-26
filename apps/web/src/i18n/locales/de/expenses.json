@@ -1,0 +1,618 @@
+{
+  "parts": {
+    "amount": {
+      "understood": "Verstanden als {{amount}}",
+      "unclear": "Das ist kein Betrag in {{currency}}. Geben Sie ihn so ein: {{example}}.",
+      "none": "Noch kein Betrag",
+      "paid": "bezahlt"
+    },
+    "date": {
+      "incomplete": "Dieses Datum ist unvollständig. Geben Sie Tag, Monat und Jahr ein."
+    },
+    "drop": {
+      "one": "Beleg hier ablegen",
+      "several": "Belege hier ablegen",
+      "help": "Ein Foto oder ein PDF, bis 20 MB, in jeder Sprache.",
+      "choose": "Datei wählen",
+      "photograph": "Foto aufnehmen",
+      "oneAtATime": "Fügen Sie hier jeweils nur einen Beleg hinzu."
+    },
+    "receipt": {
+      "name": "Beleg {{name}}",
+      "namePage": "Beleg {{name}}, Seite {{page}} von {{total}}",
+      "page": "Seite {{page}} von {{total}}",
+      "someOf": "Es werden nur die ersten {{shown}} von {{total}} Seiten angezeigt. Laden Sie die Datei herunter, um alle zu sehen.",
+      "preparing": "Der Beleg wird vorbereitet. Er erscheint gleich hier.",
+      "failed": "Reimbear konnte diesen Beleg nicht anzeigen. Laden Sie ihn herunter, um ihn anzusehen.",
+      "tools": "Werkzeuge für den Beleg",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "zoomIn": "Vergrössern",
+      "zoomOut": "Verkleinern",
+      "rotate": "Drehen",
+      "download": "Herunterladen",
+      "retry": "Erneut versuchen",
+      "keys": "Tasten: Plus und Minus zum Vergrössern und Verkleinern, 0 für die ganze Breite, R zum Drehen, Pfeile links und rechts für die Seiten."
+    },
+    "states": {
+      "draft": "Entwurf",
+      "submitted": "Gesendet",
+      "approved": "Genehmigt",
+      "reviewed": "Geprüft",
+      "exported": "Exportiert",
+      "reimbursed": "Erstattet"
+    },
+    "findings": {
+      "label": "Was aufgefallen ist",
+      "block": "Zu korrigieren",
+      "warn": "Zu prüfen",
+      "blockCount": "{{count}} zu korrigieren",
+      "warnCount": "{{count}} zu prüfen",
+      "other": "Hier ist etwas ungewöhnlich. Vergleichen Sie die Ausgabe mit dem Beleg.",
+      "explanation": "Erklärung"
+    },
+    "closed": {
+      "title": "Diese Seite ist für Sie nicht zugänglich"
+    }
+  },
+  "home": {
+    "add": "Ausgabe hinzufügen",
+    "first": {
+      "title": "Noch keine Ausgaben",
+      "text": "Fotografieren Sie Ihren ersten Beleg, und der Bär wacht auf. Sie können auch eine Datei ablegen oder eine Autofahrt erfassen."
+    },
+    "setUp": {
+      "title": "Einrichtung abschliessen: KI-Schlüssel hinzufügen",
+      "text": "Reimbear liest jeden Beleg und füllt die Ausgabe aus. Dafür braucht es den Schlüssel Ihres Unternehmens bei Anthropic. Bis er da ist, werden die Belege aufbewahrt und warten.",
+      "action": "KI-Schlüssel hinzufügen"
+    },
+    "lines": {
+      "select": "{{name}} auswählen",
+      "incl": "inkl.",
+      "count_one": "{{count}} Ausgabe",
+      "count_other": "{{count}} Ausgaben",
+      "when": "{{day}}, {{what}}",
+      "created": "Erstellt am {{day}}",
+      "sent": "Gesendet am {{day}}",
+      "receipt": "Beleg vom {{day}}",
+      "receiptAt": "Beleg von {{time}}",
+      "unnamed": "Ausgabe ohne Namen"
+    },
+    "actions": {
+      "correct": "Korrigieren",
+      "finish": "Fertigstellen",
+      "type": "Eingeben",
+      "open": "Öffnen",
+      "send": "Senden",
+      "save": "Speichern"
+    },
+    "waiting": {
+      "title": "Wartet auf Sie",
+      "label": "Was auf Sie wartet",
+      "sentBack": "Zurückgesendet",
+      "refused": "Abgelehnt",
+      "quoted": "«{{reason}}»",
+      "reading": "Wird gelesen",
+      "failed": "Nicht lesbar",
+      "read": "Gelesen, zu prüfen",
+      "sure": "Ohne Zweifel gelesen",
+      "sureOnes_one": "{{count}} davon wurde ohne Zweifel gelesen.",
+      "sureOnes_other": "{{count}} davon wurden ohne Zweifel gelesen.",
+      "saveAll": "Alle {{total}} speichern",
+      "wasRead_one": "{{names}} wurde gelesen.",
+      "wasRead_other": "{{names}} wurden gelesen.",
+      "confirm_one": "{{count}} Feld zu bestätigen",
+      "confirm_other": "{{count}} Felder zu bestätigen",
+      "fill_one": "{{count}} Feld auszufüllen",
+      "fill_other": "{{count}} Felder auszufüllen",
+      "all": "Alle {{total}} anzeigen",
+      "less": "Die ersten fünf anzeigen"
+    },
+    "missing": {
+      "spentOn": "Datum fehlt",
+      "merchant": "Geschäft fehlt",
+      "categoryId": "Kategorie fehlt",
+      "country": "Land fehlt",
+      "currency": "Währung fehlt",
+      "amount": "Betrag fehlt",
+      "companyAmount": "Wechselkurs fehlt",
+      "lines": "Mehrwertsteuer fehlt",
+      "attendees": "Teilnehmende fehlen"
+    },
+    "rules": {
+      "limit": "Über der Limite",
+      "receipt-required": "Beleg fehlt",
+      "max-delay": "Verspätet",
+      "duplicate": "Vielleicht doppelt erfasst"
+    },
+    "owed": {
+      "title": "Sie erhalten zurück",
+      "account": "Der Betrag geht auf Ihr Konto mit der Endung {{end}}.",
+      "pending": "Ihr Konto mit der Endung {{end}} muss zuerst bestätigt werden. So lange wartet das Geld.",
+      "held": "Die Buchhaltung weiss nicht, welches Ihrer Konten stimmt. So lange wartet das Geld.",
+      "noAccount": "Fügen Sie Ihr Bankkonto hinzu, damit das Unternehmen Sie bezahlen kann.",
+      "addAccount": "Zu Ihrem Konto",
+      "takenOff": "{{amount}} werden abgezogen: Die Buchhaltung hat {{name}} rückgängig gemacht.",
+      "less": "Das wird von Ihrer nächsten Erstattung abgezogen.",
+      "later": "mehr, sobald genehmigt ist, was Sie gesendet haben.",
+      "laterBy": "mehr, sobald {{name}} genehmigt hat, was Sie gesendet haben.",
+      "nothing": "Im Moment nichts.",
+      "onItsWay": "{{amount}}, sobald genehmigt ist, was Sie gesendet haben.",
+      "onItsWayBy": "{{amount}}, sobald {{name}} genehmigt hat, was Sie gesendet haben."
+    },
+    "unsent": {
+      "title": "Noch nicht gesendet",
+      "text": "Eine Ausgabe kann einzeln gesendet oder mit anderen in eine Spesenabrechnung gelegt werden.",
+      "label": "Ausgaben und Spesenabrechnungen, die nicht gesendet sind",
+      "ready": "Spesenabrechnung, bereit",
+      "missing": "Etwas fehlt",
+      "empty": "Noch keine Ausgabe",
+      "stays": "{{name}} bleibt hier",
+      "open": "{{name}} öffnen"
+    },
+    "selection": {
+      "cannot": "{{name}} kann noch nicht gesendet werden. Öffnen Sie die Ausgabe, um den Grund zu sehen.",
+      "group": "In eine Spesenabrechnung legen"
+    },
+    "group": {
+      "title": "In eine Spesenabrechnung legen",
+      "about": "{{what}}, {{amount}}. Sie senden die Spesenabrechnung, wenn sie vollständig ist.",
+      "report": "Spesenabrechnung",
+      "new": "Neue Spesenabrechnung",
+      "name": "Name der neuen Spesenabrechnung",
+      "hint": "Eine Reise oder ein Anlass, zum Beispiel Kundenbesuch in Wien.",
+      "cancel": "Abbrechen",
+      "create": "Spesenabrechnung erstellen",
+      "add": "Zur Spesenabrechnung hinzufügen",
+      "created": "Spesenabrechnung erstellt",
+      "added": "Zur Spesenabrechnung hinzugefügt",
+      "done": "Sie finden {{name}} unter «Noch nicht gesendet». Senden Sie die Spesenabrechnung, wenn sie vollständig ist.",
+      "doneBack": "Sie finden {{name}} unter «Wartet auf Sie». Senden Sie die Spesenabrechnung, wenn sie korrigiert ist."
+    },
+    "saved": {
+      "title_one": "Ausgabe gespeichert",
+      "title_other": "{{count}} Ausgaben gespeichert",
+      "text_one": "Sie steht unter Noch nicht gesendet.",
+      "text_other": "Sie stehen unter Noch nicht gesendet."
+    },
+    "sent": {
+      "expense": "Ausgabe gesendet",
+      "expenses_one": "{{count}} Ausgabe gesendet",
+      "expenses_other": "{{count}} Ausgaben gesendet",
+      "report": "Spesenabrechnung gesendet",
+      "by": "{{names}} kümmert sich darum.",
+      "byOne": "Wer genehmigen kann, kümmert sich darum.",
+      "nobody": "Noch kann das niemand genehmigen. Die Administratoren wissen es.",
+      "changed": "Mit den Kursen von heute beträgt das Total {{total}}."
+    },
+    "way": {
+      "title": "Unterwegs",
+      "label": "Ausgaben und Spesenabrechnungen, die unterwegs sind",
+      "has": "Bei {{names}}",
+      "hasOne": "Bei denen, die genehmigen können",
+      "nobody": "Noch kann das niemand genehmigen",
+      "accounting": "Bei der Buchhaltung",
+      "exported": "Als Nächstes folgt die Zahlung",
+      "takenBack": "Von der Buchhaltung rückgängig gemacht",
+      "deducts": "Die Buchhaltung zieht diesen Betrag ab",
+      "all": "Alle {{total}} anzeigen",
+      "less": "Die ersten zehn anzeigen",
+      "older": "Ältere anzeigen"
+    },
+    "stale": "Die Seite konnte nicht neu geladen werden und ist vielleicht nicht mehr aktuell.",
+    "again": "Erneut versuchen"
+  },
+  "form": {
+    "intro": {
+      "receipt": "Der Beleg ist mit dieser Ausgabe gespeichert. Füllen Sie die Felder aus und senden Sie sie dann.",
+      "read": "Der Beleg ist gelesen. Prüfen Sie die Felder und senden Sie dann die Ausgabe.",
+      "sending": "Füllen Sie die Felder aus, während der Beleg gespeichert wird, und senden Sie dann die Ausgabe.",
+      "without": "Geben Sie ein, was Sie bezahlt haben. Den Beleg können Sie später hinzufügen, falls Sie ihn finden."
+    },
+    "start": {
+      "title": "Kein Beleg?",
+      "noneAsked": "{{company}} verlangt keinen. Fügen Sie ihn hinzu, wenn Sie ihn haben: Er hilft der Person, die genehmigt.",
+      "askedAbove": "Bis {{amount}} verlangt {{company}} keinen. Darüber speichern Sie die Ausgabe und fügen den Beleg später hinzu, oder Sie sagen, wie er verloren ging.",
+      "neededAbove": "Bis {{amount}} verlangt {{company}} keinen. Darüber speichern Sie die Ausgabe und fügen den Beleg später hinzu: Vorher kann sie nicht gesendet werden.",
+      "askedAlways": "{{company}} verlangt jedes Mal einen. Ist er verloren, können Sie sagen, wie es dazu kam, nachdem Sie die Ausgabe erfasst haben.",
+      "neededAlways": "{{company}} verlangt jedes Mal einen. Speichern Sie die Ausgabe und fügen Sie den Beleg später hinzu: Vorher kann sie nicht gesendet werden.",
+      "without": "Ohne Beleg erfassen",
+      "trip": "Eine Fahrt mit dem eigenen Auto braucht keinen: Reimbear berechnet den Betrag aus der Strecke.",
+      "addTrip": "Autofahrt hinzufügen"
+    },
+    "merchant": "Geschäft",
+    "latin": "Name in lateinischen Buchstaben",
+    "latinHint": "Wer genehmigt, kann den gedruckten Namen vielleicht nicht lesen.",
+    "date": "Datum",
+    "country": "Land",
+    "chooseCountry": "Land wählen",
+    "allCountries": "Alle Länder",
+    "amount": "Betrag",
+    "currency": "Währung",
+    "chooseCurrency": "Währung wählen",
+    "allCurrencies": "Alle Währungen",
+    "recent": "Zuletzt verwendet",
+    "category": "Kategorie",
+    "chooseCategory": "Kategorie wählen",
+    "project": "Projekt",
+    "noProject": "Kein Projekt",
+    "converted": {
+      "label": "Betrag in {{currency}}",
+      "ecb": "{{rate}}, Europäische Zentralbank, {{day}}",
+      "ec-monthly": "{{rate}}, Europäische Kommission, {{day}}",
+      "typed": "{{rate}}, der Kurs, den Sie bezahlt haben",
+      "card": "Von Ihrer Kartenabrechnung. Diesen Betrag erhalten Sie zurück.",
+      "none": "Für {{currency}} gibt es an diesem Tag keinen amtlichen Kurs. Ihre Kartenabrechnung zeigt, was es gekostet hat, und die Buchhaltung sieht, dass nichts verglichen werden konnte.",
+      "working": "Der Betrag wird berechnet.",
+      "later": "Es gilt der Kurs des Tages, an dem Sie bezahlt haben. Geben Sie Datum und Betrag ein.",
+      "useCard": "Belasteten Kartenbetrag verwenden",
+      "cardLabel": "Meiner Karte belastet, in {{currency}}",
+      "cash": "Bar bezahlt? Geben Sie ein, was die Noten Sie beim Wechseln gekostet haben.",
+      "official": "Amtlichen Kurs verwenden"
+    },
+    "dropped": {
+      "vat": "Sie haben das Land geändert, deshalb wurde die Mehrwertsteuer entfernt: {{lines}}. Geben Sie die Steuern so ein, wie sie gedruckt sind.",
+      "taxes": "Sie haben das Land geändert, deshalb wurden diese Steuern entfernt: {{taxes}}. Prüfen Sie den Mehrwertsteuersatz.",
+      "charged": "Der Ihrer Karte belastete Betrag, {{amount}}, wurde entfernt, weil sich Betrag oder Währung geändert hat. Geben Sie ihn bei Bedarf erneut ein."
+    },
+    "vat": {
+      "legend": "Mehrwertsteuer",
+      "rate": "Satz {{number}}",
+      "choose": "Satz wählen",
+      "none": "Keine Mehrwertsteuer",
+      "other": "Anderer Satz",
+      "otherRate": "Satz {{number}}, in Prozent",
+      "unclear": "Dieser Satz ist keine Zahl. Geben Sie ihn wie 8.25 ein.",
+      "finer": "Ein MWST-Satz hat höchstens zwei Nachkommastellen. Vergleichen Sie ihn mit dem Beleg.",
+      "gross": "Betrag {{number}}, brutto",
+      "rest": "Der Rest, brutto",
+      "vat": "Mehrwertsteuer {{number}}",
+      "add": "Satz hinzufügen",
+      "remove": "Satz {{number}} entfernen"
+    },
+    "taxes": {
+      "legend": "Steuern",
+      "hint": "Wie auf dem Beleg gedruckt, oder leer, wenn es keine gibt. Sie werden im Land des Unternehmens ({{country}}) nicht zurückgefordert: Sie gehören zu den Kosten, und die Buchhaltung führt sie getrennt nach Land.",
+      "name": "Name der Steuer {{number}}",
+      "rate": "Satz {{number}}, in %",
+      "amount": "Betrag der Steuer {{number}}",
+      "finer": "Von einem Satz werden nur zwei Nachkommastellen gespeichert, {{rate}} entfällt deshalb. Schreiben Sie ihn in den Namen der Steuer. Der Betrag bleibt.",
+      "add": "Steuer hinzufügen",
+      "remove": "Steuer {{number}} entfernen"
+    },
+    "tip": {
+      "add": "Trinkgeld hinzufügen",
+      "label": "Trinkgeld",
+      "hint": "Es ist im Betrag oben enthalten und wird nicht besteuert."
+    },
+    "people": {
+      "atTable": "Wer am Tisch war",
+      "tookPart": "Wer dabei war",
+      "add": "Person hinzufügen",
+      "placeholder": "Name und Firma",
+      "addAction": "Hinzufügen",
+      "remove": "{{name}} entfernen"
+    },
+    "reasons": {
+      "receipt-required": "Was ist passiert?",
+      "limit": "Warum es mehr gekostet hat",
+      "max-delay": "Warum sie spät kommt",
+      "duplicate": "Warum es nicht dieselbe Ausgabe ist",
+      "hint": "Der Text geht mit der Ausgabe weg, wenn Sie sie senden. Vorher wird er nicht aufbewahrt.",
+      "lost": "Der Beleg ist verloren",
+      "copyFirst": "Fragen Sie zuerst im Geschäft nach einer Kopie: Die meisten können eine drucken.",
+      "lostHint": "Sagen Sie auch, was Sie gekauft haben. Ihre Führungskraft und die Buchhaltung lesen es, wenn Sie die Ausgabe senden. Vorher wird der Text nicht aufbewahrt.",
+      "enough": "Das genügt: Die Ausgabe kann ohne ihren Beleg gesendet werden.",
+      "notInReport": "Ihre Begründung kommt nicht in die Spesenabrechnung. Geben Sie sie noch einmal ein, wenn Sie die Spesenabrechnung senden."
+    },
+    "report": {
+      "label": "Spesenabrechnung",
+      "hint": "Eine Spesenabrechnung fasst die Ausgaben einer Reise oder eines Anlasses zusammen.",
+      "proposed": "Sie kommen von dieser Spesenabrechnung, deshalb ist sie gewählt. Sie können anders wählen.",
+      "goesInto": "Diese Ausgabe kommt in die Spesenabrechnung «{{title}}».",
+      "none": "Keine Spesenabrechnung, einzeln senden"
+    },
+    "problems": {
+      "dateInFuture": "Dieses Datum liegt in der Zukunft. Geben Sie den Tag ein, an dem das Geld ausgegeben wurde.",
+      "linesUnfinished": "Wählen Sie für jede Zeile einen Satz und geben Sie den dazu bezahlten Betrag ein.",
+      "linesTooHigh": "Die Beträge der Sätze sind höher als das Total. Korrigieren Sie sie oder das Total.",
+      "vatTooHigh": "Die Mehrwertsteuer ist höher als der Betrag, in dem sie enthalten ist. Vergleichen Sie beide mit dem Beleg.",
+      "taxesUnfinished": "Jede Steuer braucht ihren Namen, wie gedruckt, und ihren Betrag.",
+      "taxesTooHigh": "Die Steuern sind höher als das Total. Vergleichen Sie jeden Betrag mit dem Beleg.",
+      "rateUnclear": "Dieser Satz ist keine Zahl. Geben Sie ihn wie 8.25 ein, oder lassen Sie ihn leer.",
+      "tipTooHigh": "Das Trinkgeld ist höher als das Total, in dem es enthalten ist. Korrigieren Sie eines von beiden.",
+      "notConverted": "Geben Sie den Betrag in {{currency}} ein. Diesen erhalten Sie zurück.",
+      "receiptLost": "Fügen Sie den Beleg hinzu, oder kreuzen Sie das Feld an und sagen Sie, wie er verloren ging.",
+      "webAddress": "Ein Name darf keine Webadresse enthalten. Entfernen Sie den Teil mit «://».",
+      "nameTooLong": "Dieser Name ist zu lang. Kürzen Sie ihn.",
+      "yearUnclear": "Dieses Jahr kann nicht stimmen. Geben Sie alle vier Ziffern ein, zum Beispiel 2026.",
+      "amountTooHigh": "Dieser Betrag ist zu hoch. Vergleichen Sie ihn mit dem Beleg.",
+      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über 30 %. Vergleichen Sie ihn mit dem Beleg."
+    },
+    "receipt": {
+      "region": "Beleg",
+      "add": "Beleg hinzufügen",
+      "replace": "Datei ersetzen",
+      "keep": "Den vorhandenen behalten",
+      "notNow": "Jetzt nicht",
+      "sending": "Der Beleg wird gespeichert.",
+      "failed": "Der Beleg ist nicht gespeichert",
+      "without": "Ohne ihn weitermachen",
+      "known": "Sie haben diese Datei schon einmal hinzugefügt. Prüfen Sie, dass es nicht dieselbe Ausgabe ist.",
+      "whole": "Ganzen Beleg zeigen",
+      "less": "Weniger zeigen"
+    },
+    "read": {
+      "onReceipt": "Auf dem Beleg:",
+      "printed": "So aufgedruckt:",
+      "changed": "Von Hand geändert. Auf dem Beleg:",
+      "typed": "Von Hand eingegeben. Auf dem Beleg wurde es nicht gelesen.",
+      "use": "Übernehmen",
+      "doubt": "Das war schwer zu lesen. Vergleichen Sie es mit dem Beleg.",
+      "confirmed": "Von Ihnen bestätigt",
+      "confirm": {
+        "merchant": "Geschäft bestätigen",
+        "date": "Datum bestätigen",
+        "country": "Land bestätigen",
+        "total": "Betrag bestätigen",
+        "currency": "Währung bestätigen",
+        "taxes": "Steuern bestätigen",
+        "tip": "Trinkgeld bestätigen",
+        "kind": "Kategorie bestätigen"
+      }
+    },
+    "waits": {
+      "receipt": "Sie können die Ausgabe senden, sobald ihr Beleg gespeichert ist.",
+      "fields_one": "Ein Feld wartet auf Ihre Bestätigung. Sie können die Ausgabe auch speichern und später fertigstellen.",
+      "fields_other": "{{count}} Felder warten auf Ihre Bestätigung. Sie können die Ausgabe auch speichern und später fertigstellen.",
+      "rule": "Eine Regel Ihres Unternehmens hält diese Ausgabe auf. Korrigieren Sie, was oben markiert ist. Sie können sie auch für später speichern."
+    },
+    "save": {
+      "send": "Senden",
+      "add": "Zur Spesenabrechnung hinzufügen",
+      "save": "Ausgabe speichern",
+      "later": "Für später speichern",
+      "saving": "Ihre Eingaben werden gespeichert",
+      "saved": "Gespeichert. Sie ist noch nicht gesendet.",
+      "failed": "Ihre letzten Änderungen sind nicht gespeichert",
+      "notSent": "Die Ausgabe wurde nicht gesendet",
+      "retry": "Erneut versuchen",
+      "reload": "Ausgabe neu laden",
+      "partly": "Gespeichert, ausser: {{parts}}. Dieser Teil geht verloren, wenn Sie die Seite jetzt verlassen.",
+      "unfinished": "Noch nicht gespeichert: {{parts}}. Dieser Teil geht verloren, wenn Sie die Seite jetzt verlassen.",
+      "reason": "Ihre Begründung"
+    },
+    "leave": {
+      "title": "Diese Seite verlassen?",
+      "text": "Dies ist nicht gespeichert und geht verloren, wenn Sie jetzt gehen.",
+      "changes": "Ihre letzten Änderungen",
+      "receipt": "Der Beleg, der noch unterwegs ist",
+      "receiptFailed": "Der Beleg, der nicht angekommen ist",
+      "waits": "Sobald der Beleg angekommen ist, schliesst sich die Seite von selbst.",
+      "stay": "Hier bleiben",
+      "go": "Trotzdem verlassen",
+      "slowTitle": "Ihre letzten Änderungen werden gespeichert",
+      "slow": "Die Verbindung ist langsam. Die Seite schliesst sich von selbst, sobald der Server sie hat. Wenn Sie jetzt gehen, können sie verloren gehen.",
+      "goNow": "Ohne Warten verlassen"
+    },
+    "toast": {
+      "saved": "Ausgabe gespeichert",
+      "later": "Sie finden sie in Meine Ausgaben unter Noch nicht gesendet.",
+      "waiting": "Sie finden sie in Meine Ausgaben unter Wartet auf Sie.",
+      "inReport": "Sie ist in der Spesenabrechnung „{{title}}“, die noch nicht gesendet ist.",
+      "upToDate": "Sie ist in ihrer Spesenabrechnung auf dem neuesten Stand."
+    },
+    "sentBack": {
+      "by": "{{name}} hat diese Ausgabe zurückgeschickt",
+      "nobody": "Diese Ausgabe wurde zurückgeschickt"
+    },
+    "trip": {
+      "text": "Diese Ausgabe ist eine Fahrt, die ein eigenes Formular hat.",
+      "open": "Fahrt öffnen"
+    },
+    "outcome": {
+      "sentTitle": "Ausgabe gesendet",
+      "addedTitle": "Zur Spesenabrechnung hinzugefügt",
+      "sentTo": "{{names}} schaut sie an. Sie erfahren es, sobald entschieden ist.",
+      "sent": "Sie liegt bei der Person, die sie genehmigt. Sie erfahren es, sobald entschieden ist.",
+      "onItsWay": "Sie ist unterwegs und kann hier nicht mehr geändert werden.",
+      "addedTo": "Sie ist in {{report}}. Sie geht weg, wenn Sie die Spesenabrechnung senden.",
+      "see": "Diese Ausgabe ansehen",
+      "seeReport": "Spesenabrechnung öffnen",
+      "another": "Weitere Ausgabe hinzufügen"
+    }
+  },
+  "mileage": {
+    "title": {
+      "car": "Autofahrt",
+      "motorcycle": "Motorradfahrt",
+      "moped": "Mofafahrt",
+      "bicycle": "Velofahrt"
+    },
+    "intro": "Es braucht keinen Beleg. Der Betrag folgt der Strecke.",
+    "fields": {
+      "from": "Von",
+      "to": "Nach",
+      "bothWays": "Hin und zurück",
+      "distance": "Strecke, in km",
+      "wholeWay": "Die Strecke ist der ganze Weg, hin und zurück.",
+      "storedWay": "Die Strecke ist der ganze Weg. Sind Sie auch zurückgefahren, zählt sie den Rückweg mit.",
+      "date": "Datum",
+      "vehicle": "Fahrzeug",
+      "category": "Kategorie",
+      "chooseCategory": "Wählen Sie eine Kategorie",
+      "note": "Grund der Fahrt",
+      "report": "Spesenabrechnung",
+      "reportHint": "Eine Spesenabrechnung fasst die Ausgaben einer Reise oder eines Anlasses zusammen.",
+      "reportsFailed": "Ihre Spesenabrechnungen konnten nicht geladen werden. Sie können diese Ausgabe trotzdem einzeln senden.",
+      "noReport": "Keine Spesenabrechnung, einzeln senden"
+    },
+    "needed": {
+      "from": "Geben Sie ein, wo die Fahrt begann.",
+      "to": "Geben Sie ein, wo die Fahrt endete.",
+      "distance": "Geben Sie die Strecke in km ein, von 0.1 bis 20’000. Zum Beispiel 48 oder 48.5.",
+      "date": "Geben Sie den Tag der Fahrt ein.",
+      "vehicle": "Fügen Sie das Fahrzeug dieser Fahrt hinzu.",
+      "category": "Wählen Sie eine Kategorie."
+    },
+    "actions": {
+      "send": "Senden",
+      "add": "Zur Spesenabrechnung hinzufügen",
+      "save": "Ausgabe speichern",
+      "later": "Für später speichern",
+      "another": "Weitere Fahrt erfassen"
+    },
+    "saved": {
+      "title": "Ausgabe gespeichert"
+    },
+    "sent": {
+      "title": "Ausgabe gesendet",
+      "who": "Sie wird von {{names}} geprüft.",
+      "someone": "Wer Ihre Ausgaben genehmigt, wird sie prüfen.",
+      "see": "Stand ansehen"
+    },
+    "added": {
+      "title": "Zur Spesenabrechnung hinzugefügt",
+      "text": "Sie ist in {{title}}, noch nicht gesendet.",
+      "see": "Spesenabrechnung öffnen"
+    },
+    "refused": {
+      "save": "Nicht gespeichert",
+      "send": "Gespeichert, aber nicht gesendet",
+      "vehicle": "Das Fahrzeug wurde nicht gespeichert"
+    },
+    "locked": {
+      "title": "Diese Ausgabe ist bereits gesendet",
+      "text": "Sie kann hier nicht mehr geändert oder erneut gesendet werden."
+    },
+    "gone": {
+      "title": "Diese Fahrt ist nicht da",
+      "home": "Zu Meine Ausgaben"
+    },
+    "back": {
+      "text": "Diese Ausgabe ist wieder bei Ihnen.",
+      "see": "Ansehen, was dazu gesagt wurde"
+    },
+    "slip": {
+      "label": "So wird der Betrag berechnet",
+      "amount": "Betrag",
+      "start": "Start",
+      "end": "Ziel",
+      "way": "{{from}} – {{to}}",
+      "wayBack": "{{from}} – {{to}} und zurück",
+      "part": "{{distance}} zu {{rate}}",
+      "step": "Sprung der Skala bei {{distance}}",
+      "retry": "Erneut versuchen",
+      "waiting": "Der Betrag erscheint hier, sobald Fahrzeug, Datum und Strecke da sind."
+    },
+    "rule": {
+      "rate": "Offizieller Satz: {{of}}",
+      "scale": "Offizielle Jahresskala: {{of}}",
+      "own": "Satz von {{company}}"
+    },
+    "source": {
+      "official": "Das ist der offizielle Satz. Reimbear hält ihn aktuell.",
+      "own": "{{company}} hat diesen Satz selbst festgelegt.",
+      "ownBy": "{{name}} hat diesen Satz für {{company}} festgelegt, für Fahrten seit dem {{day}}.",
+      "change": "Satz ändern",
+      "who": "Vorgesetzte, Buchhaltung und Administration können ihn ändern.",
+      "documents": "Woher dieser Satz stammt",
+      "readOn": "gelesen am {{day}}",
+      "unchecked": "Noch hat ihn keine Fachperson der Buchhaltung aus diesem Land bestätigt."
+    },
+    "notes": {
+      "fuel": "Der Treibstoff ist nicht inbegriffen und kommt hinzu.",
+      "electric": "Er enthält den Zuschlag für ein Elektrofahrzeug.",
+      "roundsUp": "Jeder angefangene Kilometer zählt ganz.",
+      "knownUntil": "Er wurde für Fahrten bis zum {{day}} veröffentlicht und kann sich seither geändert haben."
+    },
+    "missing": {
+      "title": "Kein Satz für diese Fahrt",
+      "text": "Für dieses Fahrzeug gibt es an diesem Tag keinen Kilometersatz. {{company}} kann einen eigenen festlegen.",
+      "set": "Satz festlegen",
+      "ask": "Bitten Sie {{name}} darum.",
+      "askAny": "Bitten Sie Ihre vorgesetzte Person, die Buchhaltung oder die Administration darum.",
+      "class": "Der Satz hängt von der Klasse dieses Fahrzeugs ab, die noch nicht bekannt ist.",
+      "choose": "Klasse wählen"
+    },
+    "year": {
+      "title": "Ihr Jahr {{year}} bisher",
+      "text": "{{before}} vor dieser Fahrt, {{after}} mit ihr.",
+      "left": "Noch {{distance}}, bis sich der Satz ändert.",
+      "less": "Ab {{distance}} zahlt die Skala weniger pro Kilometer.",
+      "more": "Ab {{distance}} zahlt die Skala mehr pro Kilometer.",
+      "same": "Der Satz ändert sich in diesem Jahr nicht mehr.",
+      "before": "Vorher",
+      "trip": "Diese Fahrt"
+    },
+    "vehicles": {
+      "none": "Fügen Sie das Fahrzeug hinzu, das Sie fahren. Es steht auch für Ihre nächsten Fahrten bereit.",
+      "add": "Fahrzeug hinzufügen",
+      "change": "Dieses Fahrzeug ändern",
+      "kind": "Art des Fahrzeugs",
+      "kinds": {
+        "car": "Auto",
+        "motorcycle": "Motorrad",
+        "moped": "Mofa",
+        "bicycle": "Velo"
+      },
+      "class": "Klasse",
+      "classHint": "Der offizielle Satz hängt davon ab.",
+      "chooseClass": "Wählen Sie die Klasse des Fahrzeugs",
+      "name": "Name",
+      "nameHint": "Wie Sie es nennen, zum Beispiel «Blauer Kombi».",
+      "registration": "Kennzeichen",
+      "registrationHint": "Bei einem Velo ohne Kennzeichen die Rahmennummer.",
+      "electric": "Rein elektrisch",
+      "nameNeeded": "Geben Sie einen Namen ein.",
+      "registrationNeeded": "Geben Sie das Kennzeichen ein.",
+      "classNeeded": "Wählen Sie die Klasse.",
+      "save": "Fahrzeug speichern",
+      "cancel": "Abbrechen",
+      "remove": "Dieses Fahrzeug entfernen",
+      "saved": "Fahrzeug gespeichert",
+      "savedText": "{{name}} steht auch für Ihre nächsten Fahrten bereit.",
+      "removed": "Fahrzeug entfernt",
+      "removedText": "{{name}} wird nicht mehr angeboten. Ihre früheren Fahrten behalten es."
+    },
+    "classes": {
+      "3-cv-or-less": "bis 3 CV",
+      "4-cv": "4 CV",
+      "5-cv": "5 CV",
+      "6-cv": "6 CV",
+      "7-cv-or-more": "ab 7 CV",
+      "1-to-2-cv": "1 oder 2 CV",
+      "3-to-5-cv": "3 bis 5 CV",
+      "over-5-cv": "über 5 CV",
+      "up-to-900-cc": "bis 900 cm³",
+      "over-900-cc": "über 900 cm³",
+      "up-to-1200-cc": "bis 1200 cm³",
+      "1201-to-1500-cc-or-electric": "1201 bis 1500 cm³ oder elektrisch",
+      "over-1500-cc": "über 1500 cm³",
+      "up-to-150-cc": "bis 150 cm³",
+      "151-to-250-cc": "151 bis 250 cm³",
+      "251-to-600-cc": "251 bis 600 cm³",
+      "over-600-cc": "über 600 cm³",
+      "quarterly": "Betrag, der jedes Quartal ändert",
+      "annual": "Betrag, der jedes Jahr ändert",
+      "reduced": "nur Tagung oder Weiterbildung"
+    }
+  },
+  "delete": {
+    "action": "Löschen",
+    "cancel": "Abbrechen",
+    "title_one": "Diese Ausgabe löschen?",
+    "title_other": "{{count}} Ausgaben löschen?",
+    "final": "Das lässt sich nicht rückgängig machen.",
+    "receipt_one": "Ihr Beleg wird auch gelöscht.",
+    "receipt_other": "Belege, die nie gesendet wurden, werden auch gelöscht.",
+    "kept_one": "Sie wurde schon einmal gesendet. Was damals gesendet wurde, bleibt aufbewahrt.",
+    "kept_other": "Sie wurden schon einmal gesendet. Was damals gesendet wurde, bleibt aufbewahrt.",
+    "someKept_one": "Eine davon wurde schon einmal gesendet. Was damals gesendet wurde, bleibt aufbewahrt.",
+    "someKept_other": "{{count}} davon wurden schon einmal gesendet. Was damals gesendet wurde, bleibt aufbewahrt.",
+    "running_one": "Die Ausgabe wird gelöscht.",
+    "running_other": "Die Ausgaben werden gelöscht.",
+    "done_one": "Ausgabe gelöscht",
+    "done_other": "{{count}} Ausgaben gelöscht"
+  }
+}

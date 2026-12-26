@@ -1,0 +1,179 @@
+.section,
+.words {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  gap: var(--rb-space-5);
+  margin-top: var(--rb-space-6);
+}
+
+.words {
+  gap: var(--rb-space-2);
+  max-width: 42rem;
+}
+
+.muted {
+  color: var(--rb-text-muted);
+}
+
+.columns {
+  display: grid;
+  gap: var(--rb-space-7);
+}
+
+.form,
+.address,
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  min-width: 0;
+}
+
+.address {
+  margin: 0;
+  padding: var(--rb-space-5) 0 0;
+  border: 0;
+  border-top: 1px solid var(--rb-border);
+}
+
+.address legend {
+  float: inline-start;
+  padding: 0;
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.quiet,
+.progress {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.address > .quiet {
+  margin-top: calc(var(--rb-space-4) * -1);
+}
+
+.iban input {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* What the check says takes the same place in each state, so the fields below do not jump. */
+.progress {
+  margin-top: var(--rb-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.good:not(:empty) {
+  margin-top: var(--rb-space-2);
+}
+
+.street,
+.town {
+  display: grid;
+  gap: var(--rb-space-4);
+  align-items: end;
+}
+
+.street {
+  grid-template-columns: minmax(0, 1fr) 10rem;
+}
+
+.town {
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+}
+
+.sees {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  font-size: var(--rb-font-size-small);
+}
+
+.sees h3 {
+  font-size: var(--rb-font-size-body);
+}
+
+/* The way of an account, from top to bottom. The line between two marks is the way that is left. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  padding-block: var(--rb-space-2);
+  color: var(--rb-text-muted);
+}
+
+.steps li[data-done] {
+  color: var(--rb-text);
+}
+
+.steps li[aria-current="step"] {
+  color: var(--rb-text);
+  font-weight: 700;
+}
+
+.mark {
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--rb-text-muted);
+  border-radius: 50%;
+  background: var(--rb-background);
+}
+
+.steps li[data-done] .mark {
+  border-color: var(--rb-success-background);
+  background: var(--rb-success-background);
+  color: var(--rb-success);
+}
+
+.steps li[aria-current="step"] .mark {
+  border: 6px solid var(--rb-link);
+}
+
+.steps li:not(:last-child)::after {
+  position: absolute;
+  inset-block: 50% -50%;
+  inset-inline-start: calc(0.75rem - 1px);
+  width: 2px;
+  background: var(--rb-border);
+  content: "";
+}
+
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}

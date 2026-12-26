@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from '../../i18n/index.ts'
 import { ApprovedBear, EmptyBear, ErrorBear, OfflineBear } from '../../illustrations/index.ts'
+import { useShowBear } from '../../theme/ThemeProvider.tsx'
 import { classNames } from '../classNames.ts'
 import styles from './EmptyState.module.css'
 
@@ -10,7 +11,7 @@ type EmptyStateProps = {
   /**
    * The bear scene for the moment: `empty` when a list has nothing in it yet, `approved` when something the person
    * was waiting for went well, `error` when an action failed and they have to do something, `offline` when there is
-   * no network. `null` hides the bear, as a company can ask.
+   * no network. `null` hides the bear. So does the look of a company that asked for it, on every screen.
    */
   illustration?: keyof typeof SCENES | null
   title: string
@@ -36,7 +37,8 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   const { t } = useTranslation()
-  const Scene = illustration === null ? null : SCENES[illustration]
+  const showBear = useShowBear()
+  const Scene = illustration === null || !showBear ? null : SCENES[illustration]
   const Heading = `h${titleLevel}` as const
   return (
     <div className={classNames(styles.wrap, className)}>

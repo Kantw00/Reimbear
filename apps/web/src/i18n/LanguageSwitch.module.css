@@ -1,0 +1,26 @@
+/* The drawing is a rectangle: the corners are cut here. */
+.flag {
+  border-radius: 2px;
+}
+
+/* A pill as high as the appearance switch, which stands beside it, with the same line. */
+.switch > button {
+  height: var(--rb-control-height);
+  padding-inline: var(--rb-space-4) var(--rb-space-3);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: calc(var(--rb-control-height) / 2);
+}
+
+/* In a form, the same button has the shape of the other fields. */
+.field > button {
+  width: 100%;
+  height: var(--rb-control-height);
+  padding-inline: var(--rb-space-4);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  font-weight: 400;
+}
+
+.field > button > :last-child {
+  margin-inline-start: auto;
+}

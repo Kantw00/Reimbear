@@ -1,0 +1,87 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  min-width: 0;
+}
+
+/* The quiet ground that a receipt lies on. A till roll is long: it scrolls inside, and the tools stay in sight. */
+.stage {
+  display: grid;
+  max-height: min(75dvh, 60rem);
+  min-height: 12rem;
+  padding: var(--rb-space-4);
+  overflow: auto;
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+}
+
+.stage:focus-visible {
+  outline: var(--rb-focus-ring);
+  outline-offset: var(--rb-focus-offset);
+}
+
+.stage > :not(.paper) {
+  place-self: center;
+}
+
+.paper {
+  position: relative;
+  margin-inline: auto;
+}
+
+.paper img {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  max-width: none;
+  height: auto;
+}
+
+/* The size of a photo is known once it is drawn. Until then nothing is seen at a wrong shape. */
+.paper:not([data-measured]) img {
+  visibility: hidden;
+}
+
+.words {
+  max-width: 24rem;
+  text-align: center;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-1);
+  align-items: center;
+  justify-content: center;
+  font-size: var(--rb-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.tool:hover:not([aria-disabled="true"]) {
+  background: var(--rb-highlight);
+}
+
+.tool[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.note {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  text-align: center;
+}

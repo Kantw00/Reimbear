@@ -1,0 +1,226 @@
+import { COUNTRIES, isCurrencyCode } from '@reimbear/core'
+import { expect, test } from 'vitest'
+import {
+  blankForm,
+  changesBetween,
+  contentOf,
+  type Expense,
+  type Form,
+  type FormContext,
+  formOf,
+  isOtherScript,
+  leftOut,
+  linesOf,
+  parsePercent,
+  problemsOf,
+  textOf,
+} from './form.ts'
+import { heldOf } from './held.ts'
+import { countriesIn, currencyOf } from './places.ts'
+
+const SWISS: FormContext = {
+  home: 'CH',
+  companyCurrency: 'CHF',
+  today: '2026-03-10',
+  standardRate: 810,
+  asksWho: new Set(['meal']),
+}
+const form = (parts: Partial<Form> = {}): Form => ({ ...blankForm('CH', 'CHF'), ...parts })
+const line = (key: number, rate: number | null, gross: number | null = null) =>
+  ({ key, rate, gross, vat: 'calculated' }) as const
+
+const STORED: Expense = {
+  id: '6f1a4b52-0c1e-4d3a-9a55-3f0f5f6f0e05',
+  version: 3,
+  kind: 'purchase',
+  reportId: null,
+  spentOn: '2026-02-06',
+  datePrinted: null,
+  merchant: 'Lantern Street Diner',
+  merchantLatin: null,
+  note: null,
+  categoryId: 'meal',
+  projectId: null,
+  country: 'US',
+  currency: 'USD',
+  currencyDigits: 2,
+  amount: 6771,
+  tip: 1000,
+  companyAmount: 5300,
+  rate: null,
+  rateSource: 'card',
+  rateDay: null,
+  receiptId: null,
+  confirmedFields: [],
+  attendees: ['Ada', 'Dana Wells'],
+  lines: [{ vatRate: 0, gross: 6771, vat: 0 }],
+  taxes: [{ label: 'State tax', rate: 400, amount: 212 }],
+  trip: null,
+  wasSent: false,
+  missing: [],
+  findings: [],
+}
+
+test('one rate is proposed at home: the usual one, on the whole amount', () => {
+  // 62.10 with 8.1% VAT holds 62.10 × 8.1 / 108.1 = 4.6532.
+  expect(contentOf(form({ amount: 6210 }), SWISS).lines).toEqual([{ vatRate: 810, gross: 6210, vat: 465 }])
+  // Nothing is proposed where the rates of the day are not known.
+  expect(contentOf(form({ amount: 6210 }), { ...SWISS, standardRate: null }).lines).toEqual([])
+})
+
+test('the last rate takes what the others leave', () => {
+  const lines = [line(0, 260, 2000), line(1, 810)]
+  // 20.00 × 2.6 / 102.6 = 0.5068, and 42.10 × 8.1 / 108.1 = 3.1546.
+  expect(contentOf(form({ amount: 6210, lines }), SWISS).lines).toEqual([
+    { vatRate: 260, gross: 2000, vat: 51 },
+    { vatRate: 810, gross: 4210, vat: 315 },
+  ])
+  expect(linesOf(form({ amount: 5000, lines }), 810).at(-1)?.gross).toBe(3000)
+})
+
+test('what does not fit is said, and never sent', () => {
+  const tooHigh = form({ amount: 1500, lines: [line(0, 260, 2000), line(1, 810)], tip: 1600, spentOn: '2026-03-11' })
+  expect(problemsOf(tooHigh, SWISS)).toEqual({ lines: 'linesTooHigh', tip: 'tipTooHigh', spentOn: 'dateInFuture' })
+  expect(contentOf(tooHigh, SWISS)).toMatchObject({ amount: 1500, lines: [], tip: null, spentOn: null })
+
+  const abroad = form({ country: 'US', currency: 'USD', amount: 100 })
+  const taxes = [{ key: 0, label: 'Sales tax', rate: '', amount: 101 }]
+  expect(problemsOf({ ...abroad, taxes }, SWISS)).toEqual({ taxes: 'taxesTooHigh' })
+  expect(contentOf({ ...abroad, taxes }, SWISS).taxes).toEqual([])
+  const nameless = [{ key: 0, label: ' ', rate: '4', amount: 4 }]
+  expect(problemsOf({ ...abroad, taxes: nameless }, SWISS)).toEqual({ taxes: 'taxesUnfinished' })
+})
+
+test('at home there are lines and no taxes, abroad taxes and no lines', () => {
+  const taxes = [
+    { key: 0, label: 'State tax', rate: '4', amount: 212 },
+    { key: 1, label: 'MCTD surcharge', rate: '0.375', amount: 20 },
+    { key: 2, label: '', rate: '', amount: null },
+  ]
+  const both = form({ amount: 6771, taxes })
+  expect(contentOf(both, SWISS)).toMatchObject({ taxes: undefined, chargedAmount: undefined })
+  // 0.375% is finer than what is kept: the tax stays, without its rate.
+  expect(contentOf({ ...both, country: 'US', currency: 'USD' }, SWISS)).toMatchObject({
+    lines: undefined,
+    chargedAmount: null,
+    taxes: [
+      { label: 'State tax', rate: 400, amount: 212 },
+      { label: 'MCTD surcharge', rate: null, amount: 20 },
+    ],
+  })
+})
+
+test('the people of a category that asks for none are not sent behind the back of the person', () => {
+  const people = form({ attendees: ['Ada'], categoryId: 'meal' })
+  expect(contentOf(people, SWISS).attendees).toEqual(['Ada'])
+  expect(contentOf({ ...people, categoryId: 'office' }, SWISS).attendees).toEqual([])
+})
+
+test('a stored expense makes a form that has nothing to save', () => {
+  const again = formOf(STORED, 'CH')
+  expect(again).toMatchObject({ charged: 5300, tip: 1000, taxes: [{ label: 'State tax', rate: '4', amount: 212 }] })
+  const content = contentOf(again, SWISS)
+  expect(changesBetween(content, contentOf(formOf(STORED, 'CH'), SWISS))).toEqual({})
+  expect(content).toMatchObject({ amount: 6771, chargedAmount: 5300, attendees: ['Ada', 'Dana Wells'] })
+
+  const atHome: Expense = { ...STORED, country: 'CH', currency: 'CHF', rateSource: 'same', taxes: [] }
+  // The VAT as printed is kept where it is not what the rate gives.
+  const lines = [{ vatRate: 810, gross: 6771, vat: 508 }]
+  expect(contentOf(formOf({ ...atHome, lines }, 'CH'), SWISS).lines).toEqual(lines)
+})
+
+test('only what changed is sent, and every amount with another currency', () => {
+  const before = contentOf(form({ amount: 1000, merchant: 'Kiosk' }), SWISS)
+  expect(changesBetween(before, contentOf(form({ amount: 1000, merchant: 'Kiosk Bern' }), SWISS))).toEqual({
+    merchant: 'Kiosk Bern',
+  })
+  // EUR 10.00 and JPY 1,000 are the same number, so the number alone would not tell.
+  const yen = contentOf(form({ amount: 1000, merchant: 'Kiosk', currency: 'JPY' }), SWISS)
+  expect(changesBetween(before, yen)).toMatchObject({ currency: 'JPY', amount: 1000, tip: null, chargedAmount: null })
+  expect(changesBetween(before, yen)).toHaveProperty('lines')
+})
+
+test.each([
+  ['8.1', 810],
+  ['8,25 %', 825],
+  ['20', 2000],
+  ['8.100', 810],
+  ['0.375', 'finer'],
+  ['8.875', 'finer'],
+  ['', null],
+  ['eight', null],
+  ['1000', null],
+])('the rate %s is read as %s', (typed, rate) => {
+  expect(parsePercent(typed)).toBe(rate)
+})
+
+test('a name that is not in Latin letters asks for a second one', () => {
+  expect(['居酒屋 あおい灯り', 'Кафе', 'Aoi 灯り'].map(isOtherScript)).toEqual([true, true, true])
+  expect(['Café Zürich & Søn', 'Bar 24/7', ''].map(isOtherScript)).toEqual([false, false, false])
+})
+
+test('a country proposes its currency, and every country can be chosen', () => {
+  for (const [country, currency] of Object.entries(COUNTRIES)) expect(currencyOf(country), country).toBe(currency)
+  expect(['US', 'JP', 'ZW', 'AQ'].map(currencyOf)).toEqual(['USD', 'JPY', 'ZWG', null])
+  const countries = countriesIn('fr')
+  expect(countries).toHaveLength(249)
+  expect(countries.find(({ code }) => code === 'DE')?.name).toBe('Allemagne')
+  const proposed = countries.map(({ code }) => currencyOf(code)).filter((code) => code !== null)
+  expect(proposed.filter((code) => !isCurrencyCode(code))).toEqual([])
+})
+
+test('a part that does not fit leaves what the server holds, while that still fits', () => {
+  const held = contentOf(form({ amount: 6210, tip: 100, spentOn: '2026-03-01', merchant: 'Kiosk' }), SWISS)
+  const lines = [line(0, 810, 5000), line(1, null)]
+  const wrong = form({ amount: 6210, tip: 7000, spentOn: '0026-03-05', merchant: 'a://b', lines })
+  expect(contentOf(wrong, SWISS, held)).toEqual(held)
+  expect(leftOut(wrong, SWISS).sort()).toEqual(['lines', 'merchant', 'spentOn', 'tip'])
+  // The stored line was about 62.10, and francs are not euros.
+  expect(contentOf({ ...wrong, amount: 9000 }, SWISS, held).lines).toEqual([])
+  expect(contentOf({ ...wrong, currency: 'EUR' }, SWISS, held)).toMatchObject({ lines: [], tip: null })
+})
+
+test('a proposal is not something that was typed, and a chosen rate is', () => {
+  expect(leftOut(form({ amount: 100 }), { ...SWISS, standardRate: null })).toEqual([])
+  expect(leftOut(form({ lines: [line(0, 810)] }), SWISS)).toEqual([])
+  expect(leftOut(form({ lines: [line(0, 260)] }), SWISS)).toEqual(['lines'])
+  expect(leftOut(form({ amount: 100, currency: null }), SWISS)).toEqual(['amount'])
+})
+
+test.each([
+  ['Kiosk\u200b', 'Kiosk'],
+  ['\u2066Kiosk\u2069\tBern', 'Kiosk Bern'],
+  ['\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645', '\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645'],
+  ['\u200b \u2060', null],
+  ['\ufe0f', null],
+])('what cannot be seen is taken out of a name, but for what letters need: %j', (typed, name) => {
+  expect(textOf(typed)).toBe(name)
+})
+
+test('names, rates and amounts that the server refuses are problems of their own', () => {
+  const long = 'a'.repeat(101)
+  expect(problemsOf(form({ merchant: 'http:\u200b//a', amount: 1e14 }), SWISS)).toEqual({
+    merchant: 'webAddress',
+    amount: 'amountTooHigh',
+  })
+  expect(problemsOf(form({ merchant: '灯り', merchantLatin: 'a://b', lines: [line(0, 3001)] }), SWISS)).toEqual({
+    merchantLatin: 'webAddress',
+    lines: 'rateTooHigh',
+  })
+  const people = form({ categoryId: 'meal', attendees: ['Ada', long] })
+  expect(problemsOf(people, SWISS)).toEqual({ attendees: 'nameTooLong' })
+  expect(contentOf(people, SWISS).attendees).toEqual(['Ada'])
+  const taxes = [
+    { key: 0, label: long, rate: '', amount: 1 },
+    { key: 1, label: 'City tax', rate: '', amount: 2 },
+  ]
+  const abroad = form({ country: 'US', currency: 'USD', amount: 100, taxes })
+  expect(problemsOf(abroad, SWISS)).toEqual({ taxes: 'nameTooLong' })
+  expect(contentOf(abroad, SWISS).taxes).toEqual([{ label: 'City tax', rate: null, amount: 2 }])
+})
+
+test('what the server holds is told without what a form would propose', () => {
+  const unsplit: Expense = { ...STORED, country: 'CH', currency: 'CHF', rateSource: 'same', taxes: [], lines: [] }
+  expect(heldOf(unsplit, SWISS)).toMatchObject({ lines: [], taxes: undefined, chargedAmount: undefined })
+  expect(heldOf(STORED, SWISS)).toEqual(contentOf(formOf(STORED, 'CH'), SWISS))
+})

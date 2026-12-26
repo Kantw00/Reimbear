@@ -24,8 +24,11 @@ async function scriptsIn(folder: string): Promise<string> {
   return (await Promise.all(files.map((file) => readFile(join(folder, file), 'utf8')))).join('\n')
 }
 
-// The production build, as `pnpm build` makes it.
-beforeAll(() => build(), 120_000)
+// The production build, as `pnpm build` makes it: it reads the built code of the packages that the app needs.
+beforeAll(async () => {
+  await promisify(execFile)('pnpm', ['--filter', '@reimbear/web^...', 'build'], { cwd: root })
+  await build()
+}, 120_000)
 
 test('the built app references no other site', async () => {
   expect(await outsideUrlsIn(dist)).toEqual([])

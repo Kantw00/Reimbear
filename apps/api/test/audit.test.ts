@@ -7,6 +7,7 @@ import { createDb, type Db } from '../src/db/client.ts'
 import { auditEvent } from '../src/db/schema.ts'
 import { withCompany } from '../src/db/with-company.ts'
 import { createTestDatabase, type TestDatabase } from './support/postgres.ts'
+import { actionsOf, countEvents, rawRows } from './support/rows.ts'
 import { key as masterKey } from './valid-env.ts'
 
 const A = '0193b3a0-7c1e-7000-8000-00000000000a'
@@ -22,18 +23,18 @@ type StoredEvent = typeof auditEvent.$inferSelect
 
 let database: TestDatabase
 let db: Db
-let ownerDb: Db
+let superDb: Db
 
 beforeAll(async () => {
   database = await createTestDatabase()
   db = createDb(database.appUrl)
-  ownerDb = createDb(database.ownerUrl)
+  superDb = createDb(database.superuserUrl)
   await record(A, 3)
   await record(B, 2)
 })
 
 afterAll(async () => {
-  await Promise.all([db, ownerDb].map((handle) => handle?.$client.end()))
+  await Promise.all([db, superDb].map((handle) => handle?.$client.end()))
   await database?.drop()
 })
 
@@ -51,9 +52,9 @@ function verify(companyId: string) {
   return withCompany(db, companyId, (tx) => audit.verifyLog(tx))
 }
 
-/** The events of a company as they are stored, read by the owner. */
+/** The events of a company as they are stored, read by the superuser. */
 function storedEvents(companyId: string): Promise<StoredEvent[]> {
-  return ownerDb.select().from(auditEvent).where(eq(auditEvent.companyId, companyId)).orderBy(asc(auditEvent.seq))
+  return superDb.select().from(auditEvent).where(eq(auditEvent.companyId, companyId)).orderBy(asc(auditEvent.seq))
 }
 
 /**
@@ -78,22 +79,22 @@ function hashedText(prevHash: string, event: StoredEvent): string {
  * Does what someone could do who writes to the database, knows how the chain is built and has no key: changes one
  * event, then computes again its hash and every later one, with plain SHA-256.
  */
-async function rewriteWithUnkeyedHashes(owner: Db, companyId: string, seq: number): Promise<void> {
+async function rewriteWithUnkeyedHashes(superuser: Db, companyId: string, seq: number): Promise<void> {
   const one = (other: number) => and(eq(auditEvent.companyId, companyId), eq(auditEvent.seq, other))
-  await owner.update(auditEvent).set({ action: 'rewritten' }).where(one(seq))
-  const [before] = await owner
+  await superuser.update(auditEvent).set({ action: 'rewritten' }).where(one(seq))
+  const [before] = await superuser
     .select()
     .from(auditEvent)
     .where(one(seq - 1))
   let prevHash = before?.hash ?? FIRST_PREV_HASH
-  const later = await owner
+  const later = await superuser
     .select()
     .from(auditEvent)
     .where(and(eq(auditEvent.companyId, companyId), gte(auditEvent.seq, seq)))
     .orderBy(asc(auditEvent.seq))
   for (const event of later) {
     const hash = createHash('sha256').update(hashedText(prevHash, event)).digest('hex')
-    await owner.update(auditEvent).set({ prevHash, hash }).where(one(event.seq))
+    await superuser.update(auditEvent).set({ prevHash, hash }).where(one(event.seq))
     prevHash = hash
   }
 }
@@ -112,18 +113,18 @@ async function withForgedCopies<T>(
   as: readonly (number | null)[],
   check: () => Promise<T>,
 ): Promise<T> {
-  await ownerDb.execute(sql`alter table app.audit_event drop constraint audit_event_pkey;
+  await superDb.execute(sql`alter table app.audit_event drop constraint audit_event_pkey;
     alter table app.audit_event alter column seq drop not null`)
   try {
     for (const seq of as) {
-      await ownerDb.execute(sql`insert into app.audit_event
+      await superDb.execute(sql`insert into app.audit_event
         select company_id, ${seq}::bigint, occurred_at, actor_id, ${FORGED}, target_id, data, prev_hash, hash
         from app.audit_event where company_id = ${companyId} and seq = ${from}`)
     }
     return await check()
   } finally {
-    await ownerDb.execute(sql`delete from app.audit_event where action = ${FORGED}`)
-    await ownerDb.execute(sql`alter table app.audit_event alter column seq set not null;
+    await superDb.execute(sql`delete from app.audit_event where action = ${FORGED}`)
+    await superDb.execute(sql`alter table app.audit_event alter column seq set not null;
       alter table app.audit_event add primary key (company_id, seq)`)
   }
 }
@@ -194,19 +195,19 @@ test('the app cannot update or delete events', async () => {
 
 test('an event changed by the owner is detected', async () => {
   expect(await verify(A)).toEqual({ ok: true })
-  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${A} and seq = 2`)
+  await superDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${A} and seq = 2`)
   expect(await withCompany(db, A, (tx) => audit.verifyLog(tx))).toEqual({ ok: false, brokenAt: 2 })
 })
 
 test('an event rewritten with a plain SHA-256 chain is detected', async () => {
   expect(await verify(B)).toEqual({ ok: true })
-  await rewriteWithUnkeyedHashes(ownerDb, B, 1)
+  await rewriteWithUnkeyedHashes(superDb, B, 1)
   expect(await withCompany(db, B, (tx) => audit.verifyLog(tx))).toEqual({ ok: false, brokenAt: 1 })
 })
 
 test('a later event rewritten with a plain SHA-256 chain is detected where the rewriting starts', async () => {
   const company = await record(randomUUID(), 4)
-  await rewriteWithUnkeyedHashes(ownerDb, company, 3)
+  await rewriteWithUnkeyedHashes(superDb, company, 3)
   expect(await verify(company)).toEqual({ ok: false, brokenAt: 3 })
 })
 
@@ -251,13 +252,13 @@ test('an event that is rolled back leaves no gap', async () => {
 
 test('an event removed from the middle is detected', async () => {
   const company = await record(randomUUID(), 3)
-  await ownerDb.delete(auditEvent).where(and(eq(auditEvent.companyId, company), eq(auditEvent.seq, 2)))
+  await superDb.delete(auditEvent).where(and(eq(auditEvent.companyId, company), eq(auditEvent.seq, 2)))
   expect(await verify(company)).toEqual({ ok: false, brokenAt: 2 })
 })
 
 test('an event copied into the log of another company is detected', async () => {
   const [from, to] = [await record(randomUUID(), 1), randomUUID()]
-  await ownerDb.execute(sql`insert into app.audit_event
+  await superDb.execute(sql`insert into app.audit_event
     select ${to}::uuid, seq, occurred_at, actor_id, action, target_id, data, prev_hash, hash
     from app.audit_event where company_id = ${from}`)
   expect(await verify(to)).toEqual({ ok: false, brokenAt: 1 })
@@ -267,14 +268,14 @@ test('an event copied into the log of another company is detected', async () => 
 test('an event added before the start of the chain is detected', async () => {
   const company = await record(randomUUID(), 2)
   // The table refuses such a number, and the owner can lift that.
-  await ownerDb.execute(sql`alter table app.audit_event drop constraint audit_event_seq_check`)
+  await superDb.execute(sql`alter table app.audit_event drop constraint audit_event_seq_check`)
   try {
-    await ownerDb.execute(sql`insert into app.audit_event
+    await superDb.execute(sql`insert into app.audit_event
       select company_id, 0, occurred_at, actor_id, 'forged', target_id, data, prev_hash, hash
       from app.audit_event where company_id = ${company} and seq = 1`)
     expect(await verify(company)).toEqual({ ok: false, brokenAt: 1 })
   } finally {
-    await ownerDb.execute(sql`delete from app.audit_event where seq < 1;
+    await superDb.execute(sql`delete from app.audit_event where seq < 1;
       alter table app.audit_event add constraint audit_event_seq_check check (seq >= 1)`)
   }
 })
@@ -289,7 +290,7 @@ test('a changed time, actor, target, data or previous hash is detected', async (
   ]
   for (const change of changes) {
     const company = await record(randomUUID(), 2, { targetId: 'invitation-1', data: { role: 'manager' } })
-    await ownerDb.execute(sql`update app.audit_event set ${change} where company_id = ${company} and seq = 2`)
+    await superDb.execute(sql`update app.audit_event set ${change} where company_id = ${company} and seq = 2`)
     expect(await verify(company)).toEqual({ ok: false, brokenAt: 2 })
   }
 })
@@ -298,7 +299,7 @@ test('a stored value that cannot be hashed is reported as a break, not as an err
   const changes = [sql`data = '{"amount": 1e999}'`, sql`occurred_at = 'infinity'`]
   for (const change of changes) {
     const company = await record(randomUUID(), 2)
-    await ownerDb.execute(sql`update app.audit_event set ${change} where company_id = ${company} and seq = 1`)
+    await superDb.execute(sql`update app.audit_event set ${change} where company_id = ${company} and seq = 1`)
     expect(await verify(company)).toEqual({ ok: false, brokenAt: 1 })
   }
 })
@@ -306,10 +307,10 @@ test('a stored value that cannot be hashed is reported as a break, not as an err
 // The limit that the module states: nothing inside the database tells that the end of a log is missing.
 test('known limit: removing the most recent events is not detected', async () => {
   const company = await record(randomUUID(), 4)
-  await ownerDb.delete(auditEvent).where(and(eq(auditEvent.companyId, company), gte(auditEvent.seq, 3)))
+  await superDb.delete(auditEvent).where(and(eq(auditEvent.companyId, company), gte(auditEvent.seq, 3)))
   expect(await verify(company)).toEqual({ ok: true })
   // Up to all of them: a log emptied by the owner is like the log of a company that has done nothing yet.
-  await ownerDb.delete(auditEvent).where(eq(auditEvent.companyId, company))
+  await superDb.delete(auditEvent).where(eq(auditEvent.companyId, company))
   expect(await verify(company)).toEqual({ ok: true })
 })
 
@@ -353,7 +354,7 @@ test('a log longer than what is read at once is verified to its end', async () =
   // `verifyLog` reads 1000 events at a time.
   const company = await record(randomUUID(), 1203)
   expect(await verify(company)).toEqual({ ok: true })
-  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${company} and seq = 1202`)
+  await superDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${company} and seq = 1202`)
   expect(await verify(company)).toEqual({ ok: false, brokenAt: 1202 })
 })
 
@@ -385,9 +386,9 @@ test('a second event with the number of another is detected, also where one read
 test('a transaction without a company is refused, not reported as a log that verifies', async () => {
   // Without a company, row-level security shows no event at all, and a broken log would look like an empty one.
   const company = await record(randomUUID(), 2)
-  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${company} and seq = 1`)
+  await superDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${company} and seq = 1`)
   expect(await verify(company)).toEqual({ ok: false, brokenAt: 1 })
-  for (const handle of [db, ownerDb]) {
+  for (const handle of [db, superDb]) {
     await expect(handle.transaction((tx) => audit.verifyLog(tx))).rejects.toThrow(
       'verifyLog needs the transaction of a withCompany call',
     )
@@ -401,16 +402,26 @@ test('a transaction without a company is refused, not reported as a log that ver
 
 test('only the log of the company of the transaction is checked, also by a role that sees every company', async () => {
   const [whole, broken] = [await record(randomUUID(), 3), await record(randomUUID(), 3)]
-  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${broken} and seq = 2`)
-  // The owner is not subject to row-level security: it reads the events of every company.
-  const asOwner = (companyId: string) =>
-    ownerDb.transaction(async (tx) => {
+  await superDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${broken} and seq = 2`)
+  // The superuser is not subject to row-level security: it reads the events of every company.
+  const asSuperuser = (companyId: string) =>
+    superDb.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.company_id', ${companyId}, true)`)
       return audit.verifyLog(tx)
     })
-  expect(await asOwner(whole)).toEqual({ ok: true })
-  expect(await asOwner(whole.toUpperCase())).toEqual({ ok: true })
-  expect(await asOwner(broken)).toEqual({ ok: false, brokenAt: 2 })
+  expect(await asSuperuser(whole)).toEqual({ ok: true })
+  expect(await asSuperuser(whole.toUpperCase())).toEqual({ ok: true })
+  expect(await asSuperuser(broken)).toEqual({ ok: false, brokenAt: 2 })
   // An event without a number in the log of one company says nothing about the log of another.
-  expect(await withForgedCopies(broken, 1, [null], () => asOwner(whole))).toEqual({ ok: true })
+  expect(await withForgedCopies(broken, 1, [null], () => asSuperuser(whole))).toEqual({ ok: true })
+})
+
+test('the shared readers show the stored log of one company, in order', async () => {
+  const company = await record(randomUUID(), 2)
+  await record(company, 1, { action: 'member.removed' })
+  expect(await actionsOf(superDb, company)).toEqual(['member.invited', 'member.invited', 'member.removed'])
+  expect(await countEvents(superDb, company, 'member.invited')).toBe(2)
+  expect(await countEvents(superDb, company, 'member.left')).toBe(0)
+  const rows = await rawRows(superDb, 'app.audit_event')
+  expect(rows.filter((row) => row.company_id === company)).toHaveLength(3)
 })

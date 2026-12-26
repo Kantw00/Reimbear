@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>PMTINF-02</MsgId>
+      <CreDtTm>2023-02-15T09:30:47Z</CreDtTm>
+      <NbOfTxs>2</NbOfTxs>
+      <CtrlSum>11900.25</CtrlSum>
+      <InitgPty>
+        <Nm>EXAMPLE LTD</Nm>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PMTINF-02</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <NbOfTxs>2</NbOfTxs>
+      <CtrlSum>11900.25</CtrlSum>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>SEPA</Cd>
+        </SvcLvl>
+      </PmtTpInf>
+      <ReqdExctnDt>
+        <Dt>2023-02-18</Dt>
+      </ReqdExctnDt>
+      <Dbtr>
+        <Nm>EXAMPLE LTD</Nm>
+        <PstlAdr>
+          <TwnNm>SELDWYLA</TwnNm>
+          <Ctry>CH</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>CH7280005000088877766</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <ClrSysMmbId>
+            <ClrSysId>
+              <Cd>CHBCC</Cd>
+            </ClrSysId>
+            <MmbId>80005</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </DbtrAgt>
+      <ChrgBr>SLEV</ChrgBr>
+      <CdtTrfTxInf>
+        <PmtId>
+          <EndToEndId>ENDTOENDID-002</EndToEndId>
+        </PmtId>
+        <Amt>
+          <InstdAmt Ccy="EUR">8479.25</InstdAmt>
+        </Amt>
+        <Cdtr>
+          <Nm>Robert Scheider SA</Nm>
+          <PstlAdr>
+            <StrtNm>Rue de la gare</StrtNm>
+            <BldgNb>24</BldgNb>
+            <PstCd>2501</PstCd>
+            <TwnNm>Biel</TwnNm>
+            <Ctry>CH</Ctry>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <IBAN>CH4221988000009522865</IBAN>
+          </Id>
+        </CdtrAcct>
+        <RmtInf>
+          <Ustrd>Invoice no. 408</Ustrd>
+        </RmtInf>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId>
+          <EndToEndId>ENDTOENDID-003</EndToEndId>
+        </PmtId>
+        <Amt>
+          <InstdAmt Ccy="EUR">3421.00</InstdAmt>
+        </Amt>
+        <Cdtr>
+          <Nm>Peter Haller</Nm>
+          <PstlAdr>
+            <StrtNm>Rosenauweg</StrtNm>
+            <BldgNb>4</BldgNb>
+            <PstCd>8036</PstCd>
+            <TwnNm>Zurich</TwnNm>
+            <Ctry>CH</Ctry>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <IBAN>DE62007620110623852957</IBAN>
+          </Id>
+        </CdtrAcct>
+        <RmtInf>
+          <Ustrd>RF712348231</Ustrd>
+        </RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

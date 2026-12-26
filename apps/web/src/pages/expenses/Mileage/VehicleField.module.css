@@ -1,0 +1,17 @@
+.garage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+  margin-top: var(--rb-space-1);
+}
+
+.first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+}
+
+.needed {
+  color: var(--rb-danger);
+}

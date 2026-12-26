@@ -35,11 +35,6 @@
   align-items: flex-end;
 }
 
-.language {
-  width: 13rem;
-  max-width: 100%;
-}
-
 /* The first section follows the header: it needs no line of its own. */
 .sections > :first-child {
   border-top: 0;

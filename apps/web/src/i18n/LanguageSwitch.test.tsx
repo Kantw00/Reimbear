@@ -1,42 +1,50 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { axeViolations } from '../../test/axe.ts'
-import { detectLanguage, i18n } from './index.ts'
+import { applyLanguage, type Language, onLanguageChosen } from './index.ts'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
 
-test('the four languages are offered under their own names', () => {
+test('the four languages are offered with their flags, under their own names', async () => {
   render(<LanguageSwitch />)
-  const options = screen.getAllByRole('option')
-  expect(options.map((option) => option.textContent)).toEqual(['English', 'Français', 'Deutsch', 'Italiano'])
-  expect(options.map((option) => option.getAttribute('lang'))).toEqual(['en', 'fr', 'de', 'it'])
-  expect(screen.getByRole('combobox', { name: 'Language' })).toHaveValue('en')
+  await userEvent.click(screen.getByRole('button', { name: 'Language: English' }))
+  const items = screen.getAllByRole('menuitemradio')
+  expect(items.map((item) => item.textContent)).toEqual(['English', 'Français', 'Deutsch', 'Italiano'])
+  expect(items.map((item) => item.getAttribute('lang'))).toEqual(['en', 'fr', 'de', 'it'])
+  expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false'])
+  for (const item of items) expect(item.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
+  expect(items[0]).toHaveFocus()
 })
 
-test('switching language changes the text and <html lang>', async () => {
-  const user = userEvent.setup()
+test('the button shows the flag and the name of the language', () => {
   render(<LanguageSwitch />)
-  expect(document.documentElement).toHaveAttribute('lang', 'en')
-
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'Français')
-  expect(screen.getByRole('combobox', { name: 'Langue' })).toHaveValue('fr')
-  expect(document.documentElement).toHaveAttribute('lang', 'fr')
-
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Langue' }), 'Italiano')
-  expect(screen.getByRole('combobox', { name: 'Lingua' })).toHaveValue('it')
-  expect(document.documentElement).toHaveAttribute('lang', 'it')
+  const button = screen.getByRole('button', { name: 'Language: English' })
+  expect(button).toHaveTextContent(/^English$/)
+  // The flag and the arrow.
+  expect(button.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
 })
 
-test('the chosen language is remembered on this device', async () => {
-  const user = userEvent.setup()
+test('a choice changes the text and <html lang>, is remembered and is told; the language of an account is not told', async () => {
+  const told: Language[] = []
+  const stop = onLanguageChosen((language) => told.push(language))
   render(<LanguageSwitch />)
+  await userEvent.click(screen.getByRole('button', { name: 'Language: English' }))
+  await userEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }))
+  expect(screen.getByRole('button', { name: /^Langue\s: Français$/ })).toHaveFocus()
+  expect([document.documentElement.lang, localStorage.getItem('reimbear.language'), told]).toEqual(['fr', 'fr', ['fr']])
+  await act(() => applyLanguage('de'))
+  expect([document.documentElement.lang, localStorage.getItem('reimbear.language'), told]).toEqual(['de', 'de', ['fr']])
 
-  await user.selectOptions(screen.getByRole('combobox'), 'Deutsch')
-  expect(i18n.language).toBe('de')
-  expect(detectLanguage(localStorage.getItem('reimbear.language'), ['en'])).toBe('de')
+  stop()
+  await userEvent.click(screen.getByRole('button', { name: 'Sprache: Deutsch' }))
+  await userEvent.click(screen.getByRole('menuitemradio', { name: 'Italiano' }))
+  expect(screen.getByRole('button', { name: 'Lingua: Italiano' })).toBeInTheDocument()
+  expect(told).toEqual(['fr'])
 })
 
-test('the switch passes the accessibility rules', async () => {
+test('the switch passes the accessibility rules, closed and open', async () => {
   const { container } = render(<LanguageSwitch />)
+  expect(await axeViolations(container)).toEqual([])
+  await userEvent.click(screen.getByRole('button', { name: 'Language: English' }))
   expect(await axeViolations(container)).toEqual([])
 })

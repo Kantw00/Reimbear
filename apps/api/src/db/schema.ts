@@ -1,3 +1,4 @@
+import { COUNTRY_CODES, type Country, CURRENCIES, type Currency } from '@reimbear/core'
 import { bigint, boolean, jsonb, pgSchema, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 
 // These declarations give queries their types and nothing else. The SQL files in ./migrations create the tables,
@@ -7,8 +8,8 @@ const app = pgSchema('app')
 
 export const companySettings = app.table('company_settings', {
   companyId: uuid('company_id').primaryKey(),
-  country: text('country', { enum: ['CH', 'FR'] }).notNull(),
-  currency: text('currency', { enum: ['CHF', 'EUR'] }).notNull(),
+  country: text('country', { enum: COUNTRY_CODES as [Country, ...Country[]] }).notNull(),
+  currency: text('currency', { enum: CURRENCIES as [Currency, ...Currency[]] }).notNull(),
   locale: text('locale', { enum: ['en', 'fr', 'de', 'it'] }).notNull(),
   ssoRequired: boolean('sso_required').notNull().default(false),
 })

@@ -5,7 +5,18 @@
   "description": "Reimbear theme: the colours, corner radius and typeface of the product",
   "license": "AGPL-3.0-only",
   "type": "module",
-  "exports": "./src/index.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "browser": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
     "sync-brand": "node scripts/sync-brand.mjs",

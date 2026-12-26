@@ -1,0 +1,70 @@
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  max-width: 44rem;
+  padding: var(--rb-space-4);
+  border-inline-start: 3px solid var(--rb-link);
+  background: var(--rb-panel);
+}
+
+.thread ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread li {
+  display: flex;
+  gap: var(--rb-space-3);
+  line-height: 1.4;
+}
+
+.thread li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.thread li p {
+  white-space: pre-line;
+}
+
+.thread strong {
+  font-weight: 500;
+}
+
+.thread small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+}
+
+.write > :first-child {
+  width: 100%;
+}
+
+.send {
+  min-height: var(--rb-target-size);
+  padding-inline: 1.25rem;
+  font-size: var(--rb-font-size-body);
+}
+
+.again {
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

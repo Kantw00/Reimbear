@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink } from 'react-router'
+import { Link, matchPath, useLocation } from 'react-router'
 import { Avatar } from '../../components/Avatar/Avatar.tsx'
 import { classNames } from '../../components/classNames.ts'
 import { useModal } from '../../components/Dialog/useModal.ts'
@@ -20,8 +20,12 @@ import { useBannerHasRoom, useIsWide } from './useIsWide.ts'
 export type NavigationItem = {
   /** The address of the page. */
   to: string
+  /** The addresses that it takes for one thing, such as `/expenses/:id`: its entry stays marked there. */
+  also?: string | undefined
   label: string
   icon: ReactNode
+  /** How much waits for the person there. Zero and null are not shown. */
+  waiting?: number | null
 }
 
 type AppShellProps = {
@@ -29,21 +33,30 @@ type AppShellProps = {
   navigation: NavigationItem[]
   /** The place of the company switcher, for a person who belongs to more than one company. */
   companySwitcher?: ReactNode
+  /** The place of the bell, which says how many notices are unread and opens them. */
+  notices?: ReactNode
   /** The person who is signed in, and what their menu offers, such as "Sign out". */
   account: { name: string; items: MenuItem[] }
   /** The page. */
   children: ReactNode
 }
 
+/** Whether the person is on this page, or on one below it. The home page has none below. */
+function isAt({ to, also }: NavigationItem, pathname: string): boolean {
+  const isOn = (path: string, end: boolean) => matchPath({ path, end }, pathname) !== null
+  return isOn(to, to === '/') || (also !== undefined && isOn(also, true))
+}
+
 /**
- * The frame of every screen after sign-in: a banner with the logo, the company, the language and appearance switches
- * and the account menu; the navigation beside the page; and the page itself as the main part. Under 1024 px the
- * banner has no room for the switches, which stand below the navigation. Under 720 px the navigation, the company
- * and the switches wait in a drawer that the menu button opens.
+ * The frame of every screen after sign-in: a banner with the logo, the company, the language and appearance switches,
+ * the notices and the account menu; the navigation beside the page; and the page itself as the main part. Under
+ * 1024 px the banner has no room for the switches, which stand below the navigation. Under 720 px the navigation, the
+ * company and the switches wait in a drawer that the menu button opens.
  */
-export function AppShell({ navigation, companySwitcher, account, children }: AppShellProps) {
+export function AppShell({ navigation, companySwitcher, notices, account, children }: AppShellProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
+  const { pathname } = useLocation()
   const wide = useIsWide()
   const bannerHasRoom = useBannerHasRoom()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -59,10 +72,23 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
       <ul className={styles.links}>
         {navigation.map((item) => (
           <li key={item.to}>
-            <NavLink to={item.to} className={classNames(styles.link)} onClick={onChoose}>
+            <Link
+              to={item.to}
+              aria-current={isAt(item, pathname) ? 'page' : undefined}
+              className={classNames(styles.link)}
+              onClick={onChoose}
+            >
               {item.icon}
               {item.label}
-            </NavLink>
+              {item.waiting ? (
+                <>
+                  {' '}
+                  <span className={styles.waiting}>
+                    {item.waiting} <VisuallyHidden>{t('shell.waiting')}</VisuallyHidden>
+                  </span>
+                </>
+              ) : null}
+            </Link>
           </li>
         ))}
       </ul>
@@ -92,10 +118,11 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
         <div className={styles.tools}>
           {bannerHasRoom && (
             <>
-              <LanguageSwitch hideLabel className={styles.language} />
+              <LanguageSwitch />
               <ThemeSwitch compact />
             </>
           )}
+          {notices && <div className={styles.notices}>{notices}</div>}
           <Menu
             align="end"
             label={t('shell.account', { name: account.name })}

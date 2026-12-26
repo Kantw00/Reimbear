@@ -1,0 +1,65 @@
+.section,
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  max-width: 42rem;
+}
+
+.words p,
+.quiet {
+  color: var(--rb-text-muted);
+}
+
+.show {
+  align-self: flex-start;
+}
+
+.account {
+  display: grid;
+  gap: var(--rb-space-5);
+  padding-top: var(--rb-space-5);
+  border-top: 1px solid var(--rb-border);
+}
+
+.before {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-6);
+  margin: 0;
+}
+
+.before dt {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.before dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+}
+
+@media (min-width: 60rem) {
+  .account {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+
+/* A link can lead to this part. It is not a control, so it shows no ring. */
+.section:focus {
+  outline: none;
+}

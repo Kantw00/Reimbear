@@ -1,0 +1,142 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--rb-space-4);
+}
+
+.siren {
+  width: min(100%, 24rem);
+}
+
+.pair {
+  display: flex;
+  min-width: 0;
+  gap: var(--rb-space-2);
+}
+
+/* The fields of the list are lower and thinner than those of a form, so that a category keeps to one line. */
+.cell {
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 var(--rb-space-3);
+  border: 1px solid var(--rb-text-muted);
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.cell::placeholder {
+  color: var(--rb-text-muted);
+  opacity: 1;
+}
+
+.cell:focus-visible {
+  border-color: var(--rb-link);
+  outline-offset: 0;
+}
+
+.cell[aria-invalid="true"] {
+  border: 2px solid var(--rb-danger);
+  background: var(--rb-danger-background);
+}
+
+.number {
+  width: 6.25rem;
+}
+
+.name {
+  flex: 1;
+  width: 16rem;
+}
+
+.share {
+  width: 3.75rem;
+  text-align: end;
+}
+
+.percent {
+  display: inline-flex;
+  gap: var(--rb-space-1);
+  align-items: center;
+}
+
+.vatNames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-5);
+  align-items: flex-end;
+}
+
+.vatNames > div {
+  width: min(100%, 20rem);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+  padding: var(--rb-space-5);
+  border-radius: var(--rb-radius);
+  background: var(--rb-panel);
+}
+
+.previewTop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.previewTop p {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.example {
+  width: min(100%, 22rem);
+}
+
+.file {
+  overflow-x: auto;
+  padding: var(--rb-space-4);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-background);
+}
+
+.file pre {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--rb-font-size-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9;
+  /* Wide enough for the longest cell, so that a file with tabs reads as columns. */
+  tab-size: 13rem;
+}
+
+@media (pointer: coarse) {
+  .cell {
+    height: var(--rb-target-size);
+  }
+}
+
+/* Where the rows of the table become blocks, an account takes the whole width under its name. */
+@container (max-width: 32rem) {
+  .accounts td:has(.pair) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .accounts .pair {
+    flex: 1 1 100%;
+  }
+
+  /* It grows into what the number leaves, instead of making the row wider than the screen. */
+  .accounts .name {
+    width: 0;
+  }
+}

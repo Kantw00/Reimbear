@@ -1,10 +1,6 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { readPreference, writePreference } from '../preferences.ts'
-import de from './de.json' with { type: 'json' }
-import en from './en.json' with { type: 'json' }
-import fr from './fr.json' with { type: 'json' }
-import it from './it.json' with { type: 'json' }
 
 /** The interface languages, each under the name it gives itself. */
 export const LANGUAGES = { en: 'English', fr: 'Français', de: 'Deutsch', it: 'Italiano' } as const
@@ -33,9 +29,36 @@ export function detectLanguage(remembered: string | null, browserLanguages: read
 
 export const i18n = i18next.createInstance()
 
-// The catalogues are part of the bundle, so the texts are ready as soon as this module is loaded.
+type Messages = { [key: string]: string | Messages }
+
+/**
+ * The catalogues, one file for each language and group. They are part of the bundle, so the texts are ready as soon as
+ * this module is loaded. Those of the component gallery are not: `gallery.ts` adds them, in development.
+ */
+const files = import.meta.glob<Messages>(['./locales/*/*.json', '!./locales/*/gallery.json'], {
+  eager: true,
+  import: 'default',
+})
+
+/** `common.json` holds groups by their names. Each other file is the group that has its name. */
+function catalogueOf(language: Language): Messages {
+  const folder = `./locales/${language}/`
+  const catalogue: Messages = {}
+  for (const [path, messages] of Object.entries(files)) {
+    if (!path.startsWith(folder)) continue
+    const group = path.slice(folder.length, -'.json'.length)
+    Object.assign(catalogue, group === 'common' ? messages : { [group]: messages })
+  }
+  return catalogue
+}
+
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, fr: { translation: fr }, de: { translation: de }, it: { translation: it } },
+  resources: {
+    en: { translation: catalogueOf('en') },
+    fr: { translation: catalogueOf('fr') },
+    de: { translation: catalogueOf('de') },
+    it: { translation: catalogueOf('it') },
+  },
   lng: detectLanguage(readPreference(PREFERENCE), navigator.languages),
   fallbackLng: 'en',
   supportedLngs: Object.keys(LANGUAGES),
@@ -49,10 +72,29 @@ i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language
 })
 
-/** Shows the interface in a language and remembers the choice on this device. */
-export async function chooseLanguage(language: Language): Promise<void> {
+/**
+ * Shows the interface in the language that an account brings, and keeps it on this device. Nobody chose: no one is
+ * told.
+ */
+export async function applyLanguage(language: Language): Promise<void> {
   writePreference(PREFERENCE, language)
   await i18n.changeLanguage(language)
+}
+
+const listeners = new Set<(language: Language) => void>()
+
+/** Calls the listener each time a person chooses a language. Returns the function that stops it. */
+export function onLanguageChosen(listener: (language: Language) => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+/** Shows the interface in the language that a person chose, keeps it on this device and tells those who listen. */
+export async function chooseLanguage(language: Language): Promise<void> {
+  await applyLanguage(language)
+  for (const listener of listeners) listener(language)
 }
 
 export { useTranslation } from 'react-i18next'

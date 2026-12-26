@@ -1,0 +1,50 @@
+[
+  {
+    "country": "Belgium",
+    "currency": "Euro",
+    "isoA3Code": "EUR",
+    "isoA2Code": "BE",
+    "value": 1,
+    "comment": "The euro is the currency of the following countries: Austria (AT), Belgium (BE), Cyprus (CY), Germany (DE), Estonia (EE), Greece (EL), Spain (ES), Finland (FI), France (FR), Ireland (IE), Italy (IT), Luxembourg (LU), Latvia (LV), Lithuania (LT), Malta (MT), The Netherlands (NL), Portugal (PT), Slovenia (SI), Slovakia (SK). It is also in use for Mayotte (YT), Saint Pierre and Miquelon (PM), French Southern Lands (TF), Principality of Monaco (MC), Vatican (VA), San Marino (SM), Ceuta (XC), Melilla (XL), Andorra (AD), Republic of Montenegro (ME), Kosovo (XK, under UN Security Council 1244/99)."
+  },
+  {
+    "country": "Switzerland",
+    "currency": "Swiss franc",
+    "isoA3Code": "CHF",
+    "isoA2Code": "CH",
+    "value": 1.0669,
+    "comment": "Swiss franc: Also in use for Liechtenstein (LI)."
+  },
+  {
+    "country": "United States",
+    "currency": "United States dollar",
+    "isoA3Code": "USD",
+    "isoA2Code": "US",
+    "value": 1.1284,
+    "comment": "US dollar: Also in use for American Samoa (AS), Bonaire, Sint Eustatius and Saba (BQ), British Indian Ocean Territory (IO), British Virgin Islands (VG), East Timor (TP), Ecuador (EC), El Salvador (SV), Guam (GU), Marshall Islands (MH), Micronesia (FM), Northern Marianas (MP), Palau (PW), Puerto Rico (PR), Turks and Caicos Islands (TC), United States Minor Outlying Islands (UM), United States Virgin Islands (VI), Zimbabwe (ZW)."
+  },
+  {
+    "country": "Kuwait",
+    "currency": "Kuwaiti dinar",
+    "isoA3Code": "KWD",
+    "isoA2Code": "KW",
+    "value": 0.34721,
+    "comment": null
+  },
+  {
+    "country": "Venezuela",
+    "currency": "Venezuelan bolívar",
+    "isoA3Code": "VEF",
+    "isoA2Code": "VE",
+    "value": 22760837574.02137,
+    "comment": "Venezuelan bolívar: The new currency VES came into force on 20 August 2018 at the rate of 100.000 VEF to 1 VES. VES and VEF will run simultaneously until further notice. The currency cannot be used to effect international payments. The significant fluctuation of the currency is due to hyperinflation."
+  },
+  {
+    "country": "Venezuela",
+    "currency": "Venezuelan bolivar soberano",
+    "isoA3Code": "VES",
+    "isoA2Code": "VE",
+    "value": 227608.37574,
+    "comment": "Venezuelan bolívar soberano: The new currency VES came into force on 20 August 2018. Six zeros were cut off the rate on 01/10/2021. The currency cannot be used to effect international payments. The significant fluctuation of the currency is due to hyperinflation."
+  }
+]

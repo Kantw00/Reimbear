@@ -10,6 +10,8 @@ type DialogProps = {
   open: boolean
   /** Asked by Escape and by the close button. Set `open` to `false` in answer. */
   onClose: () => void
+  /** What the dialog does is under way and cannot be stopped: nothing closes it until that is over. */
+  busy?: boolean
   /** What the dialog asks or does, as in "Remove Luc Morel?". */
   title: string
   /** One sentence under the title. A screen reader reads it when the dialog opens. */
@@ -30,10 +32,12 @@ export function Dialog({ open, ...dialog }: DialogProps) {
   return createPortal(<OpenDialog {...dialog} />, document.body)
 }
 
-function OpenDialog({ onClose, title, description, children, actions }: Omit<DialogProps, 'open'>) {
+function OpenDialog({ onClose, busy = false, title, description, children, actions }: Omit<DialogProps, 'open'>) {
   const { t } = useTranslation()
   const dialog = useRef<HTMLDivElement>(null)
-  const { onKeyDown } = useModal(dialog, onClose)
+  const { onKeyDown } = useModal(dialog, () => {
+    if (!busy) onClose()
+  })
   const titleId = useId()
   const descriptionId = useId()
   return (
@@ -59,7 +63,7 @@ function OpenDialog({ onClose, title, description, children, actions }: Omit<Dia
         {children && <div className={styles.body}>{children}</div>}
         {actions && <div className={styles.actions}>{actions}</div>}
         {/* Last in the order of the page and first to the eye: the Tab key reaches the content before it. */}
-        <button type="button" className={styles.close} onClick={onClose}>
+        <button type="button" className={styles.close} disabled={busy} onClick={onClose}>
           <CloseIcon />
           <VisuallyHidden>{t('common.close')}</VisuallyHidden>
         </button>

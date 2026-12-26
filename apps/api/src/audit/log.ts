@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { setImmediate as nextTurn } from 'node:timers/promises'
 import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm'
 import { deriveKey } from '../crypto/secrets.ts'
 import type { Tx } from '../db/client.ts'
@@ -36,16 +37,13 @@ type HashedFields = Pick<
  * The format is fixed: every stored hash depends on it.
  */
 function hashEvent(key: Buffer, prevHash: string, event: HashedFields): string {
-  const body = canonicalJson({
-    v: 1,
-    companyId: event.companyId,
-    seq: event.seq,
-    occurredAt: event.occurredAt.toISOString(),
-    actorId: event.actorId,
-    action: event.action,
-    targetId: event.targetId,
-    data: event.data,
-  })
+  const { companyId, seq, occurredAt, actorId, action, targetId, data } = event
+  // The canonical JSON of these members and of `v: 1`, whose names are in order already. An id, a time and a whole number
+  // hold nothing to escape. A check of the log does this for every event that there ever was.
+  const body =
+    `{"action":${canonicalJson(action)},"actorId":${actorId === null ? null : `"${actorId}"`},` +
+    `"companyId":"${companyId}","data":${canonicalJson(data)},"occurredAt":"${occurredAt.toISOString()}",` +
+    `"seq":${seq},"targetId":${canonicalJson(targetId)},"v":1}`
   return createHmac('sha256', key).update(`${prevHash}\n${body}`, 'utf8').digest('hex')
 }
 
@@ -159,28 +157,37 @@ export function createAuditLog(masterKey: Buffer): AuditLog {
       let next = 1
       /** The hash of the event before it. */
       let prevHash = FIRST_PREV_HASH
-      for (;;) {
-        const page = await tx
+      const read = async (from?: number) =>
+        await tx
           .select()
           .from(auditEvent)
           // The first read has no lower bound: an event numbered zero or less must not go unseen.
-          .where(next > 1 ? and(ofCompany, gte(auditEvent.seq, next)) : ofCompany)
+          .where(from === undefined ? ofCompany : and(ofCompany, gte(auditEvent.seq, from)))
           .orderBy(asc(auditEvent.seq))
           .limit(PAGE_SIZE)
+      let page = await read()
+      for (;;) {
+        const last = page.at(-1)
+        // The next page is on its way while this one is checked. It starts at the last event of this one, which is then
+        // checked again. The table refuses two events with one number, and the owner can lift that: starting after the
+        // last event would leave unread a second event with its number.
+        const following = last && page.length === PAGE_SIZE ? read(last.seq) : null
+        // Its failure is told where it is waited for. Without this, it would end the process if it came before.
+        following?.catch(() => {})
+        // The query leaves once this function waits, and others get their turn between two pages.
+        if (following) await nextTurn()
         for (const event of page) {
           if (event.seq !== next || event.prevHash !== prevHash || !hashMatches(key, prevHash, event)) {
+            await following
             return { ok: false, brokenAt: next }
           }
           prevHash = event.hash
           next += 1
         }
-        const last = page.at(-1)
-        if (!last || page.length < PAGE_SIZE) break
-        // The next read starts at the last event of this one and checks it again. The table refuses two events
-        // with one number, and the owner can lift that: starting after the last event would leave unread a second
-        // event with its number.
+        if (!last || !following) break
         next = last.seq
         prevHash = last.prevHash
+        page = await following
       }
       // The reads after the first compare numbers, so they never return an event that has none. The table refuses
       // such an event too, and the owner can lift that as well.

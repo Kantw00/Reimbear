@@ -49,14 +49,11 @@ test('the theme is written once, however many times it is applied', () => {
   expect(document.adoptedStyleSheets.length - before).toBeLessThanOrEqual(1)
 })
 
-test('light or dark follows the system until the person chooses', () => {
-  const setSystem = stubSystemTheme('dark')
+test('a first visit is light, also on a device set to dark', () => {
+  stubSystemTheme('dark')
   renderProbe()
-  expect(screen.getByRole('status')).toHaveTextContent('system dark')
-  expect(root).not.toHaveAttribute('data-theme')
-
-  act(() => setSystem('light'))
-  expect(screen.getByRole('status')).toHaveTextContent('system light')
+  expect(root).toHaveAttribute('data-theme', 'light')
+  expect(screen.getByRole('status')).toHaveTextContent('light light')
 })
 
 test('a choice is applied to the root element and remembered', async () => {
@@ -75,28 +72,27 @@ test('a choice is applied to the root element and remembered', async () => {
   expect(root).toHaveAttribute('data-theme', 'dark')
 })
 
-test('going back to the system forgets the choice', async () => {
-  stubSystemTheme('light')
-  localStorage.setItem('reimbear.theme', 'dark')
-  const user = userEvent.setup()
+test('following the device is a choice that is remembered', async () => {
+  const setSystem = stubSystemTheme('dark')
   const { unmount } = renderProbe()
-  expect(root).toHaveAttribute('data-theme', 'dark')
-
-  await user.click(screen.getByRole('button', { name: 'system' }))
+  await userEvent.click(screen.getByRole('button', { name: 'system' }))
+  expect(root).toHaveAttribute('data-theme', 'system')
+  expect(localStorage.getItem('reimbear.theme')).toBe('system')
+  expect(screen.getByRole('status')).toHaveTextContent('system dark')
+  act(() => setSystem('light'))
   expect(screen.getByRole('status')).toHaveTextContent('system light')
-  expect(root).not.toHaveAttribute('data-theme')
 
   unmount()
   renderProbe()
   expect(screen.getByRole('status')).toHaveTextContent('system light')
 })
 
-test('a remembered value that is not a mode is ignored', () => {
-  stubSystemTheme('light')
+test('a remembered value that is not a choice is ignored', () => {
+  stubSystemTheme('dark')
   localStorage.setItem('reimbear.theme', 'sepia')
   renderProbe()
-  expect(screen.getByRole('status')).toHaveTextContent('system light')
-  expect(root).not.toHaveAttribute('data-theme')
+  expect(screen.getByRole('status')).toHaveTextContent('light light')
+  expect(root).toHaveAttribute('data-theme', 'light')
 })
 
 test('the theme still applies when the browser refuses its storage', async () => {

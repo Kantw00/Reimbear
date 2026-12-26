@@ -27,7 +27,7 @@ RUN --network=none --mount=type=bind,from=age-source,source=/age.tar.gz,target=/
        go build -trimpath -ldflags='-s -w -X main.Version=v1.4.0' -o /out/bin/ ./cmd/age ./cmd/age-keygen \
     && find LICENSE vendor -name LICENSE -exec install -D -m 0644 {} /out/licenses/{} \;
 
-# --- Build: compile the API and gather its production dependencies ---
+# --- Build: compile the API, gather its production dependencies, and build the web app ---
 FROM ${NODE_IMAGE} AS build
 WORKDIR /repo
 
@@ -43,6 +43,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --offline
 RUN pnpm --filter '@reimbear/api...' build
 RUN pnpm --filter @reimbear/api deploy --prod /out
+RUN pnpm --filter '@reimbear/web...' build
 
 # --- The image ---
 FROM ${NODE_IMAGE}
@@ -66,6 +67,13 @@ COPY LICENSE ./
 COPY --from=build /out/package.json ./
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/dist ./dist
+# The server serves the web app from the folder beside its entry file.
+COPY --from=build /repo/apps/web/dist ./dist/web
+
+# Where volumes are mounted. A new volume takes the owner and the mode of the folder it covers: the application (1000)
+# writes its files, and the preview service (1001) makes a socket that the application reaches through its group.
+RUN install -d -o 1000 -g 1000 -m 0700 /data/files \
+    && install -d -o 1001 -g 1000 -m 0750 /run/preview
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

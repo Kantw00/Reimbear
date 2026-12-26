@@ -1,0 +1,4 @@
+[
+  "POST /api/sso/:companyId/:providerId/saml/acs | public | 30/60 all | cross-site",
+  "GET /api/sso/:companyId/:providerId/saml/metadata | public | -"
+]

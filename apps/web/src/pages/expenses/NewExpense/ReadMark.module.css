@@ -1,0 +1,50 @@
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--rb-space-2);
+  padding: 0 var(--rb-space-3);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-warning-background);
+  font-size: var(--rb-font-size-small);
+}
+
+.question p {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: flex-start;
+  padding-block: var(--rb-space-2);
+  color: var(--rb-warning);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.question button,
+.under button {
+  min-height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+/* The link colour is not read on the ground of a status. */
+.question button {
+  color: var(--rb-text);
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-2);
+  align-items: center;
+  margin-top: var(--rb-space-2);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}

@@ -1,0 +1,7 @@
+[
+  "GET /api/approvals | report.approve | -",
+  "POST /api/approvals/:id/approve | report.approve | -",
+  "POST /api/approvals/:id/ask-correction | report.approve | -",
+  "POST /api/approvals/:id/refuse | report.approve | -",
+  "POST /api/approvals/approve | report.approve | -"
+]

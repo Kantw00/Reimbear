@@ -1,0 +1,7 @@
+[
+  "DELETE /api/expenses/:id | expense.create | -",
+  "GET /api/expenses | expense.create | -",
+  "GET /api/expenses/:id | expense.create | -",
+  "PATCH /api/expenses/:id | expense.create | -",
+  "POST /api/expenses | expense.create | -"
+]

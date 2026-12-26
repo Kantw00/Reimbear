@@ -1,0 +1,175 @@
+import type { ReactNode } from 'react'
+import { Badge } from '../../../components/index.ts'
+import { useTranslation } from '../../../i18n/index.ts'
+import { handFields, readAmount, readTaxes } from './changedFields.ts'
+import styles from './ExpenseFacts.module.css'
+import type { ReportExpense } from './reportData.ts'
+import { useWords } from './words.ts'
+
+/** The names of the categories and projects of the company, by id. */
+export type Names = ReadonlyMap<string, string>
+
+type ExpenseFactsProps = {
+  expense: Omit<ReportExpense, 'comments'>
+  names: Names
+  /** The currency of the company. */
+  currency: string
+}
+
+type Fact = {
+  name: string
+  value: ReactNode
+  /** The fields of the reading that this one holds. */
+  fields?: readonly string[]
+  /** What accounting changed there, with what it was before. */
+  corrected?: (Pick<NonNullable<Corrected['categoryId']>, 'by' | 'at'> & { before: string | null }) | undefined
+}
+type Corrected = NonNullable<ReportExpense['corrected']>
+
+/**
+ * What an expense says, one line for each thing. A field that a person changed or typed is marked as such, for whoever
+ * approves it, with what was read on the receipt below it.
+ */
+export function ExpenseFacts({ expense, names, currency: companyCurrency }: ExpenseFactsProps) {
+  const { t, i18n } = useTranslation()
+  const words = useWords()
+  const hand = handFields(expense)
+  const { currency, amount, trip, lines, taxes, tip, rate, rateSource, rateDay } = expense
+
+  /** An amount that was read is in the currency that was read, which can be the field that was changed or typed. */
+  const handCurrency = hand.get('currency')
+  const readCurrency = handCurrency ? handCurrency.read : currency
+  const taxList = (list: readonly { label?: string; rate: number | null; amount: string }[]) =>
+    list.length === 0
+      ? t('reports.facts.none')
+      : words.list(
+          list.map(({ label, rate, amount }) => {
+            const named = label === undefined ? amount : `${label} ${amount}`
+            return rate === null ? named : t('reports.facts.tax', { amount: named, rate: words.percent(rate) })
+          }),
+        )
+  const paid = (value: number) => (currency === null ? String(value) : words.money(value, currency))
+
+  function writeRead(field: string, read: string): string {
+    if (field === 'spentOn') return words.day(read)
+    if (field === 'country') return words.country(read)
+    if (field === 'amount') return readAmount(read, readCurrency, i18n.language)
+    if (field !== 'taxes') return read
+    return taxList(
+      readTaxes(read).map((tax) => ({ ...tax, amount: readAmount(tax.amount, readCurrency, i18n.language) })),
+    )
+  }
+
+  function rateText(): string | null {
+    if (rate === null || currency === null || rateSource === null || rateSource === 'same') return null
+    const day = rateDay === null ? '' : words.day(rateDay)
+    const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 10 })
+    return t('reports.facts.rateOf', {
+      from: currency,
+      rate: number.format(rate as Intl.StringNumericLiteral),
+      to: companyCurrency,
+      source: t(`reports.facts.sources.${rateSource}`, { day }),
+    })
+  }
+
+  const vatOf = (list: readonly { vatRate: number; vat: number }[]) =>
+    taxList(list.map(({ vatRate, vat }) => ({ rate: vatRate, amount: paid(vat) })))
+  const { categoryId, projectId, lines: ofVat } = expense.corrected ?? {}
+  const nameBefore = (change: Corrected['categoryId']) =>
+    change && { ...change, before: change.from === null ? null : (names.get(change.from) ?? null) }
+
+  const isAbroad = taxes.length > 0 || lines.every(({ vatRate }) => vatRate === 0)
+  const taxValue = isAbroad ? taxList(taxes.map((tax) => ({ ...tax, amount: paid(tax.amount) }))) : vatOf(lines)
+
+  const isPurchase = trip === null
+  const facts: (Fact | null)[] = [
+    isPurchase ? { name: t('reports.facts.merchant'), value: expense.merchant, fields: ['merchant'] } : null,
+    isPurchase
+      ? {
+          name: t('reports.facts.latin'),
+          value: expense.merchantLatin === expense.merchant ? null : expense.merchantLatin,
+          fields: ['merchantLatin'],
+        }
+      : null,
+    trip && { name: t('reports.facts.way'), value: `${trip.from} – ${trip.to}` },
+    trip && { name: t('reports.facts.distance'), value: words.kilometres(trip.metres) },
+    { name: t('reports.facts.date'), value: expense.spentOn && words.day(expense.spentOn), fields: ['spentOn'] },
+    {
+      name: t('reports.facts.category'),
+      value: expense.categoryId && names.get(expense.categoryId),
+      corrected: nameBefore(categoryId),
+    },
+    {
+      name: t('reports.facts.project'),
+      value: expense.projectId && names.get(expense.projectId),
+      corrected: nameBefore(projectId),
+    },
+    isPurchase
+      ? {
+          name: t('reports.facts.country'),
+          value: expense.country && words.country(expense.country),
+          fields: ['country'],
+        }
+      : null,
+    isPurchase
+      ? { name: t('reports.facts.paid'), value: amount !== null && paid(amount), fields: ['amount', 'currency'] }
+      : null,
+    { name: t('reports.facts.rate'), value: rateText() },
+    lines.length > 0
+      ? {
+          name: t(isAbroad ? 'reports.facts.taxes' : 'reports.facts.vat'),
+          value: taxValue,
+          fields: ['taxes'],
+          corrected: ofVat && { ...ofVat, before: vatOf(ofVat.from) },
+        }
+      : null,
+    { name: t('reports.facts.tip'), value: tip !== null && tip > 0 && paid(tip) },
+    { name: t('reports.facts.attendees'), value: words.list(expense.attendees) },
+    { name: t('reports.facts.note'), value: expense.note },
+  ]
+
+  return (
+    <dl className={styles.facts}>
+      {facts.map((fact) => {
+        // What accounting took away is said too.
+        if (!fact || !(fact.value || fact.corrected)) return null
+        const { corrected } = fact
+        const marks = (fact.fields ?? []).flatMap((field) => {
+          const mark = hand.get(field)
+          return mark ? [{ field, ...mark }] : []
+        })
+        const kinds = [...new Set(marks.map(({ kind }) => kind))]
+        // The first field is enough: an amount says its currency.
+        const changed = marks.find(({ kind }) => kind === 'differs-from-reading')
+        return (
+          <div key={fact.name}>
+            <dt>{fact.name}</dt>
+            <dd>
+              <span className={styles.value}>
+                {fact.value || t('reports.facts.none')}
+                {kinds.map((kind) => (
+                  <Badge key={kind} tone="warning" className={styles.mark}>
+                    {t(`reports.flags.${kind}`)}
+                  </Badge>
+                ))}
+              </span>
+              {changed && (
+                <small>{t('reports.facts.wasRead', { value: writeRead(changed.field, changed.read ?? '') })}</small>
+              )}
+              {corrected && (
+                <small>
+                  {t('reports.facts.corrected', {
+                    name: corrected.by.name,
+                    day: words.dayOf(corrected.at),
+                    value: corrected.before ?? t('reports.facts.none'),
+                  })}
+                </small>
+              )}
+              {kinds.includes('typed-by-hand') && <small>{t('reports.facts.notRead')}</small>}
+            </dd>
+          </div>
+        )
+      })}
+    </dl>
+  )
+}

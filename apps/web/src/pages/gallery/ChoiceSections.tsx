@@ -8,16 +8,16 @@ export function ChoiceSections() {
     <>
       <Section name="Checkbox">
         <Example label={t('gallery.state.unticked')} stretch>
-          <Checkbox label={t('gallery.sample.remember')} />
+          <Checkbox label={t('gallery.sample.emailCopy')} />
         </Example>
         <Example label={t('gallery.state.ticked')} stretch>
-          <Checkbox label={t('gallery.sample.remember')} hint={t('gallery.sample.rememberHint')} defaultChecked />
+          <Checkbox label={t('gallery.sample.emailCopy')} hint={t('gallery.sample.emailCopyHint')} defaultChecked />
         </Example>
         <Example label={t('gallery.state.error')} stretch>
           <Checkbox label={t('gallery.sample.codesSaved')} error={t('gallery.sample.codesSavedError')} />
         </Example>
         <Example label={t('gallery.state.disabled')} stretch>
-          <Checkbox label={t('gallery.sample.remember')} disabled />
+          <Checkbox label={t('gallery.sample.emailCopy')} disabled />
           <Checkbox label={t('gallery.sample.codesSaved')} disabled defaultChecked />
         </Example>
       </Section>

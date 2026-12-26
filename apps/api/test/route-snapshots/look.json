@@ -1,0 +1,10 @@
+[
+  "GET /api/look | public | -",
+  "GET /api/look/assets/:id | public | -",
+  "GET /api/look/draft | settings.manage | -",
+  "GET /api/look/draft/assets/:id | settings.manage | -",
+  "PUT /api/look/draft | settings.manage | -",
+  "POST /api/look/assets | settings.manage | -",
+  "POST /api/look/publish | settings.manage | -",
+  "POST /api/look/reset | settings.manage | -"
+]

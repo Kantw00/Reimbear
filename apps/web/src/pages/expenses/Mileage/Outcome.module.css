@@ -1,0 +1,44 @@
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  max-width: 36rem;
+  padding: var(--rb-space-6) var(--rb-space-5);
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+}
+
+.outcome h2 {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  font-size: var(--rb-font-size-section-title);
+}
+
+/* It takes the focus only so that a screen reader goes on from here: nothing can be done with it. */
+.outcome h2:focus {
+  outline: none;
+}
+
+.outcome h2 svg {
+  flex: none;
+  color: var(--rb-success);
+}
+
+.outcome p {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+  overflow-wrap: anywhere;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-5);
+  align-items: center;
+}
+
+.next a {
+  font-weight: 700;
+}

@@ -1,0 +1,36 @@
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  align-items: flex-start;
+  max-width: 44rem;
+  padding: var(--rb-space-6);
+  border-radius: var(--rb-radius);
+  background: var(--rb-panel);
+}
+
+.outcome h2:focus {
+  outline: none;
+}
+
+.what,
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  align-items: center;
+}
+
+.ways {
+  gap: 0 var(--rb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+  font-weight: 700;
+}

@@ -1,0 +1,18 @@
+[
+  "GET /api/accounting-settings | member | -",
+  "PATCH /api/accounting-settings | member | -",
+  "GET /api/categories | member | -",
+  "POST /api/categories | settings.manage | -",
+  "PATCH /api/categories/:id | member | -",
+  "GET /api/projects | member | -",
+  "POST /api/projects | settings.manage | -",
+  "PATCH /api/projects/:id | settings.manage | -",
+  "GET /api/rules | member | -",
+  "POST /api/rules | settings.manage | -",
+  "PATCH /api/rules/:id | settings.manage | -",
+  "DELETE /api/rules/:id | settings.manage | -",
+  "GET /api/vat-rates | member | -",
+  "POST /api/vat-rates | report.review | -",
+  "DELETE /api/vat-rates/:id | report.review | -",
+  "GET /api/setting-changes | audit.read | -"
+]

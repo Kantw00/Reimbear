@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
+import { type Catalogue, catalogueOf } from '../../../test/catalogues.ts'
 import { stubSystemTheme } from '../../../test/system-theme.ts'
 import { ToastProvider } from '../../components/Toast/Toast.tsx'
-import en from '../../i18n/en.json' with { type: 'json' }
 import { i18n, LANGUAGES } from '../../i18n/index.ts'
 import { ThemeProvider } from '../../theme/ThemeProvider.tsx'
 import { AppShellPreview } from './AppShellPreview.tsx'
@@ -59,6 +59,11 @@ test('the sample sign-in screen can start in its success state', () => {
   expect(screen.getByText('You are signed in. Your company is opening.')).toBeInTheDocument()
 })
 
+test('the sample sign-in screen offers no trusted device', () => {
+  renderAt('/dev/layouts/auth')
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+})
+
 test('the sample members screen sits in the shell, and its invitation ends with a message', async () => {
   const user = userEvent.setup()
   const { container } = renderAt('/dev/layouts/app/members')
@@ -79,9 +84,7 @@ test('the other pages of the sample shell are empty states', async () => {
   expect(await axeViolations(container)).toEqual([])
 })
 
-type Messages = { [key: string]: string | Messages }
-
-function keys(messages: Messages, prefix = ''): string[] {
+function keys(messages: Catalogue, prefix = ''): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
     typeof value === 'string' ? [prefix + key] : keys(value, `${prefix}${key}.`),
   )
@@ -92,7 +95,7 @@ test.each(Object.keys(LANGUAGES))('the sample screens have all their texts in %s
   for (const address of ['/dev/layouts/auth?stamped', '/dev/layouts/app/members', '/dev/layouts/app/sso']) {
     const { unmount } = renderAt(address)
     // A text that is missing from a catalogue shows as its key.
-    expect(keys(en).filter((key) => document.body.textContent.includes(key))).toEqual([])
+    expect(keys(catalogueOf('en')).filter((key) => document.body.textContent.includes(key))).toEqual([])
     unmount()
   }
 })

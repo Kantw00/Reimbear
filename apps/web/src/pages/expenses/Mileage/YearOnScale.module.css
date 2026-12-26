@@ -1,0 +1,65 @@
+.year {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.year h2 {
+  font-size: var(--rb-font-size-card-title);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 1rem;
+  margin-top: 1.75rem;
+  border-radius: 0.5rem;
+  background: var(--rb-highlight);
+}
+
+.before {
+  border-radius: 0.5rem 0 0 0.5rem;
+  background: var(--rb-text-muted);
+}
+
+.trip {
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--rb-link);
+}
+
+.boundary {
+  position: absolute;
+  inset-block: -0.375rem;
+  border-inline-start: 2px solid var(--rb-text);
+}
+
+.boundary span {
+  position: absolute;
+  inset-block-end: 100%;
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.key {
+  display: flex;
+  gap: var(--rb-space-4);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.key span::before {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline-end: var(--rb-space-2);
+  border-radius: 50%;
+  background: var(--rb-text-muted);
+  content: "";
+}
+
+.key [data-key="trip"]::before {
+  background: var(--rb-link);
+}

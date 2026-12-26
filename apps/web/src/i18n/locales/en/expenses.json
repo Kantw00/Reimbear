@@ -1,0 +1,618 @@
+{
+  "parts": {
+    "amount": {
+      "understood": "Understood as {{amount}}",
+      "unclear": "This is not an amount in {{currency}}. Type it like {{example}}.",
+      "none": "No amount yet",
+      "paid": "paid"
+    },
+    "date": {
+      "incomplete": "This date is not complete. Enter the day, the month and the year."
+    },
+    "drop": {
+      "one": "Drop a receipt here",
+      "several": "Drop receipts here",
+      "help": "A photo or a PDF, up to 20 MB, in any language.",
+      "choose": "Choose a file",
+      "photograph": "Take a photo",
+      "oneAtATime": "Add one receipt at a time here."
+    },
+    "receipt": {
+      "name": "Receipt {{name}}",
+      "namePage": "Receipt {{name}}, page {{page}} of {{total}}",
+      "page": "Page {{page}} of {{total}}",
+      "someOf": "Only the first {{shown}} of {{total}} pages are shown. Download the file to see them all.",
+      "preparing": "The receipt is being prepared. It appears here in a moment.",
+      "failed": "Reimbear could not show this receipt. Download it to look at it.",
+      "tools": "Tools for the receipt",
+      "previous": "Previous page",
+      "next": "Next page",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "rotate": "Rotate",
+      "download": "Download",
+      "retry": "Try again",
+      "keys": "Keys: plus and minus to zoom, 0 for the whole width, R to rotate, left and right arrows for the pages."
+    },
+    "states": {
+      "draft": "Draft",
+      "submitted": "Sent",
+      "approved": "Approved",
+      "reviewed": "Reviewed",
+      "exported": "Exported",
+      "reimbursed": "Reimbursed"
+    },
+    "findings": {
+      "label": "What was found",
+      "block": "To correct",
+      "warn": "To check",
+      "blockCount": "{{count}} to correct",
+      "warnCount": "{{count}} to check",
+      "other": "Something here is unusual. Compare the expense with the receipt.",
+      "explanation": "Explanation"
+    },
+    "closed": {
+      "title": "This page is not open to you"
+    }
+  },
+  "home": {
+    "add": "Add an expense",
+    "first": {
+      "title": "No expenses yet",
+      "text": "Photograph your first receipt and the bear will wake up. You can also drop a file, or add a trip by car."
+    },
+    "setUp": {
+      "title": "Finish the set-up: add the AI key",
+      "text": "Reimbear reads each receipt and fills in its expense. For that it needs the key of your company at Anthropic. Until it is there, receipts are kept and wait.",
+      "action": "Add the AI key"
+    },
+    "lines": {
+      "select": "Select {{name}}",
+      "incl": "incl.",
+      "count_one": "{{count}} expense",
+      "count_other": "{{count}} expenses",
+      "when": "{{day}}, {{what}}",
+      "created": "Created on {{day}}",
+      "sent": "Sent on {{day}}",
+      "receipt": "Receipt of {{day}}",
+      "receiptAt": "Receipt of {{time}}",
+      "unnamed": "Expense without a name"
+    },
+    "actions": {
+      "correct": "Correct",
+      "finish": "Finish",
+      "type": "Type it",
+      "open": "Open",
+      "send": "Send",
+      "save": "Save"
+    },
+    "waiting": {
+      "title": "Waiting for you",
+      "label": "What waits for you",
+      "sentBack": "Sent back",
+      "refused": "Refused",
+      "quoted": "“{{reason}}”",
+      "reading": "Being read",
+      "failed": "Could not be read",
+      "read": "Read, to check",
+      "sure": "Read without a doubt",
+      "sureOnes_one": "{{count}} of them was read without a doubt.",
+      "sureOnes_other": "{{count}} of them were read without a doubt.",
+      "saveAll": "Save all {{total}}",
+      "wasRead_one": "{{names}} was read.",
+      "wasRead_other": "{{names}} were read.",
+      "confirm_one": "{{count}} field to confirm",
+      "confirm_other": "{{count}} fields to confirm",
+      "fill_one": "{{count}} field to fill in",
+      "fill_other": "{{count}} fields to fill in",
+      "all": "Show all {{total}}",
+      "less": "Show the first five"
+    },
+    "missing": {
+      "spentOn": "Date missing",
+      "merchant": "Merchant missing",
+      "categoryId": "Category missing",
+      "country": "Country missing",
+      "currency": "Currency missing",
+      "amount": "Amount missing",
+      "companyAmount": "Exchange rate missing",
+      "lines": "VAT missing",
+      "attendees": "Names of those present missing"
+    },
+    "rules": {
+      "limit": "Above the limit",
+      "receipt-required": "Receipt missing",
+      "max-delay": "Late",
+      "duplicate": "Perhaps entered twice"
+    },
+    "owed": {
+      "title": "You get back",
+      "account": "It goes to your account ending in {{end}}.",
+      "pending": "Your account ending in {{end}} has to be confirmed first. The money waits until then.",
+      "held": "Accounting does not know which of your accounts is right, so the money waits.",
+      "noAccount": "Add your bank account, so that the company can pay you.",
+      "addAccount": "Go to your account",
+      "takenOff": "{{amount}} is taken off: accounting took back {{name}}.",
+      "less": "This is taken off what you get next.",
+      "later": "more once what you sent is approved.",
+      "laterBy": "more once {{name}} has approved what you sent.",
+      "nothing": "Nothing at the moment.",
+      "onItsWay": "{{amount}} once what you sent is approved.",
+      "onItsWayBy": "{{amount}} once {{name}} has approved what you sent."
+    },
+    "unsent": {
+      "title": "Not sent yet",
+      "text": "An expense can be sent on its own, or put in a report with others.",
+      "label": "Expenses and reports that are not sent",
+      "ready": "Report, ready to send",
+      "missing": "Something is missing",
+      "empty": "No expense yet",
+      "stays": "{{name}} stays here",
+      "open": "Open {{name}}"
+    },
+    "selection": {
+      "cannot": "{{name}} cannot be sent yet. Open it to see why.",
+      "group": "Put in a report"
+    },
+    "group": {
+      "title": "Put in a report",
+      "about": "{{what}}, {{amount}}. You send the report when it is complete.",
+      "report": "Report",
+      "new": "New report",
+      "name": "Name of the new report",
+      "hint": "A trip or an occasion, such as Vienna customer visit.",
+      "cancel": "Cancel",
+      "create": "Create report",
+      "add": "Add to report",
+      "created": "Report created",
+      "added": "Added to the report",
+      "done": "{{name}} is under Not sent yet. Send it when it is complete.",
+      "doneBack": "{{name}} is under Waiting for you. Send it when it is corrected."
+    },
+    "saved": {
+      "title_one": "Expense saved",
+      "title_other": "{{count}} expenses saved",
+      "text_one": "Find it under Not sent yet.",
+      "text_other": "Find them under Not sent yet."
+    },
+    "sent": {
+      "expense": "Expense sent",
+      "expenses_one": "{{count}} expense sent",
+      "expenses_other": "{{count}} expenses sent",
+      "report": "Report sent",
+      "by": "{{names}} will look at it.",
+      "byOne": "Whoever can approve will look at it.",
+      "nobody": "Nobody can approve it yet. The administrators know.",
+      "changed": "With the rates of today, it comes to {{total}}."
+    },
+    "way": {
+      "title": "On their way",
+      "label": "Expenses and reports on their way",
+      "has": "{{names}} has it",
+      "hasOne": "With those who can approve",
+      "nobody": "Nobody can approve it yet",
+      "accounting": "Accounting has it",
+      "exported": "The payment is next",
+      "takenBack": "Taken back by accounting",
+      "deducts": "Accounting deducts this amount",
+      "all": "Show all {{total}}",
+      "less": "Show the first ten",
+      "older": "Show older ones"
+    },
+    "stale": "The page could not be loaded again, so it may be out of date.",
+    "again": "Try again"
+  },
+  "form": {
+    "intro": {
+      "receipt": "The receipt is saved with this expense. Complete the fields, then send it.",
+      "read": "The receipt is read. Check the fields, then send it.",
+      "sending": "Complete the fields while the receipt is being saved, then send the expense.",
+      "without": "Type what you paid. You can add the receipt later, if you find it."
+    },
+    "start": {
+      "title": "No receipt?",
+      "noneAsked": "{{company}} does not ask for one. Add it if you have it: it helps whoever approves.",
+      "askedAbove": "Up to {{amount}} {{company}} asks for none. Above it, save the expense and add the receipt later, or say how it was lost.",
+      "neededAbove": "Up to {{amount}} {{company}} asks for none. Above it, save the expense and add the receipt later: it cannot be sent before.",
+      "askedAlways": "{{company}} asks for one each time. If it is lost, you can say how after you have entered the expense.",
+      "neededAlways": "{{company}} asks for one each time. Save the expense and add the receipt later: it cannot be sent before.",
+      "without": "Enter it without a receipt",
+      "trip": "A trip with your own car needs none: Reimbear works out the amount from the distance.",
+      "addTrip": "Add a trip by car"
+    },
+    "merchant": "Merchant",
+    "latin": "Name in Latin letters",
+    "latinHint": "Whoever approves may not be able to read the printed name.",
+    "date": "Date",
+    "country": "Country",
+    "chooseCountry": "Choose a country",
+    "allCountries": "All countries",
+    "amount": "Amount",
+    "currency": "Currency",
+    "chooseCurrency": "Choose a currency",
+    "allCurrencies": "All currencies",
+    "recent": "Recent",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "project": "Project",
+    "noProject": "No project",
+    "converted": {
+      "label": "Amount in {{currency}}",
+      "ecb": "{{rate}}, European Central Bank, {{day}}",
+      "ec-monthly": "{{rate}}, European Commission, {{day}}",
+      "typed": "{{rate}}, the rate that you paid",
+      "card": "From your card statement. This is what you get back.",
+      "none": "No official rate exists for {{currency}} on this day. Your card statement says what it cost, and accounting sees that nothing could be compared.",
+      "working": "The amount is being worked out.",
+      "later": "The rate is that of the day when you paid. Enter the date and the amount.",
+      "useCard": "Use what my card was charged",
+      "cardLabel": "What my card was charged, in {{currency}}",
+      "cash": "Paid in cash? Type what the notes cost you at the exchange.",
+      "official": "Use the official rate"
+    },
+    "dropped": {
+      "vat": "You changed the country, so the VAT was taken out: {{lines}}. Enter the taxes as they are printed.",
+      "taxes": "You changed the country, so these taxes were taken out: {{taxes}}. Check the VAT rate.",
+      "charged": "What your card was charged, {{amount}}, was taken out, because the amount or the currency changed. Enter it again if you need it."
+    },
+    "vat": {
+      "legend": "VAT",
+      "rate": "Rate {{number}}",
+      "choose": "Choose a rate",
+      "none": "No VAT",
+      "other": "Another rate",
+      "otherRate": "Rate {{number}}, in percent",
+      "unclear": "This rate is not a number. Type it like 8.25.",
+      "finer": "A VAT rate has two decimals at most. Compare it with the receipt.",
+      "gross": "Amount {{number}}, with VAT",
+      "rest": "The rest, with VAT",
+      "vat": "VAT {{number}}",
+      "add": "Add a rate",
+      "remove": "Remove rate {{number}}"
+    },
+    "taxes": {
+      "legend": "Taxes",
+      "hint": "As printed on the receipt, or empty if there are none. They are not claimed back in {{country}}: they are part of the cost, and accounting keeps them apart by country.",
+      "name": "Name of tax {{number}}",
+      "rate": "Rate {{number}}, in %",
+      "amount": "Amount of tax {{number}}",
+      "finer": "Only two decimals of a rate are kept, so {{rate}} is left out. Write it in the name of the tax. The amount stays.",
+      "add": "Add a tax",
+      "remove": "Remove tax {{number}}"
+    },
+    "tip": {
+      "add": "Add a tip",
+      "label": "Tip",
+      "hint": "It is part of the amount above, and carries no tax."
+    },
+    "people": {
+      "atTable": "Who was at the table",
+      "tookPart": "Who took part",
+      "add": "Add a person",
+      "placeholder": "Name and company",
+      "addAction": "Add",
+      "remove": "Remove {{name}}"
+    },
+    "reasons": {
+      "receipt-required": "What happened?",
+      "limit": "Why it cost more",
+      "max-delay": "Why it comes late",
+      "duplicate": "Why it is not the same expense",
+      "hint": "It leaves with the expense when you send it. It is not kept before that.",
+      "lost": "The receipt is lost",
+      "copyFirst": "Ask the shop for a copy first: most can print one.",
+      "lostHint": "Say also what you bought. Your manager and accounting read it when you send the expense. It is not kept before that.",
+      "enough": "That is enough: the expense can be sent without its receipt.",
+      "notInReport": "The reason that you typed does not go into the report. Give it again when you send the report."
+    },
+    "report": {
+      "label": "Report",
+      "hint": "A report groups the expenses of a trip or an occasion.",
+      "proposed": "You came from this report, so it is chosen. You can choose otherwise.",
+      "goesInto": "This expense goes into the report “{{title}}”.",
+      "none": "No report, send it on its own"
+    },
+    "problems": {
+      "dateInFuture": "This date is in the future. Enter the day when the money was spent.",
+      "linesUnfinished": "Choose a rate for each line, and type the amount paid at it.",
+      "linesTooHigh": "The amounts of the rates are higher than the total. Correct them, or correct the total.",
+      "vatTooHigh": "The VAT is higher than the amount that holds it. Compare both with the receipt.",
+      "taxesUnfinished": "Each tax needs its name, as printed, and its amount.",
+      "taxesTooHigh": "The taxes are higher than the total. Compare each amount with the receipt.",
+      "rateUnclear": "This rate is not a number. Type it like 8.25, or leave it empty.",
+      "tipTooHigh": "The tip is higher than the total, which holds it. Correct one of them.",
+      "notConverted": "Type the amount in {{currency}}. It is what you get back.",
+      "receiptLost": "Add the receipt, or tick the box and say how it was lost.",
+      "webAddress": "A name cannot hold a web address. Take out the part with “://”.",
+      "nameTooLong": "This name is too long. Shorten it.",
+      "yearUnclear": "This year cannot be right. Type all four digits, like 2026.",
+      "amountTooHigh": "This amount is too high. Compare it with the receipt.",
+      "rateTooHigh": "No VAT rate is above 30%. Compare it with the receipt."
+    },
+    "receipt": {
+      "region": "Receipt",
+      "add": "Add the receipt",
+      "replace": "Replace the file",
+      "keep": "Keep the one that is there",
+      "notNow": "Not now",
+      "sending": "The receipt is being saved.",
+      "failed": "The receipt is not saved",
+      "without": "Go on without it",
+      "known": "You already added this file once. Make sure that this is not the same expense.",
+      "whole": "Show the whole receipt",
+      "less": "Show less"
+    },
+    "read": {
+      "onReceipt": "On the receipt:",
+      "printed": "Printed as:",
+      "changed": "Changed by hand. On the receipt:",
+      "typed": "Typed by hand. It was not read on the receipt.",
+      "use": "Use it",
+      "doubt": "This was hard to read. Compare it with the receipt.",
+      "confirmed": "Confirmed by you",
+      "confirm": {
+        "merchant": "Confirm the merchant",
+        "date": "Confirm the date",
+        "country": "Confirm the country",
+        "total": "Confirm the amount",
+        "currency": "Confirm the currency",
+        "taxes": "Confirm the taxes",
+        "tip": "Confirm the tip",
+        "kind": "Confirm the category"
+      }
+    },
+    "waits": {
+      "receipt": "You can send the expense once its receipt is saved.",
+      "fields_one": "One field waits for your confirmation. You can also save the expense and finish it later.",
+      "fields_other": "{{count}} fields wait for your confirmation. You can also save the expense and finish it later.",
+      "rule": "A rule of your company stops this expense. Correct what is marked above. You can also save it for later."
+    },
+    "save": {
+      "send": "Send",
+      "add": "Add to the report",
+      "save": "Save expense",
+      "later": "Save for later",
+      "saving": "Saving what you type",
+      "saved": "Saved. It is not sent yet.",
+      "failed": "Your last changes are not saved",
+      "notSent": "The expense was not sent",
+      "retry": "Try again",
+      "reload": "Load the expense again",
+      "partly": "Saved, except for: {{parts}}. That is lost if you leave this page now.",
+      "unfinished": "Not saved yet: {{parts}}. That is lost if you leave this page now.",
+      "reason": "Your reason"
+    },
+    "leave": {
+      "title": "Leave this page?",
+      "text": "This is not saved. It is lost if you leave now.",
+      "changes": "Your last changes",
+      "receipt": "The receipt, which is still on its way",
+      "receiptFailed": "The receipt, which did not arrive",
+      "waits": "Once the receipt has arrived, the page closes by itself.",
+      "stay": "Stay here",
+      "go": "Leave without it",
+      "slowTitle": "Your last changes are being saved",
+      "slow": "The connection is slow. The page closes by itself once the server has them. If you leave now, they can be lost.",
+      "goNow": "Leave without waiting"
+    },
+    "toast": {
+      "saved": "Expense saved",
+      "later": "Find it in My expenses, under Not sent yet.",
+      "waiting": "Find it in My expenses, under Waiting for you.",
+      "inReport": "It is in the report “{{title}}”, which is not sent yet.",
+      "upToDate": "It is up to date in its report."
+    },
+    "sentBack": {
+      "by": "{{name}} sent this expense back",
+      "nobody": "This expense was sent back"
+    },
+    "trip": {
+      "text": "This expense is a trip, which has a form of its own.",
+      "open": "Open the trip"
+    },
+    "outcome": {
+      "sentTitle": "Expense sent",
+      "addedTitle": "Added to the report",
+      "sentTo": "{{names}} will look at it. You are told as soon as it is decided.",
+      "sent": "It is with whoever approves it. You are told as soon as it is decided.",
+      "onItsWay": "It is on its way and can no longer be changed here.",
+      "addedTo": "It is in {{report}}. It leaves when you send the report.",
+      "see": "See this expense",
+      "seeReport": "Open the report",
+      "another": "Add another expense"
+    }
+  },
+  "mileage": {
+    "title": {
+      "car": "Trip by car",
+      "motorcycle": "Trip by motorcycle",
+      "moped": "Trip by moped",
+      "bicycle": "Trip by bicycle"
+    },
+    "intro": "No receipt needed. The amount follows the distance.",
+    "fields": {
+      "from": "From",
+      "to": "To",
+      "bothWays": "There and back",
+      "distance": "Distance, in km",
+      "wholeWay": "The distance is the whole way, there and back.",
+      "storedWay": "The distance is the whole way. For a return trip, it includes the way back.",
+      "date": "Date",
+      "vehicle": "Vehicle",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "note": "Reason for the trip",
+      "report": "Report",
+      "reportHint": "A report groups the expenses of a trip or an occasion.",
+      "reportsFailed": "Your reports could not be loaded. You can still send this expense on its own.",
+      "noReport": "No report, send it on its own"
+    },
+    "needed": {
+      "from": "Enter where the trip started.",
+      "to": "Enter where the trip ended.",
+      "distance": "Enter the distance in km, from 0.1 to 20,000. For example 48 or 48.5.",
+      "date": "Enter the day of the trip.",
+      "vehicle": "Add the vehicle of this trip.",
+      "category": "Choose a category."
+    },
+    "actions": {
+      "send": "Send",
+      "add": "Add to the report",
+      "save": "Save expense",
+      "later": "Save for later",
+      "another": "Enter another trip"
+    },
+    "saved": {
+      "title": "Expense saved"
+    },
+    "sent": {
+      "title": "Expense sent",
+      "who": "{{names}} will look at it.",
+      "someone": "Whoever approves your expenses will look at it.",
+      "see": "See where it stands"
+    },
+    "added": {
+      "title": "Added to the report",
+      "text": "It is in {{title}}, which is not sent yet.",
+      "see": "Open the report"
+    },
+    "refused": {
+      "save": "Not saved",
+      "send": "Saved, but not sent",
+      "vehicle": "The vehicle was not saved"
+    },
+    "locked": {
+      "title": "This expense is already sent",
+      "text": "It cannot be changed or sent again from here."
+    },
+    "gone": {
+      "title": "This trip is not there",
+      "home": "Go to My expenses"
+    },
+    "back": {
+      "text": "This expense came back to you.",
+      "see": "See what was said about it"
+    },
+    "slip": {
+      "label": "How the amount is worked out",
+      "amount": "Amount",
+      "start": "Start",
+      "end": "end",
+      "way": "{{from}} to {{to}}",
+      "wayBack": "{{from}} to {{to}} and back",
+      "part": "{{distance}} at {{rate}}",
+      "step": "Step of the scale at {{distance}}",
+      "retry": "Try again",
+      "waiting": "The amount appears here once the vehicle, the date and the distance are there."
+    },
+    "rule": {
+      "rate": "Official rate: {{of}}",
+      "scale": "Official yearly scale: {{of}}",
+      "own": "Rate set by {{company}}"
+    },
+    "source": {
+      "official": "This is the official rate. Reimbear keeps it up to date.",
+      "own": "{{company}} set this rate itself.",
+      "ownBy": "{{name}} set this rate for {{company}}, for trips since {{day}}.",
+      "change": "Change the rate",
+      "who": "A manager, an accountant or an administrator can change it.",
+      "documents": "Where this rate comes from",
+      "readOn": "read on {{day}}",
+      "unchecked": "No accountant of this country has confirmed it yet."
+    },
+    "notes": {
+      "fuel": "It does not cover the fuel, which is owed on top.",
+      "electric": "It counts what an electric vehicle is paid more.",
+      "roundsUp": "Each kilometre that was started counts in full.",
+      "knownUntil": "It was published for trips up to {{day}} and may have changed since."
+    },
+    "missing": {
+      "title": "No rate for this trip",
+      "text": "There is no mileage rate for this vehicle on that day. {{company}} can set its own.",
+      "set": "Set a rate",
+      "ask": "Ask {{name}} to set it.",
+      "askAny": "Ask a manager, an accountant or an administrator to set it.",
+      "class": "The rate depends on the class of this vehicle, which is not known yet.",
+      "choose": "Choose the class"
+    },
+    "year": {
+      "title": "Your year {{year}} so far",
+      "text": "{{before}} before this trip, {{after}} with it.",
+      "left": "{{distance}} left before the rate changes.",
+      "less": "From {{distance}} the scale pays less for each kilometre.",
+      "more": "From {{distance}} the scale pays more for each kilometre.",
+      "same": "The rate does not change again this year.",
+      "before": "Before",
+      "trip": "This trip"
+    },
+    "vehicles": {
+      "none": "Add the vehicle you drive. It is there for your next trips too.",
+      "add": "Add a vehicle",
+      "change": "Change this vehicle",
+      "kind": "Kind of vehicle",
+      "kinds": {
+        "car": "Car",
+        "motorcycle": "Motorcycle",
+        "moped": "Moped",
+        "bicycle": "Bicycle"
+      },
+      "class": "Class",
+      "classHint": "The official rate depends on it.",
+      "chooseClass": "Choose the class of the vehicle",
+      "name": "Name",
+      "nameHint": "What you call it, such as “Blue estate car”.",
+      "registration": "Registration number",
+      "registrationHint": "For a bicycle without one, its frame number.",
+      "electric": "Fully electric",
+      "nameNeeded": "Enter a name.",
+      "registrationNeeded": "Enter the registration number.",
+      "classNeeded": "Choose the class.",
+      "save": "Save the vehicle",
+      "cancel": "Cancel",
+      "remove": "Remove this vehicle",
+      "saved": "Vehicle saved",
+      "savedText": "{{name}} is there for your next trips too.",
+      "removed": "Vehicle removed",
+      "removedText": "{{name}} is no longer offered. Your earlier trips keep it."
+    },
+    "classes": {
+      "3-cv-or-less": "3 CV or less",
+      "4-cv": "4 CV",
+      "5-cv": "5 CV",
+      "6-cv": "6 CV",
+      "7-cv-or-more": "7 CV or more",
+      "1-to-2-cv": "1 or 2 CV",
+      "3-to-5-cv": "3 to 5 CV",
+      "over-5-cv": "More than 5 CV",
+      "up-to-900-cc": "Up to 900 cc",
+      "over-900-cc": "More than 900 cc",
+      "up-to-1200-cc": "Up to 1,200 cc",
+      "1201-to-1500-cc-or-electric": "1,201 to 1,500 cc, or electric",
+      "over-1500-cc": "More than 1,500 cc",
+      "up-to-150-cc": "Up to 150 cc",
+      "151-to-250-cc": "151 to 250 cc",
+      "251-to-600-cc": "251 to 600 cc",
+      "over-600-cc": "More than 600 cc",
+      "quarterly": "amount that changes each quarter",
+      "annual": "amount that changes each year",
+      "reduced": "conference or training only"
+    }
+  },
+  "delete": {
+    "action": "Delete",
+    "cancel": "Cancel",
+    "title_one": "Delete this expense?",
+    "title_other": "Delete {{count}} expenses?",
+    "final": "This cannot be undone.",
+    "receipt_one": "Its receipt goes too.",
+    "receipt_other": "Receipts that were never sent go too.",
+    "kept_one": "It was sent before. What was sent then stays on record.",
+    "kept_other": "They were sent before. What was sent then stays on record.",
+    "someKept_one": "One of them was sent before. What was sent then stays on record.",
+    "someKept_other": "{{count}} of them were sent before. What was sent then stays on record.",
+    "running_one": "The expense is being deleted.",
+    "running_other": "The expenses are being deleted.",
+    "done_one": "Expense deleted",
+    "done_other": "{{count}} expenses deleted"
+  }
+}

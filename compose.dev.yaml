@@ -7,10 +7,10 @@
 # This file is not an installation. Its passwords are written below for everyone to read, so every port is
 # published on this machine only (127.0.0.1). To install Reimbear, use compose.yaml and docs/self-hosting.md.
 #
-# What the application needs to reach these services:
+# docs/development.md says how to run the application with them, and gives the settings that it needs.
 #
-#   OWNER_DATABASE_URL=postgres://postgres:reimbear-dev@localhost:5432/reimbear
-#   SMTP_URL=smtp://localhost:1025
+# In an installation the owner of the database is a role of its own, which is not a superuser. Here, to keep things
+# simple, it is the superuser of the image. The migrations give the three other roles their passwords.
 #
 # Emails that the application sends are not delivered: read them at http://localhost:8025
 # The single sign-on server is at http://localhost:8081 (administrator: admin, password: reimbear-dev). It needs

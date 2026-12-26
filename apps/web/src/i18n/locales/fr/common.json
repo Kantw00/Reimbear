@@ -1,0 +1,89 @@
+{
+  "common": {
+    "documentTitle": "{{page}} – Reimbear",
+    "loading": "Chargement",
+    "optional": "(facultatif)",
+    "close": "Fermer",
+    "skipToContent": "Aller au contenu principal"
+  },
+  "language": {
+    "label": "Langue",
+    "current": "Langue : {{name}}"
+  },
+  "theme": {
+    "label": "Apparence",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "password": {
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe"
+  },
+  "alert": {
+    "info": "Information",
+    "success": "Réussite",
+    "warning": "Attention",
+    "danger": "Erreur"
+  },
+  "notFound": {
+    "title": "Cette page n’existe pas",
+    "text": "L’adresse est peut-être erronée, ou la page a été déplacée.",
+    "action": "Aller à la page d’accueil"
+  },
+  "toast": {
+    "region": "Notifications",
+    "dismiss": "Fermer"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}",
+    "status": "Page {{page}} sur {{total}}"
+  },
+  "illustration": {
+    "empty": "Ours endormi au-dessus d’un plateau vide",
+    "approved": "Ours content à côté d’une coche",
+    "error": "Ours inquiet à côté d’un reçu déchiré en deux",
+    "offline": "Ours au-dessus d’un câble débranché"
+  },
+  "shell": {
+    "navigation": "Navigation principale",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "home": "{{name}}, page d’accueil",
+    "account": "Compte de {{name}}",
+    "preferences": "Langue et apparence",
+    "company": "Entreprise",
+    "signOut": "Se déconnecter",
+    "signInAgain": "Se connecter à nouveau",
+    "waiting": "en attente",
+    "pages": {
+      "members": "Membres",
+      "company": "Entreprise",
+      "sso": "Authentification unique",
+      "activity": "Activité",
+      "account": "Compte",
+      "home": "Mes dépenses",
+      "newExpense": "Nouvelle dépense",
+      "mileage": "Trajet en voiture",
+      "approvals": "Approbations",
+      "review": "Vérification",
+      "exports": "Exports",
+      "payments": "Paiements",
+      "categories": "Catégories",
+      "rules": "Règles",
+      "accounting": "Comptabilité",
+      "mileageRates": "Indemnités kilométriques",
+      "people": "Équipes",
+      "reading": "Lecture des justificatifs",
+      "look": "Apparence"
+    }
+  },
+  "unreachable": {
+    "title": "Reimbear est injoignable",
+    "action": "Réessayer"
+  }
+}

@@ -9,6 +9,9 @@ import { POSTGRES_IMAGE } from './support/images.ts'
 export type TestPostgres = {
   /** The server's address, as `host:port`. */
   address: string
+  /** Row-level security does not apply to it. For fixtures, never for the product. */
+  superuser: { name: string; password: string }
+  /** Owns every database, and is what the product migrates with. */
   owner: { name: string; password: string }
   /** The migrated database that each test database is a copy of. Nothing may connect to it. */
   template: string
@@ -21,6 +24,7 @@ declare module 'vitest' {
   }
 }
 
+const SUPERUSER = { name: 'postgres', password: 'superuser-password' }
 const OWNER = { name: 'reimbear_owner', password: 'owner-password' }
 const TEMPLATE = 'reimbear_template'
 const ROLES: readonly RoleLogin[] = [
@@ -39,31 +43,36 @@ const SERVER_COMMAND = [
 ]
 
 /**
- * Starts one PostgreSQL server for the whole test run and migrates one database in it. Roles belong to the whole
- * server, so the migrations run here, once, and each test file then copies the result, which takes milliseconds.
+ * Starts one PostgreSQL server for the whole test run and migrates one database in it, as an owner with the same
+ * attributes as in an installation. Roles belong to the whole server, so the migrations run here, once, and each
+ * test file then copies the result, which takes milliseconds.
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   useLocalDockerSocket()
   const container = await new PostgreSqlContainer(POSTGRES_IMAGE)
     .withDatabase('postgres')
-    .withUsername(OWNER.name)
-    .withPassword(OWNER.password)
+    .withUsername(SUPERUSER.name)
+    .withPassword(SUPERUSER.password)
     // PostgreSQL 18 keeps its data under /var/lib/postgresql/18. It is thrown away with the container.
     .withTmpFs({ '/var/lib/postgresql': 'rw' })
     .withCommand(SERVER_COMMAND)
     .start()
   try {
     const address = `${container.getHost()}:${container.getPort()}`
-    const url = (database: string) => `postgres://${OWNER.name}:${OWNER.password}@${address}/${database}`
-    const client = new pg.Client({ connectionString: url('postgres') })
+    const url = (user: { name: string; password: string }, database: string) =>
+      `postgres://${user.name}:${user.password}@${address}/${database}`
+    const client = new pg.Client({ connectionString: url(SUPERUSER, 'postgres') })
     await client.connect()
     try {
-      await client.query(`create database ${TEMPLATE}`)
+      await client.query(
+        `create role ${OWNER.name} login nosuperuser nobypassrls createrole nocreatedb password '${OWNER.password}'`,
+      )
+      await client.query(`create database ${TEMPLATE} owner ${OWNER.name}`)
     } finally {
       await client.end()
     }
-    await migrate(url(TEMPLATE), ROLES)
-    project.provide('postgres', { address, owner: OWNER, template: TEMPLATE, roles: ROLES })
+    await migrate(url(OWNER, TEMPLATE), ROLES)
+    project.provide('postgres', { address, superuser: SUPERUSER, owner: OWNER, template: TEMPLATE, roles: ROLES })
   } catch (error) {
     await container.stop()
     throw error

@@ -1,0 +1,142 @@
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lines legend {
+  margin-bottom: var(--rb-space-2);
+  padding: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hint,
+.finer {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.line {
+  position: relative;
+  display: grid;
+  gap: var(--rb-space-3);
+  align-items: start;
+}
+
+.rate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  min-width: 0;
+}
+
+/* The amount that nobody types stands where a field would be. */
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.rest span {
+  font-weight: 500;
+}
+
+.finer {
+  grid-column: 1 / -1;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--rb-highlight);
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-5);
+}
+
+.error {
+  color: var(--rb-danger);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+}
+
+/* On a phone each line is a group of its own, with its button in the corner. */
+@container (max-width: 28rem) {
+  .line {
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: var(--rb-space-4);
+    border-bottom: 1px solid var(--rb-border);
+  }
+
+  .line[data-parts="3"] > :first-child {
+    grid-column: 1 / -1;
+    padding-inline-end: calc(var(--rb-target-size) + var(--rb-space-2));
+  }
+
+  .remove {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline-end: 0;
+  }
+}
+
+@container (min-width: 28rem) {
+  .line {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .line[data-parts="3"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) var(--rb-target-size);
+  }
+
+  .remove {
+    margin-top: 1.75rem;
+  }
+
+  /* The name of a tax is a text, and its rate a few figures: with little room, it has a row of its own. */
+  .line[data-of="tax"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--rb-target-size);
+  }
+
+  .line[data-of="tax"] > :first-child {
+    grid-column: 1 / 3;
+  }
+
+  .line[data-of="tax"] > .remove {
+    grid-area: 1 / 3;
+  }
+}
+
+@container (min-width: 36rem) {
+  .line[data-of="tax"] {
+    grid-template-columns: minmax(0, 5fr) minmax(7.5rem, 2fr) minmax(8.5rem, 3fr) var(--rb-target-size);
+  }
+
+  .line[data-of="tax"] > :first-child {
+    grid-column: auto;
+  }
+
+  .line[data-of="tax"] > .remove {
+    grid-area: 1 / 4;
+  }
+}

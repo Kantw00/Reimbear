@@ -1,0 +1,8 @@
+[
+  "DELETE /api/reading/key | settings.manage | 10/600 all",
+  "GET /api/reading | member | -",
+  "PATCH /api/reading | settings.manage | 10/600 all",
+  "POST /api/reading/seen | expense.create | -",
+  "POST /api/reading/test | settings.manage | 10/600 all",
+  "PUT /api/reading/key | settings.manage | 10/600 all"
+]

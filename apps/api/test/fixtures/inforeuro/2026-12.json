@@ -1,0 +1,82 @@
+[
+  {
+    "country": "Belgium",
+    "currency": "Euro",
+    "isoA3Code": "EUR",
+    "isoA2Code": "BE",
+    "value": 1,
+    "comment": "The euro is the currency of the following countries: Austria (AT), Belgium (BE), Bulgaria (BG), Croatia (HR), Cyprus (CY), Germany (DE), Estonia (EE), Greece (EL), Spain (ES), Finland (FI), France (FR), Ireland (IE), Italy (IT), Luxembourg (LU), Latvia (LV), Lithuania (LT), Malta (MT), The Netherlands (NL), Portugal (PT), Slovenia (SI), Slovakia (SK). It is also in use for Mayotte (YT), Saint Pierre and Miquelon (PM), French Southern Lands (TF), Principality of Monaco (MC), Vatican (VA), San Marino (SM), Ceuta (XC), Melilla (XL), Andorra (AD), Republic of Montenegro (ME), Kosovo (XK, under UN Security Council 1244/99)."
+  },
+  {
+    "country": "Czechia",
+    "currency": "Czech koruna",
+    "isoA3Code": "CZK",
+    "isoA2Code": "CZ",
+    "value": 24.435,
+    "comment": null
+  },
+  {
+    "country": "Japan",
+    "currency": "Japanese yen",
+    "isoA3Code": "JPY",
+    "isoA2Code": "JP",
+    "value": 174.81,
+    "comment": null
+  },
+  {
+    "country": "Switzerland",
+    "currency": "Swiss franc",
+    "isoA3Code": "CHF",
+    "isoA2Code": "CH",
+    "value": 0.9157,
+    "comment": "Swiss franc: Also in use for Liechtenstein (LI)."
+  },
+  {
+    "country": "United Kingdom",
+    "currency": "Pound sterling",
+    "isoA3Code": "GBP",
+    "isoA2Code": "GB",
+    "value": 0.83504,
+    "comment": "Pound sterling: Also in use for South Georgia and the South Sandwich Islands (GS)."
+  },
+  {
+    "country": "United States",
+    "currency": "United States dollar",
+    "isoA3Code": "USD",
+    "isoA2Code": "US",
+    "value": 1.0957,
+    "comment": "US dollar: Also in use for American Samoa (AS), Bonaire, Sint Eustatius and Saba (BQ), British Indian Ocean Territory (IO), British Virgin Islands (VG), East Timor (TP), Ecuador (EC), El Salvador (SV), Guam (GU), Marshall Islands (MH), Micronesia (FM), Northern Marianas (MP), Palau (PW), Puerto Rico (PR), Turks and Caicos Islands (TC), United States Minor Outlying Islands (UM), United States Virgin Islands (VI), Zimbabwe (ZW)."
+  },
+  {
+    "country": "Egypt",
+    "currency": "Egyptian pound",
+    "isoA3Code": "EGP",
+    "isoA2Code": "EG",
+    "value": 60.13207,
+    "comment": null
+  },
+  {
+    "country": "Iran",
+    "currency": "Iranian rial",
+    "isoA3Code": "IRR",
+    "isoA2Code": "IR",
+    "value": 2139198.6606,
+    "comment": "Iranian rial: This currency can not be used to effect international payments of the Commission."
+  },
+  {
+    "country": "Kuwait",
+    "currency": "Kuwaiti dinar",
+    "isoA3Code": "KWD",
+    "isoA2Code": "KW",
+    "value": 0.33846,
+    "comment": null
+  },
+  {
+    "country": "Vietnam",
+    "currency": "Vietnamese dong",
+    "isoA3Code": "VND",
+    "isoA2Code": "VN",
+    "value": 28304.67025,
+    "comment": null
+  }
+]

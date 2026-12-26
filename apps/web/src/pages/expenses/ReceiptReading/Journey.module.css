@@ -1,0 +1,121 @@
+/* Two grounds that touch: the slip lies across the edge between them while receipts are sent. */
+.journey {
+  --slip-overlap: 5.5rem;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.journey > h2 {
+  margin-bottom: var(--rb-space-4);
+  font-size: var(--rb-font-size-section-title);
+}
+
+.server,
+.provider {
+  padding: var(--rb-space-5);
+}
+
+.server {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--rb-space-5);
+  justify-items: center;
+  border-radius: var(--rb-radius) var(--rb-radius) 0 0;
+  background: var(--rb-highlight);
+}
+
+.provider {
+  border: 2px dashed var(--rb-text-muted);
+  border-radius: 0 0 var(--rb-radius) var(--rb-radius);
+}
+
+.journey[data-sending] .provider {
+  padding-top: calc(var(--slip-overlap) + var(--rb-space-4));
+}
+
+.place {
+  width: 100%;
+}
+
+.place h3 {
+  font-size: var(--rb-font-size-body);
+  letter-spacing: 0;
+}
+
+.place p {
+  margin-top: var(--rb-space-1);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* The lower edge is torn by a row of teeth cut out of the paper. */
+.slip {
+  display: grid;
+  gap: 0.6rem;
+  width: 11rem;
+  padding: 1.25rem 1.25rem 2rem;
+  background: var(--slip-paper);
+  mask:
+    conic-gradient(from -45deg at 50% 100%, var(--slip-ink) 90deg, transparent 0) 50% 100% / 1.1875rem 0.59375rem
+    repeat-x,
+    linear-gradient(var(--slip-ink) 0 0) 0 0 / 100% calc(100% - 0.5625rem) no-repeat;
+}
+
+.journey[data-sending] .slip {
+  margin-bottom: calc(var(--slip-overlap) * -1);
+  transform: rotate(-3deg);
+}
+
+.slip i {
+  display: block;
+  height: 0.4rem;
+  border-radius: 1rem;
+  background: var(--slip-line);
+}
+
+.slip span {
+  border-top: 1px dashed var(--slip-ink);
+  opacity: 0.4;
+}
+
+.slip div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.slip [data-part="shop"] {
+  justify-self: center;
+  width: 70%;
+  height: 0.6rem;
+  background: var(--slip-ink);
+}
+
+.slip [data-part="day"] {
+  justify-self: center;
+  width: 40%;
+}
+
+.slip [data-line] {
+  width: 45%;
+}
+
+.slip [data-line="b"] {
+  width: 58%;
+}
+
+.slip [data-line="c"] {
+  width: 36%;
+}
+
+.slip [data-part="price"] {
+  width: 18%;
+}
+
+.slip [data-part="total"] i {
+  width: 34%;
+  height: 0.7rem;
+  background: var(--slip-ink);
+}

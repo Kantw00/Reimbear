@@ -1,0 +1,636 @@
+{
+  "parts": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "discard": "Discard",
+    "retry": "Try again",
+    "change": "Change",
+    "changeOf": "Change: {{name}}",
+    "archive": "Archive",
+    "archiveOf": "Archive: {{name}}",
+    "useAgain": "Use again",
+    "useAgainOf": "Use again: {{name}}",
+    "archivedCount": "Archived ({{count}})",
+    "archivedNow": "Archived: {{name}}. People can no longer choose it, and what already uses it keeps it.",
+    "usedAgain": "{{name}} can be chosen again.",
+    "levels": {
+      "off": "Off",
+      "warn": "Warns",
+      "block": "Blocks"
+    },
+    "sure": {
+      "title": "Is this what you want?",
+      "back": "Go back",
+      "save": "Save all the same"
+    },
+    "changedMeanwhile": "Someone else changed this meanwhile. It is now: {{now}}. You chose: {{yours}}. Save again to put your choice in its place.",
+    "unsaved": "Changes not saved yet",
+    "notSaved": "Not saved. Correct what is marked, then save again.",
+    "checked": "Checked",
+    "unchecked": "Not checked yet",
+    "sources": {
+      "topics": {
+        "vat": "VAT",
+        "mileage": "Mileage",
+        "retention": "Keeping of receipts"
+      },
+      "readOn": "read on {{day}}",
+      "unconfirmed": "gives no certain value"
+    }
+  },
+  "categories": {
+    "intro": "What people can spend on, and the projects they spend for. What is already sent stays as it is.",
+    "introAccountant": "Give each category its account. The names, the limits and the projects belong to an administrator.",
+    "add": "Add a category",
+    "columns": {
+      "name": "Category",
+      "account": "Account",
+      "limit": "Limit",
+      "action": "Change"
+    },
+    "missing": "Categories without an account: {{count}}",
+    "missingText": "The review stops at an expense of such a category. An accountant gives each one a number and a name.",
+    "noAccount": "No account yet",
+    "noLimit": "No limit",
+    "limit": "{{amount}} per expense",
+    "empty": "There is no category yet. People need at least one to send an expense.",
+    "form": {
+      "name": "Name",
+      "nameMissing": "Enter the name of the category.",
+      "kind": "Kind of receipt",
+      "kindHint": "This category is proposed when a receipt of this kind is read.",
+      "kindNone": "None: people choose it themselves",
+      "limit": "Limit for one expense",
+      "limitWrong": "This is not an amount. Correct it, or leave the field empty for no limit.",
+      "level": "Above the limit",
+      "attendees": "Ask who was there",
+      "attendeesHint": "An expense of this category cannot be sent without the names.",
+      "accounts": "For the accounts",
+      "accountsText": "They count for the expenses that are not reviewed yet. Those already reviewed keep theirs.",
+      "account": "Expense account",
+      "accountName": "Name of the expense account",
+      "inUse": "It is already in use: you can replace it, but not leave it empty.",
+      "vatAccount": "VAT account",
+      "vatAccountName": "Name of the VAT account",
+      "vatMissing": "VAT is claimed back, but the VAT account or its name is empty. Enter both, or set the share to 0.",
+      "recovery": "VAT you claim back, in percent",
+      "recoveryWrong": "Enter a whole number from 0 to 100.",
+      "limitNotSaved": "The category is saved, but its limit is not.",
+      "limitShut": "Nobody can send an expense of the category {{name}} any more: its limit is 0, and it blocks. For no limit, leave the field empty."
+    },
+    "kinds": {
+      "meal": "Meal",
+      "hotel": "Hotel",
+      "train": "Train",
+      "flight": "Flight",
+      "taxi": "Taxi",
+      "public-transport": "Public transport",
+      "fuel": "Fuel",
+      "parking": "Parking",
+      "toll": "Toll",
+      "car-rental": "Car rental",
+      "office": "Office supplies",
+      "phone": "Phone and internet",
+      "software": "Software",
+      "training": "Training",
+      "entertainment": "Entertainment",
+      "gift": "Gift",
+      "fee": "Fee",
+      "other": "Something else"
+    },
+    "saved": "Category saved: {{name}}.",
+    "projects": {
+      "title": "Projects",
+      "intro": "People choose one for an expense, and the export carries it. An archived project is no longer offered, and its expenses keep it.",
+      "introReadOnly": "People choose one for an expense, and the export carries it. An administrator adds and archives them.",
+      "empty": "There is no project yet. An expense can do without one.",
+      "add": "Add a project",
+      "column": "Project",
+      "code": "Code",
+      "codeHint": "As your accounting software knows it.",
+      "nameMissing": "Enter the name of the project.",
+      "saved": "Project saved: {{name}}."
+    }
+  },
+  "rules": {
+    "intro": "What Reimbear checks on every expense. What is already sent keeps the rules of its day.",
+    "title": "Rules for every expense",
+    "explain": "Every expense can be saved. A rule that warns lets it through and shows it to the manager. A rule that blocks holds the expense back: until it is corrected, it cannot be sent, alone or in a report.",
+    "readOnly": "An administrator sets these rules.",
+    "limits": "A limit for one category is set with the category itself.",
+    "limitsLink": "Open the categories",
+    "more": "More",
+    "moreOf": "{{action}}: {{rule}}",
+    "receipt": {
+      "name": "Missing receipt",
+      "text": "An expense above {{currency}} <amount/> needs a receipt.",
+      "more": "Trips by car never need a receipt. Whoever lost one says how, and the approver decides.",
+      "amount": "Amount from which a receipt is needed",
+      "wrong": "Enter an amount, such as 20 or 0."
+    },
+    "late": {
+      "name": "Late expense",
+      "text": "An expense is late after <days/> days.",
+      "days": "Days before an expense is late",
+      "wrong": "Enter a number of days from 1 to 366.",
+      "count_one": "{{count}} day",
+      "count_other": "{{count}} days",
+      "few_one": "Nobody can send an expense any more once it is older than {{count}} day. Whoever spent the money is then not paid back until an administrator changes this rule.",
+      "few_other": "Nobody can send an expense any more once it is older than {{count}} days. Whoever spent the money is then not paid back until an administrator changes this rule."
+    },
+    "duplicate": {
+      "name": "Probable duplicate",
+      "text": "Two expenses are probably the same one.",
+      "more": "The same file is already in an expense of anyone in the company, or the same person has another expense with the same date, amount and merchant."
+    },
+    "unsaved": "Your changes to the rules are not saved yet.",
+    "save": "Save rules",
+    "saved": "Rules saved. They count for everything that is not sent yet.",
+    "country": {
+      "title": "Country",
+      "fixed": "Set when the company was created. It cannot be changed.",
+      "checked": "An accountant of this country has checked these rules.",
+      "unchecked": "No local accountant has checked these rules yet. Go through them with your accountant.",
+      "abroad": "People can still add receipts from any country and in any currency. An expense uses the rate of its own day.",
+      "vat": "VAT in {{country}}",
+      "vatOther": "A rate that is missing here is added by an accountant, in the accounting settings.",
+      "vatLink": "Open the accounting settings",
+      "mileage": "Trips by own vehicle",
+      "mileageText": "What a kilometre pays has a page of its own. Accountants and managers can change it too.",
+      "mileageLink": "Open the mileage rates",
+      "sources": "Where these rules come from"
+    },
+    "retention": {
+      "title": "How long receipts are kept",
+      "text": "{{years}} years, counted from the end of the year in which they were sent.",
+      "minimum": "The minimum for your country is {{minimum}} years. After a change to a shorter period, receipts already sent keep the longer one.",
+      "years": "Number of years",
+      "wrong": "Enter a whole number from {{minimum}} to 30.",
+      "hint": "At least {{minimum}} for your country. A longer period also counts for receipts already sent. A shorter one counts only for receipts sent from now on: those already sent keep the longer one.",
+      "saved": "Saved. Receipts are kept for {{years}} years.",
+      "savedShorter": "Saved. Receipts sent from now on are kept for {{years}} years. Those already sent keep the longer period."
+    }
+  },
+  "accounting": {
+    "intro": "Set this up once. Each part says from when a change counts, and what is already exported never changes.",
+    "introReadOnly": "The accounts, the VAT and the file belong to your accountant: you can read them here.",
+    "nothingYet": {
+      "title": "Nothing can be exported yet",
+      "text": "Every export needs the employees’ account, the journal and the names of both. Enter them under “Where the entries go”, then save."
+    },
+    "missing": "Categories without an account: {{count}} of {{total}}",
+    "missingText": "No number is proposed, because a wrong one is worse than none. The review stops at an expense of such a category.",
+    "refused": "Not everything was saved",
+    "refusedOne": "{{what}}: {{why}}",
+    "settings": "The settings",
+    "accounts": {
+      "title": "Accounts of the categories",
+      "text": "The accounts, the shares and the tick below count for every expense that is not reviewed yet, approved or not. Reviewed expenses keep what they were booked with, also in the next export. The share is the part of the VAT that you claim back. The rest is booked with the expense. VAT of another country is never claimed back. Check the proposed shares once for your company.",
+      "registered": "The company claims VAT back",
+      "registeredHint": "Take the tick away if it is not registered for VAT. Then nothing is claimed back, whatever the shares say.",
+      "archivedText": "Nobody can choose them any more, but an expense that was sent before still has to be booked.",
+      "category": "Category",
+      "expense": "Expense account",
+      "vat": "VAT account",
+      "share": "Share",
+      "number": "Number",
+      "name": "Name",
+      "expenseOf": "Expense account of {{category}}",
+      "nameOf": "Name of the expense account of {{category}}",
+      "vatOf": "VAT account of {{category}}",
+      "shareOf": "Share of the VAT of {{category}}, in percent",
+      "vatName": "Name of VAT account {{account}}",
+      "useFor": "Use {{account}} for the other categories ({{count}})",
+      "vatMissing": "VAT account missing",
+      "vatMissingText": "{{categories}}: VAT is claimed back, but the VAT account or its name is empty. Enter both, or set the share to 0.",
+      "french": "Account not valid in France",
+      "frenchText": "{{accounts}}: in France, an account number starts with three digits. The review stops at such an account.",
+      "inUse": "{{categories}}: enter the number and the name of the account. It is already in use, so it can be replaced but not left empty.",
+      "shareWrong": "{{categories}}: enter a share from 0 to 100."
+    },
+    "vat": {
+      "title": "VAT rates",
+      "text": "Reimbear keeps the official rates up to date. Add one of your own for what they do not cover, such as a receipt from before a change.",
+      "unknown": "The official rates of today are not known. Add the ones that you need.",
+      "standard": "Standard rate",
+      "reduced": "Reduced rate",
+      "official": "Official",
+      "own": "Our own",
+      "columns": {
+        "name": "Name",
+        "rate": "Rate",
+        "days": "Counts",
+        "by": "Set by",
+        "action": "Remove"
+      },
+      "today": "today",
+      "since": "from {{from}}",
+      "between": "{{from}} to {{until}}",
+      "add": "Add a rate",
+      "addText": "People can then choose it on a receipt of these days. It changes no expense that is already there.",
+      "name": "Name",
+      "nameHint": "People see it beside the rate.",
+      "nameMissing": "Give the rate a name.",
+      "rate": "Rate, in percent",
+      "rateWrong": "Enter a rate between 0 and 30.",
+      "from": "First day",
+      "fromMissing": "Enter the first day.",
+      "until": "Last day",
+      "untilWrong": "The last day is before the first one.",
+      "added": "Rate added: {{name}}, {{rate}}.",
+      "twice": "{{rate}} is already an official rate on {{day}}. People would find it twice in their list, the second time as {{name}}.",
+      "removeOf": "Remove: {{name}}",
+      "removal": {
+        "title": "Remove this VAT rate?",
+        "text": "{{name}}, {{rate}}: nobody can choose it on a receipt any more. What is sent already keeps it. An expense that has it and is not sent yet is marked as having an unusual rate.",
+        "confirm": "Remove the rate"
+      },
+      "removed": "Rate removed: {{name}}."
+    },
+    "journal": {
+      "title": "Where the entries go",
+      "text": "These count from the next export, also for expenses that are already reviewed.",
+      "needed": "Needed before the first export",
+      "empty": "Enter it: no export starts without it.",
+      "employeesAccount": "Employees’ account",
+      "employeesAccountName": "Name of the employees’ account",
+      "journal": "Journal",
+      "journalName": "Name of the journal"
+    },
+    "file": {
+      "title": "The export file",
+      "text": "Match it to what your accounting software imports. The preview below is written with the settings on this page.",
+      "kinds": "Kind of file",
+      "siren": "SIREN of the company",
+      "sirenHint": "Nine digits. The name of the FEC file starts with it, so no FEC can be made without it.",
+      "sirenWrong": "A SIREN has nine digits.",
+      "fecFixed": "The law fixes the eighteen fields of this file, so there is nothing else to choose.",
+      "start": "Start from the habits of",
+      "ownFormat": "Your own settings",
+      "international": "International",
+      "delimiter": "Between the columns",
+      "semicolon": "Semicolon",
+      "comma": "Comma",
+      "tab": "Tab",
+      "decimal": "Decimals",
+      "dates": "Dates",
+      "amounts": "Amounts",
+      "debitCredit": "Debit and credit",
+      "signed": "One column, with a sign",
+      "encoding": "Accents",
+      "excel": "UTF-8 for Excel",
+      "columnsButton": "Choose the columns",
+      "columnsTitle": "Columns of the file",
+      "columnsText": "The number, the journal, the date, the account, the text and the amounts are always there.",
+      "showPreview": "Show the preview",
+      "columns": {
+        "receiptDate": "Date of the receipt",
+        "receiptRef": "Number of the receipt",
+        "accountName": "Name of the account",
+        "employeeName": "Employee",
+        "project": "Project",
+        "vatRate": "VAT rate",
+        "currency": "Currency"
+      }
+    },
+    "preview": {
+      "booked": "How one expense is booked",
+      "example": "Example",
+      "exampleOf": "{{category}}, {{amount}}",
+      "line": "Line",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balanced": "Balanced",
+      "expense": "What it costs",
+      "vat": "VAT you claim back",
+      "employee": "What the employee is owed",
+      "file": "The same lines in the file",
+      "lines": "Lines of the file",
+      "noCategory": "The preview needs at least one category.",
+      "fecAccounts": "The lines appear here once each account above starts with three digits, as in France."
+    },
+    "save": "Save settings",
+    "savedAll": "Accounting settings saved. Accounts and VAT of the categories count for what is not reviewed yet, the rest from the next export.",
+    "savedNoExport": "Saved, but nothing can be exported yet: the employees’ account, the journal and their names are not complete.",
+    "savedNoReview": "Saved, but the review stops at some expenses: an account is still missing or not valid."
+  },
+  "mileage": {
+    "intro": "What your company pays for a trip with one’s own vehicle.",
+    "introCountry": "The company is in {{country}}, so the rules of that country count for everybody.",
+    "fromToday": "You can set a rate from today on. An administrator can also set one for a day that has passed.",
+    "noOfficial": {
+      "title": "There is no official rate for your country",
+      "text": "Trips cannot be paid until you set a rate for the vehicle. People can still save them."
+    },
+    "today": "Today",
+    "unchecked": "No local accountant has checked the official rates yet.",
+    "sources": "Where the official rates come from",
+    "vehicles": {
+      "car": "Car",
+      "motorcycle": "Motorcycle",
+      "moped": "Moped",
+      "bicycle": "Bicycle"
+    },
+    "perKm": "{{amount}} per km",
+    "scale": "Official yearly scale",
+    "classes": "Official rates by class",
+    "none": "No rate",
+    "official": "Official rate",
+    "own": "Our own rate",
+    "setBy": "Set by {{name}}, since {{day}}",
+    "insteadOf": "Official: {{rate}}",
+    "later": "From {{day}}: {{rate}}, set by {{name}}",
+    "knownUntil": "Published until {{day}}. Check whether it has changed.",
+    "cannotPay": "Trips with it cannot be paid until a rate is set.",
+    "see": "See the official rates",
+    "table": {
+      "caption": "{{vehicle}}: {{currency}} per km, by the kilometres of the year",
+      "class": "Class",
+      "all": "All",
+      "upTo": "Up to {{km}} km",
+      "above": "Above",
+      "always": "Every km",
+      "exactly": "{{n}} {{unit}}",
+      "orLess": "{{n}} {{unit}} or less",
+      "orMore": "{{n}} {{unit}} or more",
+      "range": "{{n}} to {{to}} {{unit}}",
+      "over": "Over {{n}} {{unit}}",
+      "electric": "{{class}} or electric",
+      "quarterly": "Changes every quarter",
+      "annual": "Changes every year",
+      "reduced": "Conference or training"
+    },
+    "useOwn": "Use our own rate",
+    "set": "Set a rate",
+    "change": "Change",
+    "back": "Back to the official rate",
+    "actionOf": "{{action}}: {{vehicle}}",
+    "decisions": {
+      "title": "Our own rates",
+      "rate": "Per km",
+      "state": "State",
+      "current": "Counts today",
+      "later": "Starts later",
+      "replaced": "Replaced",
+      "remove": "Remove",
+      "removeOf": "Remove: {{vehicle}}, {{day}}"
+    },
+    "history": {
+      "title": "History",
+      "empty": "Nobody has set a rate yet.",
+      "decided": "Decided",
+      "by": "By",
+      "vehicle": "Vehicle",
+      "before": "From",
+      "after": "To",
+      "firstDay": "First day"
+    },
+    "form": {
+      "title": "Our own rate: {{vehicle}}",
+      "titleBack": "Back to the official rate: {{vehicle}}",
+      "amount": "Amount per km, in {{currency}}",
+      "amountWrong": "Enter an amount above zero, with at most four decimals.",
+      "from": "First day",
+      "fromMissing": "Enter the first day.",
+      "past": "This day has passed. Choose today or a later day, or ask an administrator.",
+      "fill": "Type the amount and the first day.",
+      "fillBack": "Enter the first day.",
+      "becomes": "From {{day}}: {{rate}}. Before: {{before}}.",
+      "until": "It counts until {{day}}, when your next decision begins.",
+      "recalculated": "Trips made from {{day}} on and not sent yet are calculated again.",
+      "kept": "Trips already sent keep their amount.",
+      "far": {
+        "more": "{{rate}} is more than twice the official one ({{official}}). Every trip from {{day}} on that is not sent yet is paid at this rate.",
+        "less": "{{rate}} is less than half of the official one ({{official}}). Every trip from {{day}} on that is not sent yet is paid at this rate."
+      },
+      "classNeeded": "The official rate depends on the class of the vehicle: whoever has not chosen it does so in their vehicles.",
+      "save": "Save the rate"
+    },
+    "removal": {
+      "title": "Remove this decision?",
+      "text": "{{vehicle}}, from {{day}}: {{after}} instead of {{rate}}.",
+      "changed": "Someone else changed this rate meanwhile. Nothing is removed yet: read again what goes and what counts afterwards.",
+      "confirm": "Remove the rate"
+    },
+    "saved": "Rate saved. It counts from {{day}}.",
+    "savedBack": "Saved. The official rate counts from {{day}}.",
+    "removed": "Rate removed: {{vehicle}}."
+  },
+  "reading": {
+    "drop": "Your receipt is read for you, and the fields fill themselves in.",
+    "sent": "The whole image of the receipt is sent to {{provider}}: everything printed on it, which can include a name, an address or the last digits of a card. Nothing that is typed in Reimbear is added.",
+    "approver": {
+      "changed": "Whoever approves sees what was read and what you changed.",
+      "typed": "What you type yourself is marked “Typed by hand”, and whoever approves sees it."
+    },
+    "notice": {
+      "reading": "Reading the receipt. This takes a few seconds. The fields work already, and what you type stays.",
+      "filled": "The receipt is read and the fields are filled in. Compare them with it.",
+      "late": {
+        "title": "This takes longer than usual",
+        "text": "Your receipt is saved in My expenses. Reimbear goes on trying by itself, for about a quarter of an hour. You can wait, leave this page, or complete the fields now. What is read later is offered to you and replaces nothing."
+      },
+      "away": {
+        "title": "The provider does not answer",
+        "text": "Your receipt is saved in My expenses. Reimbear tries again by itself in 30 seconds, in 2 minutes and in 10 minutes. You can wait, leave this page, or complete the fields now. What is read later is offered to you and replaces nothing."
+      },
+      "offer": {
+        "title": "The receipt is read",
+        "text": "Some fields can be filled in from it. What you typed stays.",
+        "button": "Fill in the empty fields"
+      },
+      "gone": {
+        "title": "The receipt could not be read",
+        "text": "The provider did not answer, and Reimbear does not try again. The receipt is saved with the expense. Complete the fields from it."
+      },
+      "unreadable": {
+        "title": "This receipt cannot be read",
+        "text": "It is saved with the expense, and it is not tried again. Replace it with a sharper photo, which is read at once, or complete the fields from the paper."
+      },
+      "notReceipt": {
+        "title": "This does not look like a receipt",
+        "text": "Check that you chose the right file. Replace it, or complete the fields if it is the right one. It is saved with the expense."
+      },
+      "companyBudget": {
+        "title": "Your company has used up its readings for this month",
+        "text": "An administrator can raise the limit. The receipt is saved with the expense. Complete the fields from it."
+      },
+      "personBudget": {
+        "title": "You have used up your readings for today",
+        "text": "Receipts that you add tomorrow are read again. This one is saved with the expense. Complete the fields from it."
+      },
+      "stopped": {
+        "title": "Receipts are not read at the moment",
+        "text": "An administrator of your company has to add the AI key or check it. The receipt is saved with the expense. Complete the fields from it."
+      },
+      "noKey": {
+        "title": "The AI key is not there yet",
+        "text": "The receipt is saved with the expense. Receipts are read once the key is there, and you are the one who can add it.",
+        "link": "Add the AI key"
+      },
+      "checkKey": {
+        "title": "Receipts are not read at the moment",
+        "text": "The receipt is saved with the expense. The AI key does not work now, and you are the one who can check it.",
+        "link": "Check the AI key"
+      },
+      "before": {
+        "title": "This receipt was not read",
+        "text": "When it was added, receipts could not be read yet. Replace it with the same file to have it read, or complete the fields from it."
+      }
+    },
+    "intro": {
+      "on": "Reimbear fills in each expense from the photo of its receipt, in any language. {{provider}} reads the photo, with the AI key of your company.",
+      "off": "Reimbear fills in each expense from the photo of its receipt, in any language. One thing is missing: the AI key of your company at {{provider}}, which reads the photo.",
+      "installation": "Reimbear fills in each expense from the photo of its receipt, in any language. {{provider}} reads the photo."
+    },
+    "retry": "Try again",
+    "key": {
+      "title": "AI key",
+      "state": {
+        "off": "Set-up not finished",
+        "untested": "Not tested yet",
+        "working": "In use",
+        "refused": "Refused",
+        "no-credit": "No credit left"
+      },
+      "label": "AI key from {{provider}}",
+      "hint": "Create one for Reimbear alone, so that you can replace it at any time. It is tested when you save it.",
+      "leaves": "What leaves your server once the key is in use",
+      "add": "Add the AI key",
+      "replace": "Replace key",
+      "test": "Test key",
+      "stored": "It ends in {{end}}. It is stored encrypted and never shown again, not even to you.",
+      "administrators": "Receipts are saved and not read. Administrators add, test and replace the key on this page.",
+      "replaceTitle": "Replace the key",
+      "replaceText": "The new key is tested when you save it. If {{provider}} refuses it, the old one stays.",
+      "refused": {
+        "title": "{{provider}} refuses this key",
+        "text": "Receipts are saved and not read. Check the key in your {{provider}} account, then test it, or replace it here. The next receipts are then read."
+      },
+      "no-credit": {
+        "title": "The account at {{provider}} has no credit left",
+        "text": "Receipts are saved and not read. Add credit there or raise its limit, then test the key. The next receipts are then read."
+      },
+      "untested": {
+        "title": "{{provider}} did not answer",
+        "text": "The key is saved, but it could not be tested. Receipts are read once it has passed its test. Try it again in a few minutes."
+      },
+      "toast": {
+        "added": "The set-up is finished",
+        "addedText": "The key works. Receipts are read from now on.",
+        "replaced": "Key replaced",
+        "replacedText": "The new key works.",
+        "works": "The key works",
+        "worksText": "Receipts are read."
+      }
+    },
+    "facts": {
+      "about": "Good to know",
+      "cost": "What it costs",
+      "costText": "About {{price}} for {{receipts}} receipts of one page, at the prices of {{day}}. {{provider}} bills your company directly; Reimbear adds nothing.",
+      "away": "If the provider is away",
+      "awayText": "Receipts are saved, and Reimbear tries again for about a quarter of an hour. After that, people complete the fields themselves.",
+      "until": "Until the key is there",
+      "untilText": "Receipts are saved with their expense, and people complete the fields themselves. Those that they add afterwards are read.",
+      "decides": "Who decides",
+      "decidesText": "The person always checks the fields before an expense is sent. What they change is shown to whoever approves, beside what was read."
+    },
+    "journey": {
+      "on": "What leaves your server",
+      "off": "Nothing leaves your server today",
+      "server": "Your server",
+      "stays": "What people type stays on your server: report, project, guests, comments and IBAN.",
+      "receives": "{{sent}} {{provider}} sends back the fields.",
+      "waiting": "Receives nothing until the key is there. Then it receives the whole image of each receipt.",
+      "refused": "Receives nothing as long as it refuses the key.",
+      "nothing": "Receives nothing at the moment."
+    },
+    "budget": {
+      "title": "Limits",
+      "text": "They keep one person or one odd file from running up the bill. When a limit is reached, people complete the fields themselves. Administrators are told at 80% and at 100% of the month.",
+      "textOfInstallation": "Whoever runs this installation sets them: ask there if your company needs more. When a limit is reached, people complete the fields themselves. Administrators are told at 80% and at 100% of the month.",
+      "day": "Receipts a day for each person",
+      "month": "Tokens a month for the company",
+      "monthHint": "Enough for about {{receipts}} receipts of one page, or about {{price}}. {{provider}} counts text and images in tokens.",
+      "monthHintOfInstallation": "Enough for about {{receipts}} receipts of one page.",
+      "problem": "Type a whole number, 1 or more.",
+      "save": "Save the limits",
+      "saved": "Limits saved",
+      "savedText": "They count from now on."
+    },
+    "use": {
+      "title": "What was read",
+      "none": "No receipt has been read yet.",
+      "month": "Month",
+      "read": "Read",
+      "failed": "Not read",
+      "tokens": "Tokens",
+      "cost": "Estimated cost",
+      "note": "An estimate, at the prices of {{day}}. The bill of {{provider}} is the one that counts."
+    }
+  },
+  "look": {
+    "intro": "Your people see this look on the sign-in page and in the app.",
+    "name": "Name shown",
+    "nameRefused": "Write the name on one line, in 1 to 200 characters, without a web address.",
+    "textRefused": "Write at most 300 characters, as plain text.",
+    "logo": "Logo",
+    "logoFor": {
+      "light": "Logo for light screens",
+      "dark": "Logo for dark screens"
+    },
+    "addLogo": {
+      "light": "Add yours, for light screens",
+      "dark": "Add yours, for dark screens"
+    },
+    "replaceLogo": {
+      "light": "Replace, for light screens",
+      "dark": "Replace, for dark screens"
+    },
+    "add": "Add an image",
+    "replace": "Replace",
+    "remove": "Remove",
+    "notShown": "This image cannot be shown here.",
+    "formats": "PNG, JPEG or WebP, at most 2 MB.",
+    "main": {
+      "label": "Main colour",
+      "about": "Buttons, {{colour}}"
+    },
+    "accent": {
+      "label": "Accent colour",
+      "about": "Links and the focus ring, {{colour}}"
+    },
+    "adjusted": {
+      "darker": "This colour is too light to read on white. Pages use a darker shade, {{shade}}.",
+      "light": "This colour is hard to read on light screens. Pages use a lighter shade there, {{shade}}.",
+      "dark": "On dark screens, pages use another shade, {{shade}}."
+    },
+    "bear": "Show the bear",
+    "bearHint": "In empty lists and when a report is approved.",
+    "welcomeText": "Welcome text",
+    "welcomeTextPlace": "Above the sign-in form.",
+    "welcomeTextHint": "Above the sign-in form. Without it, the page says “{{greeting}}”.",
+    "welcomeTo": "Welcome to {{name}}",
+    "welcomeImage": "Welcome image",
+    "welcomeImageHint": "Beside the sign-in form, in place of the bear.",
+    "icon": "Tab icon",
+    "iconHint": "In the tabs of the browser. A square image works best.",
+    "publish": "Publish",
+    "publishedTitle": "Look published",
+    "publishedText": "Everyone at {{name}} sees it now.",
+    "reset": "Return to the Reimbear look",
+    "resetTitle": "Return to the Reimbear look?",
+    "resetText": "The name, the logo and the colours of {{name}} are taken away everywhere. You can set them again later.",
+    "resetKeep": "Keep the look of {{name}}",
+    "resetConfirm": "Return to Reimbear",
+    "resetDone": "The look of Reimbear is back.",
+    "preview": "Preview",
+    "sample": {
+      "signInPage": "Sign-in page",
+      "signIn": "Sign in",
+      "forgotten": "Forgot your password?",
+      "app": "In the app"
+    }
+  }
+}

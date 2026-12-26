@@ -1,0 +1,6 @@
+[
+  "GET /api/privacy/retention | settings.manage | -",
+  "POST /api/privacy/erase | settings.manage | 200/3600 all",
+  "POST /api/privacy/leavers/:userId/export | settings.manage | 30/3600 all",
+  "POST /api/privacy/export | member | 10/3600 all"
+]

@@ -1,0 +1,45 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: flex;
+  gap: var(--rb-space-3);
+  line-height: 1.4;
+}
+
+.list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list p {
+  white-space: pre-line;
+}
+
+.list strong {
+  font-weight: 500;
+}
+
+.list small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.send {
+  align-self: flex-start;
+  min-height: var(--rb-target-size);
+  padding-inline: 1.25rem;
+  font-size: var(--rb-font-size-body);
+}

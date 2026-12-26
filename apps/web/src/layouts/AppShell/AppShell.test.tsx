@@ -25,7 +25,7 @@ function layOutBanner(height: number) {
 
 const signOut = vi.fn()
 
-function renderShell(options: { width?: number; at?: string; page?: ReactNode } = {}) {
+function renderShell(options: { width?: number; at?: string; page?: ReactNode; notices?: ReactNode } = {}) {
   window.innerWidth = options.width ?? 1280
   stubSystemTheme('light')
   return render(
@@ -39,6 +39,7 @@ function renderShell(options: { width?: number; at?: string; page?: ReactNode } 
               { to: '/sso', label: 'Single sign-on', icon: <SecurityIcon /> },
             ]}
             companySwitcher={<p>Alpenblick AG</p>}
+            notices={options.notices}
             account={{ name: 'Mia Keller', items: [{ id: 'sign-out', label: 'Sign out', onSelect: signOut }] }}
           >
             {options.page ?? <h1>Members</h1>}
@@ -66,7 +67,7 @@ test('on a wide screen the banner holds the logo, the company, the switches and 
   const banner = screen.getByRole('banner')
   expect(within(banner).getByRole('link', { name: 'Reimbear, home page' })).toHaveAttribute('href', '/')
   expect(within(banner).getByText('Alpenblick AG')).toBeInTheDocument()
-  expect(within(banner).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+  expect(within(banner).getByRole('button', { name: 'Language: English' })).toBeInTheDocument()
   expect(within(banner).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
   expect(within(banner).queryByRole('button', { name: 'Open the menu' })).not.toBeInTheDocument()
 
@@ -85,16 +86,16 @@ test('between 720 px and 1024 px the banner keeps the company whole, and the swi
   expect(within(banner).getByRole('button', { name: 'Account of Mia Keller' })).toBeInTheDocument()
   expect(within(banner).queryByRole('button', { name: 'Open the menu' })).not.toBeInTheDocument()
   // The banner has no room for them at this width: they would crush the company.
-  expect(within(banner).queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument()
+  expect(within(banner).queryByRole('button', { name: 'Language: English' })).not.toBeInTheDocument()
   expect(within(banner).queryByRole('radiogroup', { name: 'Appearance' })).not.toBeInTheDocument()
 
   // They are on the page once, after the navigation in the order of the Tab key, in a landmark of their own: all
   // content of a page belongs to one.
   const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
   const preferences = screen.getByRole('region', { name: 'Language and appearance' })
-  const language = within(preferences).getByRole('combobox', { name: 'Language' })
+  const language = within(preferences).getByRole('button', { name: 'Language: English' })
   const appearance = within(preferences).getByRole('radiogroup', { name: 'Appearance' })
-  expect(screen.getAllByRole('combobox', { name: 'Language' })).toHaveLength(1)
+  expect(screen.getAllByRole('button', { name: 'Language: English' })).toHaveLength(1)
   expect(screen.getAllByRole('radiogroup', { name: 'Appearance' })).toHaveLength(1)
   expect(navigation.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(language.compareDocumentPosition(appearance) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -104,9 +105,9 @@ test('between 720 px and 1024 px the banner keeps the company whole, and the swi
 test('from 1024 px the switches are in the banner and nowhere else', () => {
   renderShell({ width: 1024 })
   const banner = screen.getByRole('banner')
-  expect(within(banner).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+  expect(within(banner).getByRole('button', { name: 'Language: English' })).toBeInTheDocument()
   expect(within(banner).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
-  expect(screen.getAllByRole('combobox', { name: 'Language' })).toHaveLength(1)
+  expect(screen.getAllByRole('button', { name: 'Language: English' })).toHaveLength(1)
   expect(screen.getAllByRole('radiogroup', { name: 'Appearance' })).toHaveLength(1)
   expect(screen.queryByRole('region', { name: 'Language and appearance' })).not.toBeInTheDocument()
 })
@@ -135,7 +136,7 @@ test('under 720 px the navigation and the switches wait in a drawer', async () =
   const user = userEvent.setup()
   renderShell({ width: 390 })
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-  expect(screen.queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Language: English' })).not.toBeInTheDocument()
   // The account menu stays in the banner.
   expect(screen.getByRole('button', { name: 'Account of Mia Keller' })).toBeInTheDocument()
 
@@ -146,7 +147,7 @@ test('under 720 px the navigation and the switches wait in a drawer', async () =
   const drawer = screen.getByRole('dialog', { name: 'Menu' })
   expect(within(drawer).getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
   expect(within(drawer).getByText('Alpenblick AG')).toBeInTheDocument()
-  expect(within(drawer).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+  expect(within(drawer).getByRole('button', { name: 'Language: English' })).toBeInTheDocument()
   expect(within(drawer).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
 })
 
@@ -257,4 +258,13 @@ test('the shell passes the accessibility rules, wide, in between, narrow and wit
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
   await user.click(screen.getByRole('button', { name: 'Open the menu' }))
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+test.each([1280, 768, 390])('at %d px the notices stand in the banner, just before the account menu', (width) => {
+  renderShell({ width, notices: <button type="button">Notices</button> })
+  const banner = within(screen.getByRole('banner'))
+  const notices = banner.getByRole('button', { name: 'Notices' })
+  const account = banner.getByRole('button', { name: 'Account of Mia Keller' })
+  const buttons = banner.getAllByRole('button')
+  expect(buttons.indexOf(account)).toBe(buttons.indexOf(notices) + 1)
 })

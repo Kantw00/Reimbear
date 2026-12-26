@@ -26,6 +26,11 @@
 		max_size 25MB
 	}
 
+	# The scripts and styles of the app are the same for everybody, and a third of their size once compressed. The
+	# answers of the API are not compressed: their length would then tell something of the secrets in them.
+	@app not path /api/*
+	encode @app zstd gzip
+
 	# Caddy is the first proxy, so it trusts no forwarding header of the request: X-Forwarded-For is replaced by
 	# the address of the client, which the application reads.
 	reverse_proxy app:3000

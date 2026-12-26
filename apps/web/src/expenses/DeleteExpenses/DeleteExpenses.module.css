@@ -1,0 +1,4 @@
+/* It is there before it says anything, so that a screen reader hears it, and takes no room until then. */
+.status:empty {
+  position: absolute;
+}

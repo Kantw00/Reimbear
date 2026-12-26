@@ -1,0 +1,313 @@
+# Using Reimbear
+
+Reimbear gets you back the money that you spent for your company. You add the expense, someone approves it, accounting reviews it, and your bank account receives the money.
+
+Read the part that is yours. Each takes about five minutes.
+
+1. [Everybody](#everybody): from the receipt to the money
+2. [Whoever approves](#whoever-approves): managers
+3. [Accounting](#accounting): from the review to the bank
+4. [Whoever administers](#whoever-administers): the first hour, and what comes up later
+
+Words between quotation marks are those that you see on the screen. The app also speaks French, German and Italian: choose your language at the top of the page, or in the menu on a phone.
+
+**What does not exist yet**
+
+- There is no app to install on a phone. Open Reimbear in the browser of your phone: it works there, and takes the photo of the receipt.
+- Nothing connects Reimbear to accounting software. Accounting downloads a file and imports it.
+- A report cannot be saved as a PDF.
+- No button deletes an expense. One that you no longer want stays unsent, and nobody else sees it as long as you never sent it.
+- Reimbear pays back what people spent themselves. It does not know company cards.
+
+## Everybody
+
+### Sign in for the first time
+
+You receive an email with an invitation. Its link works for seven days. Open it, enter your name, and choose a password of at least 12 characters.
+
+Then comes the second factor: a code that an app on your phone makes. Any authenticator app that shows 6 digits works. Scan the picture with it and type the digits.
+
+The page "Save your recovery codes" shows ten codes, once. Each of them signs you in one time if you lose your phone. Keep them somewhere else than on that phone.
+
+From then on, you sign in with your password and a code from your app. If your company uses single sign-on, choose "Sign in with your company's single sign-on" instead.
+
+### Enter your bank account
+
+Do it on the first day, because it takes a second person. Open "Account" and find "Bank account". Enter your IBAN and your address: banks refuse a payment without the address. Reimbear asks for your password, so that nobody changes your account on a computer that you left open.
+
+The account then says "Waits for confirmation". Someone else confirms it, usually an accountant. This is why: whoever gets into your Reimbear could otherwise send your money to themselves. They may call you to ask whether the IBAN is right.
+
+If you change your account later, nothing is paid to you until the new one is confirmed, not even to the old one. You get an email about every change. If you did not make it, tell accounting at once.
+
+### Add an expense with its receipt
+
+1. Press "New expense", then "Take a photo" or "Choose a file". A photo or a PDF is fine, up to 20 MB, in any language.
+2. If your company has an AI key, Reimbear reads the receipt and fills in the fields. Without one, or if the receipt cannot be read, you type them.
+3. Compare the fields with the receipt. What was hard to read is marked, and waits until you confirm or correct it. You decide: you can change every field. Whoever approves sees what was read and what you changed.
+4. Choose a category. Some categories ask who was there.
+5. Press "Send".
+
+What you type is saved as you go. To finish another day, press "Save for later". You find the expense in "My expenses":
+
+- under "Waiting for you" if something is still missing. The line says what, or how many fields. Press "Finish" to go on;
+- under "Not sent yet" if every field that it needs is filled in.
+
+**Another currency.** Enter the amount as it is printed. Reimbear converts it at the official rate of that day. If your card was charged something else, press "Use what my card was charged" and type that amount: it is what you get back.
+
+**Another country.** Enter its taxes as they are printed.
+
+**A mark that says "To check"** does not stop you. A rule of your company asks for a closer look, for example because the amount is above a limit. Give the reason: whoever approves reads it. It leaves with the expense and is not kept before, so type it when you are ready to send. **A mark that says "To correct"** does stop you, until it is corrected.
+
+### Without a receipt
+
+Choose "Enter it without a receipt". If the company asks for one, ask the shop for a copy first: most can print one. If there is none, tick "The receipt is lost" and say what happened and what you bought. If the company does not accept that, the page says so before you start. You can then save the expense and add the receipt later.
+
+### A trip by car
+
+Open "Mileage". Enter where you went and the distance in kilometres: Reimbear does not measure it for you. For a return trip, tick "There and back" and enter the whole way. The first time, press "Add a vehicle". The amount appears with the rate that it comes from. A trip needs no receipt.
+
+### One expense, or several in a report
+
+An expense can go alone: press "Send", and you are done. For a business trip, put several in a report. Under "Not sent yet", tick them, press "Put in a report", and give the report a name. Open the report to add more, and press "Send report" when it is complete.
+
+### What happens then
+
+"My expenses" shows under "On their way" who has it now. It goes through these states:
+
+| State | What it means |
+|---|---|
+| "Draft" | You have it. Nobody else is asked for anything |
+| "Sent" | Whoever approves for you has it |
+| "Approved" | Accounting has it |
+| "Reviewed" | Accounting has checked it |
+| "Exported" | It is in the accounts. The payment is next |
+| "Reimbursed" | The money was sent |
+
+As long as nobody has decided, you can take it back: open it and press "Withdraw expense" or "Withdraw report".
+
+You can write a comment on an expense or a report. Whoever may open it can read it.
+
+### When something comes back
+
+It stands first in "My expenses", under "Waiting for you", marked "Sent back" or "Refused", with the reason. Expenses that you have not finished are in the same list, below it. Press "Correct" to open what came back.
+
+- **An expense that you sent alone:** press "Correct the expense", change it, and press "Send".
+- **A report:** press the expense in the list, then "Edit expense", or "Edit trip" for a trip. Change it and press "Save expense". The report opens again: press "Send again" there.
+
+If there is nothing to change, answer in the comments and press "Send again". If you gave a reason for a mark before, give it again. After a correction, it is approved from the start.
+
+Sometimes accounting takes back something that was paid, for example a wrong receipt. The amount is then taken off what you get next, and you are told why.
+
+### Notices and emails
+
+The bell shows what happened. To choose what also comes by email, open "Account" and find "Notices by email". A few emails are always sent, such as the one about a new bank account.
+
+### When you are away
+
+If you approve for others, choose a substitute: see [Going away](#going-away). If you do not, there is nothing to do.
+
+### Your own data
+
+Open "Account" and press "Download your data": the file holds all that Reimbear knows of you in this company, receipts included. Do it before you leave the company, because you cannot sign in to it afterwards. [Personal data](personal-data.md) says what is in it.
+
+## Whoever approves
+
+You approve for the people of your team. You never approve your own expenses: they go to someone else, whatever your role.
+
+### The queue
+
+Open "Approvals". What waits for you is in two lists.
+
+- "Nothing flagged": every receipt that is needed is there, and every amount is within the rules. Open one to look at it, or tick several and approve them together with "Approve".
+- "Look before you approve": something was found. Open each of these and decide on it alone.
+
+If your company reads its receipts without AI, every expense with a receipt was typed by hand. All of these are then in the second list.
+
+### What the marks mean
+
+A mark is a question, not an accusation.
+
+| Mark | Why it is there |
+|---|---|
+| "Changed by hand" | A field is not what was read on the receipt. You see both |
+| "Hard to read" | The reading had a doubt, and the person confirmed the value |
+| "Typed by hand" | Nothing was read, so compare the fields with the receipt |
+| "Above the limit" | The category has a limit for one expense |
+| "Receipt missing" | The person says how it was lost |
+| "Sent late" | More days passed than the company allows |
+| "Maybe twice" | The same file, or the same day, amount and merchant, is there already |
+| "Far from the rate" | What the card was charged is not close to the official rate |
+| "VAT to check" | The VAT does not fit the amount |
+| "Own mileage rate" | The driver also set the rate that pays the trip |
+
+The reason that the person gave stands beside the mark.
+
+### Decide
+
+Open the expense and compare it with the receipt beside it.
+
+- **It is right:** "Approve expense", or "Approve report" for a whole report.
+- **You have a question or something is missing:** "Ask for a correction". Write what has to change, then press "Send back".
+- **The company should not pay it:** "Refuse", with the reason.
+
+In both of the last cases it goes back to the person as a draft, whole, and they can send it again. Of a report, you cannot approve one half. The person reads your words exactly as you write them.
+
+For a question that changes nothing, write a comment and leave it in your queue.
+
+If something waits for three working days, you get one reminder.
+
+### A second approval
+
+Above an amount that the company chose, a second person approves too. After you, it goes to them, and then to accounting. What waits for you as the second person says "Second approval".
+
+### Going away
+
+Open "Account" and find "When you are away". Choose "Your substitute", the first and the last day, and press "Save the absence". Only people who already approve can be chosen. During these days both of you can approve, also what waited before. What your substitute sent themselves keeps waiting for you.
+
+When you stand in for someone, what is theirs is in your queue with their name.
+
+### Mileage rates
+
+You can change what a kilometre pays, for the whole company: open "Mileage rates". Where a country has an official rate, Reimbear uses it. "Use our own rate" replaces it from a day on, today at the earliest, and "Back to the official rate" ends that. Trips that are not sent yet are calculated again. Trips already sent keep their amount.
+
+If the page says "No rate" for a vehicle, trips with it cannot be paid until someone presses "Set a rate".
+
+## Accounting
+
+### Set it up once
+
+Open "Accounting". Nothing can be exported before this is done, but people can already send expenses.
+
+1. **"Accounts of the categories".** Give each category its expense account and its VAT account, with their names. Reimbear proposes no number, because a wrong one is worse than none. The share is the part of the VAT that you claim back: check it for each category, meals above all. If the company is not registered for VAT, take the tick away at "The company claims VAT back".
+2. **"VAT rates".** The official rates are there. Add one only for what they do not cover.
+3. **"Where the entries go".** Enter the account of what you owe your employees, the journal, and the names of both.
+4. **"The export file".** Start from the habits of a country, then match the columns, the dates and the decimals to what your software imports. The preview shows the lines as they will be. A company in France also has the FEC here, which needs its SIREN.
+5. Press "Save settings".
+
+Make the first export with one expense only, import it, and look at the result in your software before you export the rest.
+
+Then open "Payments" and enter the account that your company pays from. Someone else has to confirm it. If you are the only accountant, an administrator does it on the page "Teams", under "Bank accounts to confirm".
+
+### Review
+
+Open "Review". It shows what was approved, one line for each expense, by report.
+
+- Compare each line with its receipt. The marks are those that the manager saw. "To check" leaves only the marked lines, and "Mark as checked" is a help for you alone.
+- Correct a category, a VAT rate or a VAT amount directly in the table. The project is in the panel that opens with the line. The amount, the date and the merchant are the person's: you cannot change them.
+- If one of these is wrong, press "Send back" with a reason. The whole report becomes a draft again, and has to be approved once more.
+- When it is right, tick it and press "Mark as reviewed". It stops at an expense whose category has no account.
+
+The person sees the value that you corrected on the page of the expense, but no sign that it changed. If they should know, write a comment.
+
+After "Mark as reviewed", nothing can be corrected or sent back any more. See [When something was wrong](#when-something-was-wrong).
+
+### Export
+
+Open "Exports". Everything reviewed is ticked. Choose the format and whether you want the receipts too, as a ZIP file, then press the export button. The file arrives in your downloads. Import it into your accounting software.
+
+Each entry is exported once. To get the same file again, use the list "Exports made".
+
+### Confirm the bank accounts
+
+When someone enters an IBAN, it appears at the top of "Payments", also when it is their first one.
+
+**Call the person, or ask them face to face, before you press "Confirm the IBAN".** Do not answer an email about it, and do not use a phone number from that email. A false message about a new account is a common fraud, and the money does not come back.
+
+If the IBAN is wrong, press "This is not right". Nobody pays it. If there was a confirmed account before, it is on hold too, until someone says which one is right. If the person did not enter the new one, tell an administrator at once: someone else may be using their access.
+
+Nobody confirms an account of their own.
+
+### Pay
+
+Open "Payments" once the export is made. Each person gets one payment for all that is owed to them.
+
+1. Look at who is in the payment. Whoever cannot be paid yet is listed with the reason.
+2. If someone cannot be paid by the file, tick "Pay another way" and pay them yourself.
+3. Choose the "Payment day" and press "Download the bank file".
+4. Import the file in your e-banking and release it there. Reimbear never moves money. Try the first file in the test import of your bank.
+5. When the bank has carried it out, press "Mark as reimbursed". Each person gets an email. This cannot be undone, so do not do it before.
+
+If you did not send the file to the bank, "Cancel the payment" makes everything in it payable again. If you did send it, never cancel: the same people would be paid twice.
+
+### When something was wrong
+
+What is reviewed does not change any more. You take it back with a new entry:
+
+1. Open "Review" and choose, at "Show", the state in which it is, for example "Exported".
+2. Press "Reverse" at the report or the expense, and give the reason. This is done once, for all of it, and cannot be undone.
+3. The person enters the right expense again.
+4. The negative entry goes into the next export, and the amount is taken off what the person is paid next.
+
+If nothing more is owed to that person, Reimbear cannot get the money back: settle it with them yourself.
+
+### VAT of other countries
+
+It is part of the cost, and never on your VAT account. Some countries give it back to a company that asks. In "Review", the tab "Foreign taxes" adds it up by country and rate for what you have reviewed. Choose the period and press "Download the list". In the European Union, the claim goes through the tax office of your own country. Reimbear does not file it for you.
+
+## Whoever administers
+
+An administrator manages people and settings. The role alone neither approves expenses nor reviews them. In a small company one person can have several roles, but you need at least two people, because nobody approves their own expenses.
+
+### The first hour, in eleven steps
+
+1. **Create the company.** The page "Set up Reimbear" asks for the setup token, which is on your server, and says how to read it. The country sets the currency and the rules, and cannot be changed later. Set up your second factor and keep the recovery codes.
+2. **Invite those who decide.** Open "Members" and press "Invite". Start with your managers and your accountant, and give each the roles that they need. Two managers are better than one: a single one has nobody to approve their own expenses. Wait until they have accepted.
+3. **Make a team.** Open "Teams" and press "Make a team". Choose its manager and leave the tick at "Let new people enter this team": whoever joins later then has a manager without any set-up. The page also shows who still has no manager. Choose one for each.
+4. **Decide on a second approval.** On the same page, under "Second approval". It is off until you turn it on.
+5. **Go through the categories.** Open "Categories". The usual ones are there. Rename them, archive what you do not need, set a limit for one expense, and tick "Ask who was there" for meals with guests. Add your projects if you have any. The accounts are for your accountant, who can start now with [their own set-up](#set-it-up-once).
+6. **Set the rules.** Open "Rules". For a missing receipt, a late expense and a probable duplicate, choose "Off", "Warns" or "Blocks". To begin with, all three warn. Look at "How long receipts are kept" too. If your country has no official mileage rate, set one under "Mileage rates".
+7. **Add the AI key.** Open "Receipt reading". See [below](#the-ai-key) what it costs and what leaves your server. Without a key everything works, but people type each receipt.
+8. **Give it your look.** Open "Look": name, logo and colours, on the sign-in page and in the app. Press "Publish", and everybody sees it.
+9. **Connect single sign-on,** if your people have accounts at work. Open "Single sign-on", press "Add a provider", and copy the values between Reimbear and your identity provider. Add your domain, prove that it is yours with a DNS record, and press "Test". Only then turn on "Require single sign-on". Whoever created the company has emergency access, which "Members" shows. Leave it to at least one administrator: if your provider stops working, that person can still sign in with their password and their code.
+10. **Try it.** Enter an expense, send it, and let your manager approve it.
+11. **Invite everybody else,** and send them the [first part](#everybody) of this guide.
+
+### The AI key
+
+The key comes from Anthropic, the company whose AI reads the receipts. Create one for Reimbear alone, so that you can replace it at any time.
+
+- **What it costs:** about one US dollar for a thousand receipts of one page, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To begin with, Reimbear reads at most 50 receipts a day for each person, and stops at 10 million tokens a month, which is about 1,500 receipts. Administrators are told at 80% and at 100%.
+- **What leaves your server:** the image of the receipt, up to its first five pages, with everything printed on it. That can include a name, an address or the last digits of a card. Reimbear adds nothing that was typed: no report, no guests, no comments, no IBAN.
+- **What stays:** the key is stored encrypted and never shown again, except for its last four characters.
+- **If the key stops working,** the administrators get an email. People can still type their expenses.
+
+If the person who runs your server has set a key for the whole installation, there is nothing to enter.
+
+### When somebody leaves
+
+1. Before the last day, ask them to send every expense and to take [a copy of their data](#your-own-data).
+2. Open "Members" and press "Remove". They lose access at once.
+3. If they approved for others, open "Teams" and choose who does it now. What waits moves to the new manager.
+
+What they sent goes on: it can be approved, reviewed and paid. Do not send it back to them, because nobody else can correct it. What they never sent stays a draft that nobody else sees.
+
+### When somebody lost their phone
+
+- **They have a recovery code:** on the page of the code, they choose "Use a recovery code instead", then "Set up the second factor again" with the new phone.
+- **They have none left:** only the person who runs your server can help, because an account can belong to several companies. In the folder where Reimbear is installed, that person runs:
+
+  ```sh
+  docker compose exec app node dist/cli/reset-second-factor.js name@example.com
+  ```
+
+  Make sure first that it is really your colleague who asks. At the next sign-in, they set up a new second factor.
+- **They sign in with single sign-on:** your identity provider takes care of it.
+
+### Who can see what
+
+| | Own expenses | Expenses of others | IBANs | Settings | Activity log |
+|---|---|---|---|---|---|
+| "Employee" | Yes | No | Only the end of their own | No | No |
+| "Manager" | Yes | What waits for them, and what they decided on | Only the end of their own | Mileage rates | No |
+| "Accountant" | Yes | Everything that was sent | All, to confirm and pay them | Accounts, VAT, the export file and mileage rates. Categories and rules to read | Yes |
+| "Administrator" | Yes | No | Only those that no accountant can confirm | Members, teams, rules and the rest | Yes |
+
+Whoever has several roles sees what each of them allows. Nobody sees the drafts of someone else.
+
+"Activity" lists who changed what and when. "Check the log" tells whether anyone altered it from outside.
+
+### Old data and the legal period
+
+A receipt that was sent cannot be deleted before the end of the legal period, which is counted from the end of the year. "Rules" shows how many years that is for your country. You can choose a longer period, not a shorter one than the law asks for.
+
+After that, nothing goes by itself: an administrator decides. Open "Company" and find "Old data". It says how much is past the period and since when. "Erase" asks for your password and shows its progress. Under "Who has left", what somebody never sent can go at once, and "Download data" gives you the file of a person who asks for their data after they left. What is erased cannot be brought back. [Personal data](personal-data.md) says what goes, and what stays.

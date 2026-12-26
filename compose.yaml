@@ -1,4 +1,5 @@
-# Reimbear with Docker Compose: a proxy, the application and its database.
+# Reimbear with Docker Compose: a proxy, the application, the service that opens the files it receives, its database
+# and the migrations of that database.
 #
 # Before the first start, create the secret files:  infra/init-secrets.sh
 # Then start everything:                            docker compose up --detach --build
@@ -52,6 +53,35 @@ services:
     depends_on:
       - app
 
+  # Brings the database to the version of the image, then exits. The application starts only if this succeeded. It is
+  # apart from the application so that the application, which people reach, never holds the password of the owner of
+  # the tables.
+  migrate:
+    <<: *hardening
+    # The same image as the application, which is where it is built.
+    image: ${REIMBEAR_IMAGE:-reimbear:local}
+    command: ['node', 'dist/migrate-main.js']
+    restart: 'no'
+    user: '1000:1000'
+    mem_limit: 256m
+    pids_limit: 256
+    environment:
+      OWNER_DATABASE_URL_FILE: /run/secrets/owner_database_url
+      # The roles of the application, whose passwords it sets.
+      DATABASE_URL_FILE: /run/secrets/database_url
+      AUTH_DATABASE_URL_FILE: /run/secrets/auth_database_url
+      JOBS_DATABASE_URL_FILE: /run/secrets/jobs_database_url
+    secrets:
+      - owner_database_url
+      - database_url
+      - auth_database_url
+      - jobs_database_url
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     <<: *hardening
     image: ${REIMBEAR_IMAGE:-reimbear:local}
@@ -61,6 +91,8 @@ services:
     user: '1000:1000'
     mem_limit: ${APP_MEMORY:-512m}
     pids_limit: 256
+    # Time for the requests and the jobs that are running to end. After that, Docker kills them.
+    stop_grace_period: 45s
     tmpfs:
       - /tmp
     environment:
@@ -70,14 +102,19 @@ services:
       # The application believes the client address that the proxy passes, and no one else's.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-${EDGE_PREFIX:-10.213.86}.2}
       SIGNUPS: ${SIGNUPS:-closed}
+      SSO_PRIVATE_ORIGINS: ${SSO_PRIVATE_ORIGINS:-}
       MAIL_FROM: ${MAIL_FROM:-reimbear@localhost}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      RATES: ${RATES:-on}
+      STORAGE_PER_COMPANY: ${STORAGE_PER_COMPANY:-20}
+      READING_TOKENS_PER_COMPANY: ${READING_TOKENS_PER_COMPANY:-10000000}
+      FILES_DIR: /data/files
+      PREVIEW_SOCKET: /run/preview/preview.sock
       # Secrets are read from files, so that no value shows in the environment or in "docker inspect".
       SECRET_KEY_FILE: /run/secrets/secret_key
       SETUP_TOKEN_FILE: /run/secrets/setup_token
       DATABASE_URL_FILE: /run/secrets/database_url
       AUTH_DATABASE_URL_FILE: /run/secrets/auth_database_url
-      OWNER_DATABASE_URL_FILE: /run/secrets/owner_database_url
       JOBS_DATABASE_URL_FILE: /run/secrets/jobs_database_url
       SMTP_URL_FILE: /run/secrets/smtp_url
     secrets:
@@ -85,9 +122,12 @@ services:
       - setup_token
       - database_url
       - auth_database_url
-      - owner_database_url
       - jobs_database_url
       - smtp_url
+    volumes:
+      # The files that people store, encrypted.
+      - files:/data/files
+      - preview_socket:/run/preview:ro
     healthcheck:
       test:
         - CMD
@@ -105,6 +145,39 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      preview:
+        condition: service_started
+
+  # Opens the files that people send and draws their pages. Such a file may be made to take over the code that reads
+  # it, so this container has no network, no secret and no data. It shares only the folder of a socket with the
+  # application.
+  preview:
+    <<: *hardening
+    # The same image as the application, which is where it is built.
+    image: ${REIMBEAR_IMAGE:-reimbear:local}
+    command: ['node', 'dist/preview/service.js']
+    user: '1001:1001'
+    # Drawing the largest picture that is accepted takes a little over 1 GB.
+    mem_limit: 1536m
+    pids_limit: 128
+    network_mode: none
+    environment:
+      PREVIEW_SOCKET: /run/preview/preview.sock
+    volumes:
+      - preview_socket:/run/preview
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --eval
+        - "net.connect(process.env.PREVIEW_SOCKET, () => process.exit(0)).on('error', () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
 
   db:
     <<: *hardening
@@ -125,17 +198,27 @@ services:
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password
+      - owner_password
     volumes:
       # PostgreSQL 18 keeps its data in a folder named after its version, under this one.
       - db_data:/var/lib/postgresql
+      # Runs once, when the data folder is empty: creates the role that owns the database.
+      - ./infra/db-init/10-owner.sh:/docker-entrypoint-initdb.d/10-owner.sh:ro
     healthcheck:
-      # Over TCP: while the image prepares a new database, the server answers on its socket only.
+      # Over TCP: while the image prepares a new database, the server answers on its socket only. The statement fails
+      # when the role that owns the database does not exist. That happens when the first start failed: the container
+      # then starts again by itself, but the image does not run 10-owner.sh a second time.
       test:
         - CMD
-        - pg_isready
+        - psql
         - --host=127.0.0.1
         - --username=postgres
         - --dbname=reimbear
+        - --no-psqlrc
+        - --no-password
+        - --quiet
+        - --output=/dev/null
+        - --command=SELECT 'reimbear_owner'::regrole
       interval: 30s
       timeout: 5s
       retries: 3
@@ -153,8 +236,8 @@ networks:
         - subnet: ${EDGE_PREFIX:-10.213.86}.0/29
           gateway: ${EDGE_PREFIX:-10.213.86}.1
           ip_range: ${EDGE_PREFIX:-10.213.86}.4/30
-  # The application and the database. No route to the internet, and no address on the host: the database can be
-  # reached from the application container only.
+  # The application, the migrations and the database. No route to the internet, and no address on the host: the
+  # database can be reached from the containers of the application and of the migrations only.
   data:
     internal: true
     driver_opts:
@@ -163,24 +246,40 @@ networks:
 volumes:
   proxy_data:
   db_data:
+  files:
+  preview_socket:
 
 # Each container is given only the secrets it needs, as read-only files under /run/secrets. The folder is required
 # at the top of this file, which gives the message. The form used here only keeps Compose from adding a warning
 # for each file when the folder is not set.
+#
+# When a single file is missing, Compose says "secret file <name> does not exist", then stops. The names are used
+# for nothing else, so they tell what to do.
 secrets:
   secret_key:
+    name: secret_key (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/secret_key
   setup_token:
+    name: setup_token (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/setup_token
   postgres_password:
+    name: postgres_password (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/postgres_password
+  owner_password:
+    name: owner_password (this command creates it, infra/init-secrets.sh)
+    file: ${SECRETS_DIR-}/owner_password
+  owner_database_url:
+    name: owner_database_url (this command creates it, infra/init-secrets.sh)
+    file: ${SECRETS_DIR-}/owner_database_url
   database_url:
+    name: database_url (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/database_url
   auth_database_url:
+    name: auth_database_url (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/auth_database_url
-  owner_database_url:
-    file: ${SECRETS_DIR-}/owner_database_url
   jobs_database_url:
+    name: jobs_database_url (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/jobs_database_url
   smtp_url:
+    name: smtp_url (this command creates it, infra/init-secrets.sh)
     file: ${SECRETS_DIR-}/smtp_url

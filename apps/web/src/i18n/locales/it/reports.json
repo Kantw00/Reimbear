@@ -1,0 +1,292 @@
+{
+  "number": "n. {{number}}",
+  "sentAlone": "inviata da sola",
+  "alone": "in nessuna nota spese",
+  "someone": "Una persona",
+  "others": "altri {{count}}",
+  "unnamed": "Spesa senza esercente",
+  "gone": {
+    "title": "Qui non c’è nulla da mostrare",
+    "action": "Alla pagina iniziale"
+  },
+  "retry": "Riprova",
+  "track": {
+    "report": "Il percorso di questa nota spese",
+    "expense": "Il percorso di questa spesa",
+    "done": "fatto",
+    "next": "poi: {{names}}",
+    "sentBack": "rimandata il {{day}}",
+    "withdrawn": "ritirata il {{day}}",
+    "deducted": "Dedotta",
+    "settled": "Compensata",
+    "reversal": "Il percorso di questo storno"
+  },
+  "back": {
+    "refuse": {
+      "report": "{{name}} ha rifiutato questa nota spese",
+      "expense": "{{name}} ha rifiutato questa spesa"
+    },
+    "ask-correction": {
+      "report": "{{name}} chiede una correzione di questa nota spese",
+      "expense": "{{name}} chiede una correzione di questa spesa"
+    },
+    "return": {
+      "report": "{{name}} della contabilità ha rimandato questa nota spese",
+      "expense": "{{name}} della contabilità ha rimandato questa spesa"
+    },
+    "before": "È successo il {{day}}. Da allora è stata inviata di nuovo."
+  },
+  "asSent": {
+    "title": "Lei vede ciò che è stato inviato il {{day}}",
+    "text": "{{name}} l’ha ricevuta indietro e forse la sta modificando. Vedrà le modifiche quando sarà inviata di nuovo."
+  },
+  "reversed": {
+    "title": {
+      "report": "La contabilità ha annullato questa nota spese il {{day}}",
+      "expense": "La contabilità ha annullato questa spesa il {{day}}"
+    },
+    "text": "Uno storno deduce {{amount}} da ciò che viene pagato.",
+    "link": "Vedere lo storno"
+  },
+  "reversal": {
+    "title": "Questo è uno storno",
+    "text": "La contabilità ha annullato ciò che era stato approvato, quindi {{amount}} vengono dedotti da ciò che viene pagato.",
+    "link": "Vedere che cosa è stato annullato"
+  },
+  "changed": {
+    "title": "Alcuni importi sono cambiati con l’invio",
+    "text": "Un cambio più recente, o la distanza percorsa finora nell’anno, ha dato un altro importo. Vale quello nuovo.",
+    "item": "{{name}}: {{to}} invece di {{from}}",
+    "first": "{{name}}: {{to}}, finora senza cambio"
+  },
+  "notSent": {
+    "report": "La nota spese non è stata inviata",
+    "expense": "La spesa non è stata inviata",
+    "item": "{{name}}: {{what}}"
+  },
+  "read": {
+    "merchant": "esercente",
+    "country": "Paese",
+    "date": "data",
+    "total": "importo",
+    "currency": "valuta",
+    "taxes": "imposte",
+    "tip": "mancia",
+    "kind": "categoria"
+  },
+  "moved": {
+    "title": "Questa spesa non è più qui",
+    "text": "È stata messa in una nota spese o eliminata."
+  },
+  "list": {
+    "title": "Spese",
+    "label": "Spese di questa nota spese",
+    "canEdit": "Prema su una spesa per vederla, modificarla o toglierla",
+    "canSee": "Prema su una spesa per vedere il giustificativo",
+    "corrected": "Modificata dalla contabilità",
+    "empty": "In questa nota spese non c’è ancora nessuna spesa."
+  },
+  "flags": {
+    "limit": "Oltre il limite",
+    "receipt-required": "Senza giustificativo",
+    "max-delay": "In ritardo",
+    "duplicate": "Forse doppia",
+    "charged-far-from-rate": "Lontano dal cambio",
+    "rate-not-verified": "Cambio non verificato",
+    "vat-differs": "IVA diversa",
+    "unusual-rate": "Aliquota IVA insolita",
+    "rates-unknown": "Aliquota IVA non verificata",
+    "differs-from-reading": "Modificato a mano",
+    "doubted-by-reading": "Confermato a mano",
+    "typed-by-hand": "Inserito a mano",
+    "invoice-needs-company-name": "Nome dell’azienda da verificare",
+    "new-vehicle": "Nuovo veicolo",
+    "vehicle-changed": "Veicolo modificato",
+    "mileage-limit": "Oltre il limite di distanza",
+    "rate-set-by-driver": "Indennità fissata da sé",
+    "other": "Da controllare"
+  },
+  "missing": {
+    "spentOn": "Senza data",
+    "merchant": "Senza esercente",
+    "categoryId": "Senza categoria",
+    "country": "Senza Paese",
+    "currency": "Senza valuta",
+    "amount": "Senza importo",
+    "companyAmount": "Senza cambio",
+    "lines": "Senza IVA",
+    "attendees": "Chi c’era?",
+    "other": "Incompleta"
+  },
+  "facts": {
+    "label": "Giustificativo e dettagli",
+    "merchant": "Esercente",
+    "latin": "In lettere latine",
+    "way": "Viaggio",
+    "distance": "Distanza",
+    "date": "Data",
+    "category": "Categoria",
+    "project": "Progetto",
+    "country": "Paese",
+    "paid": "Pagato",
+    "rate": "Cambio",
+    "vat": "IVA",
+    "taxes": "Imposte",
+    "tip": "Mancia",
+    "attendees": "Con",
+    "note": "Nota",
+    "none": "nessuna",
+    "tax": "{{amount}} al {{rate}}",
+    "rateOf": "1 {{from}} = {{rate}} {{to}}, {{source}}",
+    "sources": {
+      "ecb": "Banca centrale europea, {{day}}",
+      "ec-monthly": "Commissione europea, {{day}}",
+      "card": "dall’importo addebitato sulla carta",
+      "typed": "inserito a mano"
+    },
+    "wasRead": "Letto sul giustificativo: {{value}}",
+    "notRead": "Non letto sul giustificativo",
+    "corrected": "{{name}} della contabilità ha modificato questo dato il {{day}}. Prima: {{value}}"
+  },
+  "noReceipt": {
+    "purchase": "Non c’è nessun giustificativo.",
+    "trip": "Un viaggio con il proprio veicolo non richiede un giustificativo."
+  },
+  "side": "Totale e prossimo passo",
+  "total": {
+    "youGet": "Lei riceve",
+    "youGot": "Lei ha ricevuto",
+    "any": "Totale",
+    "deducted": "Dedotto",
+    "paidIn": "Pagato in {{currency}}"
+  },
+  "next": {
+    "held": {
+      "report": "Completi o corregga ciò che è segnalato. Poi invii la nota spese.",
+      "expense": "Completi o corregga ciò che è segnalato. Poi invii la spesa."
+    },
+    "empty": "Aggiunga almeno una spesa. Poi invii la nota spese.",
+    "back": "Corregga ciò che è richiesto, o risponda nei commenti. Poi la invii di nuovo.",
+    "draft": "Una volta inviata, arriva a {{names}}.",
+    "sentTo": "Inviata a {{names}}.",
+    "second": "Serve una seconda approvazione, di {{names}}.",
+    "nobody": "Al momento nessuno può approvarla. Chieda a un amministratore della Sua azienda di scegliere qualcuno.",
+    "canWithdraw": "La ritiri se qualcosa deve cambiare.",
+    "approvedBy": "{{name}} l’ha approvata.",
+    "approvedFor": "{{name}} l’ha approvata al posto di {{other}}.",
+    "approved": "La contabilità la verifica, poi viene pagata.",
+    "reviewed": "La contabilità l’ha verificata. Viene esportata nei conti, poi pagata.",
+    "exported": "È nei conti. Ora manca il pagamento.",
+    "reimbursed": "Rimborsata il {{day}}. Non può più essere modificata. Se qualcosa è sbagliato, lo dica alla contabilità, che farà uno storno.",
+    "reversed": "La contabilità l’ha annullata. Alla fine non viene pagato nulla.",
+    "reimbursedReversed": "Rimborsata il {{day}}. La contabilità l’ha annullata, quindi l’importo viene dedotto di nuovo.",
+    "reversal": {
+      "reviewed": "Viene esportato nei conti, poi l’importo viene dedotto dal prossimo pagamento.",
+      "exported": "È nei conti. L’importo viene dedotto dal prossimo pagamento.",
+      "reimbursed": "L’importo è stato dedotto il {{day}}. Questo storno non può più essere modificato."
+    }
+  },
+  "actions": {
+    "send": {
+      "report": "Inviare la nota spese",
+      "expense": "Inviare"
+    },
+    "sendAgain": "Inviare di nuovo",
+    "withdraw": {
+      "report": "Ritirare la nota spese",
+      "expense": "Ritirare la spesa"
+    },
+    "correct": "Correggere la spesa",
+    "edit": "Modificare la spesa",
+    "editTrip": "Modificare il viaggio",
+    "remove": "Togliere dalla nota spese",
+    "add": "Aggiungere spese",
+    "putIn": "Mettere in una nota spese",
+    "rename": "Rinominare",
+    "delete": "Eliminare la nota spese",
+    "approve": "Approvare",
+    "ask-correction": "Chiedere una correzione",
+    "refuse": "Rifiutare",
+    "review": "Alla verifica",
+    "exports": "Alle esportazioni",
+    "payments": "Ai pagamenti",
+    "cancel": "Annullare"
+  },
+  "told": {
+    "sent": {
+      "report": "Nota spese inviata",
+      "expense": "Spesa inviata"
+    },
+    "sentText": "Questa pagina mostra chi l’ha ricevuta e a che punto è.",
+    "withdrawn": {
+      "report": "Nota spese ritirata",
+      "expense": "Spesa ritirata"
+    },
+    "withdrawnText": "Può modificarla, poi inviarla di nuovo.",
+    "added": "Aggiunto alla nota spese",
+    "addedText": "Il totale è aggiornato.",
+    "removed": "Tolta dalla nota spese",
+    "removedText": "È in Le mie spese, non ancora inviata.",
+    "renamed": "Nota spese rinominata",
+    "renamedText": "Ora si chiama {{title}}.",
+    "deleted": "Nota spese eliminata",
+    "deletedText": "Le sue spese sono in Le mie spese, non ancora inviate.",
+    "approve": "Approvata",
+    "ask-correction": "Correzione richiesta",
+    "refuse": "Rifiutata",
+    "decidedText": "{{name}} riceve un messaggio.",
+    "commented": "Commento inviato",
+    "commentedText": "Chi può aprire questa pagina può leggerlo."
+  },
+  "dialogs": {
+    "explain": {
+      "title": "Spieghi prima di inviare",
+      "text": "Una regola della Sua azienda richiede qui più attenzione. Chi approva legge ciò che scrive.",
+      "field": "{{name}}: {{flag}}"
+    },
+    "add": {
+      "title": "Aggiungere spese",
+      "text": "Sono salvate e non sono ancora in nessuna nota spese.",
+      "none": "Ogni spesa che ha salvato è in una nota spese.",
+      "list": "Spese senza nota spese",
+      "more": "Mostrare altro",
+      "new": "Nuova spesa",
+      "newTrip": "Nuovo viaggio",
+      "confirm": "Aggiungere alla nota spese"
+    },
+    "putIn": {
+      "title": "Mettere in una nota spese",
+      "text": "La spesa parte allora con le altre di quella nota spese, e non più da sola.",
+      "which": "Nota spese",
+      "new": "Una nuova nota spese"
+    },
+    "name": {
+      "title": "Rinominare la nota spese",
+      "field": "Nome della nota spese",
+      "hint": "Per esempio il viaggio o il progetto.",
+      "save": "Salvare"
+    },
+    "delete": {
+      "title": "Eliminare questa nota spese?",
+      "text": "Le sue spese restano in Le mie spese. Può inviarle da sole o metterle in un’altra nota spese."
+    },
+    "decide": {
+      "reason": "Che cosa non va?",
+      "text": "{{name}} la riceve indietro con il Suo motivo, può correggerla e inviarla di nuovo."
+    }
+  },
+  "comments": {
+    "title": "Commenti",
+    "whole": "Su tutta la nota spese",
+    "each": "Su una spesa",
+    "left": "Su una spesa che non è più qui",
+    "on": "Commenti su {{name}}",
+    "add": "Commentare {{name}}",
+    "open": "Commenti su {{name}}: {{count}}",
+    "writeWhole": "Scrivere su tutta la nota spese",
+    "write": "Scrivere su {{name}}",
+    "thisExpense": "questa spesa",
+    "send": "Inviare il commento",
+    "closed": "I commenti sono chiusi: il rimborso è avvenuto."
+  }
+}

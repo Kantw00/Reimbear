@@ -1,0 +1,89 @@
+{
+  "common": {
+    "documentTitle": "{{page}} – Reimbear",
+    "loading": "Loading",
+    "optional": "(optional)",
+    "close": "Close",
+    "skipToContent": "Skip to main content"
+  },
+  "language": {
+    "label": "Language",
+    "current": "Language: {{name}}"
+  },
+  "theme": {
+    "label": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "alert": {
+    "info": "Information",
+    "success": "Success",
+    "warning": "Warning",
+    "danger": "Error"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The address may be wrong, or the page may have moved.",
+    "action": "Go to the home page"
+  },
+  "toast": {
+    "region": "Notifications",
+    "dismiss": "Dismiss"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "status": "Page {{page}} of {{total}}"
+  },
+  "illustration": {
+    "empty": "Sleeping bear above an empty tray",
+    "approved": "Happy bear with a check mark",
+    "error": "Worried bear beside a receipt torn in two",
+    "offline": "Bear above an unplugged cable"
+  },
+  "shell": {
+    "navigation": "Main navigation",
+    "menu": "Menu",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "home": "{{name}}, home page",
+    "account": "Account of {{name}}",
+    "preferences": "Language and appearance",
+    "company": "Company",
+    "signOut": "Sign out",
+    "signInAgain": "Sign in again",
+    "waiting": "waiting",
+    "pages": {
+      "members": "Members",
+      "company": "Company",
+      "sso": "Single sign-on",
+      "activity": "Activity",
+      "account": "Account",
+      "home": "My expenses",
+      "newExpense": "New expense",
+      "mileage": "Mileage",
+      "approvals": "Approvals",
+      "review": "Review",
+      "exports": "Exports",
+      "payments": "Payments",
+      "categories": "Categories",
+      "rules": "Rules",
+      "accounting": "Accounting",
+      "mileageRates": "Mileage rates",
+      "people": "Teams",
+      "reading": "Receipt reading",
+      "look": "Look"
+    }
+  },
+  "unreachable": {
+    "title": "Reimbear cannot be reached",
+    "action": "Try again"
+  }
+}

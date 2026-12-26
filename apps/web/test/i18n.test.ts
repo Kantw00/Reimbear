@@ -1,14 +1,12 @@
 import { expect, test } from 'vitest'
-import de from '../src/i18n/de.json' with { type: 'json' }
-import en from '../src/i18n/en.json' with { type: 'json' }
-import fr from '../src/i18n/fr.json' with { type: 'json' }
-import { detectLanguage } from '../src/i18n/index.ts'
-import italian from '../src/i18n/it.json' with { type: 'json' }
+import openapi from '../../../packages/api-types/openapi.json' with { type: 'json' }
+import { detectLanguage, i18n } from '../src/i18n/index.ts'
+import { type Catalogue, catalogueOf } from './catalogues.ts'
 
-type Messages = { [key: string]: string | Messages }
+const [en, fr, de, italian] = [catalogueOf('en'), catalogueOf('fr'), catalogueOf('de'), catalogueOf('it')]
 
 /** Every message of a catalogue, by its full key, in the order of the keys. */
-function flatten(messages: Messages, prefix = ''): [key: string, text: string][] {
+function flatten(messages: Catalogue, prefix = ''): [key: string, text: string][] {
   return Object.entries(messages)
     .flatMap(([key, value]) =>
       typeof value === 'string' ? [[prefix + key, value] as [string, string]] : flatten(value, `${prefix}${key}.`),
@@ -16,8 +14,17 @@ function flatten(messages: Messages, prefix = ''): [key: string, text: string][]
     .sort(([a], [b]) => (a < b ? -1 : 1))
 }
 
-function keys(messages: Messages): string[] {
+function keys(messages: Catalogue): string[] {
   return flatten(messages).map(([key]) => key)
+}
+
+/** Every code that a refusal of the API can hold: the values of each enum that describes a property named "code". */
+function refusalCodesIn(schema: unknown, name?: string): string[] {
+  if (typeof schema !== 'object' || schema === null) return []
+  // Null stands for "no refusal" in the answers that give one result per item.
+  const values = name === 'code' && 'enum' in schema ? (schema.enum as (string | null)[]) : []
+  const codes = values.filter((value) => value !== null)
+  return [...codes, ...Object.entries(schema).flatMap(([key, value]) => refusalCodesIn(value, key))]
 }
 
 function placeholders(text: string): string[] {
@@ -25,6 +32,18 @@ function placeholders(text: string): string[] {
 }
 
 const translations = { fr, de, it: italian }
+
+/**
+ * What a person does with a report or an expense is "to send" it, in every language. These are the words for "to submit"
+ * in all their forms. In German the verb can stand in two parts, as in "reichen Sie sie ein"; the Italian "inoltre"
+ * means "moreover".
+ */
+const SUBMITTING = {
+  en: /submi(?:t|ss)/i,
+  fr: /soumet|soumi[st]/i,
+  de: /ein(?:zu)?(?:ge)?reich|(?<!\p{L})(?:reich|gereicht)\p{L}*(?!\p{L})[^.!?]*(?<!\p{L})ein(?=\s*(?:[.,:;!?]|und |oder |$))/iu,
+  it: /inoltr(?!e(?!\p{L}))/iu,
+}
 
 test('all languages have the same keys', () => {
   for (const messages of [fr, de, italian]) expect(keys(messages)).toEqual(keys(en))
@@ -57,6 +76,62 @@ test('French, German and Italian use the formal address', () => {
     const pattern = informal[language as keyof typeof informal]
     expect(flatten(messages).filter(([, text]) => pattern.test(text))).toEqual([])
   }
+})
+
+test('German is written as in Switzerland, without ß', () => {
+  expect(flatten(translations.de).filter(([, text]) => text.includes('ß'))).toEqual([])
+})
+
+test('a report or an expense is sent, and never submitted, in the four languages', () => {
+  const languages = { en, ...translations }
+  for (const language of ['en', 'fr', 'de', 'it'] as const) {
+    expect(flatten(languages[language]).filter(([, text]) => SUBMITTING[language].test(text))).toEqual([])
+  }
+})
+
+test.each([
+  ['en', 'Correct it, then submit again.', 'The submission is late.'],
+  ['fr', 'Vous pouvez la soumettre.', 'Elle a été soumise.'],
+  [
+    'de',
+    'Er reicht Spesen ein und wartet.',
+    'Bitte reichen Sie sie erneut ein.',
+    'Sie wurde eingereicht.',
+    'Zum Einreichen',
+  ],
+  ['it', 'La nota spese è stata inoltrata.', 'Può inoltrarla.'],
+] as const)('the words for submitting are found (%s)', (language, ...texts) => {
+  for (const text of texts) expect(text).toMatch(SUBMITTING[language])
+})
+
+test('other words that look like submitting are not taken for it', () => {
+  expect('Die Zahlungsdatei erreicht das Konto nicht. Geben Sie ein anderes ein.').not.toMatch(SUBMITTING.de)
+  expect('Inoltre serve un giustificativo.').not.toMatch(SUBMITTING.it)
+})
+
+test('the place where an expense waits has the name that it has on My expenses', () => {
+  for (const { expenses } of [en, fr, de, italian]) {
+    const { home, form } = expenses as Record<'home' | 'form', Record<string, Catalogue>>
+    const { waiting, unsent } = home as Record<'waiting' | 'unsent', Catalogue>
+    expect(form.toast?.waiting).toContain(waiting.title)
+    expect(form.toast?.later).toContain(unsent.title)
+  }
+})
+
+test('every refusal code of the API has a message in the four languages', () => {
+  const codes = refusalCodesIn(openapi)
+  expect(codes).toEqual(expect.arrayContaining(['SSO_REQUIRED', 'MEMBERSHIP_REMOVED', 'SAML_REFUSED']))
+  // The three reasons of WEAK_PASSWORD have a message each, and so does a code that nobody foresaw.
+  const needed = new Set([...codes, 'too-short', 'too-long', 'is-email', 'UNKNOWN'])
+  for (const { errors, refusals } of [en, fr, de, italian]) {
+    const messages = { ...(errors as Catalogue), ...(refusals as Catalogue) }
+    expect([...needed].filter((code) => !Object.hasOwn(messages, code))).toEqual([])
+  }
+})
+
+test('the texts of the component gallery are not in the catalogues that the app starts with', () => {
+  expect(i18n.exists('common.loading')).toBe(true)
+  expect(i18n.exists('gallery.title')).toBe(false)
 })
 
 test('the language is the remembered choice, then the first browser language we have, then English', () => {

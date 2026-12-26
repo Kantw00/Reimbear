@@ -44,14 +44,14 @@
 }
 
 /* In dark mode the darkest colour is the ground. These are the conditions under which the theme is dark. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --rb-scrim: var(--rb-background);
-  }
-}
-
 :root[data-theme="dark"] {
   --rb-scrim: var(--rb-background);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --rb-scrim: var(--rb-background);
+  }
 }
 
 *,
@@ -64,12 +64,12 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /*
-   * A banner that stays at the top of the screen, or messages that float at its lower edge, would hide a control that
+   * A banner that stays at the top of the screen, or a bar or messages at its lower edge, would hide a control that
    * takes the focus under them. What covers an edge says how much (useCoveredEdge), and the page keeps that much
    * clear, with room for the focus ring, when it scrolls to a control.
    */
   scroll-padding-block: calc(var(--rb-covered-top, 0px) + var(--rb-space-3))
-    calc(var(--rb-covered-bottom, 0px) + var(--rb-space-3));
+    calc(max(var(--rb-covered-bottom, 0px), var(--rb-covered-bar, 0px)) + var(--rb-space-3));
 }
 
 body {

@@ -25,7 +25,7 @@ let ownerUrl: string
 let roles: TestDatabase['roles']
 let db: Db
 let oneConnectionDb: Db
-let ownerDb: Db
+let superDb: Db
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -33,15 +33,15 @@ beforeAll(async () => {
   roles = database.roles
   db = createDb(database.appUrl)
   oneConnectionDb = createDb(database.appUrl, { maxConnections: 1 })
-  ownerDb = createDb(database.ownerUrl)
-  await ownerDb.insert(companySettings).values([
+  superDb = createDb(database.superuserUrl)
+  await superDb.insert(companySettings).values([
     { ...defaults, companyId: A },
     { ...defaults, companyId: B },
   ])
 })
 
 afterAll(async () => {
-  await Promise.all([db, oneConnectionDb, ownerDb].map((handle) => handle?.$client.end()))
+  await Promise.all([db, oneConnectionDb, superDb].map((handle) => handle?.$client.end()))
   await database?.drop()
 })
 
@@ -56,6 +56,17 @@ async function queryOnce(url: string, text: string): Promise<Record<string, unkn
   }
 }
 
+test('the owner of the database is not a superuser and cannot bypass row-level security', async () => {
+  const attributes =
+    'select rolsuper, rolbypassrls, rolcreaterole, rolcreatedb from pg_roles where rolname = current_user'
+  expect(await queryOnce(ownerUrl, attributes)).toEqual([
+    { rolsuper: false, rolbypassrls: false, rolcreaterole: true, rolcreatedb: false },
+  ])
+  const rows = 'select count(*)::int as rows from app.company_settings'
+  expect(await queryOnce(ownerUrl, rows)).toEqual([{ rows: 0 }])
+  expect(await queryOnce(database.superuserUrl, rows)).toEqual([{ rows: 2 }])
+})
+
 test('a query without a company returns nothing', async () => {
   expect(await db.select().from(companySettings)).toEqual([])
 })
@@ -65,8 +76,8 @@ test('a write without a company is refused or changes nothing', async () => {
     cause: { code: '42501' },
   })
   expect(await db.update(companySettings).set({ locale: 'fr' }).returning()).toEqual([])
-  expect(await db.delete(companySettings).returning()).toEqual([])
-  expect(await ownerDb.select().from(companySettings).orderBy(companySettings.companyId)).toEqual([
+  await expect(db.delete(companySettings)).rejects.toMatchObject({ cause: { code: '42501' } })
+  expect(await superDb.select().from(companySettings).orderBy(companySettings.companyId)).toEqual([
     { ...defaults, companyId: A },
     { ...defaults, companyId: B },
   ])
@@ -84,14 +95,17 @@ test('company A cannot read or write company B', async () => {
 })
 
 test('a change made by company A leaves company B untouched', async () => {
-  const changed = await withCompany(db, A, (tx) => tx.update(companySettings).set({ ssoRequired: true }).returning())
-  expect(changed).toEqual([{ ...defaults, companyId: A, ssoRequired: true }])
-  const deleted = await withCompany(db, A, (tx) =>
-    tx.delete(companySettings).where(eq(companySettings.companyId, B)).returning(),
-  )
-  expect(deleted).toEqual([])
-  expect(await withCompany(db, B, (tx) => tx.select().from(companySettings))).toEqual([{ ...defaults, companyId: B }])
-  await withCompany(db, A, (tx) => tx.update(companySettings).set({ ssoRequired: false }))
+  try {
+    const changed = await withCompany(db, A, (tx) => tx.update(companySettings).set({ locale: 'fr' }).returning())
+    expect(changed).toEqual([{ ...defaults, companyId: A, locale: 'fr' }])
+    const changedInB = await withCompany(db, A, (tx) =>
+      tx.update(companySettings).set({ locale: 'de' }).where(eq(companySettings.companyId, B)).returning(),
+    )
+    expect(changedInB).toEqual([])
+    expect(await withCompany(db, B, (tx) => tx.select().from(companySettings))).toEqual([{ ...defaults, companyId: B }])
+  } finally {
+    await withCompany(db, A, (tx) => tx.update(companySettings).set({ locale: defaults.locale }))
+  }
 })
 
 test('concurrent requests keep their own company', async () => {
@@ -157,7 +171,7 @@ test('a branch that outlives its failed request cannot reach the next company', 
   for (const query of requestB.late) expect(query).toMatchObject({ reason: QUERY_AFTER_END })
   expect(requestB.before).toEqual([{ ...defaults, companyId: B }])
   expect(requestB.after).toEqual([{ ...defaults, companyId: B }])
-  expect(await ownerDb.select().from(companySettings).orderBy(companySettings.companyId)).toEqual([
+  expect(await superDb.select().from(companySettings).orderBy(companySettings.companyId)).toEqual([
     { ...defaults, companyId: A },
     { ...defaults, companyId: B },
   ])
@@ -196,7 +210,7 @@ test('a connection that the server closes during a request fails that request on
   const request = withCompany(oneConnectionDb, A, async (tx) => {
     const backend = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`)
     // What the server does by itself to a transaction of the app role that stays idle too long.
-    await ownerDb.execute(sql`select pg_terminate_backend(${backend.rows[0]?.pid})`)
+    await superDb.execute(sql`select pg_terminate_backend(${backend.rows[0]?.pid})`)
     // The connection learns of it while no query is running, which is when it has nobody to tell but the process.
     await sleep(200)
     throw new Error('The request failed')
@@ -208,7 +222,7 @@ test('a connection that the server closes during a request fails that request on
 })
 
 test('withCompany reports a commit that fails like any other failed query', async () => {
-  await ownerDb.execute(sql`
+  await superDb.execute(sql`
     create table app.deferred_check (
       company_id uuid not null,
       parent uuid constraint deferred_check_parent references app.company_settings deferrable initially deferred
@@ -228,7 +242,7 @@ test('withCompany reports a commit that fails like any other failed query', asyn
       await withCompany(oneConnectionDb, A, (tx) => tx.execute(sql`select from app.deferred_check`)),
     ).toMatchObject({ rows: [] })
   } finally {
-    await ownerDb.execute(sql`drop table if exists app.deferred_check`)
+    await superDb.execute(sql`drop table if exists app.deferred_check`)
   }
 })
 
@@ -240,7 +254,7 @@ test('withCompany refuses a transaction and a malformed id', async () => {
 })
 
 test('every business table enforces isolation', async () => {
-  expect(await tablesWithoutForcedRls(ownerDb)).toEqual([])
+  expect(await tablesWithoutForcedRls(superDb)).toEqual([])
 })
 
 test('the isolation check names every table that is not protected like the others', async () => {
@@ -273,8 +287,8 @@ test('the isolation check names every table that is not protected like the other
           with check (company_id = nullif(current_setting('app.company_id', true), '')::uuid)`,
   ]
   try {
-    for (const statements of unprotected) await ownerDb.execute(statements)
-    expect(await tablesWithoutForcedRls(ownerDb)).toEqual([
+    for (const statements of unprotected) await superDb.execute(statements)
+    expect(await tablesWithoutForcedRls(superDb)).toEqual([
       't1_without_policy',
       't2_not_forced',
       't3_open_policy',
@@ -283,11 +297,29 @@ test('the isolation check names every table that is not protected like the other
       't6_other_role',
     ])
   } finally {
-    await ownerDb.execute(sql`
+    await superDb.execute(sql`
       drop table if exists app.t1_without_policy, app.t2_not_forced, app.t3_open_policy, app.t4_second_policy,
         app.t5_optional_company, app.t6_other_role`)
   }
-  expect(await tablesWithoutForcedRls(ownerDb)).toEqual([])
+  expect(await tablesWithoutForcedRls(superDb)).toEqual([])
+})
+
+test('the isolation check accepts a further policy for the identity role, and for no other', async () => {
+  const names: Record<string, string[]> = {}
+  for (const role of ['reimbear_auth', 'reimbear_app', 'reimbear_auth, reimbear_app', 'public']) {
+    await superDb.execute(sql.raw(`create policy probe on app.company_settings for select to ${role} using (true)`))
+    try {
+      names[role] = await tablesWithoutForcedRls(superDb)
+    } finally {
+      await superDb.execute(sql`drop policy probe on app.company_settings`)
+    }
+  }
+  expect(names).toEqual({
+    reimbear_auth: [],
+    reimbear_app: ['company_settings'],
+    'reimbear_auth, reimbear_app': ['company_settings'],
+    public: ['company_settings'],
+  })
 })
 
 test('the isolation check names what gets around row-level security', async () => {
@@ -322,8 +354,8 @@ test('the isolation check names what gets around row-level security', async () =
         revoke execute on function app.h4_as_owner_not_callable() from public`,
   ]
   try {
-    for (const statements of [...reachesEveryCompany, ...harmless]) await ownerDb.execute(statements)
-    expect(await tablesWithoutForcedRls(ownerDb)).toEqual([
+    for (const statements of [...reachesEveryCompany, ...harmless]) await superDb.execute(statements)
+    expect(await tablesWithoutForcedRls(superDb)).toEqual([
       'u1_view',
       'u2_view_as_owner',
       'u3_materialized_view',
@@ -343,14 +375,14 @@ test('the isolation check names what gets around row-level security', async () =
     expect((await db.execute(sql`select company_id from app.h1_view_as_caller`)).rows).toEqual([])
     expect((await db.execute(sql`select company_id from app.h3_as_caller()`)).rows).toEqual([])
   } finally {
-    await ownerDb.execute(sql`
+    await superDb.execute(sql`
       drop view if exists app.u1_view, app.u2_view_as_owner, app.h1_view_as_caller;
       drop materialized view if exists app.u3_materialized_view;
       drop extension if exists file_fdw cascade;
       drop table if exists app.u5_truncate, app.u6_grant_option, app.u7_references, app.h2_rows_only;
       drop function if exists app.u8_as_owner(uuid), app.h3_as_caller(), app.h4_as_owner_not_callable()`)
   }
-  expect(await tablesWithoutForcedRls(ownerDb)).toEqual([])
+  expect(await tablesWithoutForcedRls(superDb)).toEqual([])
 })
 
 test('the app role cannot reach the identity or job schemas', async () => {
@@ -385,7 +417,7 @@ test('each role signs in with its password and none can bypass isolation', async
     wrongPassword.password = 'not-the-password'
     await expect(queryOnce(wrongPassword.href, 'select 1')).rejects.toMatchObject({ code: '28P01' })
   }
-  const attributes = await ownerDb.execute(sql`
+  const attributes = await superDb.execute(sql`
     select rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb, rolreplication
     from pg_roles where rolname in ('reimbear_app', 'reimbear_auth', 'reimbear_jobs') order by rolname`)
   expect(attributes.rows).toEqual(
@@ -401,14 +433,29 @@ test('each role signs in with its password and none can bypass isolation', async
   )
 })
 
-test('the app role gives up a transaction left idle', async () => {
-  expect(await queryOnce(database.appUrl, 'show idle_in_transaction_session_timeout')).toEqual([
-    { idle_in_transaction_session_timeout: '30s' },
-  ])
+test('the roles that serve requests give up a transaction left idle', async () => {
+  for (const url of [database.appUrl, database.authUrl]) {
+    expect(await queryOnce(url, 'show idle_in_transaction_session_timeout')).toEqual([
+      { idle_in_transaction_session_timeout: '30s' },
+    ])
+  }
+})
+
+test('a pool whose connections are all taken fails fast', async () => {
+  const smallDb = createDb(database.appUrl, { maxConnections: 1, connectionTimeoutMs: 200 })
+  const held = await smallDb.$client.connect()
+  try {
+    const start = performance.now()
+    await expect(smallDb.select().from(companySettings)).rejects.toThrow()
+    expect(performance.now() - start).toBeLessThan(2_000)
+  } finally {
+    held.release()
+    await smallDb.$client.end()
+  }
 })
 
 test('each role reaches its own schema only', async () => {
-  const usage = await ownerDb.execute(sql`
+  const usage = await superDb.execute(sql`
     select r.rolname, n.nspname
     from pg_roles r cross join pg_namespace n
     where r.rolname in ('reimbear_app', 'reimbear_auth', 'reimbear_jobs')
@@ -417,6 +464,9 @@ test('each role reaches its own schema only', async () => {
     order by r.rolname, n.nspname`)
   expect(usage.rows).toEqual([
     { rolname: 'reimbear_app', nspname: 'app' },
+    // For the outbox, on which it may only write.
+    { rolname: 'reimbear_app', nspname: 'auth' },
+    { rolname: 'reimbear_auth', nspname: 'app' },
     { rolname: 'reimbear_auth', nspname: 'auth' },
     { rolname: 'reimbear_jobs', nspname: 'pgboss' },
   ])
@@ -425,6 +475,28 @@ test('each role reaches its own schema only', async () => {
 test('migrate is safe to repeat and to run twice at once', async () => {
   await Promise.all([migrate(ownerUrl, roles), migrate(ownerUrl, roles)])
   await migrate(ownerUrl, roles)
+})
+
+test('migrate can stop once the roles are ready', async () => {
+  const empty = await createTestDatabase({ empty: true })
+  try {
+    await migrate(empty.ownerUrl, roles, { rolesOnly: true })
+    const tables = `select schemaname, tablename from pg_tables
+      where schemaname not in ('pg_catalog', 'information_schema')`
+    expect(await queryOnce(empty.ownerUrl, tables)).toEqual([])
+  } finally {
+    await empty.drop()
+  }
+})
+
+test('migrate takes back what everyone may do on the database, at every run', async () => {
+  const name = new URL(ownerUrl).pathname.slice(1)
+  const createTable = 'create temporary table mine (id int)'
+  await queryOnce(database.superuserUrl, `grant all on database ${name} to public`)
+  // Allowed for now, so the refusal below comes from migrate.
+  await queryOnce(database.appUrl, createTable)
+  await migrate(ownerUrl, roles)
+  await expect(queryOnce(database.appUrl, createTable)).rejects.toMatchObject({ code: '42501' })
 })
 
 test('first starts at the same time apply each migration once', async () => {
@@ -489,7 +561,7 @@ test('an owner that is not a superuser but may bypass row-level security can mig
     // The three roles exist on this server. A role with CREATEROLE holds on the roles it created exactly what is
     // granted here: the right to administer them, and neither their privileges nor the right to act as them.
     await queryOnce(
-      ownerUrl,
+      database.superuserUrl,
       `create role ${owner.name} login createrole bypassrls password '${owner.password}';
        grant reimbear_auth, reimbear_app, reimbear_jobs to ${owner.name} with admin true, inherit false, set false;
        alter database ${databaseName} owner to ${owner.name}`,
@@ -543,7 +615,7 @@ test('an owner that is not a superuser but may bypass row-level security can mig
     }
   } finally {
     await empty.drop()
-    await queryOnce(ownerUrl, `drop role if exists ${owner.name}`)
+    await queryOnce(database.superuserUrl, `drop role if exists ${owner.name}`)
   }
 })
 
@@ -551,4 +623,15 @@ test('migrate refuses a role it does not know and a missing role', async () => {
   const unknown = [...roles, { name: 'postgres', password: 'x' }] as unknown as typeof roles
   await expect(migrate(ownerUrl, unknown)).rejects.toThrow('Unknown database role')
   await expect(migrate(ownerUrl, roles.slice(1))).rejects.toThrow(`A password is needed for the role ${roles[0]?.name}`)
+})
+
+test('migrate refuses a password that is not printable ASCII', async () => {
+  const message = 'The password of a database role must be printable ASCII'
+  for (const password of ['pass\u200bword', 'pass word', 'caf\u00e9', 'password\n', '']) {
+    const changed = roles.map((role) => ({ ...role, password }))
+    await expect(migrate(ownerUrl, changed)).rejects.toThrow(message)
+  }
+  // It is refused before anything connects: nothing listens at this address.
+  const oneBad = roles.map((role, index) => (index === 2 ? { ...role, password: 'caf\u00e9' } : role))
+  await expect(migrate('postgres://reimbear_owner@127.0.0.1:1/none', oneBad)).rejects.toThrow(message)
 })

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>PMTINF-01</MsgId>
+      <CreDtTm>2023-02-15T09:30:47Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>3949.75</CtrlSum>
+      <InitgPty>
+        <Nm>EXAMPLE LTD</Nm>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PMTINF-01</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>3949.75</CtrlSum>
+      <ReqdExctnDt>
+        <Dt>2023-02-22</Dt>
+      </ReqdExctnDt>
+      <Dbtr>
+        <Nm>EXAMPLE LTD</Nm>
+        <PstlAdr>
+          <TwnNm>SELDWYLA</TwnNm>
+          <Ctry>CH</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>CH7280005000088877766</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <ClrSysMmbId>
+            <ClrSysId>
+              <Cd>CHBCC</Cd>
+            </ClrSysId>
+            <MmbId>80005</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId>
+          <InstrId>ENDTOENDID-001</InstrId>
+          <EndToEndId>ENDTOENDID-001</EndToEndId>
+        </PmtId>
+        <Amt>
+          <InstdAmt Ccy="CHF">3949.75</InstdAmt>
+        </Amt>
+        <Cdtr>
+          <Nm>Peter Haller</Nm>
+          <PstlAdr>
+            <StrtNm>Rosenauweg</StrtNm>
+            <BldgNb>4</BldgNb>
+            <PstCd>8036</PstCd>
+            <TwnNm>Zurich</TwnNm>
+            <Ctry>CH</Ctry>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <IBAN>CH4821966000009613388</IBAN>
+          </Id>
+        </CdtrAcct>
+        <RmtInf>
+          <Ustrd>Order from 10.02.2023</Ustrd>
+        </RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

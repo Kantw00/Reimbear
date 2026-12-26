@@ -33,6 +33,9 @@ CREATE TABLE app.audit_event (
   hash text NOT NULL CHECK (hash ~ '^[0-9a-f]{64}$'),
   PRIMARY KEY (company_id, seq)
 );
+-- The history of the settings shows who joined in which team, among all else that a company ever did.
+CREATE INDEX audit_event_joined_idx ON app.audit_event (company_id, occurred_at)
+  WHERE action IN ('invitation.accepted', 'member.provisioned');
 ALTER TABLE app.audit_event ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app.audit_event FORCE ROW LEVEL SECURITY;
 CREATE POLICY company_isolation ON app.audit_event

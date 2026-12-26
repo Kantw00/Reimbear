@@ -1,0 +1,636 @@
+{
+  "parts": {
+    "cancel": "Annullare",
+    "save": "Salvare",
+    "discard": "Scartare",
+    "retry": "Riprovare",
+    "change": "Modificare",
+    "changeOf": "Modificare: {{name}}",
+    "archive": "Archiviare",
+    "archiveOf": "Archiviare: {{name}}",
+    "useAgain": "Usare di nuovo",
+    "useAgainOf": "Usare di nuovo: {{name}}",
+    "archivedCount": "In archivio ({{count}})",
+    "archivedNow": "Archiviato: {{name}}. Non si può più scegliere, e ciò che lo usa già lo mantiene.",
+    "usedAgain": "Di nuovo disponibile: {{name}}.",
+    "levels": {
+      "off": "Non attiva",
+      "warn": "Avvisa",
+      "block": "Blocca"
+    },
+    "sure": {
+      "title": "È davvero quello che vuole?",
+      "back": "Tornare indietro",
+      "save": "Salvare comunque"
+    },
+    "changedMeanwhile": "Nel frattempo qualcun altro ha modificato questo valore. Ora è: {{now}}. La Sua scelta: {{yours}}. Salvi di nuovo per mettere la Sua scelta al suo posto.",
+    "unsaved": "Modifiche non ancora salvate",
+    "notSaved": "Non salvato. Corregga ciò che è segnalato, poi salvi di nuovo.",
+    "checked": "Verificato",
+    "unchecked": "Non ancora verificato",
+    "sources": {
+      "topics": {
+        "vat": "IVA",
+        "mileage": "Chilometri",
+        "retention": "Conservazione dei giustificativi"
+      },
+      "readOn": "letto il {{day}}",
+      "unconfirmed": "non dà un valore certo"
+    }
+  },
+  "categories": {
+    "intro": "Per che cosa si può spendere, e per quali progetti. Ciò che è già inviato resta com’è.",
+    "introAccountant": "Dia a ogni categoria il suo conto. I nomi, i limiti e i progetti spettano a un amministratore.",
+    "add": "Aggiungere una categoria",
+    "columns": {
+      "name": "Categoria",
+      "account": "Conto",
+      "limit": "Limite",
+      "action": "Modificare"
+    },
+    "missing": "Categorie senza conto: {{count}}",
+    "missingText": "La verifica si ferma a una spesa di una di queste categorie. Un contabile dà a ciascuna un numero e un nome.",
+    "noAccount": "Ancora nessun conto",
+    "noLimit": "Nessun limite",
+    "limit": "{{amount}} per spesa",
+    "empty": "Non c’è ancora nessuna categoria. Ne serve almeno una per inviare una spesa.",
+    "form": {
+      "name": "Nome",
+      "nameMissing": "Inserisca il nome della categoria.",
+      "kind": "Tipo di giustificativo",
+      "kindHint": "Questa categoria è proposta quando si legge un giustificativo di questo tipo.",
+      "kindNone": "Nessuno: si sceglie da sé",
+      "limit": "Limite per una spesa",
+      "limitWrong": "Questo non è un importo. Lo corregga, oppure lasci il campo vuoto per non avere limiti.",
+      "level": "Oltre il limite",
+      "attendees": "Chiedere chi era presente",
+      "attendeesHint": "Una spesa di questa categoria non si può inviare senza i nomi.",
+      "accounts": "Per la contabilità",
+      "accountsText": "Valgono per le spese non ancora verificate. Quelle già verificate mantengono i loro.",
+      "account": "Conto di costo",
+      "accountName": "Nome del conto di costo",
+      "inUse": "È già in uso: si può sostituire, ma non lasciare vuoto.",
+      "vatAccount": "Conto IVA",
+      "vatAccountName": "Nome del conto IVA",
+      "vatMissing": "L’IVA si recupera, ma il conto IVA o il suo nome è vuoto. Inserisca entrambi, oppure metta la quota a 0.",
+      "recovery": "IVA recuperata, in percentuale",
+      "recoveryWrong": "Inserisca un numero intero da 0 a 100.",
+      "limitNotSaved": "La categoria è salvata, ma il suo limite no.",
+      "limitShut": "Nessuno può più inviare una spesa della categoria {{name}}: il suo limite è 0, e blocca. Per non avere un limite, lasci vuoto il campo."
+    },
+    "kinds": {
+      "meal": "Pasto",
+      "hotel": "Hotel",
+      "train": "Treno",
+      "flight": "Aereo",
+      "taxi": "Taxi",
+      "public-transport": "Trasporto pubblico",
+      "fuel": "Carburante",
+      "parking": "Parcheggio",
+      "toll": "Pedaggio",
+      "car-rental": "Noleggio auto",
+      "office": "Materiale d’ufficio",
+      "phone": "Telefono e internet",
+      "software": "Software",
+      "training": "Formazione",
+      "entertainment": "Intrattenimento",
+      "gift": "Regalo",
+      "fee": "Commissioni e tasse",
+      "other": "Altro"
+    },
+    "saved": "Categoria salvata: {{name}}.",
+    "projects": {
+      "title": "Progetti",
+      "intro": "Se ne sceglie uno per una spesa, e l’esportazione lo riporta. Un progetto archiviato non è più proposto, e le sue spese lo mantengono.",
+      "introReadOnly": "Se ne sceglie uno per una spesa, e l’esportazione lo riporta. Un amministratore li aggiunge e li archivia.",
+      "empty": "Non c’è ancora nessun progetto. Una spesa può farne a meno.",
+      "add": "Aggiungere un progetto",
+      "column": "Progetto",
+      "code": "Codice",
+      "codeHint": "Come lo conosce il Suo software contabile.",
+      "nameMissing": "Inserisca il nome del progetto.",
+      "saved": "Progetto salvato: {{name}}."
+    }
+  },
+  "rules": {
+    "intro": "Ciò che Reimbear controlla per ogni spesa. Ciò che è già inviato mantiene le regole del suo giorno.",
+    "title": "Regole per ogni spesa",
+    "explain": "Ogni spesa si può salvare. Una regola che avvisa la lascia passare e la segnala al responsabile. Una regola che blocca trattiene la spesa: finché non è corretta non si può inviare, né da sola né in una nota spese.",
+    "readOnly": "Un amministratore stabilisce queste regole.",
+    "limits": "Il limite di una categoria si stabilisce con la categoria stessa.",
+    "limitsLink": "Aprire le categorie",
+    "more": "Dettagli",
+    "moreOf": "{{action}}: {{rule}}",
+    "receipt": {
+      "name": "Giustificativo mancante",
+      "text": "Oltre {{currency}} <amount/> serve un giustificativo.",
+      "more": "Un viaggio in auto non richiede mai un giustificativo. Chi lo ha perso spiega come, e chi approva decide.",
+      "amount": "Importo da cui serve un giustificativo",
+      "wrong": "Inserisca un importo, per esempio 20 o 0."
+    },
+    "late": {
+      "name": "Spesa in ritardo",
+      "text": "Una spesa è in ritardo dopo <days/> giorni.",
+      "days": "Giorni prima che una spesa sia in ritardo",
+      "wrong": "Inserisca un numero di giorni da 1 a 366.",
+      "count_one": "{{count}} giorno",
+      "count_other": "{{count}} giorni",
+      "few_one": "Nessuno può più inviare una spesa di oltre {{count}} giorno fa. Chi l’ha pagata non viene rimborsato finché un amministratore non modifica questa regola.",
+      "few_other": "Nessuno può più inviare una spesa di oltre {{count}} giorni fa. Chi l’ha pagata non viene rimborsato finché un amministratore non modifica questa regola."
+    },
+    "duplicate": {
+      "name": "Probabile doppione",
+      "text": "Due spese sono probabilmente la stessa.",
+      "more": "Lo stesso file è già in una spesa dell’azienda, oppure la stessa persona ha un’altra spesa con la stessa data, lo stesso importo e lo stesso esercente."
+    },
+    "unsaved": "Le Sue modifiche alle regole non sono ancora salvate.",
+    "save": "Salvare le regole",
+    "saved": "Regole salvate. Valgono per tutto ciò che non è ancora inviato.",
+    "country": {
+      "title": "Paese",
+      "fixed": "Stabilito alla creazione dell’azienda. Non si può modificare.",
+      "checked": "Un contabile di questo Paese ha verificato queste regole.",
+      "unchecked": "Nessun contabile del Paese ha ancora verificato queste regole. Le riveda con il Suo contabile.",
+      "abroad": "Si possono comunque aggiungere giustificativi di qualsiasi Paese e in qualsiasi valuta. Una spesa usa l’aliquota del suo giorno.",
+      "vat": "IVA: {{country}}",
+      "vatOther": "Un’aliquota che manca qui è aggiunta da un contabile, nelle impostazioni contabili.",
+      "vatLink": "Aprire le impostazioni contabili",
+      "mileage": "Viaggi con il proprio veicolo",
+      "mileageText": "L’indennità per chilometro ha una pagina propria. Anche i contabili e i responsabili possono modificarla.",
+      "mileageLink": "Aprire le indennità chilometriche",
+      "sources": "Da dove vengono queste regole"
+    },
+    "retention": {
+      "title": "Per quanto si conservano i giustificativi",
+      "text": "{{years}} anni, contati dalla fine dell’anno in cui sono stati inviati.",
+      "minimum": "Il minimo per il Suo Paese è di {{minimum}} anni. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "years": "Numero di anni",
+      "wrong": "Inserisca un numero intero da {{minimum}} a 30.",
+      "hint": "Almeno {{minimum}} per il Suo Paese. Un periodo più lungo vale anche per i giustificativi già inviati. Uno più breve vale solo per quelli inviati da ora in poi: gli altri mantengono quello più lungo.",
+      "saved": "Salvato. I giustificativi si conservano per {{years}} anni.",
+      "savedShorter": "Salvato. I giustificativi inviati da ora in poi si conservano per {{years}} anni. Quelli già inviati mantengono il periodo più lungo."
+    }
+  },
+  "accounting": {
+    "intro": "Da impostare una volta sola. Ogni parte indica da quando vale una modifica, e ciò che è già esportato non cambia mai.",
+    "introReadOnly": "I conti, l’IVA e il file spettano al Suo contabile: qui li può leggere.",
+    "nothingYet": {
+      "title": "Non si può ancora esportare nulla",
+      "text": "Ogni esportazione richiede il conto dei dipendenti, il giornale e i nomi di entrambi. Li inserisca in «Dove vanno le registrazioni», poi salvi."
+    },
+    "missing": "Categorie senza conto: {{count}} su {{total}}",
+    "missingText": "Non è proposto nessun numero, perché uno sbagliato è peggio di nessuno. La verifica si ferma a una spesa di una di queste categorie.",
+    "refused": "Non tutto è stato salvato",
+    "refusedOne": "{{what}}: {{why}}",
+    "settings": "Le impostazioni",
+    "accounts": {
+      "title": "Conti delle categorie",
+      "text": "I conti, le quote e la spunta qui sotto valgono per ogni spesa non ancora verificata, approvata o no. Una spesa verificata mantiene ciò con cui è stata registrata, anche nella prossima esportazione. La quota è la parte dell’IVA che si recupera. Il resto è registrato con la spesa. L’IVA di un altro Paese non si recupera mai. Verifichi una volta le quote proposte per la Sua azienda.",
+      "registered": "L’azienda recupera l’IVA",
+      "registeredHint": "Tolga la spunta se non è registrata ai fini IVA. In tal caso non si recupera nulla, qualunque siano le quote.",
+      "archivedText": "Non si possono più scegliere, ma una spesa inviata in precedenza deve ancora essere registrata.",
+      "category": "Categoria",
+      "expense": "Conto di costo",
+      "vat": "Conto IVA",
+      "share": "Quota",
+      "number": "Numero",
+      "name": "Nome",
+      "expenseOf": "Conto di costo: {{category}}",
+      "nameOf": "Nome del conto di costo: {{category}}",
+      "vatOf": "Conto IVA: {{category}}",
+      "shareOf": "Quota dell’IVA in percentuale: {{category}}",
+      "vatName": "Nome del conto IVA {{account}}",
+      "useFor": "Usare {{account}} per le altre categorie ({{count}})",
+      "vatMissing": "Conto IVA mancante",
+      "vatMissingText": "{{categories}}: l’IVA si recupera, ma il conto IVA o il suo nome è vuoto. Inserisca entrambi, oppure metta la quota a 0.",
+      "french": "Conto non valido in Francia",
+      "frenchText": "{{accounts}}: in Francia un numero di conto inizia con tre cifre. La verifica si ferma a un conto simile.",
+      "inUse": "{{categories}}: inserisca il numero e il nome del conto. È già in uso: si può sostituire, ma non lasciare vuoto.",
+      "shareWrong": "{{categories}}: inserisca una quota da 0 a 100."
+    },
+    "vat": {
+      "title": "Aliquote IVA",
+      "text": "Reimbear tiene aggiornate le aliquote ufficiali. Ne aggiunga una Sua per ciò che non coprono, come un giustificativo precedente a un cambiamento.",
+      "unknown": "Le aliquote ufficiali di oggi non sono note. Aggiunga quelle di cui ha bisogno.",
+      "standard": "Aliquota ordinaria",
+      "reduced": "Aliquota ridotta",
+      "official": "Ufficiale",
+      "own": "Nostra",
+      "columns": {
+        "name": "Nome",
+        "rate": "Aliquota",
+        "days": "Valida",
+        "by": "Stabilita da",
+        "action": "Rimuovere"
+      },
+      "today": "oggi",
+      "since": "dal {{from}}",
+      "between": "dal {{from}} al {{until}}",
+      "add": "Aggiungere un’aliquota",
+      "addText": "Si può poi scegliere per un giustificativo di quei giorni. Non cambia nessuna spesa già presente.",
+      "name": "Nome",
+      "nameHint": "Si vede accanto all’aliquota.",
+      "nameMissing": "Dia un nome all’aliquota.",
+      "rate": "Aliquota, in percentuale",
+      "rateWrong": "Inserisca un’aliquota tra 0 e 30.",
+      "from": "Primo giorno",
+      "fromMissing": "Inserisca il primo giorno.",
+      "until": "Ultimo giorno",
+      "untilWrong": "L’ultimo giorno è prima del primo.",
+      "added": "Aliquota aggiunta: {{name}}, {{rate}}.",
+      "twice": "{{rate}} è già un’aliquota ufficiale il {{day}}. Tutti la troverebbero due volte nell’elenco, la seconda come {{name}}.",
+      "removeOf": "Rimuovere: {{name}}",
+      "removal": {
+        "title": "Rimuovere questa aliquota IVA?",
+        "text": "{{name}}, {{rate}}: nessuno può più sceglierla su un giustificativo. Ciò che è già inviato la mantiene. Una spesa che la usa e non è ancora inviata viene segnalata come insolita.",
+        "confirm": "Rimuovere l’aliquota"
+      },
+      "removed": "Aliquota rimossa: {{name}}."
+    },
+    "journal": {
+      "title": "Dove vanno le registrazioni",
+      "text": "Valgono dalla prossima esportazione, anche per le spese già verificate.",
+      "needed": "Necessario prima della prima esportazione",
+      "empty": "Compili questo campo: senza, nessuna esportazione parte.",
+      "employeesAccount": "Conto dei dipendenti",
+      "employeesAccountName": "Nome del conto dei dipendenti",
+      "journal": "Giornale",
+      "journalName": "Nome del giornale"
+    },
+    "file": {
+      "title": "Il file di esportazione",
+      "text": "Lo adatti a ciò che il Suo software contabile importa. L’anteprima qui sotto è scritta con le impostazioni di questa pagina.",
+      "kinds": "Tipo di file",
+      "siren": "SIREN dell’azienda",
+      "sirenHint": "Nove cifre. Il nome del file FEC inizia con questo numero: senza, non si può creare un FEC.",
+      "sirenWrong": "Un SIREN ha nove cifre.",
+      "fecFixed": "La legge fissa i diciotto campi di questo file: non c’è altro da scegliere.",
+      "start": "Partire dalle abitudini di",
+      "ownFormat": "Le Sue impostazioni",
+      "international": "Internazionale",
+      "delimiter": "Tra le colonne",
+      "semicolon": "Punto e virgola",
+      "comma": "Virgola",
+      "tab": "Tabulazione",
+      "decimal": "Decimali",
+      "dates": "Date",
+      "amounts": "Importi",
+      "debitCredit": "Dare e avere",
+      "signed": "Una colonna, con il segno",
+      "encoding": "Accenti",
+      "excel": "UTF-8 per Excel",
+      "columnsButton": "Scegliere le colonne",
+      "columnsTitle": "Colonne del file",
+      "columnsText": "Il numero, il giornale, la data, il conto, il testo e gli importi ci sono sempre.",
+      "showPreview": "Vedere l’anteprima",
+      "columns": {
+        "receiptDate": "Data del giustificativo",
+        "receiptRef": "Numero del giustificativo",
+        "accountName": "Nome del conto",
+        "employeeName": "Dipendente",
+        "project": "Progetto",
+        "vatRate": "Aliquota IVA",
+        "currency": "Valuta"
+      }
+    },
+    "preview": {
+      "booked": "Come si registra una spesa",
+      "example": "Esempio",
+      "exampleOf": "{{category}}, {{amount}}",
+      "line": "Riga",
+      "account": "Conto",
+      "debit": "Dare",
+      "credit": "Avere",
+      "balanced": "In pareggio",
+      "expense": "Quanto costa",
+      "vat": "IVA che si recupera",
+      "employee": "Quanto è dovuto alla persona",
+      "file": "Le stesse righe nel file",
+      "lines": "Righe del file",
+      "noCategory": "L’anteprima ha bisogno di almeno una categoria.",
+      "fecAccounts": "Le righe appaiono qui quando ogni conto qui sopra inizia con tre cifre, come in Francia."
+    },
+    "save": "Salvare le impostazioni",
+    "savedAll": "Impostazioni contabili salvate. I conti e l’IVA delle categorie valgono per ciò che non è ancora verificato, il resto dalla prossima esportazione.",
+    "savedNoExport": "Salvato, ma non si può ancora esportare nulla: il conto dei dipendenti, il giornale e i loro nomi non sono completi.",
+    "savedNoReview": "Salvato, ma la verifica si ferma ad alcune spese: un conto manca ancora o non è valido."
+  },
+  "mileage": {
+    "intro": "Quanto paga la Sua azienda per un viaggio con il proprio veicolo.",
+    "introCountry": "Paese dell’azienda: {{country}}. Le regole di questo Paese valgono per tutti.",
+    "fromToday": "Lei può stabilire un’indennità da oggi in poi. Un amministratore può farlo anche per un giorno passato.",
+    "noOfficial": {
+      "title": "Per il Suo Paese non c’è un’indennità ufficiale",
+      "text": "I viaggi non si possono pagare finché non stabilisce un’indennità per il veicolo. Si possono comunque salvare."
+    },
+    "today": "Oggi",
+    "unchecked": "Nessun contabile del Paese ha ancora verificato le indennità ufficiali.",
+    "sources": "Da dove vengono le indennità ufficiali",
+    "vehicles": {
+      "car": "Auto",
+      "motorcycle": "Moto",
+      "moped": "Ciclomotore",
+      "bicycle": "Bicicletta"
+    },
+    "perKm": "{{amount}} al km",
+    "scale": "Tabella annuale ufficiale",
+    "classes": "Indennità ufficiali per classe",
+    "none": "Nessuna indennità",
+    "official": "Indennità ufficiale",
+    "own": "Nostra indennità",
+    "setBy": "Da {{name}}, dal {{day}}",
+    "insteadOf": "Ufficiale: {{rate}}",
+    "later": "Dal {{day}}: {{rate}}, stabilita da {{name}}",
+    "knownUntil": "Pubblicata fino al {{day}}. Verifichi se è cambiata.",
+    "cannotPay": "Senza indennità nessun viaggio è pagato.",
+    "see": "Vedere le indennità ufficiali",
+    "table": {
+      "caption": "{{vehicle}}: {{currency}} al km, secondo i chilometri dell’anno",
+      "class": "Classe",
+      "all": "Tutte",
+      "upTo": "Fino a {{km}} km",
+      "above": "Oltre",
+      "always": "Ogni km",
+      "exactly": "{{n}} {{unit}}",
+      "orLess": "{{n}} {{unit}} o meno",
+      "orMore": "{{n}} {{unit}} o più",
+      "range": "da {{n}} a {{to}} {{unit}}",
+      "over": "Oltre {{n}} {{unit}}",
+      "electric": "{{class}} o elettrica",
+      "quarterly": "Cambia ogni trimestre",
+      "annual": "Cambia ogni anno",
+      "reduced": "Conferenza o formazione"
+    },
+    "useOwn": "Usare la nostra indennità",
+    "set": "Stabilire un’indennità",
+    "change": "Modificare",
+    "back": "Tornare all’ufficiale",
+    "actionOf": "{{action}}: {{vehicle}}",
+    "decisions": {
+      "title": "Le nostre indennità",
+      "rate": "Al km",
+      "state": "Stato",
+      "current": "Valida oggi",
+      "later": "Inizia più tardi",
+      "replaced": "Sostituita",
+      "remove": "Rimuovere",
+      "removeOf": "Rimuovere: {{vehicle}}, {{day}}"
+    },
+    "history": {
+      "title": "Cronologia",
+      "empty": "Nessuno ha ancora stabilito un’indennità.",
+      "decided": "Deciso il",
+      "by": "Da",
+      "vehicle": "Veicolo",
+      "before": "Prima",
+      "after": "Dopo",
+      "firstDay": "Primo giorno"
+    },
+    "form": {
+      "title": "La nostra indennità: {{vehicle}}",
+      "titleBack": "Tornare all’indennità ufficiale: {{vehicle}}",
+      "amount": "Importo al km, in {{currency}}",
+      "amountWrong": "Inserisca un importo superiore a zero, con al massimo quattro decimali.",
+      "from": "Primo giorno",
+      "fromMissing": "Inserisca il primo giorno.",
+      "past": "Questo giorno è passato. Scelga oggi o un giorno successivo, oppure chieda a un amministratore.",
+      "fill": "Inserisca l’importo e il primo giorno.",
+      "fillBack": "Inserisca il primo giorno.",
+      "becomes": "Dal {{day}}: {{rate}}. Prima: {{before}}.",
+      "until": "Vale fino al {{day}}, quando inizia la Sua prossima decisione.",
+      "recalculated": "I viaggi fatti dal {{day}} e non ancora inviati sono ricalcolati.",
+      "kept": "I viaggi già inviati mantengono il loro importo.",
+      "far": {
+        "more": "{{rate}}: è più del doppio dell’indennità ufficiale ({{official}}). Ogni viaggio dal {{day}} non ancora inviato è pagato così.",
+        "less": "{{rate}}: è meno della metà dell’indennità ufficiale ({{official}}). Ogni viaggio dal {{day}} non ancora inviato è pagato così."
+      },
+      "classNeeded": "L’indennità ufficiale dipende dalla classe del veicolo: chi non l’ha ancora scelta lo fa nei propri veicoli.",
+      "save": "Salvare l’indennità"
+    },
+    "removal": {
+      "title": "Rimuovere questa decisione?",
+      "text": "{{vehicle}}, dal {{day}}: {{after}} invece di {{rate}}.",
+      "changed": "Nel frattempo qualcun altro ha modificato questa indennità. Non è ancora stato rimosso nulla: rilegga che cosa sparisce e che cosa vale dopo.",
+      "confirm": "Rimuovere l’indennità"
+    },
+    "saved": "Indennità salvata. Vale dal {{day}}.",
+    "savedBack": "Salvato. L’indennità ufficiale vale dal {{day}}.",
+    "removed": "Indennità rimossa: {{vehicle}}."
+  },
+  "reading": {
+    "drop": "Il Suo giustificativo viene letto per Lei, e i campi si compilano da soli.",
+    "sent": "L’immagine intera del giustificativo viene inviata a {{provider}}: tutto ciò che vi è stampato, a volte anche un nome, un indirizzo o le ultime cifre di una carta. Non viene aggiunto nulla di ciò che si scrive in Reimbear.",
+    "approver": {
+      "changed": "Chi approva vede ciò che è stato letto e ciò che Lei ha modificato.",
+      "typed": "Ciò che inserisce Lei è segnalato come «Inserito a mano», e chi approva lo vede."
+    },
+    "notice": {
+      "reading": "Lettura del giustificativo. Bastano pochi secondi. Può già compilare i campi: ciò che inserisce resta.",
+      "filled": "Il giustificativo è stato letto e i campi sono compilati. Li confronti con esso.",
+      "late": {
+        "title": "Ci vuole più tempo del solito",
+        "text": "Il Suo giustificativo è salvato in Le mie spese. Reimbear continua a provare da solo, per circa un quarto d’ora. Può attendere, lasciare questa pagina o completare i campi adesso. Ciò che viene letto più tardi Le viene proposto e non sostituisce nulla."
+      },
+      "away": {
+        "title": "Il fornitore non risponde",
+        "text": "Il Suo giustificativo è salvato in Le mie spese. Reimbear riprova da solo dopo 30 secondi, 2 minuti e 10 minuti. Può attendere, lasciare questa pagina o completare i campi adesso. Ciò che viene letto più tardi Le viene proposto e non sostituisce nulla."
+      },
+      "offer": {
+        "title": "Il giustificativo è stato letto",
+        "text": "Alcuni campi possono essere compilati grazie a esso. Ciò che ha inserito resta.",
+        "button": "Compilare i campi vuoti"
+      },
+      "gone": {
+        "title": "Non è stato possibile leggere il giustificativo",
+        "text": "Il fornitore non ha risposto, e Reimbear non riprova più. Il giustificativo è salvato con la spesa. Completi i campi guardandolo."
+      },
+      "unreadable": {
+        "title": "Questo giustificativo non si può leggere",
+        "text": "È salvato con la spesa, e la lettura non viene ritentata. Lo sostituisca con una foto più nitida, che viene letta subito, oppure completi i campi dal foglio."
+      },
+      "notReceipt": {
+        "title": "Non sembra un giustificativo",
+        "text": "Verifichi di aver scelto il file giusto. Lo sostituisca, oppure completi i campi se è quello giusto. È salvato con la spesa."
+      },
+      "companyBudget": {
+        "title": "La Sua azienda ha esaurito le letture di questo mese",
+        "text": "Un amministratore può aumentare il limite. Il giustificativo è salvato con la spesa. Completi i campi guardandolo."
+      },
+      "personBudget": {
+        "title": "Ha esaurito le Sue letture di oggi",
+        "text": "I giustificativi che aggiungerà domani saranno letti. Questo è salvato con la spesa. Completi i campi guardandolo."
+      },
+      "stopped": {
+        "title": "Al momento i giustificativi non vengono letti",
+        "text": "Un amministratore della Sua azienda deve aggiungere la chiave IA o controllarla. Il giustificativo è salvato con la spesa. Completi i campi guardandolo."
+      },
+      "noKey": {
+        "title": "La chiave IA non c’è ancora",
+        "text": "Il giustificativo è salvato con la spesa. I giustificativi saranno letti quando ci sarà la chiave, ed è Lei che può aggiungerla.",
+        "link": "Aggiungere la chiave IA"
+      },
+      "checkKey": {
+        "title": "Al momento i giustificativi non vengono letti",
+        "text": "Il giustificativo è salvato con la spesa. La chiave IA al momento non funziona, ed è Lei che può controllarla.",
+        "link": "Controllare la chiave IA"
+      },
+      "before": {
+        "title": "Questo giustificativo non è stato letto",
+        "text": "Quando è stato aggiunto, i giustificativi non potevano ancora essere letti. Lo sostituisca con lo stesso file per farlo leggere, oppure completi i campi guardandolo."
+      }
+    },
+    "intro": {
+      "on": "Reimbear compila ogni spesa dalla foto del suo giustificativo, in qualsiasi lingua. {{provider}} legge la foto, con la chiave IA della Sua azienda.",
+      "off": "Reimbear compila ogni spesa dalla foto del suo giustificativo, in qualsiasi lingua. Manca una cosa: la chiave IA della Sua azienda presso {{provider}}, che legge la foto.",
+      "installation": "Reimbear compila ogni spesa dalla foto del suo giustificativo, in qualsiasi lingua. {{provider}} legge la foto."
+    },
+    "retry": "Riprovare",
+    "key": {
+      "title": "Chiave IA",
+      "state": {
+        "off": "Configurazione non terminata",
+        "untested": "Non ancora provata",
+        "working": "In uso",
+        "refused": "Rifiutata",
+        "no-credit": "Credito esaurito"
+      },
+      "label": "Chiave IA di {{provider}}",
+      "hint": "Ne crei una solo per Reimbear, così potrà sostituirla in qualsiasi momento. Viene provata quando la salva.",
+      "leaves": "Che cosa lascia il Suo server quando la chiave è in uso",
+      "add": "Aggiungere la chiave IA",
+      "replace": "Sostituire la chiave",
+      "test": "Provare la chiave",
+      "stored": "Termina con {{end}}. È salvata cifrata e non viene più mostrata, nemmeno a Lei.",
+      "administrators": "I giustificativi vengono salvati ma non letti. Gli amministratori aggiungono, provano e sostituiscono la chiave in questa pagina.",
+      "replaceTitle": "Sostituire la chiave",
+      "replaceText": "La nuova chiave viene provata quando la salva. Se {{provider}} la rifiuta, resta quella vecchia.",
+      "refused": {
+        "title": "{{provider}} rifiuta questa chiave",
+        "text": "I giustificativi vengono salvati ma non letti. Controlli la chiave nel Suo conto {{provider}} e poi la provi, oppure la sostituisca qui. I giustificativi successivi saranno letti."
+      },
+      "no-credit": {
+        "title": "Il conto presso {{provider}} non ha più credito",
+        "text": "I giustificativi vengono salvati ma non letti. Aggiunga credito o aumenti il limite del conto, poi provi la chiave. I giustificativi successivi saranno letti."
+      },
+      "untested": {
+        "title": "{{provider}} non ha risposto",
+        "text": "La chiave è salvata, ma non è stato possibile provarla. I giustificativi saranno letti quando avrà superato la prova. Riprovi tra qualche minuto."
+      },
+      "toast": {
+        "added": "La configurazione è terminata",
+        "addedText": "La chiave funziona. Da adesso i giustificativi vengono letti.",
+        "replaced": "Chiave sostituita",
+        "replacedText": "La nuova chiave funziona.",
+        "works": "La chiave funziona",
+        "worksText": "I giustificativi vengono letti."
+      }
+    },
+    "facts": {
+      "about": "Buono a sapersi",
+      "cost": "Quanto costa",
+      "costText": "Circa {{price}} per {{receipts}} giustificativi di una pagina, ai prezzi del {{day}}. {{provider}} fattura direttamente alla Sua azienda; Reimbear non aggiunge nulla.",
+      "away": "Se il fornitore non risponde",
+      "awayText": "I giustificativi vengono salvati, e Reimbear riprova per circa un quarto d’ora. Dopo, ognuno completa i campi da sé.",
+      "until": "Finché la chiave non c’è",
+      "untilText": "I giustificativi vengono salvati con la loro spesa, e ognuno completa i campi da sé. Quelli aggiunti in seguito vengono letti.",
+      "decides": "Chi decide",
+      "decidesText": "La persona controlla sempre i campi prima di inviare una spesa. Ciò che modifica viene mostrato a chi approva, accanto a ciò che è stato letto."
+    },
+    "journey": {
+      "on": "Che cosa lascia il Suo server",
+      "off": "Oggi nulla lascia il Suo server",
+      "server": "Il Suo server",
+      "stays": "Ciò che si scrive resta sul Suo server: nota spese, progetto, ospiti, commenti e IBAN.",
+      "receives": "{{sent}} {{provider}} rimanda i campi.",
+      "waiting": "Non riceve nulla finché la chiave non c’è. Poi riceve l’immagine intera di ogni giustificativo.",
+      "refused": "Non riceve nulla finché rifiuta la chiave.",
+      "nothing": "Al momento non riceve nulla."
+    },
+    "budget": {
+      "title": "Limiti",
+      "text": "Evitano che una persona o un file insolito facciano salire il conto. Quando si raggiunge un limite, ognuno completa i campi da sé. Gli amministratori vengono avvisati all’80% e al 100% del mese.",
+      "textOfInstallation": "Li stabilisce chi gestisce questa installazione: chieda lì se all’azienda ne servono di più. Quando si raggiunge un limite, ognuno completa i campi da sé. Gli amministratori vengono avvisati all’80% e al 100% del mese.",
+      "day": "Giustificativi al giorno per persona",
+      "month": "Token al mese per l’azienda",
+      "monthHint": "Bastano per circa {{receipts}} giustificativi di una pagina, cioè circa {{price}}. {{provider}} conta testi e immagini in token.",
+      "monthHintOfInstallation": "Bastano per circa {{receipts}} giustificativi di una pagina.",
+      "problem": "Inserisca un numero intero, almeno 1.",
+      "save": "Salvare i limiti",
+      "saved": "Limiti salvati",
+      "savedText": "Valgono da adesso."
+    },
+    "use": {
+      "title": "Che cosa è stato letto",
+      "none": "Non è ancora stato letto alcun giustificativo.",
+      "month": "Mese",
+      "read": "Letti",
+      "failed": "Non letti",
+      "tokens": "Token",
+      "cost": "Costo stimato",
+      "note": "Una stima, ai prezzi del {{day}}. Fa fede la fattura di {{provider}}."
+    }
+  },
+  "look": {
+    "intro": "Le persone della Sua azienda vedono questo aspetto nella pagina di accesso e nell’app.",
+    "name": "Nome mostrato",
+    "nameRefused": "Scriva il nome su una sola riga, da 1 a 200 caratteri, senza indirizzo web.",
+    "textRefused": "Scriva al massimo 300 caratteri, come testo semplice.",
+    "logo": "Logo",
+    "logoFor": {
+      "light": "Logo per gli schermi chiari",
+      "dark": "Logo per gli schermi scuri"
+    },
+    "addLogo": {
+      "light": "Aggiungere il Suo, per gli schermi chiari",
+      "dark": "Aggiungere il Suo, per gli schermi scuri"
+    },
+    "replaceLogo": {
+      "light": "Sostituire, per gli schermi chiari",
+      "dark": "Sostituire, per gli schermi scuri"
+    },
+    "add": "Aggiungere un’immagine",
+    "replace": "Sostituire",
+    "remove": "Rimuovere",
+    "notShown": "Questa immagine non può essere mostrata qui.",
+    "formats": "PNG, JPEG o WebP, al massimo 2 MB.",
+    "main": {
+      "label": "Colore principale",
+      "about": "Pulsanti, {{colour}}"
+    },
+    "accent": {
+      "label": "Colore d’accento",
+      "about": "Link e contorno di selezione, {{colour}}"
+    },
+    "adjusted": {
+      "darker": "Questo colore è troppo chiaro per essere letto sul bianco. Le pagine usano una tonalità più scura, {{shade}}.",
+      "light": "Questo colore è difficile da leggere sugli schermi chiari. Lì le pagine usano una tonalità più chiara, {{shade}}.",
+      "dark": "Sugli schermi scuri le pagine usano un’altra tonalità, {{shade}}."
+    },
+    "bear": "Mostrare l’orso",
+    "bearHint": "Negli elenchi vuoti e quando una nota spese è approvata.",
+    "welcomeText": "Testo di benvenuto",
+    "welcomeTextPlace": "Sopra il modulo di accesso.",
+    "welcomeTextHint": "Sopra il modulo di accesso. Senza, la pagina dice «{{greeting}}».",
+    "welcomeTo": "Le diamo il benvenuto in {{name}}",
+    "welcomeImage": "Immagine di benvenuto",
+    "welcomeImageHint": "Accanto al modulo di accesso, al posto dell’orso.",
+    "icon": "Icona della scheda",
+    "iconHint": "Nelle schede del browser. Un’immagine quadrata è la più adatta.",
+    "publish": "Pubblicare",
+    "publishedTitle": "Aspetto pubblicato",
+    "publishedText": "Ora lo vedono tutti in {{name}}.",
+    "reset": "Tornare all’aspetto di Reimbear",
+    "resetTitle": "Tornare all’aspetto di Reimbear?",
+    "resetText": "Il nome, il logo e i colori di {{name}} vengono tolti ovunque. Potrà impostarli di nuovo più tardi.",
+    "resetKeep": "Mantenere l’aspetto di {{name}}",
+    "resetConfirm": "Tornare a Reimbear",
+    "resetDone": "L’aspetto di Reimbear è tornato.",
+    "preview": "Anteprima",
+    "sample": {
+      "signInPage": "Pagina di accesso",
+      "signIn": "Accedere",
+      "forgotten": "Password dimenticata?",
+      "app": "Nell’app"
+    }
+  }
+}

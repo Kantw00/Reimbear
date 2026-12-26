@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
@@ -138,6 +138,53 @@ test('a dialog takes the focus to its first field', async () => {
   expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
 })
 
+/** A control that goes away, or is disabled, once it was used. */
+function OneTimeCheck({ then: how }: { then: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <>
+      {!(done && how === 'removed') && (
+        <button type="button" disabled={done} onClick={() => setDone(true)}>
+          Check the address
+        </button>
+      )}
+      <input aria-label="Name" />
+    </>
+  )
+}
+
+test.each(['removed', 'disabled'])('when the control that had the focus is %s, the dialog takes it', async (how) => {
+  const onClose = vi.fn()
+  const user = userEvent.setup()
+  render(
+    <Dialog open onClose={onClose} title="Invite a member">
+      <OneTimeCheck then={how} />
+    </Dialog>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Check the address' }))
+  await waitFor(() => expect(screen.getByRole('dialog')).toHaveFocus())
+  await user.keyboard('{Escape}')
+  expect(onClose).toHaveBeenCalledTimes(1)
+  // The Tab key goes on from the start of the dialog.
+  await user.tab()
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+})
+
+test('a change in the dialog leaves the focus where the person has it', async () => {
+  const user = userEvent.setup()
+  const dialog = (more: boolean) => (
+    <Dialog open onClose={() => {}} title="Invite a member">
+      <input aria-label="Name" />
+      {more && <p>One more line</p>}
+    </Dialog>
+  )
+  const { rerender } = render(dialog(false))
+  await user.click(screen.getByRole('textbox', { name: 'Name' }))
+  rerender(dialog(true))
+  await act(async () => {})
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+})
+
 test('a dialog that is removed while open gives the page back', () => {
   const { container, unmount, rerender } = render(<Dialog open onClose={() => {}} title="Invite a member" />)
   expect(container).toHaveAttribute('inert')
@@ -157,4 +204,21 @@ test('an open dialog passes the accessibility rules', async () => {
   render(<RemoveMember />)
   await user.click(screen.getByRole('button', { name: 'Remove member' }))
   expect(await axeViolations(document.body)).toEqual([])
+})
+
+test('a dialog whose action is under way cannot be closed', async () => {
+  const user = userEvent.setup()
+  const onClose = vi.fn()
+  const dialog = (busy: boolean) => (
+    <Dialog open busy={busy} onClose={onClose} title="Remove Luc Morel?" actions={<Button>Remove</Button>} />
+  )
+  const { rerender } = render(dialog(true))
+  const close = screen.getByRole('button', { name: 'Close' })
+  expect(close).toBeDisabled()
+  await user.click(close)
+  await user.keyboard('{Escape}')
+  expect(onClose).not.toHaveBeenCalled()
+  rerender(dialog(false))
+  await user.keyboard('{Escape}')
+  expect(onClose).toHaveBeenCalledOnce()
 })

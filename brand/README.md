@@ -88,6 +88,8 @@ Text on honey and on comb is bark (contrast 10.8 and 15.2). Text on bilberry is 
 
 `tokens.json` holds the colours of the light and the dark theme. Screens take every colour from these tokens and never hard-code a value.
 
+The light theme is the default, whatever the device is set to. Dark and "same as the device" are a person's choice, made with the appearance switch and remembered on their device.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `background` | `#FFFFFF` | `#1B0F0A` | Page ground |

@@ -31,23 +31,25 @@ test('a value that could inject CSS is refused', () => {
   )
 })
 
-test('light values go on the root, dark values follow the system or the chosen theme', () => {
-  const [light, system, chosen, ...rest] = themeToCss(reimbearTheme).split(/^(?=:root|@media)/m)
-  expect(rest).toEqual([])
+test('light is the default, dark is a choice, and the device decides only when asked', () => {
+  const css = themeToCss(reimbearTheme)
+  expect(css).toMatch(/^:root \{\n {2}color-scheme: light;\n/)
+  expect(css).toContain('\n:root[data-theme="dark"] {\n  color-scheme: dark;\n')
+  expect(css).toMatch(
+    /@media \(prefers-color-scheme: dark\) \{\n {2}:root\[data-theme="system"\] \{\n {4}color-scheme: dark;\n/,
+  )
+  expect(css).not.toContain(':not(')
+})
 
-  expect(light).toMatch(/^:root \{\n {2}color-scheme: light;\n/)
+test('each block holds the colours of its own mode only', () => {
+  const [light, chosen, system, ...rest] = themeToCss(reimbearTheme).split(/^(?=:root|@media)/m)
+  expect(rest).toEqual([])
   expect(light).toContain('--rb-background: #FFFFFF;')
   expect(light).not.toContain('#1B0F0A')
-
-  expect(system).toMatch(
-    /^@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme="light"\]\) \{\n {4}color-scheme: dark;\n/,
-  )
-  expect(system).toContain('--rb-background: #1B0F0A;')
-  expect(system).not.toContain('#FFFFFF')
-
-  expect(chosen).toMatch(/^:root\[data-theme="dark"\] \{\n {2}color-scheme: dark;\n/)
-  expect(chosen).toContain('--rb-background: #1B0F0A;')
-  expect(chosen).not.toContain('#FFFFFF')
+  for (const dark of [chosen, system]) {
+    expect(dark).toContain('--rb-background: #1B0F0A;')
+    expect(dark).not.toContain('#FFFFFF')
+  }
 })
 
 test('every colour becomes a property named in kebab case, in each block', () => {

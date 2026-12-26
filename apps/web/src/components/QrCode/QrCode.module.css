@@ -1,0 +1,8 @@
+/* The light ground is part of the picture, so in dark mode the frame shows where the quiet zone ends. */
+.code {
+  width: 11rem;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-small);
+}

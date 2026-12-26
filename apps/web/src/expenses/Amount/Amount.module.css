@@ -1,0 +1,29 @@
+/* What the company counts stands at the end, where the figures of a list line up. */
+.amount {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: var(--rb-space-3);
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.amount strong {
+  font-weight: 500;
+}
+
+.amount small,
+.none {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* A phone has no room for both on one line. */
+@media (max-width: 45rem) {
+  .amount {
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-end;
+  }
+}

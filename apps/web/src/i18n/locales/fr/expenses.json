@@ -1,0 +1,618 @@
+{
+  "parts": {
+    "amount": {
+      "understood": "Compris comme {{amount}}",
+      "unclear": "Ce n’est pas un montant en {{currency}}. Saisissez-le comme {{example}}.",
+      "none": "Pas encore de montant",
+      "paid": "payé"
+    },
+    "date": {
+      "incomplete": "Cette date est incomplète. Saisissez le jour, le mois et l’année."
+    },
+    "drop": {
+      "one": "Déposez un justificatif ici",
+      "several": "Déposez des justificatifs ici",
+      "help": "Une photo ou un PDF, jusqu’à 20 Mo, dans n’importe quelle langue.",
+      "choose": "Choisir un fichier",
+      "photograph": "Prendre une photo",
+      "oneAtATime": "Ajoutez ici un justificatif à la fois."
+    },
+    "receipt": {
+      "name": "Justificatif {{name}}",
+      "namePage": "Justificatif {{name}}, page {{page}} sur {{total}}",
+      "page": "Page {{page}} sur {{total}}",
+      "someOf": "Seules les {{shown}} premières pages sur {{total}} sont affichées. Téléchargez le fichier pour les voir toutes.",
+      "preparing": "Le justificatif est en préparation. Il apparaîtra ici dans un instant.",
+      "failed": "Reimbear n’a pas pu afficher ce justificatif. Téléchargez-le pour le consulter.",
+      "tools": "Outils du justificatif",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "zoomIn": "Agrandir",
+      "zoomOut": "Réduire",
+      "rotate": "Pivoter",
+      "download": "Télécharger",
+      "retry": "Réessayer",
+      "keys": "Touches : plus et moins pour agrandir ou réduire, 0 pour toute la largeur, R pour pivoter, flèches gauche et droite pour les pages."
+    },
+    "states": {
+      "draft": "Brouillon",
+      "submitted": "Envoyée",
+      "approved": "Approuvée",
+      "reviewed": "Vérifiée",
+      "exported": "Exportée",
+      "reimbursed": "Remboursée"
+    },
+    "findings": {
+      "label": "Ce qui a été relevé",
+      "block": "À corriger",
+      "warn": "À vérifier",
+      "blockCount": "{{count}} à corriger",
+      "warnCount": "{{count}} à vérifier",
+      "other": "Quelque chose est inhabituel ici. Comparez la dépense avec le justificatif.",
+      "explanation": "Explication"
+    },
+    "closed": {
+      "title": "Cette page ne vous est pas ouverte"
+    }
+  },
+  "home": {
+    "add": "Ajouter une dépense",
+    "first": {
+      "title": "Pas encore de dépense",
+      "text": "Photographiez votre premier justificatif et l’ours se réveillera. Vous pouvez aussi déposer un fichier ou ajouter un trajet en voiture."
+    },
+    "setUp": {
+      "title": "Terminez la configuration : ajoutez la clé IA",
+      "text": "Reimbear lit chaque justificatif et remplit la dépense. Pour cela, il lui faut la clé de votre entreprise chez Anthropic. En attendant, les justificatifs sont conservés.",
+      "action": "Ajouter la clé IA"
+    },
+    "lines": {
+      "select": "Sélectionner {{name}}",
+      "incl": "dont",
+      "count_one": "{{count}} dépense",
+      "count_other": "{{count}} dépenses",
+      "when": "{{day}}, {{what}}",
+      "created": "Créée le {{day}}",
+      "sent": "Envoyée le {{day}}",
+      "receipt": "Justificatif du {{day}}",
+      "receiptAt": "Justificatif de {{time}}",
+      "unnamed": "Dépense sans nom"
+    },
+    "actions": {
+      "correct": "Corriger",
+      "finish": "Terminer",
+      "type": "Saisir",
+      "open": "Ouvrir",
+      "send": "Envoyer",
+      "save": "Enregistrer"
+    },
+    "waiting": {
+      "title": "En attente de votre part",
+      "label": "Ce qui vous attend",
+      "sentBack": "Renvoyée",
+      "refused": "Refusée",
+      "quoted": "« {{reason}} »",
+      "reading": "Lecture en cours",
+      "failed": "Lecture impossible",
+      "read": "Lu, à vérifier",
+      "sure": "Lu sans aucun doute",
+      "sureOnes_one": "{{count}} justificatif a été lu sans aucun doute.",
+      "sureOnes_other": "{{count}} justificatifs ont été lus sans aucun doute.",
+      "saveAll": "Tout enregistrer ({{total}})",
+      "wasRead_one": "{{names}} a été lu.",
+      "wasRead_other": "{{names}} ont été lus.",
+      "confirm_one": "{{count}} champ à confirmer",
+      "confirm_other": "{{count}} champs à confirmer",
+      "fill_one": "{{count}} champ à remplir",
+      "fill_other": "{{count}} champs à remplir",
+      "all": "Tout afficher ({{total}})",
+      "less": "Afficher les cinq premières"
+    },
+    "missing": {
+      "spentOn": "Date manquante",
+      "merchant": "Commerçant manquant",
+      "categoryId": "Catégorie manquante",
+      "country": "Pays manquant",
+      "currency": "Monnaie manquante",
+      "amount": "Montant manquant",
+      "companyAmount": "Cours manquant",
+      "lines": "TVA manquante",
+      "attendees": "Participants manquants"
+    },
+    "rules": {
+      "limit": "Au-dessus de la limite",
+      "receipt-required": "Justificatif manquant",
+      "max-delay": "En retard",
+      "duplicate": "Peut-être saisie deux fois"
+    },
+    "owed": {
+      "title": "On vous rembourse",
+      "account": "Le montant ira sur votre compte se terminant par {{end}}.",
+      "pending": "Votre compte se terminant par {{end}} doit d’abord être confirmé. L’argent attend jusque-là.",
+      "held": "La comptabilité ne sait pas lequel de vos comptes est le bon : l’argent attend.",
+      "noAccount": "Ajoutez votre compte bancaire pour que l’entreprise puisse vous payer.",
+      "addAccount": "Aller à votre compte",
+      "takenOff": "{{amount}} sont déduits : la comptabilité a annulé {{name}}.",
+      "less": "Ce montant sera déduit de votre prochain remboursement.",
+      "later": "de plus lorsque ce que vous avez envoyé sera approuvé.",
+      "laterBy": "de plus lorsque {{name}} aura approuvé ce que vous avez envoyé.",
+      "nothing": "Rien pour le moment.",
+      "onItsWay": "{{amount}} lorsque ce que vous avez envoyé sera approuvé.",
+      "onItsWayBy": "{{amount}} lorsque {{name}} aura approuvé ce que vous avez envoyé."
+    },
+    "unsent": {
+      "title": "Pas encore envoyées",
+      "text": "Une dépense peut être envoyée seule, ou placée avec d’autres dans une note de frais.",
+      "label": "Dépenses et notes de frais non envoyées",
+      "ready": "Note de frais, prête",
+      "missing": "Il manque quelque chose",
+      "empty": "Pas encore de dépense",
+      "stays": "{{name}} reste ici",
+      "open": "Ouvrir {{name}}"
+    },
+    "selection": {
+      "cannot": "{{name}} ne peut pas encore être envoyée. Ouvrez-la pour savoir pourquoi.",
+      "group": "Mettre dans une note de frais"
+    },
+    "group": {
+      "title": "Mettre dans une note de frais",
+      "about": "{{what}}, {{amount}}. Vous enverrez la note de frais lorsqu’elle sera complète.",
+      "report": "Note de frais",
+      "new": "Nouvelle note de frais",
+      "name": "Nom de la nouvelle note de frais",
+      "hint": "Un voyage ou une occasion, par exemple Visite client à Vienne.",
+      "cancel": "Annuler",
+      "create": "Créer la note de frais",
+      "add": "Ajouter à la note de frais",
+      "created": "Note de frais créée",
+      "added": "Ajouté à la note de frais",
+      "done": "Vous trouverez {{name}} sous Pas encore envoyées. Envoyez-la lorsqu’elle sera complète.",
+      "doneBack": "Vous trouverez {{name}} sous En attente de votre part. Envoyez-la lorsqu’elle sera corrigée."
+    },
+    "saved": {
+      "title_one": "Dépense enregistrée",
+      "title_other": "{{count}} dépenses enregistrées",
+      "text_one": "Elle se trouve sous Pas encore envoyées.",
+      "text_other": "Elles se trouvent sous Pas encore envoyées."
+    },
+    "sent": {
+      "expense": "Dépense envoyée",
+      "expenses_one": "{{count}} dépense envoyée",
+      "expenses_other": "{{count}} dépenses envoyées",
+      "report": "Note de frais envoyée",
+      "by": "{{names}} va s’en occuper.",
+      "byOne": "Une personne qui peut approuver va s’en occuper.",
+      "nobody": "Personne ne peut encore approuver. Les administrateurs le savent.",
+      "changed": "Avec les cours du jour, le total est de {{total}}."
+    },
+    "way": {
+      "title": "En cours de traitement",
+      "label": "Dépenses et notes de frais en cours de traitement",
+      "has": "Chez {{names}}",
+      "hasOne": "Chez les personnes qui peuvent approuver",
+      "nobody": "Personne ne peut encore approuver",
+      "accounting": "À la comptabilité",
+      "exported": "Le paiement vient ensuite",
+      "takenBack": "Annulée par la comptabilité",
+      "deducts": "La comptabilité déduit ce montant",
+      "all": "Tout afficher ({{total}})",
+      "less": "Afficher les dix premières",
+      "older": "Afficher les plus anciennes"
+    },
+    "stale": "La page n’a pas pu être rechargée : elle n’est peut-être plus à jour.",
+    "again": "Réessayer"
+  },
+  "form": {
+    "intro": {
+      "receipt": "Le justificatif est enregistré avec cette dépense. Complétez les champs, puis envoyez-la.",
+      "read": "Le justificatif est lu. Vérifiez les champs, puis envoyez la dépense.",
+      "sending": "Complétez les champs pendant l’enregistrement du justificatif, puis envoyez la dépense.",
+      "without": "Saisissez ce que vous avez payé. Vous pourrez ajouter le justificatif plus tard, si vous le retrouvez."
+    },
+    "start": {
+      "title": "Pas de justificatif ?",
+      "noneAsked": "{{company}} n’en demande pas. Ajoutez-le si vous l’avez : il aide la personne qui approuve.",
+      "askedAbove": "Jusqu’à {{amount}}, {{company}} n’en demande pas. Au-delà, enregistrez la dépense et ajoutez le justificatif plus tard, ou dites comment il a été perdu.",
+      "neededAbove": "Jusqu’à {{amount}}, {{company}} n’en demande pas. Au-delà, enregistrez la dépense et ajoutez le justificatif plus tard : elle ne peut pas être envoyée avant.",
+      "askedAlways": "{{company}} en demande un à chaque fois. S’il est perdu, vous pourrez dire comment après avoir saisi la dépense.",
+      "neededAlways": "{{company}} en demande un à chaque fois. Enregistrez la dépense et ajoutez le justificatif plus tard : elle ne peut pas être envoyée avant.",
+      "without": "Saisir sans justificatif",
+      "trip": "Un trajet avec votre propre voiture n’en a pas besoin : Reimbear calcule le montant d’après la distance.",
+      "addTrip": "Ajouter un trajet en voiture"
+    },
+    "merchant": "Commerçant",
+    "latin": "Nom en lettres latines",
+    "latinHint": "La personne qui approuve ne sait peut-être pas lire le nom imprimé.",
+    "date": "Date",
+    "country": "Pays",
+    "chooseCountry": "Choisissez un pays",
+    "allCountries": "Tous les pays",
+    "amount": "Montant",
+    "currency": "Devise",
+    "chooseCurrency": "Choisissez une devise",
+    "allCurrencies": "Toutes les devises",
+    "recent": "Récents",
+    "category": "Catégorie",
+    "chooseCategory": "Choisissez une catégorie",
+    "project": "Projet",
+    "noProject": "Aucun projet",
+    "converted": {
+      "label": "Montant en {{currency}}",
+      "ecb": "{{rate}}, Banque centrale européenne, {{day}}",
+      "ec-monthly": "{{rate}}, Commission européenne, {{day}}",
+      "typed": "{{rate}}, le taux que vous avez payé",
+      "card": "D’après votre relevé de carte. C’est ce qui vous est remboursé.",
+      "none": "Il n’existe pas de taux officiel pour {{currency}} ce jour-là. Votre relevé de carte indique ce que cela a coûté, et la comptabilité voit que rien n’a pu être comparé.",
+      "working": "Le montant est en cours de calcul.",
+      "later": "Le taux est celui du jour du paiement. Saisissez la date et le montant.",
+      "useCard": "Utiliser le montant débité de ma carte",
+      "cardLabel": "Montant débité de ma carte, en {{currency}}",
+      "cash": "Payé en espèces ? Saisissez ce que les billets vous ont coûté au change.",
+      "official": "Utiliser le taux officiel"
+    },
+    "dropped": {
+      "vat": "Vous avez changé le pays, la TVA a donc été retirée : {{lines}}. Saisissez les taxes telles qu’elles sont imprimées.",
+      "taxes": "Vous avez changé le pays, ces taxes ont donc été retirées : {{taxes}}. Vérifiez le taux de TVA.",
+      "charged": "Le montant débité de votre carte, {{amount}}, a été retiré, car le montant ou la devise a changé. Saisissez-le à nouveau si nécessaire."
+    },
+    "vat": {
+      "legend": "TVA",
+      "rate": "Taux {{number}}",
+      "choose": "Choisissez un taux",
+      "none": "Sans TVA",
+      "other": "Un autre taux",
+      "otherRate": "Taux {{number}}, en pour cent",
+      "unclear": "Ce taux n’est pas un nombre. Saisissez-le comme 8,25.",
+      "finer": "Un taux de TVA a deux décimales au plus. Comparez-le avec le justificatif.",
+      "gross": "Montant {{number}}, TTC",
+      "rest": "Le reste, TTC",
+      "vat": "TVA {{number}}",
+      "add": "Ajouter un taux",
+      "remove": "Retirer le taux {{number}}"
+    },
+    "taxes": {
+      "legend": "Taxes",
+      "hint": "Telles qu’imprimées sur le justificatif, ou vide s’il n’y en a pas. Elles ne se récupèrent pas dans le pays de l’entreprise ({{country}}) : elles font partie du coût, et la comptabilité les tient à part, par pays.",
+      "name": "Nom de la taxe {{number}}",
+      "rate": "Taux {{number}}, en %",
+      "amount": "Montant de la taxe {{number}}",
+      "finer": "Un taux est conservé avec deux décimales au plus : {{rate}} n’est donc pas enregistré. Écrivez-le dans le nom de la taxe. Le montant reste.",
+      "add": "Ajouter une taxe",
+      "remove": "Retirer la taxe {{number}}"
+    },
+    "tip": {
+      "add": "Ajouter un pourboire",
+      "label": "Pourboire",
+      "hint": "Il fait partie du montant ci-dessus et ne porte pas de taxe."
+    },
+    "people": {
+      "atTable": "Qui était à table",
+      "tookPart": "Qui a participé",
+      "add": "Ajouter une personne",
+      "placeholder": "Nom et entreprise",
+      "addAction": "Ajouter",
+      "remove": "Retirer {{name}}"
+    },
+    "reasons": {
+      "receipt-required": "Que s’est-il passé ?",
+      "limit": "Pourquoi cela a coûté plus",
+      "max-delay": "Pourquoi elle arrive tard",
+      "duplicate": "Pourquoi ce n’est pas la même dépense",
+      "hint": "Ce texte part avec la dépense quand vous l’envoyez. Il n’est pas conservé avant.",
+      "lost": "Le justificatif est perdu",
+      "copyFirst": "Demandez d’abord une copie au commerçant : la plupart peuvent en imprimer une.",
+      "lostHint": "Dites aussi ce que vous avez acheté. Votre responsable et la comptabilité le lisent quand vous envoyez la dépense. Ce texte n’est pas conservé avant.",
+      "enough": "Cela suffit : la dépense peut être envoyée sans son justificatif.",
+      "notInReport": "L’explication que vous avez saisie ne va pas dans la note de frais. Donnez-la de nouveau quand vous enverrez la note de frais."
+    },
+    "report": {
+      "label": "Note de frais",
+      "hint": "Une note de frais regroupe les dépenses d’un voyage ou d’une occasion.",
+      "proposed": "Vous venez de cette note de frais : elle est donc choisie. Vous pouvez en décider autrement.",
+      "goesInto": "Cette dépense ira dans la note de frais « {{title}} ».",
+      "none": "Aucune note de frais, l’envoyer seule"
+    },
+    "problems": {
+      "dateInFuture": "Cette date est dans le futur. Saisissez le jour où l’argent a été dépensé.",
+      "linesUnfinished": "Choisissez un taux pour chaque ligne et saisissez le montant payé à ce taux.",
+      "linesTooHigh": "Les montants par taux dépassent le total. Corrigez-les, ou corrigez le total.",
+      "vatTooHigh": "La TVA dépasse le montant qui la contient. Comparez les deux avec le justificatif.",
+      "taxesUnfinished": "Chaque taxe a besoin de son nom, tel qu’imprimé, et de son montant.",
+      "taxesTooHigh": "Les taxes dépassent le total. Comparez chaque montant avec le justificatif.",
+      "rateUnclear": "Ce taux n’est pas un nombre. Saisissez-le comme 8,25, ou laissez-le vide.",
+      "tipTooHigh": "Le pourboire dépasse le total, qui le contient. Corrigez l’un des deux.",
+      "notConverted": "Saisissez le montant en {{currency}}. C’est ce qui vous est remboursé.",
+      "receiptLost": "Ajoutez le justificatif, ou cochez la case et dites comment il a été perdu.",
+      "webAddress": "Un nom ne peut pas contenir d’adresse web. Retirez la partie avec « :// ».",
+      "nameTooLong": "Ce nom est trop long. Raccourcissez-le.",
+      "yearUnclear": "Cette année ne peut pas être juste. Saisissez les quatre chiffres, comme 2026.",
+      "amountTooHigh": "Ce montant est trop élevé. Comparez-le avec le justificatif.",
+      "rateTooHigh": "Aucun taux de TVA ne dépasse 30 %. Comparez-le avec le justificatif."
+    },
+    "receipt": {
+      "region": "Justificatif",
+      "add": "Ajouter le justificatif",
+      "replace": "Remplacer le fichier",
+      "keep": "Garder celui qui est là",
+      "notNow": "Pas maintenant",
+      "sending": "Le justificatif est en cours d’enregistrement.",
+      "failed": "Le justificatif n’est pas enregistré",
+      "without": "Continuer sans lui",
+      "known": "Vous avez déjà ajouté ce fichier. Assurez-vous qu’il ne s’agit pas de la même dépense.",
+      "whole": "Afficher tout le justificatif",
+      "less": "Afficher moins"
+    },
+    "read": {
+      "onReceipt": "Sur le justificatif :",
+      "printed": "Imprimé ainsi :",
+      "changed": "Modifié à la main. Sur le justificatif :",
+      "typed": "Saisi à la main. Cela n’a pas été lu sur le justificatif.",
+      "use": "L’utiliser",
+      "doubt": "C’était difficile à lire. Comparez avec le justificatif.",
+      "confirmed": "Confirmé par vous",
+      "confirm": {
+        "merchant": "Confirmer le commerçant",
+        "date": "Confirmer la date",
+        "country": "Confirmer le pays",
+        "total": "Confirmer le montant",
+        "currency": "Confirmer la devise",
+        "taxes": "Confirmer les taxes",
+        "tip": "Confirmer le pourboire",
+        "kind": "Confirmer la catégorie"
+      }
+    },
+    "waits": {
+      "receipt": "Vous pourrez envoyer la dépense une fois son justificatif enregistré.",
+      "fields_one": "Un champ attend votre confirmation. Vous pouvez aussi enregistrer la dépense et la terminer plus tard.",
+      "fields_other": "{{count}} champs attendent votre confirmation. Vous pouvez aussi enregistrer la dépense et la terminer plus tard.",
+      "rule": "Une règle de votre entreprise bloque cette dépense. Corrigez ce qui est signalé ci-dessus. Vous pouvez aussi l’enregistrer pour plus tard."
+    },
+    "save": {
+      "send": "Envoyer",
+      "add": "Ajouter à la note de frais",
+      "save": "Enregistrer la dépense",
+      "later": "Enregistrer pour plus tard",
+      "saving": "Enregistrement de votre saisie",
+      "saved": "Enregistrée. Elle n’est pas encore envoyée.",
+      "failed": "Vos dernières modifications ne sont pas enregistrées",
+      "notSent": "La dépense n’a pas été envoyée",
+      "retry": "Réessayer",
+      "reload": "Recharger la dépense",
+      "partly": "Enregistrée, sauf : {{parts}}. Cette partie est perdue si vous quittez la page maintenant.",
+      "unfinished": "Pas encore enregistré : {{parts}}. Cette partie est perdue si vous quittez la page maintenant.",
+      "reason": "Votre explication"
+    },
+    "leave": {
+      "title": "Quitter cette page ?",
+      "text": "Ceci n’est pas enregistré, et sera perdu si vous quittez maintenant.",
+      "changes": "Vos dernières modifications",
+      "receipt": "Le justificatif, dont l’envoi est en cours",
+      "receiptFailed": "Le justificatif, qui n’est pas arrivé",
+      "waits": "Une fois le justificatif arrivé, la page se ferme d’elle-même.",
+      "stay": "Rester ici",
+      "go": "Quitter quand même",
+      "slowTitle": "Vos dernières modifications s’enregistrent",
+      "slow": "La connexion est lente. La page se ferme d’elle-même dès que le serveur les a reçues. Si vous quittez maintenant, elles peuvent être perdues.",
+      "goNow": "Quitter sans attendre"
+    },
+    "toast": {
+      "saved": "Dépense enregistrée",
+      "later": "Retrouvez-la dans Mes dépenses, sous Pas encore envoyées.",
+      "waiting": "Retrouvez-la dans Mes dépenses, sous En attente de votre part.",
+      "inReport": "Elle est dans la note de frais « {{title}} », qui n’est pas encore envoyée.",
+      "upToDate": "Elle est à jour dans sa note de frais."
+    },
+    "sentBack": {
+      "by": "{{name}} a renvoyé cette dépense",
+      "nobody": "Cette dépense vous a été renvoyée"
+    },
+    "trip": {
+      "text": "Cette dépense est un trajet, qui a son propre formulaire.",
+      "open": "Ouvrir le trajet"
+    },
+    "outcome": {
+      "sentTitle": "Dépense envoyée",
+      "addedTitle": "Ajoutée à la note de frais",
+      "sentTo": "{{names}} va l’examiner. Vous recevrez un avis dès qu’une décision est prise.",
+      "sent": "Elle est chez la personne qui l’approuve. Vous recevrez un avis dès qu’une décision est prise.",
+      "onItsWay": "Elle est en route et ne peut plus être modifiée ici.",
+      "addedTo": "Elle est dans {{report}}. Elle partira quand vous enverrez la note de frais.",
+      "see": "Voir cette dépense",
+      "seeReport": "Ouvrir la note de frais",
+      "another": "Ajouter une autre dépense"
+    }
+  },
+  "mileage": {
+    "title": {
+      "car": "Trajet en voiture",
+      "motorcycle": "Trajet à moto",
+      "moped": "Trajet à cyclomoteur",
+      "bicycle": "Trajet à vélo"
+    },
+    "intro": "Aucun justificatif n’est nécessaire. Le montant suit la distance.",
+    "fields": {
+      "from": "De",
+      "to": "À",
+      "bothWays": "Aller et retour",
+      "distance": "Distance, en km",
+      "wholeWay": "La distance est celle de tout le trajet, aller et retour.",
+      "storedWay": "La distance est celle de tout le trajet. S’il y a eu un retour, elle le comprend.",
+      "date": "Date",
+      "vehicle": "Véhicule",
+      "category": "Catégorie",
+      "chooseCategory": "Choisissez une catégorie",
+      "note": "Motif du trajet",
+      "report": "Note de frais",
+      "reportHint": "Une note de frais regroupe les dépenses d’un voyage ou d’une occasion.",
+      "reportsFailed": "Vos notes de frais n’ont pas pu être chargées. Vous pouvez tout de même envoyer cette dépense seule.",
+      "noReport": "Aucune note de frais, l’envoyer seule"
+    },
+    "needed": {
+      "from": "Saisissez le départ du trajet.",
+      "to": "Saisissez l’arrivée du trajet.",
+      "distance": "Saisissez la distance en km, de 0,1 à 20 000. Par exemple 48 ou 48,5.",
+      "date": "Saisissez le jour du trajet.",
+      "vehicle": "Ajoutez le véhicule de ce trajet.",
+      "category": "Choisissez une catégorie."
+    },
+    "actions": {
+      "send": "Envoyer",
+      "add": "Ajouter à la note de frais",
+      "save": "Enregistrer la dépense",
+      "later": "Enregistrer pour plus tard",
+      "another": "Saisir un autre trajet"
+    },
+    "saved": {
+      "title": "Dépense enregistrée"
+    },
+    "sent": {
+      "title": "Dépense envoyée",
+      "who": "Elle sera examinée par {{names}}.",
+      "someone": "La personne qui approuve vos dépenses va l’examiner.",
+      "see": "Voir où elle en est"
+    },
+    "added": {
+      "title": "Ajoutée à la note de frais",
+      "text": "Elle est dans {{title}}, qui n’est pas encore envoyée.",
+      "see": "Ouvrir la note de frais"
+    },
+    "refused": {
+      "save": "Non enregistrée",
+      "send": "Enregistrée, mais pas envoyée",
+      "vehicle": "Le véhicule n’a pas été enregistré"
+    },
+    "locked": {
+      "title": "Cette dépense est déjà envoyée",
+      "text": "Elle ne peut plus être modifiée ni envoyée d’ici."
+    },
+    "gone": {
+      "title": "Ce trajet est introuvable",
+      "home": "Aller à Mes dépenses"
+    },
+    "back": {
+      "text": "Cette dépense vous est revenue.",
+      "see": "Voir ce qui en a été dit"
+    },
+    "slip": {
+      "label": "Comment le montant est calculé",
+      "amount": "Montant",
+      "start": "Départ",
+      "end": "arrivée",
+      "way": "{{from}} – {{to}}",
+      "wayBack": "{{from}} – {{to}}, aller et retour",
+      "part": "{{distance}} à {{rate}}",
+      "step": "Palier du barème à {{distance}}",
+      "retry": "Réessayer",
+      "waiting": "Le montant apparaît ici dès que le véhicule, la date et la distance sont saisis."
+    },
+    "rule": {
+      "rate": "Indemnité officielle : {{of}}",
+      "scale": "Barème annuel officiel : {{of}}",
+      "own": "Indemnité définie par {{company}}"
+    },
+    "source": {
+      "official": "C’est l’indemnité officielle. Reimbear la tient à jour.",
+      "own": "{{company}} a défini cette indemnité.",
+      "ownBy": "{{name}} a défini cette indemnité pour {{company}}, pour les trajets depuis le {{day}}.",
+      "change": "Modifier l’indemnité",
+      "who": "Un responsable, un comptable ou un administrateur peut la modifier.",
+      "documents": "D’où vient cette indemnité",
+      "readOn": "consulté le {{day}}",
+      "unchecked": "Aucun comptable de ce pays ne l’a encore confirmée."
+    },
+    "notes": {
+      "fuel": "Elle ne couvre pas le carburant, qui est dû en plus.",
+      "electric": "Elle compte la majoration pour un véhicule électrique.",
+      "roundsUp": "Chaque kilomètre commencé compte en entier.",
+      "knownUntil": "Elle a été publiée pour les trajets jusqu’au {{day}} et a pu changer depuis."
+    },
+    "missing": {
+      "title": "Pas d’indemnité pour ce trajet",
+      "text": "Il n’y a pas d’indemnité kilométrique pour ce véhicule à cette date. {{company}} peut définir la sienne.",
+      "set": "Définir une indemnité",
+      "ask": "Demandez à {{name}} de le faire.",
+      "askAny": "Demandez-le à un responsable, à un comptable ou à un administrateur.",
+      "class": "L’indemnité dépend de la classe de ce véhicule, qui n’est pas encore connue.",
+      "choose": "Choisir la classe"
+    },
+    "year": {
+      "title": "Votre année {{year}} jusqu’ici",
+      "text": "{{before}} avant ce trajet, {{after}} avec lui.",
+      "left": "Encore {{distance}} avant que l’indemnité change.",
+      "less": "À partir de {{distance}}, le barème paie moins par kilomètre.",
+      "more": "À partir de {{distance}}, le barème paie plus par kilomètre.",
+      "same": "L’indemnité ne change plus cette année-là.",
+      "before": "Avant",
+      "trip": "Ce trajet"
+    },
+    "vehicles": {
+      "none": "Ajoutez le véhicule que vous conduisez. Il sera là pour vos prochains trajets aussi.",
+      "add": "Ajouter un véhicule",
+      "change": "Modifier ce véhicule",
+      "kind": "Type de véhicule",
+      "kinds": {
+        "car": "Voiture",
+        "motorcycle": "Moto",
+        "moped": "Cyclomoteur",
+        "bicycle": "Vélo"
+      },
+      "class": "Classe",
+      "classHint": "L’indemnité officielle en dépend.",
+      "chooseClass": "Choisissez la classe du véhicule",
+      "name": "Nom",
+      "nameHint": "Comment vous l’appelez, par exemple « Break bleu ».",
+      "registration": "Immatriculation",
+      "registrationHint": "Pour un vélo qui n’en a pas, son numéro de cadre.",
+      "electric": "Entièrement électrique",
+      "nameNeeded": "Saisissez un nom.",
+      "registrationNeeded": "Saisissez l’immatriculation.",
+      "classNeeded": "Choisissez la classe.",
+      "save": "Enregistrer le véhicule",
+      "cancel": "Annuler",
+      "remove": "Retirer ce véhicule",
+      "saved": "Véhicule enregistré",
+      "savedText": "{{name}} sera là pour vos prochains trajets aussi.",
+      "removed": "Véhicule retiré",
+      "removedText": "{{name}} n’est plus proposé. Vos trajets précédents le gardent."
+    },
+    "classes": {
+      "3-cv-or-less": "3 CV ou moins",
+      "4-cv": "4 CV",
+      "5-cv": "5 CV",
+      "6-cv": "6 CV",
+      "7-cv-or-more": "7 CV ou plus",
+      "1-to-2-cv": "1 ou 2 CV",
+      "3-to-5-cv": "3 à 5 CV",
+      "over-5-cv": "Plus de 5 CV",
+      "up-to-900-cc": "Jusqu’à 900 cm³",
+      "over-900-cc": "Plus de 900 cm³",
+      "up-to-1200-cc": "Jusqu’à 1 200 cm³",
+      "1201-to-1500-cc-or-electric": "1 201 à 1 500 cm³, ou électrique",
+      "over-1500-cc": "Plus de 1 500 cm³",
+      "up-to-150-cc": "Jusqu’à 150 cm³",
+      "151-to-250-cc": "151 à 250 cm³",
+      "251-to-600-cc": "251 à 600 cm³",
+      "over-600-cc": "Plus de 600 cm³",
+      "quarterly": "montant qui change chaque trimestre",
+      "annual": "montant qui change chaque année",
+      "reduced": "conférence ou formation seulement"
+    }
+  },
+  "delete": {
+    "action": "Supprimer",
+    "cancel": "Annuler",
+    "title_one": "Supprimer cette dépense ?",
+    "title_other": "Supprimer {{count}} dépenses ?",
+    "final": "Cette action est définitive.",
+    "receipt_one": "Son justificatif est supprimé aussi.",
+    "receipt_other": "Les justificatifs qui n’ont jamais été envoyés sont supprimés aussi.",
+    "kept_one": "Elle a déjà été envoyée. Ce qui a été envoyé alors est conservé.",
+    "kept_other": "Elles ont déjà été envoyées. Ce qui a été envoyé alors est conservé.",
+    "someKept_one": "L’une d’elles a déjà été envoyée. Ce qui a été envoyé alors est conservé.",
+    "someKept_other": "{{count}} d’entre elles ont déjà été envoyées. Ce qui a été envoyé alors est conservé.",
+    "running_one": "La dépense est en cours de suppression.",
+    "running_other": "Les dépenses sont en cours de suppression.",
+    "done_one": "Dépense supprimée",
+    "done_other": "{{count}} dépenses supprimées"
+  }
+}

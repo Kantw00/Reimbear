@@ -1,0 +1,17 @@
+.short {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  flex: none;
+  gap: 2px;
+  width: 3.75rem;
+}
+
+.short span {
+  height: 0.375rem;
+  border-radius: 0.1875rem;
+  background: var(--rb-border);
+}
+
+.short [data-reached] {
+  background: var(--rb-primary);
+}

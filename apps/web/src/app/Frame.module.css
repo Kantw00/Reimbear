@@ -1,0 +1,11 @@
+.company {
+  width: 12rem;
+  max-width: 100%;
+}
+
+.closed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  max-width: 60rem;
+}

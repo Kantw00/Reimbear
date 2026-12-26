@@ -1,0 +1,292 @@
+{
+  "number": "Nr. {{number}}",
+  "sentAlone": "einzeln gesendet",
+  "alone": "in keiner Spesenabrechnung",
+  "someone": "Jemand",
+  "others": "{{count}} weitere",
+  "unnamed": "Ausgabe ohne Geschäft",
+  "gone": {
+    "title": "Hier gibt es nichts zu sehen",
+    "action": "Zur Startseite"
+  },
+  "retry": "Erneut versuchen",
+  "track": {
+    "report": "Der Weg dieser Spesenabrechnung",
+    "expense": "Der Weg dieser Ausgabe",
+    "done": "erledigt",
+    "next": "als Nächstes: {{names}}",
+    "sentBack": "zurückgegeben am {{day}}",
+    "withdrawn": "zurückgezogen am {{day}}",
+    "deducted": "Abgezogen",
+    "settled": "Verrechnet",
+    "reversal": "Der Weg dieser Stornobuchung"
+  },
+  "back": {
+    "refuse": {
+      "report": "{{name}} hat diese Spesenabrechnung abgelehnt",
+      "expense": "{{name}} hat diese Ausgabe abgelehnt"
+    },
+    "ask-correction": {
+      "report": "{{name}} bittet um eine Korrektur dieser Spesenabrechnung",
+      "expense": "{{name}} bittet um eine Korrektur dieser Ausgabe"
+    },
+    "return": {
+      "report": "{{name}} von der Buchhaltung hat diese Spesenabrechnung zurückgegeben",
+      "expense": "{{name}} von der Buchhaltung hat diese Ausgabe zurückgegeben"
+    },
+    "before": "Das war am {{day}}. Seither wurde sie erneut gesendet."
+  },
+  "asSent": {
+    "title": "Sie sehen, was am {{day}} gesendet wurde",
+    "text": "{{name}} hat sie zurückerhalten und ändert sie vielleicht. Sie sehen die Änderungen, sobald sie erneut gesendet wird."
+  },
+  "reversed": {
+    "title": {
+      "report": "Die Buchhaltung hat diese Spesenabrechnung am {{day}} zurückgenommen",
+      "expense": "Die Buchhaltung hat diese Ausgabe am {{day}} zurückgenommen"
+    },
+    "text": "Eine Stornobuchung zieht {{amount}} von dem ab, was bezahlt wird.",
+    "link": "Stornobuchung ansehen"
+  },
+  "reversal": {
+    "title": "Das ist eine Stornobuchung",
+    "text": "Die Buchhaltung hat zurückgenommen, was zuvor genehmigt war. Deshalb werden {{amount}} von der Auszahlung abgezogen.",
+    "link": "Ansehen, was zurückgenommen wurde"
+  },
+  "changed": {
+    "title": "Beim Senden haben sich Beträge geändert",
+    "text": "Ein neuerer Wechselkurs oder die bisherige Strecke des Jahres hat einen anderen Betrag ergeben. Es gilt der neue.",
+    "item": "{{name}}: {{to}} statt {{from}}",
+    "first": "{{name}}: {{to}}, bisher ohne Kurs"
+  },
+  "notSent": {
+    "report": "Die Spesenabrechnung wurde nicht gesendet",
+    "expense": "Die Ausgabe wurde nicht gesendet",
+    "item": "{{name}}: {{what}}"
+  },
+  "read": {
+    "merchant": "Geschäft",
+    "country": "Land",
+    "date": "Datum",
+    "total": "Betrag",
+    "currency": "Währung",
+    "taxes": "Steuern",
+    "tip": "Trinkgeld",
+    "kind": "Kategorie"
+  },
+  "moved": {
+    "title": "Diese Ausgabe ist nicht mehr hier",
+    "text": "Sie wurde in eine Spesenabrechnung aufgenommen oder entfernt."
+  },
+  "list": {
+    "title": "Ausgaben",
+    "label": "Ausgaben dieser Spesenabrechnung",
+    "canEdit": "Drücken Sie auf eine Ausgabe, um sie zu sehen, zu ändern oder zu entfernen",
+    "canSee": "Drücken Sie auf eine Ausgabe, um ihren Beleg zu sehen",
+    "corrected": "Von der Buchhaltung geändert",
+    "empty": "In dieser Spesenabrechnung ist noch keine Ausgabe."
+  },
+  "flags": {
+    "limit": "Über der Limite",
+    "receipt-required": "Ohne Beleg",
+    "max-delay": "Verspätet",
+    "duplicate": "Vielleicht doppelt",
+    "charged-far-from-rate": "Weit vom Kurs",
+    "rate-not-verified": "Kurs nicht geprüft",
+    "vat-differs": "MWST weicht ab",
+    "unusual-rate": "Unüblicher MWST-Satz",
+    "rates-unknown": "MWST-Satz nicht geprüft",
+    "differs-from-reading": "Von Hand geändert",
+    "doubted-by-reading": "Von Hand bestätigt",
+    "typed-by-hand": "Von Hand eingegeben",
+    "invoice-needs-company-name": "Firmenname zu prüfen",
+    "new-vehicle": "Neues Fahrzeug",
+    "vehicle-changed": "Fahrzeug geändert",
+    "mileage-limit": "Über der Streckengrenze",
+    "rate-set-by-driver": "Eigener Kilometersatz",
+    "other": "Zu prüfen"
+  },
+  "missing": {
+    "spentOn": "Ohne Datum",
+    "merchant": "Ohne Geschäft",
+    "categoryId": "Ohne Kategorie",
+    "country": "Ohne Land",
+    "currency": "Ohne Währung",
+    "amount": "Ohne Betrag",
+    "companyAmount": "Ohne Wechselkurs",
+    "lines": "Ohne MWST",
+    "attendees": "Wer war dabei?",
+    "other": "Unvollständig"
+  },
+  "facts": {
+    "label": "Beleg und Angaben",
+    "merchant": "Geschäft",
+    "latin": "In lateinischer Schrift",
+    "way": "Fahrt",
+    "distance": "Strecke",
+    "date": "Datum",
+    "category": "Kategorie",
+    "project": "Projekt",
+    "country": "Land",
+    "paid": "Bezahlt",
+    "rate": "Wechselkurs",
+    "vat": "MWST",
+    "taxes": "Steuern",
+    "tip": "Trinkgeld",
+    "attendees": "Mit",
+    "note": "Notiz",
+    "none": "keine",
+    "tax": "{{amount}} zu {{rate}}",
+    "rateOf": "1 {{from}} = {{rate}} {{to}}, {{source}}",
+    "sources": {
+      "ecb": "Europäische Zentralbank, {{day}}",
+      "ec-monthly": "Europäische Kommission, {{day}}",
+      "card": "aus der Belastung der Karte",
+      "typed": "von Hand eingegeben"
+    },
+    "wasRead": "Auf dem Beleg gelesen: {{value}}",
+    "notRead": "Nicht auf dem Beleg gelesen",
+    "corrected": "{{name}} von der Buchhaltung hat das am {{day}} geändert. Vorher: {{value}}"
+  },
+  "noReceipt": {
+    "purchase": "Es gibt keinen Beleg.",
+    "trip": "Eine Fahrt mit dem eigenen Fahrzeug braucht keinen Beleg."
+  },
+  "side": "Total und nächster Schritt",
+  "total": {
+    "youGet": "Sie erhalten zurück",
+    "youGot": "Sie haben zurückerhalten",
+    "any": "Total",
+    "deducted": "Abgezogen",
+    "paidIn": "Bezahlt in {{currency}}"
+  },
+  "next": {
+    "held": {
+      "report": "Ergänzen oder korrigieren Sie, was markiert ist. Senden Sie dann die Spesenabrechnung.",
+      "expense": "Ergänzen oder korrigieren Sie, was markiert ist. Senden Sie dann die Ausgabe."
+    },
+    "empty": "Fügen Sie mindestens eine Ausgabe hinzu. Senden Sie dann die Spesenabrechnung.",
+    "back": "Korrigieren Sie, was verlangt wird, oder antworten Sie in den Kommentaren. Senden Sie sie dann erneut.",
+    "draft": "Sobald Sie sie senden, geht sie an {{names}}.",
+    "sentTo": "Gesendet an {{names}}.",
+    "second": "Es braucht eine zweite Genehmigung, von {{names}}.",
+    "nobody": "Im Moment kann sie niemand genehmigen. Bitten Sie die Administration Ihres Unternehmens, jemanden zu bestimmen.",
+    "canWithdraw": "Ziehen Sie sie zurück, wenn sich etwas ändern muss.",
+    "approvedBy": "{{name}} hat sie genehmigt.",
+    "approvedFor": "{{name}} hat sie anstelle von {{other}} genehmigt.",
+    "approved": "Die Buchhaltung prüft sie, dann wird sie bezahlt.",
+    "reviewed": "Die Buchhaltung hat sie geprüft. Sie wird verbucht, dann bezahlt.",
+    "exported": "Sie ist verbucht. Als Nächstes folgt die Zahlung.",
+    "reimbursed": "Am {{day}} erstattet. Sie lässt sich nicht mehr ändern. Wenn etwas falsch ist, melden Sie es der Buchhaltung: Sie macht eine Stornobuchung.",
+    "reversed": "Die Buchhaltung hat sie zurückgenommen. Am Ende wird dafür nichts bezahlt.",
+    "reimbursedReversed": "Am {{day}} erstattet. Die Buchhaltung hat sie zurückgenommen, der Betrag wird deshalb wieder abgezogen.",
+    "reversal": {
+      "reviewed": "Sie wird verbucht, dann wird der Betrag von der nächsten Zahlung abgezogen.",
+      "exported": "Sie ist verbucht. Der Betrag wird von der nächsten Zahlung abgezogen.",
+      "reimbursed": "Der Betrag wurde am {{day}} abgezogen. Diese Stornobuchung lässt sich nicht mehr ändern."
+    }
+  },
+  "actions": {
+    "send": {
+      "report": "Spesenabrechnung senden",
+      "expense": "Senden"
+    },
+    "sendAgain": "Erneut senden",
+    "withdraw": {
+      "report": "Spesenabrechnung zurückziehen",
+      "expense": "Ausgabe zurückziehen"
+    },
+    "correct": "Ausgabe korrigieren",
+    "edit": "Ausgabe bearbeiten",
+    "editTrip": "Fahrt bearbeiten",
+    "remove": "Aus der Spesenabrechnung entfernen",
+    "add": "Ausgaben hinzufügen",
+    "putIn": "In eine Spesenabrechnung aufnehmen",
+    "rename": "Umbenennen",
+    "delete": "Spesenabrechnung löschen",
+    "approve": "Genehmigen",
+    "ask-correction": "Korrektur verlangen",
+    "refuse": "Ablehnen",
+    "review": "Zur Prüfung",
+    "exports": "Zu den Exporten",
+    "payments": "Zu den Zahlungen",
+    "cancel": "Abbrechen"
+  },
+  "told": {
+    "sent": {
+      "report": "Spesenabrechnung gesendet",
+      "expense": "Ausgabe gesendet"
+    },
+    "sentText": "Diese Seite zeigt, wer sie hat und wie weit sie ist.",
+    "withdrawn": {
+      "report": "Spesenabrechnung zurückgezogen",
+      "expense": "Ausgabe zurückgezogen"
+    },
+    "withdrawnText": "Sie können sie ändern und dann erneut senden.",
+    "added": "Zur Spesenabrechnung hinzugefügt",
+    "addedText": "Das Total ist aktuell.",
+    "removed": "Aus der Spesenabrechnung entfernt",
+    "removedText": "Sie ist unter Meine Ausgaben, noch nicht gesendet.",
+    "renamed": "Spesenabrechnung umbenannt",
+    "renamedText": "Sie heisst jetzt {{title}}.",
+    "deleted": "Spesenabrechnung gelöscht",
+    "deletedText": "Ihre Ausgaben sind unter Meine Ausgaben, noch nicht gesendet.",
+    "approve": "Genehmigt",
+    "ask-correction": "Korrektur verlangt",
+    "refuse": "Abgelehnt",
+    "decidedText": "{{name}} erhält eine Nachricht.",
+    "commented": "Kommentar gesendet",
+    "commentedText": "Wer diese Seite öffnen darf, kann ihn lesen."
+  },
+  "dialogs": {
+    "explain": {
+      "title": "Vor dem Senden erklären",
+      "text": "Eine Regel Ihres Unternehmens verlangt hier einen genaueren Blick. Wer genehmigt, liest, was Sie schreiben.",
+      "field": "{{name}}: {{flag}}"
+    },
+    "add": {
+      "title": "Ausgaben hinzufügen",
+      "text": "Diese sind gespeichert und noch in keiner Spesenabrechnung.",
+      "none": "Jede Ausgabe, die Sie gespeichert haben, ist in einer Spesenabrechnung.",
+      "list": "Ausgaben ohne Spesenabrechnung",
+      "more": "Mehr anzeigen",
+      "new": "Neue Ausgabe",
+      "newTrip": "Neue Fahrt",
+      "confirm": "Zur Spesenabrechnung hinzufügen"
+    },
+    "putIn": {
+      "title": "In eine Spesenabrechnung aufnehmen",
+      "text": "Die Ausgabe wird dann mit den anderen dieser Spesenabrechnung gesendet, nicht mehr einzeln.",
+      "which": "Spesenabrechnung",
+      "new": "Eine neue Spesenabrechnung"
+    },
+    "name": {
+      "title": "Spesenabrechnung umbenennen",
+      "field": "Name der Spesenabrechnung",
+      "hint": "Zum Beispiel die Reise oder das Projekt.",
+      "save": "Speichern"
+    },
+    "delete": {
+      "title": "Diese Spesenabrechnung löschen?",
+      "text": "Ihre Ausgaben bleiben unter Meine Ausgaben. Sie können sie einzeln senden oder in eine andere Spesenabrechnung aufnehmen."
+    },
+    "decide": {
+      "reason": "Was stimmt nicht?",
+      "text": "{{name}} erhält sie mit Ihrer Begründung zurück, kann sie korrigieren und erneut senden."
+    }
+  },
+  "comments": {
+    "title": "Kommentare",
+    "whole": "Zur ganzen Spesenabrechnung",
+    "each": "Zu einer Ausgabe",
+    "left": "Zu einer Ausgabe, die nicht mehr hier ist",
+    "on": "Kommentare zu {{name}}",
+    "add": "{{name}} kommentieren",
+    "open": "Kommentare zu {{name}}: {{count}}",
+    "writeWhole": "Zur ganzen Spesenabrechnung schreiben",
+    "write": "Zu {{name}} schreiben",
+    "thisExpense": "dieser Ausgabe",
+    "send": "Kommentar senden",
+    "closed": "Die Kommentare sind geschlossen: Die Erstattung ist erfolgt."
+  }
+}

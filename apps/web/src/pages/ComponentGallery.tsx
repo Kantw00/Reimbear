@@ -1,3 +1,4 @@
+import '../i18n/gallery.ts'
 import { useTranslation } from '../i18n/index.ts'
 import { LanguageSwitch } from '../i18n/LanguageSwitch.tsx'
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx'
@@ -28,7 +29,7 @@ export function ComponentGallery() {
             <p>{t('gallery.intro')}</p>
           </div>
           <div className={styles.controls}>
-            <LanguageSwitch className={styles.language} />
+            <LanguageSwitch />
             <ThemeSwitch />
           </div>
         </div>

@@ -1,0 +1,88 @@
+.ground {
+  --slip-paper: var(--rb-background);
+  --slip-ink: var(--rb-text);
+  --slip-quiet: var(--rb-text-muted);
+
+  display: grid;
+  place-items: center;
+  padding: var(--rb-space-5);
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+}
+
+/* Paper stays paper in the dark: the slip takes the light colour of the text as its ground. */
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .ground {
+    --slip-paper: var(--rb-text);
+    --slip-ink: var(--rb-background);
+    --slip-quiet: var(--rb-border);
+  }
+}
+
+:global(:root[data-theme="dark"]) .ground {
+  --slip-paper: var(--rb-text);
+  --slip-ink: var(--rb-background);
+  --slip-quiet: var(--rb-border);
+}
+
+.slip {
+  position: relative;
+  width: min(100%, 19rem);
+  margin-bottom: 0.625rem;
+  padding: var(--rb-space-5) var(--rb-space-5) var(--rb-space-4);
+  background: var(--slip-paper);
+  color: var(--slip-ink);
+}
+
+/* The torn edge: a row of teeth below the paper. */
+.slip::after {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  height: 0.625rem;
+  background:
+    linear-gradient(to bottom right, var(--slip-paper) 50%, transparent 51%) 0 0 / 1rem 100%,
+    linear-gradient(to bottom left, var(--slip-paper) 50%, transparent 51%) 0 0 / 1rem 100%;
+  background-repeat: round no-repeat;
+  content: "";
+}
+
+.title {
+  padding-bottom: var(--rb-space-3);
+  border-bottom: 2px solid var(--slip-ink);
+  font-size: var(--rb-font-size-card-title);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  margin: var(--rb-space-4) 0 0;
+}
+
+.lines dt {
+  color: var(--slip-quiet);
+  font-size: var(--rb-font-size-small);
+}
+
+.lines dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* An empty line of the slip is a dotted rule. Its word is for those who do not see it. */
+.lines dd[data-blank] {
+  height: 1.5rem;
+  border-bottom: 2px dotted var(--slip-quiet);
+}
+
+.blank {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

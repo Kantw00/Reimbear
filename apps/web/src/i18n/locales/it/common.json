@@ -1,0 +1,89 @@
+{
+  "common": {
+    "documentTitle": "{{page}} – Reimbear",
+    "loading": "Caricamento",
+    "optional": "(facoltativo)",
+    "close": "Chiudere",
+    "skipToContent": "Passare al contenuto principale"
+  },
+  "language": {
+    "label": "Lingua",
+    "current": "Lingua: {{name}}"
+  },
+  "theme": {
+    "label": "Aspetto",
+    "system": "Sistema",
+    "light": "Chiaro",
+    "dark": "Scuro"
+  },
+  "password": {
+    "show": "Mostrare la password",
+    "hide": "Nascondere la password"
+  },
+  "alert": {
+    "info": "Informazione",
+    "success": "Operazione riuscita",
+    "warning": "Attenzione",
+    "danger": "Errore"
+  },
+  "notFound": {
+    "title": "Questa pagina non esiste",
+    "text": "L’indirizzo potrebbe essere errato, oppure la pagina è stata spostata.",
+    "action": "Alla pagina iniziale"
+  },
+  "toast": {
+    "region": "Notifiche",
+    "dismiss": "Chiudere"
+  },
+  "pagination": {
+    "label": "Pagine",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva",
+    "page": "Pagina {{page}}",
+    "status": "Pagina {{page}} di {{total}}"
+  },
+  "illustration": {
+    "empty": "Orso addormentato sopra un vassoio vuoto",
+    "approved": "Orso contento con un segno di spunta",
+    "error": "Orso preoccupato accanto a una ricevuta strappata in due",
+    "offline": "Orso sopra un cavo scollegato"
+  },
+  "shell": {
+    "navigation": "Navigazione principale",
+    "menu": "Menu",
+    "openMenu": "Aprire il menu",
+    "closeMenu": "Chiudere il menu",
+    "home": "{{name}}, pagina iniziale",
+    "account": "Account di {{name}}",
+    "preferences": "Lingua e aspetto",
+    "company": "Azienda",
+    "signOut": "Uscire",
+    "signInAgain": "Accedere di nuovo",
+    "waiting": "in attesa",
+    "pages": {
+      "members": "Membri",
+      "company": "Azienda",
+      "sso": "Single Sign-On",
+      "activity": "Attività",
+      "account": "Account",
+      "home": "Le mie spese",
+      "newExpense": "Nuova spesa",
+      "mileage": "Viaggio in auto",
+      "approvals": "Approvazioni",
+      "review": "Verifica",
+      "exports": "Esportazioni",
+      "payments": "Pagamenti",
+      "categories": "Categorie",
+      "rules": "Regole",
+      "accounting": "Contabilità",
+      "mileageRates": "Indennità chilometriche",
+      "people": "Team",
+      "reading": "Lettura dei giustificativi",
+      "look": "Aspetto"
+    }
+  },
+  "unreachable": {
+    "title": "Reimbear non è raggiungibile",
+    "action": "Riprovare"
+  }
+}

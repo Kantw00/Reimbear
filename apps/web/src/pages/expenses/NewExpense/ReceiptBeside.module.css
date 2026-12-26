@@ -1,0 +1,88 @@
+.split {
+  display: grid;
+  gap: var(--rb-space-5);
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  min-width: 0;
+}
+
+.fields {
+  min-width: 0;
+}
+
+/* Without a receipt beside them, the fields keep the width that they have next to one. */
+.alone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  align-items: stretch;
+  max-width: 44rem;
+}
+
+.alone > button {
+  align-self: flex-start;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+}
+
+.progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.links,
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-5);
+  justify-content: center;
+}
+
+.ways {
+  gap: var(--rb-space-2);
+  justify-content: flex-start;
+  margin-top: var(--rb-space-3);
+}
+
+.more {
+  min-height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+@media (max-width: 60rem) {
+  .receipt:not([data-whole]) section[tabindex] {
+    max-height: 15rem;
+  }
+}
+
+/* With room, the receipt stays in sight while the person goes down the fields. */
+@media (min-width: 60rem) {
+  .split {
+    grid-template-columns: minmax(19rem, 2fr) minmax(0, 3fr);
+    gap: var(--rb-space-7);
+    align-items: start;
+  }
+
+  .receipt {
+    position: sticky;
+    inset-block-start: calc(var(--rb-covered-top, 4.5rem) + var(--rb-space-5));
+  }
+
+  .more {
+    display: none;
+  }
+}

@@ -1,0 +1,173 @@
+/* An account to compare with what its owner says. */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  max-width: 48rem;
+  padding: var(--rb-space-5);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius);
+}
+
+.account h2 {
+  font-size: var(--rb-font-size-card-title);
+}
+
+.account dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-6);
+  margin-block: 0;
+}
+
+.account dt {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.account dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+}
+
+.reimbursed {
+  display: flex;
+  gap: var(--rb-space-4);
+  align-items: center;
+}
+
+/* The warning, and the word that answers it. */
+.earlier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+}
+
+/* What a payment is for gives way first: it takes the room that the names, accounts and amounts leave. */
+@container (min-width: 58rem) {
+  .people :is(tbody, tfoot) th:first-child {
+    max-width: 15rem;
+  }
+
+  .people :is(th, td):nth-child(3) {
+    width: 100%;
+    max-width: 0;
+  }
+}
+
+/* It belongs to the person of the line above. */
+.reversal {
+  padding-inline-start: var(--rb-space-5);
+  font-weight: 400;
+}
+
+.leftOut h3 {
+  margin-bottom: var(--rb-space-3);
+}
+
+.why,
+.leftOut p,
+.files span {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.leftOut ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rb-border);
+  list-style: none;
+}
+
+.leftOut li {
+  border-bottom: 1px solid var(--rb-border);
+}
+
+/* One line for each person. A reason that has no room is cut there, and whole under the line once it is opened. */
+.leftOut summary {
+  overflow: hidden;
+  line-height: var(--rb-target-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A long name leaves room for the amount and the reason. */
+.leftOutName {
+  display: inline-block;
+  max-width: 40%;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+details[open] .why {
+  display: none;
+}
+
+.leftOut details > p {
+  max-width: 42rem;
+  padding-block-end: var(--rb-space-3);
+}
+
+.files {
+  display: grid;
+  gap: var(--rb-space-4) var(--rb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.files:empty {
+  display: none;
+}
+
+.files li {
+  display: flex;
+  flex-direction: column;
+  max-width: 42rem;
+  padding-inline-start: var(--rb-space-4);
+  border-inline-start: 3px solid var(--rb-primary);
+}
+
+.leftOut strong,
+.files strong {
+  font-weight: 500;
+}
+
+.files strong {
+  overflow-wrap: anywhere;
+}
+
+.day {
+  max-width: 18rem;
+}
+
+.paidFor {
+  display: flex;
+  flex-direction: column;
+}
+
+.reason {
+  composes: input from "../../../components/TextField/TextField.module.css";
+  height: auto;
+  padding-block: var(--rb-space-3);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+@media (max-width: 45rem) {
+  .choices > button {
+    flex: 1 1 100%;
+  }
+}

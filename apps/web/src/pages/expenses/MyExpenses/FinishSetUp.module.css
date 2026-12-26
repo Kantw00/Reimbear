@@ -1,0 +1,51 @@
+.setUp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-4) var(--rb-space-5);
+  align-items: center;
+  padding: var(--rb-space-5);
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--rb-background);
+}
+
+.words {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  max-width: 40rem;
+}
+
+.words h2 {
+  font-size: var(--rb-font-size-card-title);
+}
+
+/* A link, because it leads to a page, in the shape of the main action. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: var(--rb-space-2) var(--rb-space-5);
+  border-radius: 1.5rem;
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 45rem) {
+  .action {
+    width: 100%;
+  }
+}

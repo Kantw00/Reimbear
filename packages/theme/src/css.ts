@@ -21,8 +21,8 @@ function block(selector: string, lines: string[], indent = ''): string {
 }
 
 /**
- * Writes a theme as CSS custom properties. Light values apply by default, and dark values when the system asks for
- * them or when the root element has `data-theme="dark"`; `data-theme="light"` keeps the light values.
+ * Writes a theme as CSS custom properties. Light values apply by default, whatever the device says. Dark values apply
+ * when the root element has `data-theme="dark"`, or when it has `data-theme="system"` and the device is set to dark.
  * Throws when a value is not of the expected form. Messages name the field and never include the value.
  */
 export function themeToCss(theme: Theme): string {
@@ -37,8 +37,8 @@ export function themeToCss(theme: Theme): string {
   const dark = colorDeclarations('dark', theme.colors.dark)
   return [
     block(':root', [...light, `--rb-radius: ${radius}px;`, `--rb-font-family: "${fontFamily}";`]),
-    `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])', dark, '  ')}\n}`,
     block(':root[data-theme="dark"]', dark),
+    `@media (prefers-color-scheme: dark) {\n${block(':root[data-theme="system"]', dark, '  ')}\n}`,
     '',
   ].join('\n')
 }

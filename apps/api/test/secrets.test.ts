@@ -31,18 +31,18 @@ const probe = pgTable('encrypted_text_probe', {
 
 let database: TestDatabase
 let db: Db
-let ownerDb: Db
+let superDb: Db
 
 beforeAll(async () => {
   database = await createTestDatabase()
   db = createDb(database.appUrl)
-  ownerDb = createDb(database.ownerUrl)
-  await ownerDb.execute(sql`create table public.encrypted_text_probe (id integer primary key, secret text)`)
+  superDb = createDb(database.superuserUrl)
+  await superDb.execute(sql`create table public.encrypted_text_probe (id integer primary key, secret text)`)
   columnKey = deriveKey(masterKey, 'probe')
 })
 
 afterAll(async () => {
-  await Promise.all([db, ownerDb].map((handle) => handle?.$client.end()))
+  await Promise.all([db, superDb].map((handle) => handle?.$client.end()))
   await database?.drop()
 })
 
@@ -60,7 +60,7 @@ function keyOf(companyId: string): Promise<Buffer> {
 
 /** Everything the database holds about the key of a company, as text. */
 async function rawCompanyKeyRow(companyId: string): Promise<string> {
-  const result = await ownerDb.execute(sql`select * from app.company_key where company_id = ${companyId}`)
+  const result = await superDb.execute(sql`select * from app.company_key where company_id = ${companyId}`)
   expect(result.rows).toHaveLength(1)
   return JSON.stringify(result.rows)
 }
@@ -153,7 +153,7 @@ test('twelve concurrent first uses return one key', async () => {
 
 test('a company key is wrapped under a key derived from the master key, for that company alone', async () => {
   const a = await keyOf(A)
-  const { rows } = await ownerDb.execute<{ wrapped_key: string }>(
+  const { rows } = await superDb.execute<{ wrapped_key: string }>(
     sql`select wrapped_key from app.company_key where company_id = ${A}`,
   )
   const wrapped = rows[0]?.wrapped_key ?? ''
@@ -164,7 +164,7 @@ test('a company key is wrapped under a key derived from the master key, for that
 test('the wrapped key of another company, copied over, is refused', async () => {
   await keyOf(A)
   await keyOf(E)
-  await ownerDb.execute(sql`update app.company_key
+  await superDb.execute(sql`update app.company_key
     set wrapped_key = (select wrapped_key from app.company_key where company_id = ${A})
     where company_id = ${E}`)
   await expect(keyOf(E)).rejects.toThrow('cannot be decrypted')
@@ -207,35 +207,35 @@ test('declaring an encrypted column does not read its key', () => {
 })
 
 test('an encrypted column stores a secret and returns the clear text', async () => {
-  const inserted = await ownerDb.insert(probe).values({ id: 1, secret: 'client-secret-1' }).returning()
+  const inserted = await superDb.insert(probe).values({ id: 1, secret: 'client-secret-1' }).returning()
   expect(inserted).toEqual([{ id: 1, secret: 'client-secret-1' }])
-  const raw = await ownerDb.execute<{ secret: string }>(sql`select secret from encrypted_text_probe where id = 1`)
+  const raw = await superDb.execute<{ secret: string }>(sql`select secret from encrypted_text_probe where id = 1`)
   const storedValue = raw.rows[0]?.secret ?? ''
   expect(storedValue).toMatch(/^v1\./)
   expect(decryptSecret(deriveKey(masterKey, 'probe'), storedValue, 'probe.secret')).toBe('client-secret-1')
-  expect(await ownerDb.select().from(probe).where(eq(probe.id, 1))).toEqual(inserted)
+  expect(await superDb.select().from(probe).where(eq(probe.id, 1))).toEqual(inserted)
 })
 
 test('an encrypted column encrypts again on update and leaves null alone', async () => {
-  await ownerDb.insert(probe).values({ id: 2, secret: 'before' })
+  await superDb.insert(probe).values({ id: 2, secret: 'before' })
   const read = () =>
-    ownerDb.execute<{ secret: string | null }>(sql`select secret from encrypted_text_probe where id = 2`)
+    superDb.execute<{ secret: string | null }>(sql`select secret from encrypted_text_probe where id = 2`)
   const before = (await read()).rows[0]?.secret
-  await ownerDb.update(probe).set({ secret: 'after' }).where(eq(probe.id, 2))
+  await superDb.update(probe).set({ secret: 'after' }).where(eq(probe.id, 2))
   const after = (await read()).rows[0]?.secret
   expect(after).toMatch(/^v1\./)
   expect(after).not.toBe(before)
-  expect(await ownerDb.select({ secret: probe.secret }).from(probe).where(eq(probe.id, 2))).toEqual([
+  expect(await superDb.select({ secret: probe.secret }).from(probe).where(eq(probe.id, 2))).toEqual([
     { secret: 'after' },
   ])
-  await ownerDb.update(probe).set({ secret: null }).where(eq(probe.id, 2))
+  await superDb.update(probe).set({ secret: null }).where(eq(probe.id, 2))
   expect((await read()).rows).toEqual([{ secret: null }])
-  expect(await ownerDb.select({ secret: probe.secret }).from(probe).where(eq(probe.id, 2))).toEqual([{ secret: null }])
+  expect(await superDb.select({ secret: probe.secret }).from(probe).where(eq(probe.id, 2))).toEqual([{ secret: null }])
 })
 
 test('a failed query on an encrypted column does not repeat the clear text', async () => {
-  await ownerDb.insert(probe).values({ id: 5, secret: 'first' })
-  const failure = await ownerDb
+  await superDb.insert(probe).values({ id: 5, secret: 'first' })
+  const failure = await superDb
     .insert(probe)
     .values({ id: 5, secret: 'clear-text-of-the-second' })
     .then(
@@ -247,12 +247,12 @@ test('a failed query on an encrypted column does not repeat the clear text', asy
 })
 
 test('an equality filter on an encrypted column finds nothing', async () => {
-  await ownerDb.insert(probe).values({ id: 3, secret: 'findable' })
-  expect(await ownerDb.select().from(probe).where(eq(probe.secret, 'findable'))).toEqual([])
+  await superDb.insert(probe).values({ id: 3, secret: 'findable' })
+  expect(await superDb.select().from(probe).where(eq(probe.secret, 'findable'))).toEqual([])
 })
 
 test('an encrypted column refuses a value that was stored in another column', async () => {
   const elsewhere = encryptSecret(deriveKey(masterKey, 'probe'), 'from another column', 'probe.other')
-  await ownerDb.execute(sql`insert into encrypted_text_probe (id, secret) values (4, ${elsewhere})`)
-  await expect(ownerDb.select().from(probe).where(eq(probe.id, 4))).rejects.toThrow('cannot be decrypted')
+  await superDb.execute(sql`insert into encrypted_text_probe (id, secret) values (4, ${elsewhere})`)
+  await expect(superDb.select().from(probe).where(eq(probe.id, 4))).rejects.toThrow('cannot be decrypted')
 })

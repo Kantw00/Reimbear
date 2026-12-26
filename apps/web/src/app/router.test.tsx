@@ -28,7 +28,7 @@ test('the page follows the language', async () => {
 test.each(['/dev/components', '/dev/layouts/auth', '/dev/layouts/app/members'])(
   '%s is not an address outside development',
   (address) => {
-    expect(routes.map((route) => route.path)).toEqual(['*'])
+    expect(routes.filter((route) => route.path?.startsWith('/dev'))).toEqual([])
     renderAt(address)
     expect(screen.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeInTheDocument()
   },

@@ -1,0 +1,43 @@
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The status colour is read on its own ground, with an icon and a word: never by the colour alone. */
+.findings li {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: flex-start;
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border-radius: var(--rb-radius-small);
+  font-size: var(--rb-font-size-small);
+  line-height: 1.45;
+}
+
+.findings svg {
+  margin-top: 0.1em;
+}
+
+.warn {
+  background: var(--rb-warning-background);
+}
+
+.warn :is(svg, strong) {
+  color: var(--rb-warning);
+}
+
+.block {
+  background: var(--rb-danger-background);
+}
+
+.block :is(svg, strong) {
+  color: var(--rb-danger);
+}
+
+.explanation {
+  overflow-wrap: anywhere;
+}

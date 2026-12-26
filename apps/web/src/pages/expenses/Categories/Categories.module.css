@@ -1,0 +1,63 @@
+.beside {
+  display: inline-flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+}
+
+/* An account gives room to the warnings beside it, and they go under it on a narrow screen. */
+.warned {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-1) var(--rb-space-3);
+  align-items: center;
+}
+
+/* It takes what the name of the column leaves, instead of pushing that name away. */
+@container (max-width: 32rem) {
+  .warned {
+    flex: 1;
+    justify-content: flex-end;
+    width: 0;
+  }
+}
+
+.warned > :first-child:not(:last-child) {
+  max-width: 11rem;
+}
+
+@container (min-width: 32.01rem) {
+  .warned {
+    flex-wrap: nowrap;
+  }
+
+  .warned > :first-child:not(:last-child) {
+    max-width: min(11rem, 9cqi);
+  }
+}
+
+.accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.accounts legend {
+  margin-bottom: var(--rb-space-3);
+  padding: 0;
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+}
+
+/* The labels take one line or two, and the fields stay side by side. */
+.accounts > div:first-of-type {
+  align-items: end;
+}
+
+/* A message under one field would push the other one down. */
+.accounts > div:first-of-type:has([aria-invalid="true"]) {
+  align-items: start;
+}

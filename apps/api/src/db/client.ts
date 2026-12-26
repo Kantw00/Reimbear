@@ -22,8 +22,16 @@ export type Tx = PgTransaction<NodePgQueryResultHKT, Schema, ExtractTablesWithRe
 /** How Drizzle writes SQL. `createDb` passes no option that changes it, so every handle writes the same SQL. */
 const dialect = new PgDialect()
 
-export function createDb(url: string, options: { maxConnections?: number } = {}): Db {
-  const pool = new pg.Pool({ connectionString: url, max: options.maxConnections ?? 10 })
+/**
+ * Opens a pool of connections. A query that gets no connection within `connectionTimeoutMs` fails, whether the
+ * server does not answer or every connection is taken: waiting without a limit would freeze every request.
+ */
+export function createDb(url: string, options: { maxConnections?: number; connectionTimeoutMs?: number } = {}): Db {
+  const pool = new pg.Pool({
+    connectionString: url,
+    max: options.maxConnections ?? 10,
+    connectionTimeoutMillis: options.connectionTimeoutMs ?? 5_000,
+  })
   // The pool reports here a connection that broke while nobody used it, and has already discarded it. Without a
   // listener that event stops the process. If the database is unreachable, the next query fails and says so.
   pool.on('error', () => {})

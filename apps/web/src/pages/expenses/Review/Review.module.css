@@ -1,0 +1,699 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  max-width: 72rem;
+}
+
+.expenses,
+.region,
+.taxes {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.taxes {
+  gap: var(--rb-space-5);
+}
+
+/* It takes the focus only when the table that had it is gone, and is not a control. */
+.expenses:focus,
+.region:focus {
+  outline: none;
+}
+
+.intro {
+  max-width: 42rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-4);
+  align-items: flex-end;
+}
+
+.choice {
+  width: min(100%, 19rem);
+}
+
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-5);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter button {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--rb-text);
+  border-radius: 1.125rem;
+  background: transparent;
+  color: var(--rb-text);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter button[aria-pressed="true"] {
+  background: var(--rb-text);
+  color: var(--rb-background);
+}
+
+.keys {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-inline-start: var(--rb-space-2);
+  padding: 0 0.375rem;
+  border: 1px solid var(--rb-text-muted);
+  border-radius: 0.375rem;
+  color: var(--rb-text);
+  font-family: inherit;
+  text-align: center;
+}
+
+.keys kbd + kbd {
+  margin-inline-start: 0.125rem;
+}
+
+/* The columns keep their width, so that a long name is cut and never makes a line higher than the others. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  table-layout: fixed;
+}
+
+.table :is(th, td) {
+  height: 2.5rem;
+  padding: 0.125rem 0.375rem;
+  border-bottom: 1px solid var(--rb-border);
+  font-weight: 400;
+  text-align: start;
+}
+
+.table [data-end] {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.table thead th {
+  height: 2rem;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+}
+
+.table thead th:nth-child(1) {
+  width: 2.125rem;
+}
+
+.table thead th:nth-child(2) {
+  width: 5.25rem;
+}
+
+.table thead th:nth-child(4) {
+  width: 22%;
+}
+
+.table thead th:nth-child(5) {
+  width: 14%;
+}
+
+.table thead th:nth-child(6) {
+  width: 7.5rem;
+}
+
+.table thead th:nth-child(7) {
+  width: 6.5rem;
+}
+
+.table thead th:nth-child(8) {
+  width: 4.75rem;
+}
+
+.table .group > * {
+  height: 2.875rem;
+  padding-top: 0.75rem;
+  font-weight: 700;
+  vertical-align: bottom;
+}
+
+.groupName {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: baseline;
+}
+
+.groupName a {
+  overflow: hidden;
+  color: var(--rb-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.groupName a:hover {
+  text-decoration: underline;
+}
+
+.sentBy {
+  overflow: hidden;
+  flex: 1 1 0;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-size: var(--rb-font-size-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.table input[type="checkbox"] {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--rb-primary);
+  cursor: pointer;
+}
+
+/* The comments of a line stand under it, no wider than they are easy to read. */
+.table .said > td {
+  padding: 0 0 var(--rb-space-3) 2.125rem;
+}
+
+.table .note > td {
+  height: auto;
+  padding: var(--rb-space-1) 0.375rem var(--rb-space-2) 2.5rem;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.refusal {
+  display: flex;
+  gap: 0.375rem;
+  align-items: flex-start;
+  color: var(--rb-text);
+}
+
+.refusal svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--rb-warning);
+}
+
+.table .rate[data-stop] > * {
+  display: block;
+}
+
+.table .date {
+  color: var(--rb-text-muted);
+  white-space: nowrap;
+}
+
+/* The rates of one expense belong together: no line between them. */
+.table .line:has(+ .line[data-further]) > * {
+  border-bottom-color: transparent;
+}
+
+.line:hover,
+.line:focus-within {
+  background: var(--rb-panel);
+}
+
+.line[data-ticked] {
+  background: var(--rb-highlight);
+}
+
+.line:focus-within > :first-child {
+  box-shadow: inset 3px 0 0 var(--rb-link);
+}
+
+/* The ring of the focus lies inside the cell, where no neighbour covers it. */
+.table [data-stop]:focus-visible {
+  border-radius: 0.375rem;
+  outline: 2px solid var(--rb-link);
+  outline-offset: -2px;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0 0.125rem;
+  border: 0;
+  background: transparent;
+  color: var(--rb-text);
+  font-size: inherit;
+  line-height: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.finding {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 0.125rem;
+  border: 0;
+  background: transparent;
+  color: var(--rb-text-muted);
+  font-size: 0.8125rem;
+  line-height: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.finding:hover {
+  text-decoration: underline;
+}
+
+.finding svg {
+  flex: none;
+  color: var(--rb-warning);
+}
+
+/* Until it is pressed. Then it says all of it, on as many lines as that takes. */
+.cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finding[aria-expanded="true"] {
+  align-items: flex-start;
+}
+
+/* A value to correct looks like text until the pointer or the keyboard comes to it. */
+.value {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  width: 100%;
+  min-height: 1.875rem;
+  padding: 0 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--rb-text);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.table [data-end] .value {
+  justify-content: flex-end;
+}
+
+.line:hover .value,
+.line:focus-within .value {
+  border-color: var(--rb-text-muted);
+  background: var(--rb-background);
+}
+
+.line .value[data-marked] {
+  border: 1px dashed var(--rb-warning);
+  background: var(--rb-warning-background);
+  color: var(--rb-warning);
+  font-weight: 500;
+}
+
+.value[aria-busy] {
+  color: var(--rb-text-muted);
+  cursor: progress;
+}
+
+.value svg {
+  flex: none;
+}
+
+:is(.value, .account, .rate) > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.value, .rate, .vat) > small {
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--rb-text-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What is read only stands where the same value would stand in a field. */
+.table :is(.account, .rate, .vat)[data-stop] {
+  overflow: hidden;
+  padding-inline: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editing {
+  position: relative;
+}
+
+.editing :is(select, input) {
+  width: 100%;
+  height: 1.875rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--rb-link);
+  border-radius: 0.375rem;
+  background: var(--rb-background);
+  color: var(--rb-text);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.editing input {
+  text-align: end;
+}
+
+.editing input[aria-invalid="true"] {
+  border-color: var(--rb-danger);
+}
+
+/* It lies over the next line, so that no line moves while something is typed. */
+.wrong {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-end: 0;
+  z-index: 2;
+  width: 13rem;
+  padding: var(--rb-space-2);
+  border: 1px solid var(--rb-danger);
+  border-radius: 0.375rem;
+  background: var(--rb-background);
+  color: var(--rb-danger);
+  font-size: var(--rb-font-size-small);
+  text-align: start;
+  white-space: normal;
+}
+
+.stacked {
+  text-align: end;
+}
+
+:is(.amount, .stacked) small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rb-text-muted);
+  font-size: 0.8125rem;
+}
+
+.table .icons {
+  padding: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rb-text);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: var(--rb-background);
+}
+
+.icon[aria-expanded="true"] {
+  color: var(--rb-link);
+}
+
+.pages {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  justify-content: center;
+}
+
+.pages button {
+  display: grid;
+  place-items: center;
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rb-text);
+  cursor: pointer;
+}
+
+.pages button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pages button:hover:not(:disabled) {
+  background: var(--rb-highlight);
+}
+
+.foot {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-5);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--rb-space-3);
+  border-top: 2px solid var(--rb-text);
+  background: var(--rb-background);
+}
+
+.bar output {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-1) var(--rb-space-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.barActions {
+  display: flex;
+  gap: var(--rb-space-2);
+}
+
+.barButton {
+  min-height: var(--rb-target-size);
+  padding-inline: 1.25rem;
+  font-size: var(--rb-font-size-body);
+}
+
+.back {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.back li {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--rb-space-4);
+  border-inline-start: 3px solid var(--rb-primary);
+}
+
+.back li span {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* Too narrow for columns: a line is a small block. The tick and the amount keep their edges. */
+@container (max-width: 44rem) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 7fr) minmax(0, 6fr) auto;
+    align-items: center;
+    padding-block: var(--rb-space-2);
+    border-bottom: 1px solid var(--rb-border);
+  }
+
+  .table tr:has(+ .line[data-further]) {
+    border-bottom-color: transparent;
+  }
+
+  .table tbody tr > * {
+    height: auto;
+    border: 0;
+  }
+
+  .line .vat {
+    grid-row: 3;
+    grid-column: 4;
+    min-width: 5.5rem;
+  }
+
+  .table .note > td {
+    grid-column: 1 / -1;
+  }
+
+  .table .said > td {
+    grid-column: 1 / -1;
+    padding-inline-start: 0;
+  }
+
+  .table .group > * {
+    height: auto;
+    padding-top: var(--rb-space-3);
+  }
+
+  .group th {
+    grid-column: 2 / 4;
+  }
+
+  .groupName {
+    flex-wrap: wrap;
+    gap: 0 var(--rb-space-3);
+  }
+
+  .sentBy {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .table :is(.group, .line[data-further]) > td:empty,
+  .table .line > .vat:empty,
+  .group .icons {
+    display: none;
+  }
+
+  .line .text {
+    grid-row: 1;
+    grid-column: 2 / 4;
+  }
+
+  .line .amount {
+    grid-row: 1;
+    grid-column: 4;
+  }
+
+  /* The account takes a row of its own, so that its name is read whole. */
+  .line .account {
+    grid-row: 2;
+    grid-column: 2 / 5;
+  }
+
+  .line .rate {
+    grid-row: 3;
+    grid-column: 2 / 4;
+  }
+
+  .line .date {
+    grid-row: 4;
+    grid-column: 2;
+    font-size: var(--rb-font-size-small);
+  }
+
+  .table .line .icons {
+    grid-row: 4;
+    grid-column: 3 / 5;
+    justify-self: end;
+  }
+
+  .value,
+  .editing :is(select, input),
+  .icon {
+    min-width: var(--rb-target-size);
+    min-height: var(--rb-target-size);
+  }
+
+  .line .value {
+    border-color: var(--rb-border);
+  }
+
+  .finding {
+    min-height: 1.5rem;
+  }
+
+  .keys {
+    display: none;
+  }
+
+  .barActions,
+  .barButton {
+    flex: 1 1 auto;
+  }
+}

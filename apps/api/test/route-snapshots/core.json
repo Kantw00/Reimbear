@@ -1,0 +1,1 @@
+["GET /api/health | public | -", "GET /api/openapi.json | public | -"]

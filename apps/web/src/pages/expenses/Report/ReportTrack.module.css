@@ -1,0 +1,107 @@
+.wrap {
+  container-type: inline-size;
+}
+
+.track {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* With little room the way goes down, one step under the other. */
+.step {
+  --way: var(--rb-border);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem auto minmax(0, 1fr);
+  column-gap: var(--rb-space-3);
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.node {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--rb-border);
+  border-radius: 50%;
+  background: var(--rb-background);
+}
+
+.step:not(:last-child)::before {
+  position: absolute;
+  inset-block: 50% -50%;
+  inset-inline-start: calc(0.75rem - 1px);
+  border-inline-start: 2px solid var(--way);
+  content: "";
+}
+
+.step[data-done] {
+  --way: var(--rb-primary);
+}
+
+.step[data-done] .node {
+  border-color: var(--rb-primary);
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+}
+
+.node svg {
+  stroke-width: 3;
+}
+
+.step[aria-current="step"] .node {
+  border-width: 7px;
+  border-color: var(--rb-link);
+}
+
+.step[aria-current="step"] .label {
+  color: var(--rb-text);
+  font-size: var(--rb-font-size-body);
+  font-weight: 700;
+}
+
+.step[data-done] .label {
+  color: var(--rb-text);
+}
+
+.note {
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+@container (min-width: 40rem) {
+  .track {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .step {
+    grid-template-columns: 1fr;
+    row-gap: 0.125rem;
+    align-content: start;
+    align-items: start;
+    padding-inline-end: var(--rb-space-3);
+  }
+
+  .step:not(:last-child)::before {
+    inset-block: calc(0.75rem - 1px) auto;
+    inset-inline: 1.5rem 0;
+    border-block-start: 2px solid var(--way);
+    border-inline-start: 0;
+  }
+
+  .label {
+    margin-top: var(--rb-space-2);
+    line-height: 1.5rem;
+  }
+
+  .note {
+    text-align: start;
+  }
+}

@@ -30,7 +30,7 @@
     color var(--rb-duration) var(--rb-ease);
 }
 
-.page:disabled {
+.page[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -41,7 +41,7 @@
   font-weight: 700;
 }
 
-.page:hover:not(:disabled, [aria-current="page"]) {
+.page:hover:not([aria-disabled="true"], [aria-current="page"]) {
   background: var(--rb-highlight);
 }
 

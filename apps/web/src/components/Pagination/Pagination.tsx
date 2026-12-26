@@ -34,11 +34,18 @@ export function Pagination({ page, pageCount, onPageChange, label, className }: 
   const { t } = useTranslation()
   if (pageCount <= 1) return null
   const pages = pagesToShow(page, pageCount)
+
+  /** At an end the arrow stays a button, as `disabled` would take the focus from whoever just pressed it. */
+  function step(to: number) {
+    if (to < 1 || to > pageCount) return { 'aria-disabled': true }
+    return { onClick: () => onPageChange(to) }
+  }
+
   return (
     <nav aria-label={label ?? t('pagination.label')} className={classNames(styles.wrap, className)}>
       <ul className={styles.pages}>
         <li>
-          <button type="button" className={styles.page} disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+          <button type="button" className={styles.page} {...step(page - 1)}>
             <ChevronLeftIcon />
             <VisuallyHidden>{t('pagination.previous')}</VisuallyHidden>
           </button>
@@ -66,12 +73,7 @@ export function Pagination({ page, pageCount, onPageChange, label, className }: 
         )}
         <li className={styles.status}>{t('pagination.status', { page, total: pageCount })}</li>
         <li>
-          <button
-            type="button"
-            className={styles.page}
-            disabled={page >= pageCount}
-            onClick={() => onPageChange(page + 1)}
-          >
+          <button type="button" className={styles.page} {...step(page + 1)}>
             <ChevronRightIcon />
             <VisuallyHidden>{t('pagination.next')}</VisuallyHidden>
           </button>

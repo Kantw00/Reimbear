@@ -1,0 +1,312 @@
+import { minorDigits, todayIn } from '@reimbear/core'
+import { and, eq, gt, isNull, sql } from 'drizzle-orm'
+import type { Member } from '../auth/guard.ts'
+import { type Created, createOnce, notFound, versionGuard } from '../business/ids.ts'
+import type { Tx } from '../db/client.ts'
+import { category, expense, expenseLine, type MileageTripRow, mileageTrip, project } from '../db/expense-schema.ts'
+import { lockExpenses, lockReports } from '../db/locks.ts'
+import { withCompany } from '../db/with-company.ts'
+import type { Deps } from '../deps.ts'
+import { ApiError } from '../errors.ts'
+import { findingsOf, missingOf } from '../expenses/checks.ts'
+import type { Finding, FullExpense } from '../reports/shapes.ts'
+import { expenseAmountBy, type FoundRule, type PayRule, payerOf, ruleFor, type VehicleRow, yearOf } from './rules.ts'
+import { isFree, metresOf, submittedTrips } from './submitted.ts'
+import { nameWithin, noteOf } from './texts.ts'
+import { ownVehicle } from './vehicles.ts'
+
+/** How many expenses a report holds at most. */
+const REPORT_SIZE = 500
+const PLACE_LENGTH = 200
+
+/** `metres` is the way there, which counts twice with `roundTrip`. */
+export type TripChanges = {
+  spentOn?: string
+  vehicleId?: string
+  from?: string
+  to?: string
+  metres?: number
+  roundTrip?: boolean
+  note?: string | null
+  categoryId?: string | null
+  projectId?: string | null
+  reportId?: string | null
+}
+export type TripInput = TripChanges &
+  Required<Pick<TripChanges, 'spentOn' | 'vehicleId' | 'from' | 'to' | 'metres'>> & { id: string }
+
+export type StoredTrip = FullExpense & { trip: MileageTripRow; missing: string[] }
+
+export type Estimate = { amount: number; currency: string; rule: PayRule; metresBefore: number }
+
+type Driven = { vehicleId: string; spentOn: string; metres: number }
+
+/**
+ * What a trip would be paid if it were submitted now. With `expenseId`, it is the change of a stored trip, which keeps
+ * its vehicle and its place in the year as `changeTrip` does.
+ */
+export async function estimateTrip(
+  deps: Deps,
+  { companyId, userId }: Member,
+  { expenseId, ...driven }: Driven & { expenseId?: string },
+): Promise<Estimate> {
+  return withCompany(deps.db, companyId, async (tx) => {
+    const stored = expenseId === undefined ? null : await ownTrip(tx, userId, expenseId)
+    if (stored === undefined) throw notFound()
+    const { vehicle, place } = await keptBy(tx, userId, stored, driven)
+    const priced = await priceTrip(tx, companyId, { ...driven, vehicle }, place)
+    const { amount, currency, found, metresBefore } = priced
+    return { amount, currency, rule: found.rule, metresBefore }
+  })
+}
+
+/** Creates a trip as an expense, in a draft or in no report. */
+export async function createTrip(
+  deps: Deps,
+  { companyId, userId: ownerId }: Member,
+  input: TripInput,
+): Promise<{ created: Created; trip: StoredTrip }> {
+  const { id, spentOn, categoryId = null, projectId = null, reportId = null } = input
+  const [fromPlace, toPlace] = [nameWithin(input.from, PLACE_LENGTH), nameWithin(input.to, PLACE_LENGTH)]
+  const note = noteOrNull(input.note)
+  const metres = wholeWay(input.metres, input.roundTrip)
+  return withCompany(deps.db, companyId, async (tx) => {
+    const created = await createOnce(tx, { table: expense, id, ownerId }, async (tx) => {
+      if (reportId !== null) await lockDrafts(tx, ownerId, { from: null, to: reportId })
+      await checkChoices(tx, { categoryId, projectId })
+      const vehicle = await usableVehicle(tx, ownerId, input.vehicleId)
+      const priced = await priceTrip(tx, companyId, { vehicle, spentOn, metres })
+      const { amount, currency, country, found } = priced
+      await tx.insert(expense).values({
+        id,
+        companyId,
+        ownerId,
+        reportId,
+        kind: 'mileage',
+        spentOn,
+        note,
+        categoryId,
+        projectId,
+        country,
+        currency,
+        amount,
+        currencyDigits: minorDigits(currency),
+        companyAmount: amount,
+        rate: '1',
+        rateSource: 'same',
+      })
+      await writeLine(tx, companyId, id, amount)
+      const rule = { ruleSource: found.source, ruleFrom: found.from }
+      const places = { fromPlace, toPlace, metres, year: yearOf(spentOn) }
+      await tx
+        .insert(mileageTrip)
+        .values({ companyId, expenseId: id, ownerId, vehicleId: vehicle.id, ...places, ...rule })
+    })
+    const trip = await readTrip(tx, deps, companyId, ownerId, id)
+    // The person used the id for a purchase, or withdrew the trip.
+    if (!trip) throw new ApiError(409, 'ID_ALREADY_USED')
+    return { created, trip }
+  })
+}
+
+/**
+ * Changes a trip while its report is a draft. The place that it had in the year of its vehicle, if it was submitted
+ * before, is kept only when its day, its vehicle and its distance stay the same.
+ */
+export async function changeTrip(
+  deps: Deps,
+  { companyId, userId: ownerId }: Member,
+  id: string,
+  { version, ...changes }: TripChanges & { version: number },
+): Promise<StoredTrip> {
+  if (changes.roundTrip !== undefined && changes.metres === undefined) throw new ApiError(400, 'INVALID_REQUEST')
+  return withCompany(deps.db, companyId, async (tx) => {
+    const seen = await readTrip(tx, deps, companyId, ownerId, id)
+    if (!seen) throw notFound()
+    const leaves = seen.row.reportId
+    await lockDrafts(tx, ownerId, { from: leaves, to: changes.reportId === undefined ? leaves : changes.reportId })
+    await lockExpenses(tx, [id])
+    const stored = await readTrip(tx, deps, companyId, ownerId, id)
+    if (!stored) throw notFound()
+    versionGuard(version, stored.row.version)
+    // Without this, a report that nobody locked would lose an expense.
+    if (stored.row.reportId !== leaves) throw new ApiError(409, 'CHANGED_MEANWHILE')
+
+    const { row, trip } = stored
+    const { note, categoryId, projectId, reportId } = { ...row, ...changes }
+    await checkChoices(tx, {
+      categoryId: isSameId(categoryId, row.categoryId) ? null : categoryId,
+      projectId: isSameId(projectId, row.projectId) ? null : projectId,
+    })
+    const spentOn = changes.spentOn ?? row.spentOn
+    if (spentOn === null) throw new Error('The trip has no day')
+    const metres = changes.metres === undefined ? trip.metres : wholeWay(changes.metres, changes.roundTrip)
+    const driven = { vehicleId: changes.vehicleId ?? trip.vehicleId, spentOn, metres }
+    const { vehicle, keepsVehicle, place } = await keptBy(tx, ownerId, stored, driven)
+    const { amount, found } = await priceTrip(tx, companyId, { vehicle, spentOn, metres }, place)
+
+    await tx
+      .update(expense)
+      .set({
+        spentOn,
+        note: changes.note === undefined ? note : noteOrNull(changes.note),
+        categoryId,
+        projectId,
+        reportId,
+        amount,
+        companyAmount: amount,
+        version: sql`${expense.version} + 1`,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(expense.companyId, companyId), eq(expense.id, row.id)))
+    await writeLine(tx, companyId, row.id, amount)
+    await tx
+      .update(mileageTrip)
+      .set({
+        vehicleId: vehicle.id,
+        fromPlace: changes.from === undefined ? trip.fromPlace : nameWithin(changes.from, PLACE_LENGTH),
+        toPlace: changes.to === undefined ? trip.toPlace : nameWithin(changes.to, PLACE_LENGTH),
+        metres,
+        year: yearOf(spentOn),
+        metresBefore: place,
+        // What the vehicle was when the trip was last submitted: the next submission tells whether it changed.
+        rule: keepsVehicle ? trip.rule : null,
+        ruleSource: found.source,
+        ruleFrom: found.from,
+      })
+      .where(and(eq(mileageTrip.companyId, companyId), eq(mileageTrip.expenseId, row.id)))
+    const changed = await readTrip(tx, deps, companyId, ownerId, id)
+    if (!changed) throw new Error('The trip was not found after its change')
+    return changed
+  })
+}
+
+/** Writes the one line of a trip, at 0% VAT. The account that an accountant chose for it stays. */
+export async function writeLine(tx: Tx, companyId: string, expenseId: string, gross: number): Promise<void> {
+  const ofExpense = and(eq(expenseLine.companyId, companyId), eq(expenseLine.expenseId, expenseId))
+  await tx.delete(expenseLine).where(and(ofExpense, gt(expenseLine.position, 1)))
+  const line = { vatRate: 0, gross, vat: 0 }
+  await tx
+    .insert(expenseLine)
+    .values({ companyId, expenseId, position: 1, ...line })
+    .onConflictDoUpdate({ target: [expenseLine.companyId, expenseLine.expenseId, expenseLine.position], set: line })
+}
+
+/**
+ * What a trip keeps of what is stored: its vehicle, archived or not, and its place in the year, but that only when its
+ * day, its vehicle and its distance stay the same.
+ */
+async function keptBy(
+  tx: Tx,
+  ownerId: string,
+  stored: Pick<StoredTrip, 'row' | 'trip'> | null,
+  { vehicleId, spentOn, metres }: Driven,
+): Promise<{ vehicle: VehicleRow; keepsVehicle: boolean; place: number | null }> {
+  if (!stored || !isSameId(vehicleId, stored.trip.vehicleId)) {
+    return { vehicle: await usableVehicle(tx, ownerId, vehicleId), keepsVehicle: false, place: null }
+  }
+  const { row, trip } = stored
+  const vehicle = await ownVehicle(tx, ownerId, trip.vehicleId)
+  if (!vehicle) throw new Error('The vehicle of the trip was not found')
+  const keepsPlace = spentOn === row.spentOn && metres === trip.metres
+  return { vehicle, keepsVehicle: true, place: keepsPlace ? trip.metresBefore : null }
+}
+
+/** The amount of a trip, at its `place` in the year while that is free, or else after all that is submitted now. */
+async function priceTrip(
+  tx: Tx,
+  companyId: string,
+  { vehicle, spentOn, metres }: { vehicle: VehicleRow; spentOn: string; metres: number },
+  place: number | null = null,
+) {
+  const payer = await payerOf(tx, companyId)
+  const { country, currency } = payer
+  if (spentOn > todayIn(country, new Date())) throw new ApiError(422, 'DATE_IN_FUTURE')
+  const found: FoundRule = ruleFor(payer, vehicle, spentOn)
+  const year = yearOf(spentOn)
+  const submitted = await submittedTrips(tx, { years: [year], vehicleId: vehicle.id })
+  const keepsPlace = place !== null && isFree({ vehicleId: vehicle.id, year, metres, metresBefore: place }, submitted)
+  const metresBefore = keepsPlace ? place : metresOf(submitted)
+  return { amount: expenseAmountBy(found.rule, { metres, metresBefore }), country, currency, found, metresBefore }
+}
+
+/** A trip of this person that they did not withdraw. */
+async function ownTrip(tx: Tx, ownerId: string, id: string): Promise<Pick<StoredTrip, 'row' | 'trip'> | undefined> {
+  const [found] = await tx
+    .select({ row: expense, trip: mileageTrip })
+    .from(expense)
+    .innerJoin(mileageTrip, and(eq(mileageTrip.companyId, expense.companyId), eq(mileageTrip.expenseId, expense.id)))
+    .where(and(eq(expense.id, id), eq(expense.ownerId, ownerId), isNull(expense.withdrawnAt)))
+  return found
+}
+
+/** Reads a trip of this person that they did not withdraw, with what the screen says of any expense. */
+async function readTrip(
+  tx: Tx,
+  deps: Deps,
+  companyId: string,
+  ownerId: string,
+  id: string,
+): Promise<StoredTrip | undefined> {
+  const found = await ownTrip(tx, ownerId, id)
+  if (!found) return undefined
+  const lines = await tx.select().from(expenseLine).where(eq(expenseLine.expenseId, found.row.id))
+  const none: Finding[] = []
+  const full = { ...found, lines, taxes: [], reading: null, findings: none }
+  const findings = (await findingsOf(tx, deps, companyId, [full])).get(found.row.id) ?? none
+  return { ...full, findings, missing: missingOf({ ...full, findings }) }
+}
+
+/** Locks the report that a trip leaves and the one that it joins, which must both be drafts of this person. */
+async function lockDrafts(
+  tx: Tx,
+  ownerId: string,
+  { from, to }: { from: string | null; to: string | null },
+): Promise<void> {
+  const reports = await lockReports(
+    tx,
+    [from, to].filter((id) => id !== null),
+  )
+  const joined = reports.find(({ id }) => isSameId(id, to))
+  if (to !== null && joined?.ownerId !== ownerId) throw new ApiError(422, 'UNKNOWN_REPORT')
+  if (reports.some(({ state }) => state !== 'draft')) throw new ApiError(409, 'REPORT_NOT_DRAFT')
+  if (!joined || isSameId(from, to)) return
+  // It was made for one expense, and stays empty once that one has left.
+  if (joined.single) throw new ApiError(409, 'REPORT_IS_SINGLE')
+  if ((await tx.$count(expense, eq(expense.reportId, joined.id))) >= REPORT_SIZE) throw new ApiError(422, 'REPORT_FULL')
+}
+
+/** Refuses a category or a project that the company does not have, or no longer offers. */
+async function checkChoices(
+  tx: Tx,
+  { categoryId, projectId }: { categoryId: string | null; projectId: string | null },
+): Promise<void> {
+  if (categoryId !== null) {
+    const offered = await tx.$count(category, and(eq(category.id, categoryId), isNull(category.archivedAt)))
+    if (offered === 0) throw new ApiError(422, 'UNKNOWN_CATEGORY')
+  }
+  if (projectId !== null) {
+    const offered = await tx.$count(project, and(eq(project.id, projectId), isNull(project.archivedAt)))
+    if (offered === 0) throw new ApiError(422, 'UNKNOWN_PROJECT')
+  }
+}
+
+/** The vehicle of a new trip: one of this person, and not archived. */
+async function usableVehicle(tx: Tx, ownerId: string, id: string): Promise<VehicleRow> {
+  const vehicle = await ownVehicle(tx, ownerId, id)
+  if (!vehicle || vehicle.archivedAt !== null) throw new ApiError(422, 'UNKNOWN_VEHICLE')
+  return vehicle
+}
+
+function wholeWay(metres: number, roundTrip = false): number {
+  return roundTrip ? metres * 2 : metres
+}
+
+function noteOrNull(note: string | null | undefined): string | null {
+  return note === null || note === undefined ? null : noteOf(note)
+}
+
+/** Ids come from the client in capitals too. */
+function isSameId(one: string | null, other: string | null): boolean {
+  return one?.toLowerCase() === other?.toLowerCase()
+}

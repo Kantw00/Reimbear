@@ -90,7 +90,12 @@
   transition: background-color var(--rb-duration) var(--rb-ease);
 }
 
-.close:hover {
+.close:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.close:hover:not(:disabled) {
   background: var(--rb-highlight);
 }
 

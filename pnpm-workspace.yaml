@@ -1,12 +1,20 @@
 packages:
   - apps/*
   - packages/*
+  - e2e
 
 # Dependencies are added at an exact version, never as a range.
 savePrefix: ''
 
-# No dependency runs an install script. These three come with testcontainers, which works without them.
+# No dependency runs an install script. sharp brings its library ready built; the others come with testcontainers,
+# which works without them.
 allowBuilds:
   cpu-features: false
   protobufjs: false
+  sharp: false
   ssh2: false
+
+# One copy of each, so that our check of the SAML signature algorithms parses with the build that node-saml verifies with.
+overrides:
+  '@xmldom/xmldom': 0.8.15
+  xml-crypto: 6.4.0

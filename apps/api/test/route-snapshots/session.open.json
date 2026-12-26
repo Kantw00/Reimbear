@@ -1,0 +1,1 @@
+["POST /api/sign-up | public | 5/3600 all", "POST /api/email/verify | public | 10/60 failures"]

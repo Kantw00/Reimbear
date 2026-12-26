@@ -1,0 +1,212 @@
+.lines {
+  container-type: inline-size;
+  border-top: 1px solid var(--rb-border);
+}
+
+.lines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  border-bottom: 1px solid var(--rb-border);
+}
+
+/* Where there is little room: what it is and what it costs, then who sent it, then what was found. */
+.line {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "tick name amount"
+    "tick about end"
+    "tick marks marks";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 var(--rb-space-3);
+  align-items: center;
+  padding-block: var(--rb-space-2);
+  padding-inline: var(--rb-space-2);
+  line-height: 1.4;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.line[data-opens]:hover,
+.line[data-current],
+.line:has(:checked) {
+  background: var(--rb-highlight);
+}
+
+.line[data-current] {
+  box-shadow: inset 3px 0 0 var(--rb-link);
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-text);
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole line opens the item. */
+.name[data-opener] {
+  cursor: pointer;
+}
+
+.name[data-opener]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 3px solid var(--rb-link);
+  outline-offset: -3px;
+}
+
+/* The box stays above the press that opens the line. */
+.tick {
+  position: relative;
+  z-index: 1;
+  grid-area: tick;
+}
+
+.about {
+  grid-area: about;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: marks;
+  gap: var(--rb-space-1);
+  align-items: center;
+  min-width: 0;
+  padding-top: var(--rb-space-1);
+}
+
+.flag {
+  padding: 0.0625rem 0.5rem;
+}
+
+/* A long name leaves room for what was found. */
+.marks .acting {
+  display: block;
+  overflow: hidden;
+  max-width: 14rem;
+  text-overflow: ellipsis;
+}
+
+.marks > :not(.acting) {
+  flex: none;
+}
+
+.amount {
+  grid-area: amount;
+  text-align: end;
+}
+
+.amount strong {
+  font-weight: 700;
+}
+
+.end {
+  grid-area: end;
+  justify-self: end;
+}
+
+.comments {
+  display: inline-flex;
+  gap: var(--rb-space-1);
+  align-items: center;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 700;
+}
+
+/* A line without a box starts at the edge. */
+.line:not(:has(> .tick)) {
+  grid-template-areas:
+    "name amount"
+    "about end"
+    "marks marks";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Beside something else: two short lines that are no higher than one with a box. */
+.lines ul[data-compact] .line {
+  grid-template-areas:
+    "name name amount amount"
+    "about about marks end";
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-content: center;
+  min-height: 2.875rem;
+  padding-block: 0;
+  line-height: 1.25;
+}
+
+.lines ul[data-compact] .amount {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lines ul[data-compact] :is(.about, .marks) {
+  overflow: hidden;
+  padding-top: 0;
+  white-space: nowrap;
+}
+
+.lines ul[data-compact] .about {
+  text-overflow: ellipsis;
+}
+
+.lines ul[data-compact] .marks {
+  flex-wrap: nowrap;
+}
+
+.lines ul[data-compact] .flag {
+  line-height: 1.2;
+}
+
+/* One line, however much was found: the words about it give way before the flags do. */
+@container (min-width: 44rem) {
+  .lines ul:not([data-compact]) .line {
+    grid-template-areas: "tick name about marks amount end";
+    grid-template-columns: auto minmax(8rem, 14rem) minmax(0, 1fr) auto auto auto;
+    min-height: 2.875rem;
+    padding-block: 0;
+  }
+
+  .lines ul:not([data-compact]) .line:not(:has(> .tick)) {
+    grid-template-areas: "name about marks amount end";
+    grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr) auto auto auto;
+  }
+
+  .about {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .marks {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    padding-top: 0;
+  }
+
+  .amount {
+    min-width: 7rem;
+  }
+}

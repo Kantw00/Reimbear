@@ -1,0 +1,62 @@
+# Personal data
+
+What Reimbear keeps about people, how each person takes a copy of it, and how a company erases it once nobody has to keep it. This page describes what the software does. It is not legal advice.
+
+In the app, each person finds their copy under "Your data" on the page "Account". An administrator finds the rest under "Old data" on the page "Company". The requests to the API behind them are named below, for whoever wants to call them from elsewhere.
+
+## What a person can download
+
+Every member of a company can download what Reimbear knows of them in that company: `POST /api/privacy/export`. The answer is a ZIP that holds:
+
+- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
+- the folder `receipts`, with each receipt exactly as it was sent.
+
+Nobody else is named in it. Where a manager or an accountant did something with a report, the file says what and when, with the reason that they gave, and not who. A manager finds their own decisions there with the number of each report, and nothing of whose it was. The comments of other people are not in it, and the page of each report still shows them. A reason or a comment is a free text: the person who wrote it can have named someone.
+
+Three things are not in it, because they are secrets and not information: the password and the codes of the second factor, of which only a hash or an encrypted form is stored, and the whole IBAN.
+
+With single sign-on, the file lists only the sessions that came from the same company. Someone who has left a company cannot sign in to it any more. When they write to the company for their data, an administrator downloads the same file for them: `POST /api/privacy/leavers/{userId}/export`, with their own password, or a sign-in with single sign-on of the last ten minutes. The account goes on without the company, so of the account this file holds only the name, the email address and the language, and it lists only the sessions that came from the company.
+
+Each download is an event in the activity log, which names whose data it was.
+
+## How long receipts are kept
+
+From its first submission, a receipt is locked: nobody can delete it before the end of the legal period. The period is counted from the end of the year in which the report was submitted, or reviewed if that came later. Its length is the one that the company chose, and never less than the one of its country. It is written in `retentionYears` of each file in `packages/countries/src/data`, and is ten years where we could not confirm it.
+
+A receipt keeps the latest date it was ever given. If the company makes its period longer, the longer one counts.
+
+## What is erased after that
+
+Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how many reports are past their date, and since when the oldest of them is. `POST /api/privacy/erase` erases them, once the administrator has confirmed the numbers and given their password again, or signed in again with single sign-on in the last ten minutes. This cannot be undone. One request erases a few hundred reports at most and answers `more` when some are left: ask for the numbers again and repeat it. The page "Company" does that, and shows how far it is.
+
+| Erased | Kept |
+|---|---|
+| Receipts, their pages and what was read on them | The SHA-256 of each receipt |
+| Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects |
+| The places of a trip | Its distance |
+| Comments, explanations, and the reasons of decisions | Who decided, what and when |
+| The same texts in each version that was sent, and in the corrections of the accountant | The SHA-256 of each version |
+| The entries written for an export, once all its reports are erased | Accounts, booked amounts, and the numbers of the entries and of the export |
+| The file of a payment, and why it was cancelled, once all its reports are erased | What was paid, to whom, and the SHA-256 of the file |
+| Bank accounts of people that are no longer used, once no payment file names them | That there was one |
+| The name and the registration of a vehicle that is no longer used, once all its trips are erased | Its kind |
+
+An expense that was withdrawn, and a receipt that was replaced after a submission, are erased in the same way, at their own dates. A receipt stays while a report that is kept holds it.
+
+A report that was sent back is a draft again, and its owner can go on with it for years. It is erased as a whole, so it waits for the last change of each expense in it, and it stays as long as it holds an expense that was never submitted.
+
+A bank account is no longer used once it was refused or replaced, or once its owner has left and nothing is on its way to be paid. A vehicle is no longer used once it was archived or its owner has left. They are counted with the rest that can be erased. The period of an account that nothing was ever paid to, or of a vehicle without a trip, is counted from the year in which it was entered, or in which the account was decided on.
+
+The database itself decides what is past its date. The application can only ask it to erase what is due, and gives it neither a date nor a list.
+
+The files of the receipts leave the disk seven days later, and an erasure is an event in the activity log, with the number of reports, expenses and receipts. The log holds no text of an expense, so it is still complete and can still be verified.
+
+**Backups.** A backup that was made before an erasure still holds what was erased. Keep backups no longer than you need, and if you restore one, erase again.
+
+## When someone leaves
+
+Remove the person from the company first. Their drafts can then go at once, without waiting for any date: `GET /api/privacy/retention` lists who has left, with the email address of each, first those with something that can go, and `POST /api/privacy/erase` with the id of the person deletes it. That is every draft that was never submitted, the expenses and receipts that were never submitted, the vehicles that no kept trip needs, the notices and the settings, and the bank accounts that were never paid to.
+
+What was submitted stays until its date. While a report of the person is still on its way to its payment, the bank account and the settings stay too: ask again after the payment.
+
+The name and the email address stay with the membership, because the reports, the decisions and the activity log refer to it. The account itself belongs to the person, who can use it in other companies.

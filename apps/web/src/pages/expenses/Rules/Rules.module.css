@@ -1,0 +1,138 @@
+.rules {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  column-gap: var(--rb-space-4);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rb-border);
+  list-style: none;
+}
+
+/* One line for each rule, as high as its choice. Its words take a second one only where the page is narrow. */
+.rules li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.875rem;
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.rules h3,
+.countryPart h3 {
+  font-size: var(--rb-font-size-body);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.rules li > :last-child {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  align-items: center;
+}
+
+.more {
+  grid-row: 2;
+  grid-column: 2 / -1;
+  max-width: 44rem;
+  padding-block-end: var(--rb-space-3);
+  color: var(--rb-text-muted);
+}
+
+.short {
+  width: 5rem;
+  height: 2.25rem;
+  margin-inline: 0.125rem;
+  padding: 0 var(--rb-space-2);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  font-weight: 700;
+  text-align: center;
+}
+
+.short[aria-invalid="true"] {
+  border-color: var(--rb-danger);
+  background: var(--rb-danger-background);
+}
+
+.error {
+  color: var(--rb-danger);
+  font-size: var(--rb-font-size-small);
+}
+
+.country {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--rb-space-5) var(--rb-space-6);
+  align-items: start;
+}
+
+.countryPart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.rates {
+  width: 100%;
+  margin: 0;
+}
+
+.rates > div {
+  display: flex;
+  justify-content: space-between;
+  padding-block: var(--rb-space-2);
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.rates dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.kept {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  align-items: center;
+}
+
+.sourceList summary {
+  width: fit-content;
+  /* With its line of text, the height that a finger needs. */
+  padding-block: calc((var(--rb-target-size) - 1.5em) / 2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 45rem) {
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rules li {
+    gap: var(--rb-space-2);
+    padding-block: var(--rb-space-3);
+  }
+
+  .more,
+  .rules li > :last-child {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .more {
+    padding-block-end: 0;
+  }
+}

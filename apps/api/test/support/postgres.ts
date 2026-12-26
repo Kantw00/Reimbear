@@ -7,7 +7,9 @@ import type { Db } from '../../src/db/client.ts'
 import type { RoleLogin, RoleName } from '../../src/db/migrate.ts'
 
 export type TestDatabase = {
-  /** Connects as the owner, a superuser: row-level security does not apply to it. */
+  /** Row-level security does not apply to it. For fixtures that write or read the rows of every company. */
+  superuserUrl: string
+  /** The owner of the database, which is what `migrate` is given. It reads no row of a protected table. */
   ownerUrl: string
   appUrl: string
   authUrl: string
@@ -23,7 +25,7 @@ export type TestDatabase = {
  * With `empty`, the database has not been migrated at all.
  */
 export async function createTestDatabase(options: { empty?: boolean } = {}): Promise<TestDatabase> {
-  const { address, owner, template, roles } = inject('postgres')
+  const { address, superuser, owner, template, roles } = inject('postgres')
   const name = `test_${randomUUID().replaceAll('-', '')}`
   const url = (user: string, password: string, database: string) =>
     `postgres://${user}:${password}@${address}/${database}`
@@ -32,8 +34,8 @@ export async function createTestDatabase(options: { empty?: boolean } = {}): Pro
     if (!role) throw new Error(`The test server has no role ${roleName}`)
     return url(role.name, role.password, name)
   }
-  const asOwner = async (statement: string) => {
-    const client = new pg.Client({ connectionString: url(owner.name, owner.password, 'postgres') })
+  const asSuperuser = async (statement: string) => {
+    const client = new pg.Client({ connectionString: url(superuser.name, superuser.password, 'postgres') })
     await client.connect()
     try {
       await client.query(statement)
@@ -43,31 +45,32 @@ export async function createTestDatabase(options: { empty?: boolean } = {}): Pro
   }
 
   if (options.empty) {
-    await asOwner(`create database ${name}`)
+    await asSuperuser(`create database ${name} owner ${owner.name}`)
   } else {
-    await copyTemplate(asOwner, name, template)
+    await copyTemplate(asSuperuser, `create database ${name} template ${template} owner ${owner.name}`)
     // A copy keeps the schemas, tables, grants and policies of its template, but not the privileges on the
-    // database itself, which the first migration set.
-    await asOwner(`revoke all on database ${name} from public;
+    // database itself, which `migrate` sets.
+    await asSuperuser(`revoke all on database ${name} from public;
       grant connect on database ${name} to reimbear_auth, reimbear_app, reimbear_jobs`)
   }
   return {
+    superuserUrl: url(superuser.name, superuser.password, name),
     ownerUrl: url(owner.name, owner.password, name),
     appUrl: roleUrl('reimbear_app'),
     authUrl: roleUrl('reimbear_auth'),
     jobsUrl: roleUrl('reimbear_jobs'),
     roles,
-    drop: () => asOwner(`drop database ${name} with (force)`),
+    drop: () => asSuperuser(`drop database ${name} with (force)`),
   }
 }
 
 /** A session still closing on the template makes PostgreSQL refuse the copy with this code. */
 const TEMPLATE_IN_USE = '55006'
 
-async function copyTemplate(asOwner: (statement: string) => Promise<void>, name: string, template: string) {
+async function copyTemplate(asSuperuser: (statement: string) => Promise<void>, statement: string) {
   for (let attempt = 1; ; attempt++) {
     try {
-      await asOwner(`create database ${name} template ${template}`)
+      await asSuperuser(statement)
       return
     } catch (error) {
       if (attempt === 10 || !(error instanceof pg.DatabaseError) || error.code !== TEMPLATE_IN_USE) throw error
@@ -93,19 +96,23 @@ const PRIVILEGES_BEYOND_ROWS = [
  * the one of its transaction. An empty answer is what every migration must leave behind.
  *
  * - A table that is not protected like the others. A protected table has a `company_id` that cannot be null,
- *   row-level security enabled and forced, and exactly one policy: for all commands, for `reimbear_app` alone,
- *   comparing `company_id` with the company of the transaction both for the rows that are read and for the rows
- *   that are written.
+ *   row-level security enabled and forced, and exactly one policy that names any role but `reimbear_auth`: for all
+ *   commands, for `reimbear_app` alone, comparing `company_id` with the company of the transaction both for the
+ *   rows that are read and for the rows that are written. Policies for `reimbear_auth` alone give `reimbear_app`
+ *   nothing, so there may be others of those. So may one for the owner alone, which the erasure needs, when it compares
+ *   the company in the same way.
  * - A view that reads with the rights of its owner, which is every view not created `WITH (security_invoker =
- *   true)`: the owner is not subject to the policies.
+ *   true)`: the policies are not applied to the role that reads through it. `app.member` is the one exception: it
+ *   shows people of the schema `auth`, names the company of the transaction itself, and has its own test.
  * - A materialized view or a foreign table, neither of which can have row-level security.
  * - A table or a view on which `reimbear_app` holds more than SELECT, INSERT, UPDATE and DELETE. TRUNCATE, for
  *   one, empties a table without consulting any policy.
  * - A function that runs with the rights of its owner (SECURITY DEFINER) and that `reimbear_app` may call, which
- *   is the case of every new function until EXECUTE is revoked from PUBLIC. It is named with its arguments.
+ *   is the case of every new function until EXECUTE is revoked from PUBLIC. It is named with its arguments. `app.erase`
+ *   is the one exception: it refuses any company but the one of the transaction, and has its own test.
  */
-export async function tablesWithoutForcedRls(ownerDb: Db): Promise<string[]> {
-  const result = await ownerDb.execute<{ name: string }>(sql`
+export async function tablesWithoutForcedRls(db: Db): Promise<string[]> {
+  const result = await db.execute<{ name: string }>(sql`
     select c.relname as name
     from pg_class c
     where c.relnamespace = 'app'::regnamespace
@@ -117,7 +124,15 @@ export async function tablesWithoutForcedRls(ownerDb: Db): Promise<string[]> {
           select from pg_attribute a
           where a.attrelid = c.oid and a.attname = 'company_id' and a.attnotnull and not a.attisdropped
         )
-        and (select count(*) from pg_policy p where p.polrelid = c.oid) = 1
+        and (
+          select count(*) from pg_policy p
+          where p.polrelid = c.oid and p.polroles <> array['reimbear_auth'::regrole::oid]
+            and not (
+              p.polroles = array[c.relowner]
+              and pg_get_expr(p.polqual, p.polrelid) = ${COMPANY_POLICY}
+              and pg_get_expr(p.polwithcheck, p.polrelid) = ${COMPANY_POLICY}
+            )
+        ) = 1
         and exists (
           select from pg_policy p
           where p.polrelid = c.oid
@@ -136,6 +151,7 @@ export async function tablesWithoutForcedRls(ownerDb: Db): Promise<string[]> {
         c.relkind in ('m', 'f')
         or (
           c.relkind = 'v'
+          and c.relname <> 'member'
           and not coalesce(c.reloptions, '{}') && array['security_invoker=true', 'security_invoker=on']
         )
       )
@@ -153,6 +169,7 @@ export async function tablesWithoutForcedRls(ownerDb: Db): Promise<string[]> {
     from pg_proc p
     where p.pronamespace = 'app'::regnamespace
       and p.prosecdef
+      and p.oid is distinct from to_regprocedure('app.erase(uuid, uuid, integer)')
       and has_function_privilege('reimbear_app', p.oid, 'EXECUTE')
     order by name`)
   return result.rows.map((row) => row.name)

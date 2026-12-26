@@ -1,5 +1,7 @@
+import { reimbearTheme } from '@reimbear/theme'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Stamp } from '../../components/Stamp/Stamp.tsx'
+import { useTranslation } from '../../i18n/index.ts'
 import { LanguageSwitch } from '../../i18n/LanguageSwitch.tsx'
 import { PrintedBear } from '../../illustrations/index.ts'
 import { Logo } from '../../theme/Logo.tsx'
@@ -26,10 +28,15 @@ type AuthLayoutProps = {
  * The layout of the screens before the app: setup, sign-in and the second factor. A brand panel shows the bear, which
  * comes out like a receipt when the app opens; a form panel holds the logo, the form, and the language and appearance
  * switches. On a narrow screen the brand panel is a band above the form. The bear is only a picture: the screen makes
- * sense without it.
+ * sense without it. A company can put an image of its own in its place, or hide it, and then the form stands alone. It
+ * also welcomes its people, in its own words or by its name.
  */
 export function AuthLayout({ title, intro, stamped = false, children }: AuthLayoutProps) {
-  const { mode } = useTheme()
+  const { t } = useTranslation()
+  const { theme, welcomeImage, welcome, showBear, mode } = useTheme()
+  const hasPicture = welcomeImage !== null || showBear
+  const greeting =
+    welcome ?? (theme.name === reimbearTheme.name ? null : t('configure.look.welcomeTo', { name: theme.name }))
   const [printing] = useState(() => !printed)
   // A stamp that comes while the bear is still printing waits until the bear is out.
   const [out, setOut] = useState(!printing)
@@ -38,19 +45,29 @@ export function AuthLayout({ title, intro, stamped = false, children }: AuthLayo
   }, [])
 
   return (
-    <div className={styles.layout}>
+    <div className={styles.layout} data-alone={!hasPicture || undefined}>
       <SkipLink />
-      <div className={styles.brand} aria-hidden="true" data-brand-panel>
-        {/* The bear is honey on bark in dark mode: the bark bear never stands on a dark colour. */}
-        <PrintedBear tone={mode === 'dark' ? 'bark' : 'honey'} printing={printing} onPrinted={() => setOut(true)}>
-          {stamped && out && <Stamp className={styles.stamp} />}
-        </PrintedBear>
-      </div>
+      {hasPicture && (
+        <div className={styles.brand} aria-hidden="true" data-brand-panel>
+          {welcomeImage === null ? (
+            // The bear is honey on bark in dark mode: the bark bear never stands on a dark colour.
+            <PrintedBear tone={mode === 'dark' ? 'bark' : 'honey'} printing={printing} onPrinted={() => setOut(true)}>
+              {stamped && out && <Stamp className={styles.stamp} />}
+            </PrintedBear>
+          ) : welcomeImage === undefined ? (
+            // The place of the image, which is on its way: the bear would only appear to leave again.
+            <div className={styles.picture} />
+          ) : (
+            <img className={styles.picture} src={welcomeImage} alt="" />
+          )}
+        </div>
+      )}
       <div className={styles.panel}>
         <header className={styles.header}>
           <Logo className={styles.logo} />
         </header>
         <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
+          {greeting !== null && <p className={styles.greeting}>{greeting}</p>}
           <div className={styles.intro}>
             <h1>{title}</h1>
             {intro && <p>{intro}</p>}
@@ -58,7 +75,7 @@ export function AuthLayout({ title, intro, stamped = false, children }: AuthLayo
           {children}
         </main>
         <footer className={styles.footer}>
-          <LanguageSwitch hideLabel className={styles.language} />
+          <LanguageSwitch />
           <ThemeSwitch compact />
         </footer>
       </div>

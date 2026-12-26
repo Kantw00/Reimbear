@@ -1,5 +1,5 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { ChevronDownIcon } from '../../icons/index.ts'
+import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
+import { ApproveIcon, ChevronDownIcon } from '../../icons/index.ts'
 import { classNames } from '../classNames.ts'
 import styles from './Menu.module.css'
 
@@ -7,10 +7,16 @@ export type MenuItem = {
   id: string
   label: string
   icon?: ReactNode
+  /** For a list of choices: whether this is the one in use. The list opens with the focus on it. */
+  selected?: boolean
+  /** The language of the label, when it is not the one of the page. */
+  lang?: string
   onSelect: () => void
 }
 
 type MenuProps = {
+  /** The `id` of the button, for a `<label>` that belongs to it. */
+  id?: string | undefined
   /** What the button shows: a word, or a picture with the `label` below. */
   button: ReactNode
   /** The name of the button for screen readers, when it shows no word or needs more words. */
@@ -21,29 +27,42 @@ type MenuProps = {
   className?: string | undefined
 }
 
+/** What the list needs beside its own height, in pixels: its distance from the button, and as much from the edge. */
+const GAP = 16
+
 function entries(list: HTMLElement | null): HTMLElement[] {
-  return [...(list?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+  return [...(list?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? [])]
 }
 
 /**
- * A button that opens a short list of actions. The arrow keys move through the list and go round, Home and End go
- * to its ends, a letter goes to the next action that starts with it, and Escape closes the list. The focus returns
- * to the button when the list closes.
+ * A button that opens a short list of actions, or of choices when the items say which one is selected. The arrow keys
+ * move through the list and go round, Home and End go to its ends, a letter goes to the next item that starts with it,
+ * and Escape closes the list. The focus returns to the button when the list closes.
  */
-export function Menu({ button, label, items, align = 'start', className }: MenuProps) {
-  // When open: the item that takes the focus first.
+export function Menu({ id, button, label, items, align = 'start', className }: MenuProps) {
+  // When open: the item that takes the focus first, unless one is selected.
   const [open, setOpen] = useState<'first' | 'last' | false>(false)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
-  const buttonId = useId()
+  const ownId = useId()
+  const buttonId = id ?? ownId
   const listId = useId()
 
-  useEffect(() => {
+  // Before the paint, so that the list never shows on the wrong side.
+  useLayoutEffect(() => {
     if (open === false) return
-    entries(list.current)
-      .at(open === 'first' ? 0 : -1)
-      ?.focus()
+    // At the foot of the window the list opens above the button, when there is more room there. This comes before the
+    // focus, which would scroll the page to a list that leaves the window.
+    if (list.current && trigger.current) {
+      const { top, bottom } = trigger.current.getBoundingClientRect()
+      const below = window.innerHeight - bottom
+      list.current.toggleAttribute('data-above', below < list.current.offsetHeight + GAP && top > below)
+    }
+    const all = entries(list.current)
+    const selected = all.find((item) => item.getAttribute('aria-checked') === 'true')
+    const first = selected ?? all.at(open === 'first' ? 0 : -1)
+    first?.focus()
     // A press anywhere else closes the list.
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false)
@@ -113,7 +132,10 @@ export function Menu({ button, label, items, align = 'start', className }: MenuP
             <button
               key={item.id}
               type="button"
-              role="menuitem"
+              {...(item.selected === undefined
+                ? { role: 'menuitem' }
+                : { role: 'menuitemradio', 'aria-checked': item.selected })}
+              lang={item.lang}
               tabIndex={-1}
               className={styles.item}
               onClick={() => {
@@ -123,6 +145,7 @@ export function Menu({ button, label, items, align = 'start', className }: MenuP
             >
               {item.icon}
               {item.label}
+              {item.selected && <ApproveIcon className={styles.check} />}
             </button>
           ))}
         </div>

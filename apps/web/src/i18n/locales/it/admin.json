@@ -1,0 +1,542 @@
+{
+  "cancel": "Annulla",
+  "save": "Salva",
+  "actions": "Azioni",
+  "retry": "Riprova",
+  "fillIn": "Compili questo campo.",
+  "leftCompany": "È passato a un’altra azienda prima che tutto fosse salvato. Torni indietro e controlli.",
+  "roles": {
+    "employee": "Dipendente",
+    "manager": "Responsabile",
+    "accountant": "Contabile",
+    "admin": "Amministratore"
+  },
+  "home": {
+    "noCompany": "Al momento non è membro di alcuna azienda. Chieda un invito a un amministratore."
+  },
+  "members": {
+    "title": "Membri",
+    "intro": "Le persone che usano Reimbear in {{company}}, e che cosa può fare ciascuna.",
+    "invite": "Invita",
+    "nameAndAddress": "Nome e indirizzo",
+    "address": "Indirizzo",
+    "roles": "Ruoli",
+    "team": "Team",
+    "secondFactor": "Secondo fattore",
+    "secondFactorSet": "Configurato",
+    "secondFactorNotSet": "Mancante",
+    "emergencyAccess": "Emergenza",
+    "giveEmergencyAccessTo": "Dare l’accesso di emergenza: {{name}}",
+    "takeEmergencyAccessFrom": "Togliere l’accesso di emergenza: {{name}}",
+    "changeRoles": "Cambia ruoli",
+    "changeRolesOf": "Cambia i ruoli di {{name}}",
+    "remove": "Rimuovi",
+    "removeName": "Rimuovi {{name}}",
+    "alone": {
+      "title": "Lei è l’unico membro",
+      "text": "Inviti le persone a cui {{company}} rimborsa le spese."
+    },
+    "rolesHint": "Ne scelga almeno uno. Chi ha più ruoli può fare tutto ciò che ciascuno permette.",
+    "rolesMissing": "Scelga almeno un ruolo.",
+    "roleHints": {
+      "employee": "Invia le spese e riceve il rimborso.",
+      "manager": "Approva anche le note spese degli altri, mai le proprie.",
+      "accountant": "Verifica anche le note spese approvate, le esporta e prepara i pagamenti.",
+      "admin": "Gestisce anche i membri e le impostazioni dell’azienda."
+    },
+    "rolesDialog": {
+      "title": "Ruoli di {{name}}",
+      "action": "Salva i ruoli",
+      "done": "I ruoli di {{name}} sono cambiati.",
+      "changed": "Nel frattempo qualcun altro ha cambiato i ruoli di {{name}}. Questi sono i ruoli attuali: li controlli, poi salvi."
+    },
+    "removeDialog": {
+      "title": "Rimuovere {{name}}?",
+      "text": "{{name}} perde subito l’accesso a {{company}}. Ciò che questa persona ha fatto qui resta nel registro delle attività.",
+      "done": "{{name}} non è più tra i membri."
+    },
+    "giveDialog": {
+      "title": "Dare l’accesso di emergenza a {{name}}?",
+      "text": "Se il Single Sign-On è obbligatorio e smette di funzionare, questa persona può ancora accedere con la password e il codice, per un’ora alla volta. Ogni uso viene registrato e comunicato per e-mail agli amministratori.",
+      "action": "Dai l’accesso",
+      "done": "{{name}} ha l’accesso di emergenza."
+    },
+    "takeDialog": {
+      "title": "Togliere l’accesso di emergenza a {{name}}?",
+      "text": "Se il Single Sign-On è obbligatorio e smette di funzionare, questa persona non può più accedere con la password.",
+      "action": "Togli l’accesso",
+      "done": "{{name}} non ha più l’accesso di emergenza."
+    },
+    "inviteDialog": {
+      "title": "Invitare una persona in {{company}}",
+      "text": "Riceve un’e-mail con un link valido per sette giorni.",
+      "email": "E-mail",
+      "emailMissing": "Inserisca un indirizzo e-mail, per esempio nome@example.com.",
+      "noTeam": "Nessun team",
+      "approver": "{{name}} approva per questo team.",
+      "noApprover": "Nessuno può ancora approvare per questo team.",
+      "action": "Invia l’invito",
+      "done": "L’invito a {{email}} è stato inviato."
+    },
+    "invitations": {
+      "title": "Inviti in sospeso",
+      "none": "Nessun invito è in attesa di risposta.",
+      "until": "Valido fino al",
+      "resend": "Invia di nuovo",
+      "resendTo": "Invia di nuovo a {{email}}",
+      "resent": "L’invito a {{email}} è stato inviato di nuovo. Il link precedente non funziona più.",
+      "cancel": "Annulla",
+      "cancelOf": "Annulla l’invito di {{email}}",
+      "cancelled": "L’invito di {{email}} è annullato."
+    }
+  },
+  "companySettings": {
+    "title": "Azienda",
+    "name": "Nome dell’azienda",
+    "nameHint": "Compare in Reimbear e nelle e-mail che invia.",
+    "nameMissing": "Inserisca il nome dell’azienda.",
+    "language": "Lingua",
+    "languageHint": "Per gli inviti, e per gli account di cui non si conosce la lingua.",
+    "saved": "L’azienda è salvata.",
+    "fixed": "Paese e valuta",
+    "fixedHint": "Sono stati definiti alla creazione dell’azienda e non possono essere cambiati.",
+    "country": "Paese",
+    "currency": "Valuta"
+  },
+  "oldData": {
+    "title": "Dati vecchi",
+    "erase": "Cancellare",
+    "erased": "Cancellato",
+    "kept": "Conservato",
+    "forGood": "Non è possibile annullare.",
+    "period": {
+      "country": "La legge di questo Paese ({{country}}) chiede di conservare i giustificativi per {{years}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
+      "unconfirmed": "Non abbiamo potuto confermare per quanto tempo la legge di questo Paese ({{country}}) chiede di conservare i giustificativi: Reimbear conta quindi {{years}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
+      "source": "Dove lo dice la legge:",
+      "same": "{{company}} li conserva altrettanto a lungo.",
+      "longer": "{{company}} ha scelto di conservarli più a lungo: {{years}} anni.",
+      "where": "Un amministratore può scegliere un periodo più lungo, mai più breve, in Regole:"
+    },
+    "due": {
+      "nothing": "Nulla ha superato questo periodo.",
+      "what": "Questo periodo è superato per {{what}}, dal {{date}} per l’elemento più vecchio.",
+      "others": "Gli altri elementi non sono in nessuna nota spese: spese e giustificativi, file creati per la contabilità o la banca, e conti bancari e veicoli che non si usano più."
+    },
+    "counts": {
+      "reports_one": "{{count}} nota spese",
+      "reports_other": "{{count}} note spese",
+      "expenses_one": "{{count}} spesa",
+      "expenses_other": "{{count}} spese",
+      "receipts_one": "{{count}} giustificativo",
+      "receipts_other": "{{count}} giustificativi",
+      "others_one": "{{count}} altro elemento",
+      "others_other": "{{count}} altri elementi"
+    },
+    "dueDialog": {
+      "title": "Cancellare ciò che ha superato il periodo?",
+      "text": "Si tratta di {{what}}.",
+      "erased": "I giustificativi e ciò che vi è stato letto, gli esercenti, le note, gli ospiti, i titoli, i luoghi dei viaggi, i commenti e i motivi, i file creati per la contabilità e la banca, e i conti bancari e i veicoli che non si usano più.",
+      "kept": "Gli importi, i giorni, le categorie, i progetti e le distanze, chi ha deciso che cosa e quando, i conti e i numeri delle registrazioni, ciò che è stato pagato e a chi, e l’impronta di ogni giustificativo. Un backup fatto prima contiene ancora tutto.",
+      "action": "Cancellare per sempre",
+      "changed": "Nel frattempo i numeri sono cambiati. Questi sono quelli di adesso: li controlli, poi cancelli.",
+      "alreadyGone": "Già cancellato per sempre: {{what}}. È ciò che il server ha confermato.",
+      "notLoaded": "Non è stato possibile caricare ciò che resta. Chiuda questa finestra, poi carichi di nuovo i numeri.",
+      "progress_one": "{{gone}} di {{count}} nota spese cancellata",
+      "progress_other": "{{gone}} di {{count}} note spese cancellate",
+      "stopping": "La cancellazione si ferma dopo questo blocco.",
+      "done": "Cancellato: {{what}}.",
+      "doneRest": "Ciò che aveva superato il periodo è cancellato."
+    },
+    "leavers": {
+      "title": "Chi se n’è andato",
+      "nobody": "Nessuno ha lasciato {{company}}.",
+      "text": "Nessuno deve conservare ciò che queste persone non hanno mai inviato: si può cancellare subito. Se una di loro Le scrive per avere i propri dati, li scarichi per lei.",
+      "name": "Nome",
+      "canGo": "Cancellabile subito",
+      "onlySettings": "Impostazioni e avvisi",
+      "nothing": "Nulla",
+      "download": "Scaricare i dati",
+      "downloadOf": "Scaricare i dati di {{name}}",
+      "eraseOf": "Cancellare ciò che {{name}} non ha mai inviato"
+    },
+    "leaverDialog": {
+      "title": "Cancellare ciò che {{name}} non ha mai inviato?",
+      "erased": "Le note spese, le spese e i giustificativi mai inviati, le impostazioni e gli avvisi, i veicoli senza un viaggio conservato, e i conti bancari su cui non è mai stato pagato nulla.",
+      "kept": "Ciò che è stato inviato resta fino alla fine del periodo di legge, con il nome. Finché una nota spese attende il pagamento, restano anche il conto bancario e le impostazioni: cancelli di nuovo dopo il pagamento.",
+      "done": "Ciò che {{name}} non ha mai inviato è cancellato."
+    },
+    "handOverDialog": {
+      "title": "Scaricare i dati di {{name}}?",
+      "text": "È il file che {{name}} poteva scaricare prima di andarsene, con i giustificativi. Non lo dia a nessun altro. Il registro delle attività indica che Lei lo ha scaricato.",
+      "action": "Scaricare",
+      "done": "I dati di {{name}} sono salvati in personal-data.zip."
+    }
+  },
+  "ssoSettings": {
+    "title": "Single Sign-On",
+    "intro": "Le persone accedono a {{company}} con l’account di lavoro che hanno già.",
+    "add": "Aggiungi un provider",
+    "empty": {
+      "title": "Ancora nessun provider",
+      "text": "Aggiunga il provider di identità della Sua azienda, il servizio che gestisce gli account di lavoro. Le password continuano a funzionare finché non rende obbligatorio il Single Sign-On."
+    },
+    "testPassed": "La prova è riuscita.",
+    "testFailed": "La prova non è riuscita",
+    "enabled": "Attivo",
+    "disabled": "Disattivato",
+    "tested": "Provato",
+    "notTested": "Non provato",
+    "test": "Prova",
+    "testName": "Prova {{name}}",
+    "edit": "Modifica",
+    "editName": "Modifica {{name}}",
+    "enable": "Attiva",
+    "enableName": "Attiva {{name}}",
+    "enableDone": "{{name}} è attivo.",
+    "disable": "Disattiva",
+    "disableName": "Disattiva {{name}}",
+    "delete": "Elimina",
+    "deleteName": "Elimina {{name}}",
+    "remove": "Rimuovi",
+    "removeName": "Rimuovi {{name}}",
+    "copy": "Copia",
+    "copyName": "Copia: {{name}}",
+    "copied": "Copiato: {{name}}.",
+    "notCopied": "Il Suo browser non ha copiato il testo. Lo selezioni e lo copi Lei.",
+    "deleteDialog": {
+      "title": "Eliminare {{name}}?",
+      "text": "Chi accede tramite {{name}} viene disconnesso subito e non può più accedere in questo modo. Chi ha una password può usarla.",
+      "done": "{{name}} è eliminato."
+    },
+    "disableDialog": {
+      "title": "Disattivare {{name}}?",
+      "text": "Chi accede tramite {{name}} viene disconnesso subito. Potrà accedere di nuovo in questo modo quando Lei lo attiverà.",
+      "done": "{{name}} è disattivato."
+    },
+    "certificates": {
+      "one": "Certificato",
+      "several": "Certificati",
+      "expires": "Scade il {{date}}",
+      "expired": "Scaduto",
+      "daysLeft_one": "Ancora {{count}} giorno",
+      "daysLeft_other": "Ancora {{count}} giorni",
+      "warning_one": "{{subject}} scade tra {{count}} giorno",
+      "warning_other": "{{subject}} scade tra {{count}} giorni",
+      "warningExpired": "{{subject}} è scaduto",
+      "replace": "Dal {{date}} nessuno può accedere tramite {{name}}. Si procuri il nuovo certificato presso il Suo provider di identità e lo aggiunga con «Modifica».",
+      "switchOver": "Prima del {{date}}, faccia firmare il Suo provider di identità con l’altro certificato. Poi rimuova questo con «Modifica».",
+      "current": "Certificati attuali",
+      "currentHint": "Rimuova quello vecchio quando il Suo provider di identità firma con quello nuovo. L’ultimo resta.",
+      "removeSubject": "Rimuovi {{subject}}, che scade il {{date}}",
+      "add": "Aggiungi un certificato",
+      "addHint": "Lo incolli da BEGIN CERTIFICATE a END CERTIFICATE. Un provider ne ha al massimo tre."
+    },
+    "certificateDialog": {
+      "title": "Rimuovere questo certificato?",
+      "text": "{{subject}} scade il {{date}}. Se il Suo provider di identità firma ancora con questo, nessuno può accedere tramite {{name}}.",
+      "done": "Il certificato è rimosso."
+    },
+    "domains": {
+      "title": "Domini",
+      "add": "Aggiungi un dominio",
+      "addTo": "Aggiungi un dominio a {{name}}",
+      "none": "Aggiunga il dominio degli indirizzi del Suo personale: senza, nessuno può accedere tramite {{name}}.",
+      "verified": "Verificato",
+      "notVerified": "Non verificato",
+      "record": "Dimostri che il dominio è Suo: aggiunga questo record TXT dove gestisce il suo DNS, poi lo verifichi. Un nuovo record può impiegare un’ora per essere visibile.",
+      "recordName": "Nome",
+      "recordValue": "Valore",
+      "check": "Verifica ora",
+      "checkName": "Verifica ora: {{domain}}",
+      "verifiedDone": "{{domain}} è verificato."
+    },
+    "domainDialog": {
+      "title": "Aggiungere un dominio",
+      "text": "Poi dimostra che è Suo con un record DNS.",
+      "domain": "Dominio",
+      "hint": "Ciò che segue la @ negli indirizzi del Suo personale, come in acme.example. Un sottodominio è un dominio a sé.",
+      "action": "Aggiungi il dominio",
+      "done": "{{domain}} è aggiunto."
+    },
+    "removeDomainDialog": {
+      "title": "Rimuovere {{domain}}?",
+      "text": "Chi ha un indirizzo {{domain}} non può più accedere tramite {{name}}, e chi è connesso viene disconnesso.",
+      "textNotVerified": "Non è mai stato verificato, quindi nessuno accede tramite {{name}} con questo dominio.",
+      "done": "{{domain}} è rimosso."
+    },
+    "values": {
+      "title": "Che cosa copiare nel provider di identità",
+      "entityId": "ID entità",
+      "acsUrl": "URL di risposta",
+      "metadataUrl": "URL dei metadati",
+      "redirectUri": "URL di reindirizzamento"
+    },
+    "rule": {
+      "label": "Rendi obbligatorio il Single Sign-On",
+      "hint": "Le password non aprono più {{company}}, tranne che per chi ha l’accesso di emergenza.",
+      "notReady": "Provi prima un provider con un dominio verificato.",
+      "on": "Il Single Sign-On è obbligatorio.",
+      "off": "Il Single Sign-On non è più obbligatorio.",
+      "emergency": "Se il Suo provider di identità smette di funzionare, chi ha l’accesso di emergenza può ancora accedere con la password e il codice. In {{company}} vale per {{names}}.",
+      "nobody": "Se il Suo provider di identità smette di funzionare, chi ha l’accesso di emergenza può ancora accedere con la password e il codice. In {{company}} non lo ha ancora nessuno.",
+      "members": "Cambia in Membri",
+      "dialog": {
+        "title": "Rendere obbligatorio il Single Sign-On in {{company}}?",
+        "text": "Chi ha effettuato l’accesso con una password perde subito {{company}} e deve accedere di nuovo tramite il provider di identità.",
+        "action": "Rendi obbligatorio",
+        "keepers": "Con l’accesso di emergenza, queste persone possono ancora usare la password, per un’ora alla volta: {{names}}.",
+        "nobody": "Nessuno ha ancora l’accesso di emergenza. Lo dia prima a un amministratore.",
+        "youTitle": "Dovrà accedere di nuovo",
+        "youText": "Ha effettuato l’accesso con la password e non ha l’accesso di emergenza. Anche Lei perde subito {{company}}, e può tornarci solo tramite il provider di identità.",
+        "keeperTitle": "Da quel momento userà il Suo accesso di emergenza",
+        "keeperText": "Ha effettuato l’accesso con la password. Questa sessione apre {{company}} per un’ora da quell’accesso, poi dovrà accedere di nuovo. Ogni uso viene registrato e comunicato per e-mail agli amministratori."
+      }
+    },
+    "form": {
+      "kind": "Tipo di provider",
+      "add": "Aggiungi il provider",
+      "added": "{{name}} è aggiunto. Aggiunga un dominio, poi lo provi.",
+      "save": "Salva il provider",
+      "saved": "{{name}} è salvato.",
+      "clearsTest": "Questa modifica annulla la prova. Dopo averla salvata, provi di nuovo {{name}}.",
+      "name": "Nome",
+      "nameHint": "Compare sul pulsante di accesso.",
+      "idpEntityId": "ID entità del provider di identità",
+      "ssoUrl": "URL di accesso",
+      "certificates": "Certificati",
+      "certificatesHint": "Ne incolli da uno a tre, ciascuno da BEGIN CERTIFICATE a END CERTIFICATE. Durante un cambio, tenga quello vecchio accanto a quello nuovo.",
+      "requireSigned": "Che cosa firma il provider di identità",
+      "requireSignedHint": "Lasci l’asserzione, a meno che il Suo provider di identità firmi solo la risposta. Scelga entrambe se le firma entrambe.",
+      "assertion": "L’asserzione",
+      "response": "La risposta",
+      "both": "Entrambe",
+      "emailAttribute": "Attributo con l’indirizzo e-mail",
+      "emailAttributeHint": "Lo lasci vuoto per usare il Name ID.",
+      "nameAttribute": "Attributo con il nome",
+      "issuer": "Emittente",
+      "issuerHint": "L’indirizzo del provider di identità, così come lo indica.",
+      "clientId": "ID client",
+      "clientSecret": "Segreto client",
+      "clientSecretHint": "Non viene mai mostrato. Lasci vuoto il campo per tenere quello attuale.",
+      "emailClaim": "Claim con l’indirizzo e-mail",
+      "emailClaimHint": "Lo lasci vuoto per usare «email».",
+      "autoProvision": "Aggiungi le persone al primo accesso",
+      "autoProvisionHint": "Chi ha un indirizzo di un dominio verificato entra come dipendente. Altrimenti, inviti prima le persone."
+    }
+  },
+  "activity": {
+    "title": "Attività",
+    "intro": "Ogni modifica ai membri e alle impostazioni di {{company}}.",
+    "date": "Data",
+    "person": "Persona",
+    "action": "Azione",
+    "details": "Dettagli",
+    "unknownPerson": "Persona sconosciuta",
+    "empty": {
+      "title": "Non è ancora successo nulla",
+      "text": "Ciò che le persone cambiano qui viene registrato e compare in questo elenco."
+    },
+    "check": "Controlla il registro",
+    "whole": "Il registro è completo e intatto.",
+    "broken": {
+      "title": "Il registro è stato modificato al di fuori di Reimbear",
+      "text": "La voce {{entry}} di {{total}} non è più come è stata scritta. Le voci precedenti sono intatte. Chieda alla persona che gestisce il Suo server di conservare una copia del database così com’è ora e di confrontarla con un backup."
+    },
+    "about": "{{who}}: {{what}}",
+    "given": "dato",
+    "taken": "tolto",
+    "language": "Lingua: {{name}}",
+    "actions": {
+      "account": {
+        "password": {
+          "changed": "Password cambiata",
+          "reset": "Password reimpostata"
+        },
+        "second-factor": {
+          "enrolled": "Secondo fattore configurato",
+          "recovery-codes-renewed": "Codici di recupero rinnovati",
+          "reset": "Secondo fattore rimosso per configurarlo di nuovo",
+          "reset-by-operator": "Secondo fattore rimosso da chi gestisce il server"
+        },
+        "sign-in": {
+          "repeated-failures": "Diversi accessi non riusciti"
+        }
+      },
+      "bank-account": {
+        "confirmed": "Conto bancario confermato",
+        "entered": "Conto bancario inserito",
+        "refused": "Conto bancario rifiutato",
+        "used-again": "Conto bancario precedente usato di nuovo"
+      },
+      "bank-accounts": {
+        "read": "Conti bancari consultati"
+      },
+      "company": {
+        "created": "Azienda creata",
+        "renamed": "Azienda rinominata",
+        "settings-changed": "Impostazioni dell’azienda cambiate"
+      },
+      "emergency-access": {
+        "used": "Accesso di emergenza usato"
+      },
+      "expense": {
+        "withdrawn": "Spesa ritirata"
+      },
+      "export": {
+        "created": "Esportazione creata",
+        "downloaded": "Esportazione scaricata"
+      },
+      "invitation": {
+        "accepted": "Invito accettato",
+        "created": "Invito inviato",
+        "resent": "Invito inviato di nuovo",
+        "revoked": "Invito annullato"
+      },
+      "look": {
+        "published": "Aspetto pubblicato",
+        "reset": "Aspetto di Reimbear ripristinato"
+      },
+      "member": {
+        "emergency-access-changed": "Accesso di emergenza cambiato",
+        "provisioned": "Membro aggiunto al primo accesso",
+        "removed": "Membro rimosso",
+        "roles-changed": "Ruoli cambiati"
+      },
+      "payment-batch": {
+        "cancelled": "Pagamento annullato",
+        "downloaded": "File di pagamento scaricato",
+        "prepared": "Pagamento preparato",
+        "reimbursed": "Pagamento segnato come eseguito"
+      },
+      "privacy": {
+        "erased": "Dati personali cancellati dopo il termine di legge",
+        "exported": "Propri dati scaricati",
+        "handed-over": "Dati di una persona che se n’è andata scaricati per lei"
+      },
+      "reading": {
+        "refused": "Chiave dell’IA rifiutata dal fornitore"
+      },
+      "receipt": {
+        "deleted": "Ricevuta eliminata",
+        "received": "Ricevuta aggiunta"
+      },
+      "report": {
+        "approve": "Nota spese approvata",
+        "ask-correction": "Correzione chiesta per una nota spese",
+        "correct": "Registrazione di una nota spese corretta",
+        "delete": "Nota spese eliminata",
+        "export": "Nota spese esportata",
+        "refuse": "Nota spese rifiutata",
+        "reimburse": "Nota spese rimborsata",
+        "return": "Nota spese rinviata dalla contabilità",
+        "reverse": "Nota spese stornata",
+        "review": "Nota spese verificata",
+        "submit": "Nota spese inviata",
+        "withdraw": "Nota spese ritirata"
+      },
+      "settings": {
+        "changed": "Impostazioni cambiate"
+      },
+      "sso": {
+        "certificate-added": "Certificato aggiunto",
+        "certificate-removed": "Certificato rimosso",
+        "domain-added": "Dominio aggiunto",
+        "domain-removed": "Dominio rimosso",
+        "domain-verified": "Dominio verificato",
+        "identity-linked": "Account collegato al Single Sign-On",
+        "provider-changed": "Provider di Single Sign-On modificato",
+        "provider-created": "Provider di Single Sign-On aggiunto",
+        "provider-deleted": "Provider di Single Sign-On eliminato",
+        "provider-tested": "Provider provato",
+        "required-changed": {
+          "off": "Single Sign-On non più obbligatorio",
+          "on": "Single Sign-On obbligatorio"
+        }
+      },
+      "vehicle": {
+        "changed": "Veicolo modificato",
+        "created": "Veicolo aggiunto"
+      }
+    }
+  },
+  "account": {
+    "title": "Account",
+    "managed": "Il provider di identità della Sua azienda gestisce il Suo accesso.",
+    "profile": "Profilo",
+    "profileText": "Accede con {{email}}.",
+    "profileManaged": "Proviene dal provider di identità della Sua azienda.",
+    "name": "Il Suo nome",
+    "nameMissing": "Inserisca il Suo nome.",
+    "nameSaved": "Il Suo nome è salvato.",
+    "nameShown": "Nome",
+    "email": "E-mail",
+    "language": "Lingua",
+    "languageText": "Usata su tutti i dispositivi e nelle e-mail che riceve.",
+    "appearance": "Aspetto",
+    "appearanceText": "Conservato solo su questo dispositivo.",
+    "password": "Password",
+    "passwordText": "Le serve a ogni accesso, insieme a un codice della Sua app.",
+    "changePassword": "Cambia password",
+    "passwordDialog": {
+      "title": "Cambiare la password",
+      "text": "Resta connesso qui e viene disconnesso ovunque altrove.",
+      "current": "Password attuale",
+      "new": "Nuova password",
+      "newHint": "Almeno 12 caratteri.",
+      "action": "Cambia la password",
+      "done": "La Sua password è cambiata."
+    },
+    "wrongPassword": "Questa non è la Sua password attuale. Riprovi.",
+    "secondFactor": "Secondo fattore",
+    "secondFactorText": "La Sua app di autenticazione è configurata. Un codice di recupero la sostituisce una volta se perde il telefono.",
+    "newCodes": "Ottieni nuovi codici di recupero",
+    "codesDialog": {
+      "text": "Riceve dieci nuovi codici. Quelli vecchi smettono subito di funzionare.",
+      "action": "Ottieni nuovi codici"
+    },
+    "startOver": "Configura di nuovo",
+    "startOverDialog": {
+      "title": "Configurare di nuovo il secondo fattore",
+      "text": "L’app sul Suo telefono attuale e i Suoi codici di recupero smettono di funzionare, e viene disconnesso ovunque altrove. Tenga a portata di mano il nuovo telefono.",
+      "action": "Ricomincia"
+    },
+    "codes": {
+      "title": "Salvi i Suoi codici di recupero",
+      "intro": "Se perde il telefono, ciascuno di questi codici Le permette di accedere una volta. Dopo questa pagina non li vedrà più.",
+      "copy": "Copia",
+      "copied": "I codici sono copiati.",
+      "notCopied": "Il Suo browser non ha copiato i codici. Li selezioni e li copi Lei, oppure li scarichi.",
+      "download": "Scarica come file di testo",
+      "file": "reimbear-codici-di-recupero",
+      "saved": "Ho salvato questi codici",
+      "continue": "Continua"
+    },
+    "sessions": {
+      "title": "Dove è connesso",
+      "method": "Accesso con",
+      "since": "Dal",
+      "lastUsed": "Ultimo uso",
+      "now": "Adesso",
+      "current": "Questa sessione",
+      "end": "Termina",
+      "endOf": "Termina la sessione del {{date}}",
+      "ended": "La sessione è terminata.",
+      "everywhere": "Esci ovunque",
+      "methods": {
+        "password": "Password",
+        "password+totp": "Password e codice",
+        "password+recovery": "Password e codice di recupero",
+        "saml": "Single Sign-On",
+        "oidc": "Single Sign-On"
+      }
+    },
+    "data": {
+      "title": "I Suoi dati",
+      "text": "Ciò che Reimbear sa di Lei presso {{company}}, in un solo file ZIP.",
+      "download": "Scaricare i Suoi dati",
+      "done": "I Suoi dati sono salvati in personal-data.zip.",
+      "file": "Il file data.json contiene il Suo profilo, le Sue sessioni e impostazioni, le Sue spese e i Suoi viaggi, le Sue note spese con ogni decisione, i Suoi commenti e avvisi, i Suoi veicoli, la fine dell’IBAN dei Suoi conti bancari, ciò che Le è stato pagato, e che cosa ha fatto e quando. La cartella receipts contiene ogni giustificativo così come l’ha inviato.",
+      "notIn": "Le altre persone non vi sono nominate. La Sua password, i Suoi codici e il Suo IBAN completo non ci sono: sono segreti."
+    }
+  }
+}

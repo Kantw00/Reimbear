@@ -1,0 +1,166 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+}
+
+/* Sets the fields closer together, for a form that has to stay whole on a low screen. */
+.compact {
+  gap: var(--rb-space-4);
+}
+
+/*
+ * On a laptop, a long refusal above the form would push the language and appearance switches off the screen. The form
+ * then takes part of the room that the layout leaves under it.
+ */
+@media (min-width: 56rem) and (max-height: 54rem) {
+  .compact {
+    gap: var(--rb-space-3);
+    margin-block-end: calc(var(--rb-space-6) * -1);
+  }
+}
+
+/* Links that stand on a line of their own under a form. */
+.link {
+  align-self: flex-start;
+}
+
+/* A link that looks like a button, with the classes of the button: it leads to another page. */
+.linkButton {
+  text-decoration: none;
+}
+
+/* A second way to do the same thing, under the form. */
+.other {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  text-wrap: balance;
+}
+
+/* A part of a long form, under its own title. */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.part legend {
+  margin-bottom: var(--rb-space-4);
+  padding: 0;
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.step {
+  font-weight: 700;
+}
+
+.scan {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--rb-space-4);
+  align-items: center;
+}
+
+.scan p {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.secret {
+  display: block;
+  margin-top: var(--rb-space-2);
+  color: var(--rb-text);
+  font-family: inherit;
+  font-size: var(--rb-font-size-body);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.waiting {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+}
+
+/* The other way to answer. Its words, not its edge, line up with the field. */
+.swap {
+  align-self: flex-start;
+  margin-inline-start: calc(var(--rb-space-4) * -1);
+}
+
+.recovery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  container-type: inline-size;
+}
+
+/* Two columns that read downwards, as on paper. */
+.codes {
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  margin: 0;
+  padding: var(--rb-space-4);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-highlight);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  list-style: none;
+}
+
+.save {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--rb-space-3);
+}
+
+.save button {
+  padding-inline: var(--rb-space-4);
+}
+
+@container (max-width: 23rem) {
+  .codes {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    justify-content: center;
+    font-size: var(--rb-font-size-body);
+  }
+
+  .save {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,542 @@
+{
+  "cancel": "Cancel",
+  "save": "Save",
+  "actions": "Actions",
+  "retry": "Try again",
+  "fillIn": "Fill in this field.",
+  "leftCompany": "You went to another company before all of this was saved. Go back and check it.",
+  "roles": {
+    "employee": "Employee",
+    "manager": "Manager",
+    "accountant": "Accountant",
+    "admin": "Administrator"
+  },
+  "home": {
+    "noCompany": "You are not a member of a company at the moment. Ask an administrator for an invitation."
+  },
+  "members": {
+    "title": "Members",
+    "intro": "The people who use Reimbear at {{company}}, and what each of them may do.",
+    "invite": "Invite",
+    "nameAndAddress": "Name and address",
+    "address": "Address",
+    "roles": "Roles",
+    "team": "Team",
+    "secondFactor": "Second factor",
+    "secondFactorSet": "Set",
+    "secondFactorNotSet": "Not set",
+    "emergencyAccess": "Emergency access",
+    "giveEmergencyAccessTo": "Give emergency access: {{name}}",
+    "takeEmergencyAccessFrom": "Take emergency access: {{name}}",
+    "changeRoles": "Change roles",
+    "changeRolesOf": "Change roles of {{name}}",
+    "remove": "Remove",
+    "removeName": "Remove {{name}}",
+    "alone": {
+      "title": "You are the only member",
+      "text": "Invite the people whose expenses {{company}} pays back."
+    },
+    "rolesHint": "Choose at least one. Someone with several roles can do all that each one allows.",
+    "rolesMissing": "Choose at least one role.",
+    "roleHints": {
+      "employee": "Sends expenses and gets the money back.",
+      "manager": "Also approves the reports of others, never their own.",
+      "accountant": "Also checks approved reports, exports them and prepares payments.",
+      "admin": "Also manages the members and the settings of the company."
+    },
+    "rolesDialog": {
+      "title": "Roles of {{name}}",
+      "action": "Save the roles",
+      "done": "The roles of {{name}} are changed.",
+      "changed": "Someone else changed the roles of {{name}} meanwhile. These are the roles now: check them, then save."
+    },
+    "removeDialog": {
+      "title": "Remove {{name}}?",
+      "text": "{{name}} loses access to {{company}} at once. What they did here stays in the activity log.",
+      "done": "{{name}} is removed."
+    },
+    "giveDialog": {
+      "title": "Give {{name}} emergency access?",
+      "text": "If single sign-on is required and stops working, they can still sign in with their password and their code, for one hour at a time. Each use is recorded and emailed to the administrators.",
+      "action": "Give access",
+      "done": "{{name}} has emergency access."
+    },
+    "takeDialog": {
+      "title": "Take emergency access from {{name}}?",
+      "text": "If single sign-on is required and stops working, they can no longer sign in with their password.",
+      "action": "Take it away",
+      "done": "{{name}} no longer has emergency access."
+    },
+    "inviteDialog": {
+      "title": "Invite someone to {{company}}",
+      "text": "They receive an email with a link that works for seven days.",
+      "email": "Email",
+      "emailMissing": "Enter an email address, such as name@example.com.",
+      "noTeam": "No team",
+      "approver": "{{name}} approves for this team.",
+      "noApprover": "Nobody can approve for this team yet.",
+      "action": "Send the invitation",
+      "done": "The invitation to {{email}} is sent."
+    },
+    "invitations": {
+      "title": "Pending invitations",
+      "none": "No invitation is waiting for an answer.",
+      "until": "Works until",
+      "resend": "Send again",
+      "resendTo": "Send again to {{email}}",
+      "resent": "The invitation to {{email}} is sent again. The link sent before no longer works.",
+      "cancel": "Cancel",
+      "cancelOf": "Cancel the invitation of {{email}}",
+      "cancelled": "The invitation of {{email}} is cancelled."
+    }
+  },
+  "companySettings": {
+    "title": "Company",
+    "name": "Company name",
+    "nameHint": "People see it in Reimbear and in the emails it sends.",
+    "nameMissing": "Enter the name of the company.",
+    "language": "Language",
+    "languageHint": "For invitations, and for accounts whose language is not known.",
+    "saved": "The company is saved.",
+    "fixed": "Country and currency",
+    "fixedHint": "They were set when the company was created, and cannot be changed.",
+    "country": "Country",
+    "currency": "Currency"
+  },
+  "oldData": {
+    "title": "Old data",
+    "erase": "Erase",
+    "erased": "Erased",
+    "kept": "Kept",
+    "forGood": "This cannot be undone.",
+    "period": {
+      "country": "The law of {{country}} asks to keep receipts for {{years}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
+      "unconfirmed": "We could not confirm how long the law of {{country}} asks to keep receipts, so Reimbear counts {{years}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
+      "source": "Where the law says it:",
+      "same": "{{company}} keeps them just as long.",
+      "longer": "{{company}} chose to keep them longer: {{years}} years.",
+      "where": "An administrator can choose a longer period, never a shorter one, under Rules:"
+    },
+    "due": {
+      "nothing": "Nothing is past this period.",
+      "what": "Past this period: {{what}}, the oldest since {{date}}.",
+      "others": "The other items are in no report: expenses and receipts, files made for the accounting or the bank, and bank accounts and vehicles that are no longer used."
+    },
+    "counts": {
+      "reports_one": "{{count}} report",
+      "reports_other": "{{count}} reports",
+      "expenses_one": "{{count}} expense",
+      "expenses_other": "{{count}} expenses",
+      "receipts_one": "{{count}} receipt",
+      "receipts_other": "{{count}} receipts",
+      "others_one": "{{count}} other item",
+      "others_other": "{{count}} other items"
+    },
+    "dueDialog": {
+      "title": "Erase what is past its period?",
+      "text": "This is about {{what}}.",
+      "erased": "Receipts and what was read on them, merchants, notes, guests, titles, the places of trips, comments and reasons, the files made for the accounting and the bank, and bank accounts and vehicles that are no longer used.",
+      "kept": "Amounts, days, categories, projects and distances, who decided what and when, the booked accounts and entry numbers, what was paid to whom, and the fingerprint of each receipt. A backup made before still holds everything.",
+      "action": "Erase for good",
+      "changed": "The numbers changed meanwhile. These are the numbers now: check them, then erase.",
+      "alreadyGone": "Already erased for good: {{what}}. That is what the server confirmed.",
+      "notLoaded": "How much is left could not be loaded. Close this window, then load the numbers again.",
+      "progress_one": "{{gone}} of {{count}} report erased",
+      "progress_other": "{{gone}} of {{count}} reports erased",
+      "stopping": "It stops after this batch.",
+      "done": "Erased: {{what}}.",
+      "doneRest": "What was past the period is erased."
+    },
+    "leavers": {
+      "title": "Who has left",
+      "nobody": "Nobody has left {{company}}.",
+      "text": "Nobody has to keep what they never sent: it can go at once. When one of them writes to you for their data, download it for them.",
+      "name": "Name",
+      "canGo": "Can go at once",
+      "onlySettings": "Settings and notices",
+      "nothing": "Nothing",
+      "download": "Download data",
+      "downloadOf": "Download the data of {{name}}",
+      "eraseOf": "Erase what {{name}} never sent"
+    },
+    "leaverDialog": {
+      "title": "Erase what {{name}} never sent?",
+      "erased": "Reports, expenses and receipts that were never sent, settings and notices, vehicles without a trip that is kept, and bank accounts that nothing was ever paid to.",
+      "kept": "What was sent stays until its legal period has passed, with the name. While a report is still on its way to its payment, the bank account and the settings stay too: erase again after the payment.",
+      "done": "What {{name}} never sent is erased."
+    },
+    "handOverDialog": {
+      "title": "Download the data of {{name}}?",
+      "text": "It is the file that {{name}} could download while they were here, with their receipts. Give it to nobody else. The activity log says that you downloaded it.",
+      "action": "Download",
+      "done": "The data of {{name}} is saved as personal-data.zip."
+    }
+  },
+  "ssoSettings": {
+    "title": "Single sign-on",
+    "intro": "People sign in to {{company}} with the account they already have at work.",
+    "add": "Add a provider",
+    "empty": {
+      "title": "No provider yet",
+      "text": "Add your company's identity provider, the service that holds your people's work accounts. Passwords keep working until you require single sign-on."
+    },
+    "testPassed": "The test passed.",
+    "testFailed": "The test did not pass",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "tested": "Tested",
+    "notTested": "Not tested",
+    "test": "Test",
+    "testName": "Test {{name}}",
+    "edit": "Edit",
+    "editName": "Edit {{name}}",
+    "enable": "Enable",
+    "enableName": "Enable {{name}}",
+    "enableDone": "{{name}} is enabled.",
+    "disable": "Disable",
+    "disableName": "Disable {{name}}",
+    "delete": "Delete",
+    "deleteName": "Delete {{name}}",
+    "remove": "Remove",
+    "removeName": "Remove {{name}}",
+    "copy": "Copy",
+    "copyName": "Copy: {{name}}",
+    "copied": "Copied: {{name}}.",
+    "notCopied": "Your browser did not copy it. Select the text and copy it yourself.",
+    "deleteDialog": {
+      "title": "Delete {{name}}?",
+      "text": "People who sign in through {{name}} are signed out at once and cannot sign in with it again. Those who have a password can use it.",
+      "done": "{{name}} is deleted."
+    },
+    "disableDialog": {
+      "title": "Disable {{name}}?",
+      "text": "People who sign in through {{name}} are signed out at once. They can sign in with it again when you enable it.",
+      "done": "{{name}} is disabled."
+    },
+    "certificates": {
+      "one": "Certificate",
+      "several": "Certificates",
+      "expires": "Expires on {{date}}",
+      "expired": "Expired",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "warning_one": "{{subject}} expires in {{count}} day",
+      "warning_other": "{{subject}} expires in {{count}} days",
+      "warningExpired": "{{subject}} has expired",
+      "replace": "From {{date}} on, nobody can sign in through {{name}}. Get the new certificate from your identity provider and add it with “Edit”.",
+      "switchOver": "Before {{date}}, let your identity provider sign with the other certificate. Then remove this one with “Edit”.",
+      "current": "Current certificates",
+      "currentHint": "Remove the old one once your identity provider signs with the new one. The last one stays.",
+      "removeSubject": "Remove {{subject}}, which expires on {{date}}",
+      "add": "Add a certificate",
+      "addHint": "Paste it from BEGIN CERTIFICATE to END CERTIFICATE. A provider holds up to three."
+    },
+    "certificateDialog": {
+      "title": "Remove this certificate?",
+      "text": "{{subject}} expires on {{date}}. If your identity provider still signs with it, nobody can sign in through {{name}}.",
+      "done": "The certificate is removed."
+    },
+    "domains": {
+      "title": "Domains",
+      "add": "Add a domain",
+      "addTo": "Add a domain to {{name}}",
+      "none": "Add the domain of your people's addresses: nobody can sign in through {{name}} without one.",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "record": "Show that the domain is yours: add this TXT record where you manage its DNS, then check it. A new record can take an hour to be seen.",
+      "recordName": "Name",
+      "recordValue": "Value",
+      "check": "Check now",
+      "checkName": "Check now: {{domain}}",
+      "verifiedDone": "{{domain}} is verified."
+    },
+    "domainDialog": {
+      "title": "Add a domain",
+      "text": "You then prove that it is yours with a DNS record.",
+      "domain": "Domain",
+      "hint": "What stands after the @ in the addresses of your people, as in acme.example. A subdomain is a domain of its own.",
+      "action": "Add the domain",
+      "done": "{{domain}} is added."
+    },
+    "removeDomainDialog": {
+      "title": "Remove {{domain}}?",
+      "text": "People with an address at {{domain}} can no longer sign in through {{name}}, and those who are signed in are signed out.",
+      "textNotVerified": "It was never verified, so nobody signs in through {{name}} with it.",
+      "done": "{{domain}} is removed."
+    },
+    "values": {
+      "title": "What to copy into the identity provider",
+      "entityId": "Entity ID",
+      "acsUrl": "Response URL",
+      "metadataUrl": "Metadata URL",
+      "redirectUri": "Redirect URL"
+    },
+    "rule": {
+      "label": "Require single sign-on",
+      "hint": "Passwords no longer open {{company}}, except for people with emergency access.",
+      "notReady": "Test a provider with a verified domain first.",
+      "on": "Single sign-on is required.",
+      "off": "Single sign-on is no longer required.",
+      "emergency": "If your identity provider stops working, people with emergency access can still sign in with their password and their code. At {{company}}, that is {{names}}.",
+      "nobody": "If your identity provider stops working, people with emergency access can still sign in with their password and their code. At {{company}}, nobody has it yet.",
+      "members": "Change it in Members",
+      "dialog": {
+        "title": "Require single sign-on at {{company}}?",
+        "text": "Whoever signed in with a password loses {{company}} at once, and has to sign in again through the identity provider.",
+        "action": "Require it",
+        "keepers": "With emergency access, these people can still use their password, for one hour at a time: {{names}}.",
+        "nobody": "Nobody has emergency access yet. Give it to an administrator first.",
+        "youTitle": "You will have to sign in again",
+        "youText": "You signed in with your password and have no emergency access. You lose {{company}} at once too, and come back only through the identity provider.",
+        "keeperTitle": "You use your emergency access from then on",
+        "keeperText": "You signed in with your password. This session opens {{company}} for one hour from that sign-in, then you have to sign in again. Each use is recorded and emailed to the administrators."
+      }
+    },
+    "form": {
+      "kind": "Kind of provider",
+      "add": "Add the provider",
+      "added": "{{name}} is added. Add a domain, then test it.",
+      "save": "Save the provider",
+      "saved": "{{name}} is saved.",
+      "clearsTest": "This change clears the test. Once it is saved, test {{name}} again.",
+      "name": "Name",
+      "nameHint": "People see it on the button they sign in with.",
+      "idpEntityId": "Entity ID of the identity provider",
+      "ssoUrl": "Sign-in URL",
+      "certificates": "Certificates",
+      "certificatesHint": "Paste one to three, each from BEGIN CERTIFICATE to END CERTIFICATE. During a change, keep the old one beside the new one.",
+      "requireSigned": "What the identity provider signs",
+      "requireSignedHint": "Keep the assertion unless your identity provider signs only the response. Choose both if it signs both.",
+      "assertion": "The assertion",
+      "response": "The response",
+      "both": "Both",
+      "emailAttribute": "Attribute with the email address",
+      "emailAttributeHint": "Leave it empty to use the name ID.",
+      "nameAttribute": "Attribute with the name",
+      "issuer": "Issuer",
+      "issuerHint": "The address of the identity provider, as it gives it.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "clientSecretHint": "It is never shown. Leave it empty to keep the one you have.",
+      "emailClaim": "Claim with the email address",
+      "emailClaimHint": "Leave it empty to use “email”.",
+      "autoProvision": "Add people at their first sign-in",
+      "autoProvisionHint": "Anyone with an address at a verified domain joins as an employee. Without it, invite them first."
+    }
+  },
+  "activity": {
+    "title": "Activity",
+    "intro": "Every change to the members and the settings of {{company}}.",
+    "date": "Date",
+    "person": "Person",
+    "action": "Action",
+    "details": "Details",
+    "unknownPerson": "Unknown person",
+    "empty": {
+      "title": "Nothing happened yet",
+      "text": "What people change here is recorded and shown in this list."
+    },
+    "check": "Check the log",
+    "whole": "The log is complete and unchanged.",
+    "broken": {
+      "title": "The log was changed from outside Reimbear",
+      "text": "Entry {{entry}} of {{total}} is not as it was written. The entries before it are sound. Ask the person who runs your server to keep a copy of the database as it is now, and to compare it with a backup."
+    },
+    "about": "{{who}}: {{what}}",
+    "given": "given",
+    "taken": "taken away",
+    "language": "Language: {{name}}",
+    "actions": {
+      "account": {
+        "password": {
+          "changed": "Password changed",
+          "reset": "Password reset"
+        },
+        "second-factor": {
+          "enrolled": "Second factor set up",
+          "recovery-codes-renewed": "Recovery codes renewed",
+          "reset": "Second factor removed to set it up again",
+          "reset-by-operator": "Second factor removed by the person who runs the server"
+        },
+        "sign-in": {
+          "repeated-failures": "Several failed sign-ins"
+        }
+      },
+      "bank-account": {
+        "confirmed": "Bank account confirmed",
+        "entered": "Bank account entered",
+        "refused": "Bank account refused",
+        "used-again": "Earlier bank account used again"
+      },
+      "bank-accounts": {
+        "read": "Bank accounts read"
+      },
+      "company": {
+        "created": "Company created",
+        "renamed": "Company renamed",
+        "settings-changed": "Company settings changed"
+      },
+      "emergency-access": {
+        "used": "Emergency access used"
+      },
+      "expense": {
+        "withdrawn": "Expense withdrawn"
+      },
+      "export": {
+        "created": "Export made",
+        "downloaded": "Export downloaded"
+      },
+      "invitation": {
+        "accepted": "Invitation accepted",
+        "created": "Invitation sent",
+        "resent": "Invitation sent again",
+        "revoked": "Invitation cancelled"
+      },
+      "look": {
+        "published": "Look published",
+        "reset": "Look put back to that of Reimbear"
+      },
+      "member": {
+        "emergency-access-changed": "Emergency access changed",
+        "provisioned": "Member added at first sign-in",
+        "removed": "Member removed",
+        "roles-changed": "Roles changed"
+      },
+      "payment-batch": {
+        "cancelled": "Payment cancelled",
+        "downloaded": "Payment file downloaded",
+        "prepared": "Payment prepared",
+        "reimbursed": "Payment marked as made"
+      },
+      "privacy": {
+        "erased": "Personal data past the legal period erased",
+        "exported": "Own data downloaded",
+        "handed-over": "Data of someone who left downloaded for them"
+      },
+      "reading": {
+        "refused": "AI key refused by the provider"
+      },
+      "receipt": {
+        "deleted": "Receipt deleted",
+        "received": "Receipt added"
+      },
+      "report": {
+        "approve": "Report approved",
+        "ask-correction": "Correction asked for a report",
+        "correct": "Booking of a report corrected",
+        "delete": "Report deleted",
+        "export": "Report exported",
+        "refuse": "Report refused",
+        "reimburse": "Report paid back",
+        "return": "Report sent back by accounting",
+        "reverse": "Report reversed",
+        "review": "Report reviewed",
+        "submit": "Report sent",
+        "withdraw": "Report withdrawn"
+      },
+      "settings": {
+        "changed": "Settings changed"
+      },
+      "sso": {
+        "certificate-added": "Certificate added",
+        "certificate-removed": "Certificate removed",
+        "domain-added": "Domain added",
+        "domain-removed": "Domain removed",
+        "domain-verified": "Domain verified",
+        "identity-linked": "Account linked to single sign-on",
+        "provider-changed": "Single sign-on provider changed",
+        "provider-created": "Single sign-on provider added",
+        "provider-deleted": "Single sign-on provider deleted",
+        "provider-tested": "Provider tested",
+        "required-changed": {
+          "off": "Single sign-on no longer required",
+          "on": "Single sign-on required"
+        }
+      },
+      "vehicle": {
+        "changed": "Vehicle changed",
+        "created": "Vehicle added"
+      }
+    }
+  },
+  "account": {
+    "title": "Account",
+    "managed": "Your company's identity provider manages how you sign in.",
+    "profile": "Profile",
+    "profileText": "You sign in with {{email}}.",
+    "profileManaged": "It comes from your company's identity provider.",
+    "name": "Your name",
+    "nameMissing": "Enter your name.",
+    "nameSaved": "Your name is saved.",
+    "nameShown": "Name",
+    "email": "Email",
+    "language": "Language",
+    "languageText": "Used on every device and in the emails you receive.",
+    "appearance": "Appearance",
+    "appearanceText": "Kept on this device only.",
+    "password": "Password",
+    "passwordText": "You need it with a code from your app each time you sign in.",
+    "changePassword": "Change password",
+    "passwordDialog": {
+      "title": "Change your password",
+      "text": "You stay signed in here, and are signed out everywhere else.",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least 12 characters.",
+      "action": "Change the password",
+      "done": "Your password is changed."
+    },
+    "wrongPassword": "This is not your current password. Try again.",
+    "secondFactor": "Second factor",
+    "secondFactorText": "Your authenticator app is set up. A recovery code replaces it once if you lose your phone.",
+    "newCodes": "Get new recovery codes",
+    "codesDialog": {
+      "text": "You receive ten new codes. The old ones stop working at once.",
+      "action": "Get new codes"
+    },
+    "startOver": "Set up again",
+    "startOverDialog": {
+      "title": "Set up your second factor again",
+      "text": "The app on your present phone and your recovery codes stop working, and you are signed out everywhere else. Have your new phone at hand.",
+      "action": "Start again"
+    },
+    "codes": {
+      "title": "Save your recovery codes",
+      "intro": "If you lose your phone, each of these codes signs you in once. You will not see them again after this page.",
+      "copy": "Copy",
+      "copied": "The codes are copied.",
+      "notCopied": "Your browser did not copy them. Select the codes and copy them yourself, or download them.",
+      "download": "Download as a text file",
+      "file": "reimbear-recovery-codes",
+      "saved": "I have saved these codes",
+      "continue": "Continue"
+    },
+    "sessions": {
+      "title": "Where you are signed in",
+      "method": "Signed in with",
+      "since": "Since",
+      "lastUsed": "Last used",
+      "now": "Now",
+      "current": "This session",
+      "end": "End",
+      "endOf": "End the session of {{date}}",
+      "ended": "The session is ended.",
+      "everywhere": "Sign out everywhere",
+      "methods": {
+        "password": "Password",
+        "password+totp": "Password and code",
+        "password+recovery": "Password and recovery code",
+        "saml": "Single sign-on",
+        "oidc": "Single sign-on"
+      }
+    },
+    "data": {
+      "title": "Your data",
+      "text": "What Reimbear knows of you at {{company}}, as one ZIP file.",
+      "download": "Download your data",
+      "done": "Your data is saved as personal-data.zip.",
+      "file": "The file data.json holds your profile, sessions and settings, your expenses and trips, your reports with every decision, your comments and notices, your vehicles, the end of the IBAN of your bank accounts, what you were paid, and what you did and when. The folder receipts holds each receipt as you sent it.",
+      "notIn": "Other people are not named. Your password, your codes and your whole IBAN are not in it: they are secrets."
+    }
+  }
+}

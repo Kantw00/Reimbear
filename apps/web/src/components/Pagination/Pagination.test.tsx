@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
 import { i18n } from '../../i18n/index.ts'
@@ -42,13 +43,31 @@ test('there is no previous page before the first, and no next page after the las
   const onPageChange = vi.fn()
   const user = userEvent.setup()
   const { rerender } = render(<Pagination page={1} pageCount={3} onPageChange={onPageChange} />)
-  expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByRole('button', { name: 'Next page' })).not.toHaveAttribute('aria-disabled')
   await user.click(screen.getByRole('button', { name: 'Previous page' }))
 
   rerender(<Pagination page={3} pageCount={3} onPageChange={onPageChange} />)
-  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute('aria-disabled', 'true')
+  await user.click(screen.getByRole('button', { name: 'Next page' }))
   expect(onPageChange).not.toHaveBeenCalled()
+})
+
+function ThreePages() {
+  const [page, setPage] = useState(2)
+  return <Pagination page={page} pageCount={3} onPageChange={setPage} />
+}
+
+test('the focus stays on a button that has no further page', async () => {
+  const user = userEvent.setup()
+  render(<ThreePages />)
+  const next = screen.getByRole('button', { name: 'Next page' })
+  next.focus()
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page')
+  expect(next).toHaveFocus()
+  await user.tab({ shift: true })
+  expect(screen.getByRole('button', { name: 'Page 3' })).toHaveFocus()
 })
 
 test('a list that fits on one page has no pagination', () => {

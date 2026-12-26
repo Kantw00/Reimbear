@@ -1,0 +1,7 @@
+.area {
+  composes: input from "../../../components/TextField/TextField.module.css";
+  height: auto;
+  padding-block: var(--rb-space-3);
+  line-height: 1.45;
+  resize: vertical;
+}

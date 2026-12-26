@@ -54,6 +54,12 @@
   inset-inline: auto 0;
 }
 
+/* Set by the menu when the window has no room under the button. */
+.list[data-above] {
+  inset-block: auto calc(100% + var(--rb-space-2));
+  transform-origin: bottom;
+}
+
 .item {
   display: flex;
   gap: var(--rb-space-3);
@@ -72,7 +78,13 @@
 
 .item svg {
   width: 1.25rem;
-  height: 1.25rem;
+  /* From the width: a picture keeps its proportions. */
+  height: auto;
+}
+
+/* The mark of the choice in use, at the end of its line. */
+.item .check {
+  margin-inline-start: auto;
 }
 
 /* The focus moves with the arrow keys, so the item in focus is shown as the pointer would show it. */

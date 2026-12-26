@@ -1,6 +1,7 @@
+import '../../i18n/gallery.ts'
 import { type FormEvent, useState } from 'react'
 import { useLocation } from 'react-router'
-import { Alert, Button, Checkbox, PasswordField, TextField } from '../../components/index.ts'
+import { Alert, Button, PasswordField, TextField } from '../../components/index.ts'
 import { useTranslation } from '../../i18n/index.ts'
 import { AuthLayout } from '../../layouts/index.ts'
 import styles from './AuthLayoutPreview.module.css'
@@ -26,7 +27,6 @@ export function AuthLayoutPreview() {
         {signedIn && <Alert kind="success">{t('gallery.sample.signedIn')}</Alert>}
         <TextField label={t('gallery.sample.email')} type="email" autoComplete="username" />
         <PasswordField label={t('gallery.sample.password')} />
-        <Checkbox label={t('gallery.sample.remember')} />
         <Button type="submit" fullWidth>
           {t('gallery.sample.signIn')}
         </Button>

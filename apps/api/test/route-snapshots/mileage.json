@@ -1,0 +1,13 @@
+[
+  "DELETE /api/mileage/rates/:id | mileage-rate.manage | -",
+  "GET /api/mileage/options | expense.create | -",
+  "GET /api/mileage/rates | mileage-rate.manage | -",
+  "GET /api/mileage/years/:year | report.review | -",
+  "GET /api/vehicles | expense.create | -",
+  "PATCH /api/mileage/:expenseId | expense.create | -",
+  "PATCH /api/vehicles/:id | expense.create | -",
+  "POST /api/mileage | expense.create | -",
+  "POST /api/mileage/estimate | expense.create | -",
+  "POST /api/vehicles | expense.create | -",
+  "PUT /api/mileage/rates | mileage-rate.manage | -"
+]

@@ -1,0 +1,228 @@
+.lines {
+  container-type: inline-size;
+  border-top: 1px solid var(--rb-border);
+}
+
+.lines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two short lines where there is little room: what it is and what it costs, then what is missing or its state. */
+.line {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "tick name amount action"
+    "tick second paid action";
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding-block: var(--rb-space-2);
+  border-bottom: 1px solid var(--rb-border);
+  line-height: 1.4;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.line:hover,
+.line:has(:checked) {
+  background: var(--rb-highlight);
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  color: var(--rb-text);
+  font-weight: 500;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole line opens the item. */
+.name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 3px solid var(--rb-link);
+  outline-offset: -3px;
+}
+
+.tick,
+.action {
+  position: relative;
+  z-index: 1;
+}
+
+.tick {
+  grid-area: tick;
+  align-self: stretch;
+  justify-content: center;
+  padding-inline-start: var(--rb-space-2);
+}
+
+/* A line without a box, among others that have one, keeps its name under theirs. */
+.lines ul[data-ticks] .line:not(:has(.tick)) {
+  padding-inline-start: 2.75rem;
+}
+
+.second {
+  display: flex;
+  grid-area: second;
+  gap: var(--rb-space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.where,
+.state {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where:not(:only-child) {
+  display: none;
+}
+
+.state strong {
+  color: var(--rb-text);
+  font-weight: 500;
+}
+
+.amount {
+  grid-area: amount;
+  padding-inline-start: var(--rb-space-3);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.paid {
+  display: flex;
+  grid-area: paid;
+  gap: var(--rb-space-2);
+  justify-content: flex-end;
+  overflow: hidden;
+  padding-inline-start: var(--rb-space-3);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.action {
+  grid-area: action;
+  justify-self: end;
+  min-width: 4.25rem;
+  padding-inline-start: var(--rb-space-3);
+}
+
+.action > :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-size: var(--rb-font-size-small);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: end;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.action > :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.action > button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+.flag {
+  padding: 0.0625rem 0.5rem;
+  vertical-align: middle;
+}
+
+/* One line. The day and what is missing share the middle. */
+@container (min-width: 32rem) {
+  .line {
+    grid-template-areas: "tick name second paid amount action";
+    grid-template-columns: auto 9.5rem minmax(0, 1fr) auto auto auto;
+    min-height: 2.875rem;
+    padding-block: 0;
+  }
+
+  .second,
+  .paid {
+    padding-inline-start: var(--rb-space-4);
+  }
+
+  .where:not(:only-child) {
+    display: block;
+    flex: 2 1 0;
+  }
+
+  .where + .state {
+    flex: 3 1 0;
+  }
+}
+
+/* The full width: columns that keep their place from one list of the page to the next. */
+@container (min-width: 50rem) {
+  .line {
+    --tick: 2.75rem;
+    --action: 6.75rem;
+
+    grid-template-areas: "name name where state paid amount action";
+    grid-template-columns: var(--tick) 10.5rem minmax(0, 5fr) minmax(0, 7fr) 7rem 7rem var(--action);
+  }
+
+  .lines ul:not([data-actions]) .line {
+    --action: 0rem;
+  }
+
+  .lines ul[data-ticks] .line {
+    grid-template-areas: "tick name where state paid amount action";
+  }
+
+  .second {
+    display: contents;
+  }
+
+  .where,
+  .state {
+    padding-inline-start: var(--rb-space-4);
+  }
+
+  .where {
+    grid-area: where;
+  }
+
+  .state {
+    grid-area: state;
+  }
+
+  .lines ul[data-ticks] .line:not(:has(.tick)) {
+    padding-inline-start: 0;
+  }
+}

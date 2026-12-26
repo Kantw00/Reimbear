@@ -1,0 +1,176 @@
+.lines {
+  container-type: inline-size;
+  border-top: 1px solid var(--rb-border);
+}
+
+.lines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines > ul > li {
+  border-bottom: 1px solid var(--rb-border);
+}
+
+/* Two short lines where there is little room: what it is and what it costs, then what is missing or its day. */
+.line {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "name counted end"
+    "second foreign end";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding: var(--rb-space-2);
+  line-height: 1.4;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.line:hover,
+.line:has(:checked) {
+  background: var(--rb-highlight);
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-text);
+  font-weight: 500;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The whole line opens the expense, or ticks its box. */
+.name::after,
+.choice label::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: var(--rb-focus-ring);
+  outline-offset: -3px;
+}
+
+.choice {
+  grid-area: name;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.choice label {
+  min-height: 0;
+  padding-block: 0;
+}
+
+.choice label > span:last-child {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.second {
+  display: flex;
+  grid-area: second;
+  gap: var(--rb-space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+/* Under the name, which the box pushes aside. */
+.choice ~ .second {
+  padding-inline-start: 2.25rem;
+}
+
+.where {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where:not(:only-child) {
+  display: none;
+}
+
+.marks {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+  min-width: 0;
+  color: var(--rb-text-muted);
+  white-space: nowrap;
+}
+
+.mark {
+  display: block;
+  overflow: hidden;
+  padding: 0.0625rem 0.5rem;
+  text-overflow: ellipsis;
+}
+
+.marks small {
+  flex: none;
+  font-size: var(--rb-font-size-small);
+}
+
+.counted {
+  grid-area: counted;
+  padding-inline-start: var(--rb-space-3);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.foreign {
+  grid-area: foreign;
+  padding-inline-start: var(--rb-space-3);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* Above the button that covers the line. */
+.end {
+  position: relative;
+  z-index: 1;
+  grid-area: end;
+  padding-inline-start: var(--rb-space-2);
+}
+
+/* One line. */
+@container (min-width: 26rem) {
+  .line {
+    grid-template-areas: "name second foreign counted end";
+    grid-template-columns: minmax(7rem, 5fr) minmax(0, 8fr) auto minmax(6.25rem, auto) auto;
+    min-height: 2.875rem;
+    padding-block: 0;
+  }
+
+  .second,
+  .choice ~ .second {
+    padding-inline-start: var(--rb-space-4);
+  }
+
+  .where:not(:only-child) {
+    display: block;
+    flex: 1 9 4.5rem;
+  }
+}

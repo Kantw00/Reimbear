@@ -1,0 +1,28 @@
+.sent {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.waiting {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+  color: var(--rb-text-muted);
+}
+
+.waiting svg {
+  flex: none;
+  color: var(--rb-link);
+}
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+}
+
+/* For screen readers only: it takes no room among the fields. */
+.heard {
+  position: absolute;
+}

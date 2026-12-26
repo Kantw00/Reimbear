@@ -27,6 +27,8 @@
   min-height: var(--rb-target-size);
   padding-inline: var(--rb-space-2);
   border-radius: var(--rb-radius-small);
+  /* A company without a logo has its name there. */
+  text-decoration: none;
 }
 
 .logo {
@@ -50,8 +52,14 @@
   margin-inline-start: auto;
 }
 
-.language {
-  width: 9.5rem;
+/* A phone has little room beside the logo: the notices and the account stand closer together. */
+.notices {
+  margin-inline: calc(var(--rb-space-2) * -1);
+}
+
+/* What stands there can be empty, and then takes no room. */
+.notices:empty {
+  display: none;
 }
 
 /* Under 1024 px the account button shows the initials alone. Its name for screen readers says whose account it is. */
@@ -110,6 +118,20 @@
 .link svg {
   width: 1.25rem;
   height: 1.25rem;
+}
+
+.waiting {
+  flex: none;
+  min-width: 1.5rem;
+  margin-inline-start: auto;
+  padding: 0.125rem var(--rb-space-2);
+  border-radius: 1rem;
+  background: var(--rb-accent-background);
+  color: var(--rb-link);
+  font-size: var(--rb-font-size-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 /* The current page: a ground, bold, and a mark for those who do not see the ground. */
@@ -186,13 +208,12 @@
   border-top: 1px solid var(--rb-border);
 }
 
-.drawerTools > :first-child,
-.railTools > :first-child {
-  align-self: stretch;
-}
-
 /* From 720 px: the navigation stands beside the page. */
 @media (min-width: 45rem) {
+  .notices {
+    margin-inline: 0;
+  }
+
   .shell {
     grid-template-columns: 14.5rem minmax(0, 1fr);
   }

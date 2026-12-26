@@ -1,0 +1,13022 @@
+export interface paths {
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports that the server is running */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The server is running */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "ok";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tells whether the first company is still to be made, and whether anyone may sign up */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            setupNeeded: boolean;
+                            /** @enum {string} */
+                            signups: "closed" | "open";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Makes the first company and its administrator, with the setup token of the server */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        companyName: string;
+                        /** @enum {string} */
+                        country: "AT" | "BE" | "BG" | "CH" | "CY" | "CZ" | "DE" | "DK" | "EE" | "ES" | "FI" | "FR" | "GR" | "HR" | "HU" | "IE" | "IT" | "LT" | "LU" | "LV" | "MT" | "NL" | "PL" | "PT" | "RO" | "SE" | "SI" | "SK";
+                        /** @enum {string} */
+                        locale: "en" | "fr" | "de" | "it";
+                        name: string;
+                        email: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            companyId: string;
+                            /** @enum {string} */
+                            next: "second-factor-setup";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SETUP_TOKEN_INVALID";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ALREADY_SET_UP" | "ACCOUNT_EXISTS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "WEAK_PASSWORD";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the companies that the session opens */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            companies: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                roles: ("employee" | "manager" | "accountant" | "admin")[];
+                                ssoRequired: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Makes a company, administered by the person who asks */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @enum {string} */
+                        country: "AT" | "BE" | "BG" | "CH" | "CY" | "CZ" | "DE" | "DK" | "EE" | "ES" | "FI" | "FR" | "GR" | "HR" | "HU" | "IE" | "IT" | "LT" | "LU" | "LV" | "MT" | "NL" | "PL" | "PT" | "RO" | "SE" | "SI" | "SK";
+                        /** @enum {string} */
+                        locale: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shows the company, and what the person is in it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            roles: ("employee" | "manager" | "accountant" | "admin")[];
+                            ssoRequired: boolean;
+                            /** @enum {string} */
+                            country: "AT" | "BE" | "BG" | "CH" | "CY" | "CZ" | "DE" | "DK" | "EE" | "ES" | "FI" | "FR" | "GR" | "HR" | "HU" | "IE" | "IT" | "LT" | "LU" | "LV" | "MT" | "NL" | "PL" | "PT" | "RO" | "SE" | "SI" | "SK";
+                            /** @enum {string} */
+                            currency: "CHF" | "CZK" | "DKK" | "EUR" | "HUF" | "PLN" | "RON" | "SEK";
+                            /** @enum {string} */
+                            locale: "en" | "fr" | "de" | "it";
+                            /** Format: uuid */
+                            memberId: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames the company, or changes whether it requires single sign-on */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        ssoRequired?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The change is made */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SSO_NOT_TESTED" | "EMERGENCY_ADMIN_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/companies/current/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the language of the company */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        locale: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description The change is made */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the members of the company */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            members: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                                email: string;
+                                roles: ("employee" | "manager" | "accountant" | "admin")[];
+                                emergencyAccess: boolean;
+                                /** @enum {string} */
+                                origin: "founder" | "invitation" | "sso";
+                                hasSecondFactor: boolean;
+                                hasPassword: boolean;
+                                /** Format: date-time */
+                                joinedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/members/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a member from the company */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The person is removed. The teams and the people who had them as their manager have no approver now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            teams: number;
+                            people: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "LAST_ADMIN" | "EMERGENCY_ADMIN_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Changes the roles or the emergency access of a member, if the roles are still the expected ones */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        roles?: ("employee" | "manager" | "accountant" | "admin")[];
+                        expectedRoles?: ("employee" | "manager" | "accountant" | "admin")[];
+                        emergencyAccess?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The change is made */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "LAST_ADMIN" | "EMERGENCY_ADMIN_REQUIRED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "EMERGENCY_NEEDS_PASSWORD";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the invitations that can still be accepted */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            invitations: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                roles: ("employee" | "manager" | "accountant" | "admin")[];
+                                teamId: string | null;
+                                /** Format: date-time */
+                                expiresAt: string;
+                                invitedBy: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Invites an address into the company, and into a team if one is named */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                        roles: ("employee" | "manager" | "accountant" | "admin")[];
+                        /** Format: uuid */
+                        teamId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ALREADY_A_MEMBER" | "TOO_MANY_INVITATIONS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_TEAM";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invitations/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends an invitation again, with a new link */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invitations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancels an invitation */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invitations/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Shows an invitation to the person who has its link */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        companyId: string;
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            companyName: string;
+                            email: string;
+                            accountExists: boolean;
+                            team: string | null;
+                            approver: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVITATION_GONE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepts an invitation, with a new account or as the person who is signed in */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        companyId: string;
+                        token: string;
+                        email: string;
+                        name?: string;
+                        password?: string;
+                        /** @enum {string} */
+                        locale?: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string|null} */
+                            next: "second-factor-setup" | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SIGN_IN_REQUIRED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVITATION_FOR_ANOTHER_ADDRESS" | "SSO_SESSION_OTHER_COMPANY";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVITATION_GONE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NAME_AND_PASSWORD_REQUIRED" | "WEAK_PASSWORD";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads the activity log, from the newest event to the oldest */
+        get: {
+            parameters: {
+                query?: {
+                    before?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            events: {
+                                seq: number;
+                                /** Format: date-time */
+                                occurredAt: string;
+                                actorId: string | null;
+                                actorName: string | null;
+                                action: string;
+                                targetId: string | null;
+                                targetName: string | null;
+                                data: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-events/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checks that no event of the activity log was changed or taken out */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            brokenAt?: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signs in with a password, which opens a session that owes the second factor */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            next: "second-factor" | "second-factor-setup";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CREDENTIALS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tells who is signed in, and what the session still owes */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                email: string;
+                                /** @enum {string} */
+                                locale: "en" | "fr" | "de" | "it";
+                            };
+                            /** @enum {string} */
+                            method: "password" | "password+totp" | "password+recovery" | "saml" | "oidc";
+                            /** @enum {string|null} */
+                            next: "second-factor" | "second-factor-setup" | null;
+                            /** Format: uuid */
+                            ssoCompanyId: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends this session */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/sign-out-everywhere": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends every session of the person or, from single sign-on, those of the same company */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/second-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Completes the sign-in with a code of the authenticator app */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            next: null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CODE" | "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/recovery-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Completes the sign-in with a recovery code, which works once */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            next: null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CODE" | "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/second-factor/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives a new secret for the authenticator app, in place of one that was not confirmed */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            uri: string;
+                            secret: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SECOND_FACTOR_ALREADY_SET";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/second-factor/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turns the second factor on with a first code, and completes the sign-in */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            recoveryCodes: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CODE" | "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SECOND_FACTOR_ALREADY_SET";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces the recovery codes */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            recoveryCodes: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CREDENTIALS" | "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/second-factor/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Removes the second factor, which must then be set up again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            next: "second-factor-setup";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CREDENTIALS" | "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changes the password, and ends the other sessions */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        currentPassword: string;
+                        newPassword: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CREDENTIALS" | "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "WEAK_PASSWORD";
+                            /** @enum {string} */
+                            reason: "too-short" | "too-long" | "is-email";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the name or the language of the person */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** @enum {string} */
+                        locale?: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                email: string;
+                                /** @enum {string} */
+                                locale: "en" | "fr" | "de" | "it";
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PASSWORD_SESSION_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/account/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the sessions of the person or, from single sign-on, those of the same company */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            sessions: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                method: "password" | "password+totp" | "password+recovery" | "saml" | "oidc";
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                lastSeenAt: string;
+                                current: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Ends one of the sessions that the list shows */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNAUTHENTICATED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a link to choose a new password, if the address has an account with one */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets a new password with the link of an email, and ends every session */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_TOKEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "WEAK_PASSWORD";
+                            /** @enum {string} */
+                            reason: "too-short" | "too-long" | "is-email";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates an account that works once its address is confirmed */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        email: string;
+                        password: string;
+                        /** @enum {string} */
+                        locale: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SETUP_NEEDED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "WEAK_PASSWORD";
+                            /** @enum {string} */
+                            reason: "too-short" | "too-long" | "is-email";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirms the address of a new account with the link of an email and the password of the account */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_TOKEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_CREDENTIALS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the identity providers of the company */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The providers, from the oldest to the latest */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            providers: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "saml" | "oidc";
+                                name: string;
+                                enabled: boolean;
+                                autoProvision: boolean;
+                                tested: boolean;
+                                /** Format: date-time */
+                                testedAt: string | null;
+                                domains: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    domain: string;
+                                    verified: boolean;
+                                    /** @description The TXT record that proves that the company owns the domain */
+                                    record: {
+                                        name: string;
+                                        value: string;
+                                    };
+                                }[];
+                                /** @description What a SAML provider has */
+                                saml?: {
+                                    idpEntityId: string;
+                                    ssoUrl: string;
+                                    certificates: {
+                                        id: string;
+                                        subject: string;
+                                        /** Format: date-time */
+                                        expiresAt: string;
+                                    }[];
+                                    /** @enum {string} */
+                                    requireSigned: "assertion" | "response" | "both";
+                                    emailAttribute: string | null;
+                                    nameAttribute: string | null;
+                                    entityId: string;
+                                    acsUrl: string;
+                                    metadataUrl: string;
+                                };
+                                /** @description What an OpenID Connect provider has */
+                                oidc?: {
+                                    issuer: string;
+                                    clientId: string;
+                                    emailClaim: string | null;
+                                    redirectUri: string;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds an identity provider */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {unknown} */
+                        kind: "saml";
+                        name: string;
+                        autoProvision?: boolean;
+                        idpEntityId: string;
+                        ssoUrl: string;
+                        /** @enum {string} */
+                        requireSigned?: "assertion" | "response" | "both";
+                        emailAttribute?: string | null;
+                        nameAttribute?: string | null;
+                        certificates: string[];
+                    } | {
+                        /** @enum {unknown} */
+                        kind: "oidc";
+                        name: string;
+                        autoProvision?: boolean;
+                        issuer: string;
+                        clientId: string;
+                        clientSecret: string;
+                        emailClaim?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The new provider, which was not tested yet */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "saml" | "oidc";
+                            name: string;
+                            enabled: boolean;
+                            autoProvision: boolean;
+                            tested: boolean;
+                            /** Format: date-time */
+                            testedAt: string | null;
+                            domains: {
+                                /** Format: uuid */
+                                id: string;
+                                domain: string;
+                                verified: boolean;
+                                /** @description The TXT record that proves that the company owns the domain */
+                                record: {
+                                    name: string;
+                                    value: string;
+                                };
+                            }[];
+                            /** @description What a SAML provider has */
+                            saml?: {
+                                idpEntityId: string;
+                                ssoUrl: string;
+                                certificates: {
+                                    id: string;
+                                    subject: string;
+                                    /** Format: date-time */
+                                    expiresAt: string;
+                                }[];
+                                /** @enum {string} */
+                                requireSigned: "assertion" | "response" | "both";
+                                emailAttribute: string | null;
+                                nameAttribute: string | null;
+                                entityId: string;
+                                acsUrl: string;
+                                metadataUrl: string;
+                            };
+                            /** @description What an OpenID Connect provider has */
+                            oidc?: {
+                                issuer: string;
+                                clientId: string;
+                                emailClaim: string | null;
+                                redirectUri: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "TOO_MANY_PROVIDERS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CERTIFICATE_INVALID" | "SSO_URL_INVALID" | "OIDC_DISCOVERY_FAILED" | "OIDC_MULTI_TENANT_ISSUER" | "SSO_PRIVATE_ADDRESS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes an identity provider, and ends the sessions that it opened */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The provider is deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SSO_IS_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Changes an identity provider */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        autoProvision?: boolean;
+                        enabled?: boolean;
+                        idpEntityId?: string;
+                        ssoUrl?: string;
+                        /** @enum {string} */
+                        requireSigned?: "assertion" | "response" | "both";
+                        emailAttribute?: string | null;
+                        nameAttribute?: string | null;
+                        issuer?: string;
+                        clientId?: string;
+                        clientSecret?: string;
+                        emailClaim?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The provider after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "saml" | "oidc";
+                            name: string;
+                            enabled: boolean;
+                            autoProvision: boolean;
+                            tested: boolean;
+                            /** Format: date-time */
+                            testedAt: string | null;
+                            domains: {
+                                /** Format: uuid */
+                                id: string;
+                                domain: string;
+                                verified: boolean;
+                                /** @description The TXT record that proves that the company owns the domain */
+                                record: {
+                                    name: string;
+                                    value: string;
+                                };
+                            }[];
+                            /** @description What a SAML provider has */
+                            saml?: {
+                                idpEntityId: string;
+                                ssoUrl: string;
+                                certificates: {
+                                    id: string;
+                                    subject: string;
+                                    /** Format: date-time */
+                                    expiresAt: string;
+                                }[];
+                                /** @enum {string} */
+                                requireSigned: "assertion" | "response" | "both";
+                                emailAttribute: string | null;
+                                nameAttribute: string | null;
+                                entityId: string;
+                                acsUrl: string;
+                                metadataUrl: string;
+                            };
+                            /** @description What an OpenID Connect provider has */
+                            oidc?: {
+                                issuer: string;
+                                clientId: string;
+                                emailClaim: string | null;
+                                redirectUri: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROVIDER_HAS_IDENTITIES" | "SSO_IS_REQUIRED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SSO_URL_INVALID" | "OIDC_DISCOVERY_FAILED" | "OIDC_MULTI_TENANT_ISSUER" | "SSO_PRIVATE_ADDRESS" | "OIDC_SECRET_REFUSED" | "CLIENT_SECRET_REQUIRED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/sso/providers/{id}/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a certificate beside those that the provider signs with */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        certificate: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The new certificate */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            subject: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "TOO_MANY_CERTIFICATES" | "CERTIFICATE_EXISTS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CERTIFICATE_INVALID";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers/{id}/certificates/{certificateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a certificate that the provider no longer signs with */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    certificateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The certificate is removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "LAST_CERTIFICATE";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers/{id}/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a domain whose people may sign in with the provider, once it is verified */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        domain: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The domain, and the record to publish */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            domain: string;
+                            /** @description The TXT record that proves that the company owns the domain */
+                            record: {
+                                name: string;
+                                value: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "DOMAIN_INVALID";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers/{id}/domains/{domainId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a domain, and ends the sessions of the provider if the domain was verified */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    domainId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The domain is removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SSO_IS_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers/{id}/verify-domain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Looks for the record of a domain in the DNS, which proves that the company owns it */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        domain: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The domain is verified */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            verified: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "DOMAIN_RECORD_NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/providers/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts a test of an identity provider, in which the administrator signs in there */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The address at the identity provider to go to. The cookie of the answer is needed to return */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            url: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "OIDC_DISCOVERY_FAILED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finds the identity providers that serve the domain of an address */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The providers, which are none for most addresses */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            providers: {
+                                /** Format: uuid */
+                                companyId: string;
+                                companyName: string;
+                                /** Format: uuid */
+                                providerId: string;
+                                name: string;
+                                /** @enum {string} */
+                                kind: "saml" | "oidc";
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/{companyId}/{providerId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts a sign-in at an identity provider */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    companyId: string;
+                    providerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        returnTo?: string;
+                        /** @enum {string} */
+                        locale?: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description The address at the identity provider to go to. The cookie of the answer is needed to return */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            url: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "OIDC_DISCOVERY_FAILED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/{companyId}/{providerId}/oidc/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receives the browser from an OpenID Connect provider, and finishes the sign-in or the test */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    companyId: string;
+                    providerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The session is open, or the test is over: go to the page of the address */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The address is not well formed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+                /** @description The sign-in is refused. The page leads to the sign-in page, with a code of `SsoRefusal` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/{companyId}/{providerId}/saml/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Describes this service to a SAML provider */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    companyId: string;
+                    providerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The SAML metadata */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/samlmetadata+xml": string;
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sso/{companyId}/{providerId}/saml/acs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receives the form of a SAML provider, and finishes the sign-in or the test */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    companyId: string;
+                    providerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        SAMLResponse: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The session is open, or the test is over: go to the page of the address */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request or the response is not well formed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+                /** @description The sign-in is refused. The page leads to the sign-in page, with a code of `SsoRefusal` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the members with their teams, managers and substitutes */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            people: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                                roles: ("employee" | "manager" | "accountant" | "admin")[];
+                                teamId: string | null;
+                                managerId: string | null;
+                                /** @enum {string|null} */
+                                managerFrom: "person" | "team" | null;
+                                managerValid: boolean;
+                                substitute: {
+                                    /** Format: uuid */
+                                    userId: string;
+                                    /** Format: date */
+                                    from: string;
+                                    /** Format: date */
+                                    until: string;
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people/approvers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists who can be a manager or a substitute */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            people: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tells who the manager and the substitute of the caller are */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            manager: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            } | null;
+                            substitute: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                                /** Format: date */
+                                from: string;
+                                /** Format: date */
+                                until: string;
+                            } | null;
+                            readingSeen: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Gives a member another team or a manager of their own, or takes them away */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        managerId?: string | null;
+                        /** Format: uuid */
+                        teamId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            userId: string;
+                            name: string;
+                            roles: ("employee" | "manager" | "accountant" | "admin")[];
+                            teamId: string | null;
+                            managerId: string | null;
+                            /** @enum {string|null} */
+                            managerFrom: "person" | "team" | null;
+                            managerValid: boolean;
+                            substitute: {
+                                /** Format: uuid */
+                                userId: string;
+                                /** Format: date */
+                                from: string;
+                                /** Format: date */
+                                until: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MANAGER_NOT_ALLOWED" | "UNKNOWN_TEAM";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/people/me/substitute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Names who approves for the caller during an absence, or nobody */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        userId: string;
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        until: string;
+                    } | null;
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            manager: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            } | null;
+                            substitute: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                                /** Format: date */
+                                from: string;
+                                /** Format: date */
+                                until: string;
+                            } | null;
+                            readingSeen: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "SUBSTITUTE_NOT_ALLOWED";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the teams that are not archived, with their managers and how many people they have */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            teams: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                manager: {
+                                    /** Format: uuid */
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                managerValid: boolean;
+                                members: number;
+                                newcomers: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Makes a team, whose manager approves for the people in it */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        managerId?: string | null;
+                        newcomers?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            manager: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            } | null;
+                            managerValid: boolean;
+                            members: number;
+                            newcomers: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            manager: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            } | null;
+                            managerValid: boolean;
+                            members: number;
+                            newcomers: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "NAME_TAKEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MANAGER_NOT_ALLOWED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames a team, gives it another manager, makes it the one for newcomers, or archives it */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** Format: uuid */
+                        managerId?: string | null;
+                        newcomers?: boolean;
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            manager: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            } | null;
+                            managerValid: boolean;
+                            members: number;
+                            newcomers: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NAME_TAKEN" | "TEAM_NOT_EMPTY";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MANAGER_NOT_ALLOWED";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/teams/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Moves people into a team, from whichever they are in, and takes others out of it */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        add: string[];
+                        remove: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            manager: {
+                                /** Format: uuid */
+                                userId: string;
+                                name: string;
+                            } | null;
+                            managerValid: boolean;
+                            members: number;
+                            newcomers: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_PERSON";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shows the bank accounts of the caller */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            confirmed: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            pending: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            refused: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                                /** Format: date-time */
+                                refusedAt: string;
+                            } | null;
+                            /** @description A confirmed account that is not paid, since a newer one was refused, until someone says it is right */
+                            held: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        /** Enters a bank account of the caller, which waits until someone else confirms it */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        iban: string;
+                        name: string;
+                        address: {
+                            street?: string;
+                            buildingNumber?: string;
+                            postCode: string;
+                            town: string;
+                            country: string;
+                        };
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            confirmed: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            pending: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            refused: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                                /** Format: date-time */
+                                refusedAt: string;
+                            } | null;
+                            /** @description A confirmed account that is not paid, since a newer one was refused, until someone says it is right */
+                            held: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROOF_NEEDED" | "INVALID_CREDENTIALS" | "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "IBAN_INVALID" | "QR_IBAN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shows the bank accounts of the company */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            confirmed: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            pending: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            refused: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                                /** Format: date-time */
+                                refusedAt: string;
+                            } | null;
+                            /** @description A confirmed account that is not paid, since a newer one was refused, until someone says it is right */
+                            held: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        /** Enters a bank account of the company, which waits until someone else confirms it */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        iban: string;
+                        name: string;
+                        address: {
+                            street?: string;
+                            buildingNumber?: string;
+                            postCode: string;
+                            town: string;
+                            country: string;
+                        };
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            confirmed: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            pending: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                            refused: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                                /** Format: date-time */
+                                refusedAt: string;
+                            } | null;
+                            /** @description A confirmed account that is not paid, since a newer one was refused, until someone says it is right */
+                            held: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                ibanEnd: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROOF_NEEDED" | "INVALID_CREDENTIALS" | "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "IBAN_INVALID" | "QR_IBAN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-accounts/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the bank accounts that the caller can confirm, with their whole IBAN, or say to be still right */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            accounts: {
+                                /** Format: uuid */
+                                id: string;
+                                person: {
+                                    /** Format: uuid */
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                iban: string;
+                                name: string;
+                                address: {
+                                    street?: string;
+                                    buildingNumber?: string;
+                                    postCode: string;
+                                    town: string;
+                                    country: string;
+                                };
+                                changed: boolean;
+                                previousEnd: string | null;
+                                paidEnd: string | null;
+                                /** Format: date-time */
+                                enteredAt: string;
+                            }[];
+                            held: {
+                                /** Format: uuid */
+                                id: string;
+                                person: {
+                                    /** Format: uuid */
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                name: string;
+                                ibanEnd: string;
+                                /** Format: date-time */
+                                heldAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-accounts/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirms a bank account that waits, which is paid from then on */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROOF_NEEDED" | "INVALID_CREDENTIALS" | "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "OWN_BANK_ACCOUNT" | "ALREADY_DECIDED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-accounts/{id}/use-again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Says that a bank account that is held is still right, which is paid again from then on */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROOF_NEEDED" | "INVALID_CREDENTIALS" | "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "OWN_BANK_ACCOUNT" | "ALREADY_DECIDED" | "NEWER_ACCOUNT_WAITS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-accounts/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuses a bank account that waits, and holds the one that was confirmed before */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "OWN_BANK_ACCOUNT" | "ALREADY_DECIDED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounting-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads the accounting settings of the company, and what is known of its country */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            country: string;
+                            currency: string;
+                            vatRegistered: boolean;
+                            retentionYears: number;
+                            secondApprovalAbove: number | null;
+                            secondApproverId: string | null;
+                            countryRules: {
+                                checked: boolean;
+                                retentionYears: number;
+                                sources: {
+                                    topic: string;
+                                    url: string;
+                                    readOn: string;
+                                    confirmed: boolean;
+                                }[];
+                            };
+                            employeesAccount?: string | null;
+                            employeesAccountName?: string | null;
+                            journal?: string | null;
+                            journalName?: string | null;
+                            exportFormat?: unknown;
+                            siren?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the approval and the retention, as an administrator, or the accounting, as an accountant */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        secondApprovalAbove?: number | null;
+                        /** Format: uuid */
+                        secondApproverId?: string | null;
+                        retentionYears?: number;
+                        vatRegistered?: boolean;
+                        employeesAccount?: string | null;
+                        employeesAccountName?: string | null;
+                        journal?: string | null;
+                        journalName?: string | null;
+                        exportFormat?: {
+                            columns: {
+                                header: string;
+                                /** @enum {string} */
+                                field: "number" | "journal" | "journalName" | "date" | "receiptDate" | "receiptRef" | "text" | "account" | "accountName" | "employeeId" | "employeeName" | "project" | "vatRate" | "debit" | "credit" | "amount" | "currency" | "originalAmount" | "originalCurrency" | "expenseId" | "reportId";
+                            }[];
+                            /** @enum {string} */
+                            delimiter: "," | ";" | "\t";
+                            /** @enum {string} */
+                            decimal: "." | ",";
+                            /** @enum {string} */
+                            dates: "YYYY-MM-DD" | "DD.MM.YYYY" | "DD/MM/YYYY" | "YYYYMMDD";
+                            /** @enum {string} */
+                            amounts: "debit-credit" | "signed";
+                            /** @enum {string} */
+                            encoding: "utf-8" | "utf-8-bom" | "windows-1252";
+                            headerRow: boolean;
+                        } | null;
+                        siren?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            country: string;
+                            currency: string;
+                            vatRegistered: boolean;
+                            retentionYears: number;
+                            secondApprovalAbove: number | null;
+                            secondApproverId: string | null;
+                            countryRules: {
+                                checked: boolean;
+                                retentionYears: number;
+                                sources: {
+                                    topic: string;
+                                    url: string;
+                                    readOn: string;
+                                    confirmed: boolean;
+                                }[];
+                            };
+                            employeesAccount?: string | null;
+                            employeesAccountName?: string | null;
+                            journal?: string | null;
+                            journalName?: string | null;
+                            exportFormat?: unknown;
+                            siren?: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "APPROVER_NOT_ALLOWED" | "RETENTION_TOO_SHORT";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the categories, archived ones included, with their accounts for whoever may see them */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            categories: {
+                                id: string;
+                                name: string;
+                                /** @enum {string|null} */
+                                kind: "meal" | "hotel" | "train" | "flight" | "taxi" | "public-transport" | "fuel" | "parking" | "toll" | "car-rental" | "office" | "phone" | "software" | "training" | "entertainment" | "gift" | "fee" | "other" | null;
+                                needsAttendees: boolean;
+                                position: number;
+                                archived: boolean;
+                                account?: string | null;
+                                accountName?: string | null;
+                                vatAccount?: string | null;
+                                vatAccountName?: string | null;
+                                vatRecoveryPercent?: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a category */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string|null} */
+                        kind?: "meal" | "hotel" | "train" | "flight" | "taxi" | "public-transport" | "fuel" | "parking" | "toll" | "car-rental" | "office" | "phone" | "software" | "training" | "entertainment" | "gift" | "fee" | "other" | null;
+                        needsAttendees?: boolean;
+                        position?: number;
+                        account?: string | null;
+                        accountName?: string | null;
+                        vatAccount?: string | null;
+                        vatAccountName?: string | null;
+                        vatRecoveryPercent?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "NAME_TAKEN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a category, as an administrator, or its accounts and VAT, as an accountant */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** @enum {string|null} */
+                        kind?: "meal" | "hotel" | "train" | "flight" | "taxi" | "public-transport" | "fuel" | "parking" | "toll" | "car-rental" | "office" | "phone" | "software" | "training" | "entertainment" | "gift" | "fee" | "other" | null;
+                        needsAttendees?: boolean;
+                        position?: number;
+                        account?: string | null;
+                        accountName?: string | null;
+                        vatAccount?: string | null;
+                        vatAccountName?: string | null;
+                        vatRecoveryPercent?: number;
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /** @enum {string|null} */
+                            kind: "meal" | "hotel" | "train" | "flight" | "taxi" | "public-transport" | "fuel" | "parking" | "toll" | "car-rental" | "office" | "phone" | "software" | "training" | "entertainment" | "gift" | "fee" | "other" | null;
+                            needsAttendees: boolean;
+                            position: number;
+                            archived: boolean;
+                            account?: string | null;
+                            accountName?: string | null;
+                            vatAccount?: string | null;
+                            vatAccountName?: string | null;
+                            vatRecoveryPercent?: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NAME_TAKEN";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the projects by name, archived ones included */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            projects: {
+                                id: string;
+                                name: string;
+                                code: string | null;
+                                archived: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a project */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        code?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "NAME_TAKEN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames a project, changes its code, or archives it */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        code?: string | null;
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            code: string | null;
+                            archived: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NAME_TAKEN";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the spending rules, from the oldest, with their amounts in the currency of the company */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            rules: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate";
+                                categoryId: string | null;
+                                amount: number | null;
+                                currency: string;
+                                days: number | null;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a spending rule: one of each kind, and one limit for each category */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {unknown} */
+                        kind: "limit";
+                        /** @enum {string} */
+                        level: "warn" | "block";
+                        /** Format: uuid */
+                        categoryId: string;
+                        amount: number;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {unknown} */
+                        kind: "receipt-required";
+                        /** @enum {string} */
+                        level: "warn" | "block";
+                        amount: number;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {unknown} */
+                        kind: "max-delay";
+                        /** @enum {string} */
+                        level: "warn" | "block";
+                        days: number;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {unknown} */
+                        kind: "duplicate";
+                        /** @enum {string} */
+                        level: "warn" | "block";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "RULE_EXISTS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_CATEGORY";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a rule, if it is still the expected one */
+        delete: {
+            parameters: {
+                query?: {
+                    expectedAmount?: number;
+                    expectedDays?: number;
+                    expectedLevel?: "warn" | "block";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Changes the amount, the days or the level of a rule, if it is still the expected one. Its kind and its category stay */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amount?: number;
+                        days?: number;
+                        /** @enum {string} */
+                        level?: "warn" | "block";
+                        expectedAmount?: number;
+                        expectedDays?: number;
+                        /** @enum {string} */
+                        expectedLevel?: "warn" | "block";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate";
+                            categoryId: string | null;
+                            amount: number | null;
+                            currency: string;
+                            days: number | null;
+                            /** @enum {string} */
+                            level: "warn" | "block";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/vat-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads the VAT rates of a day: those of the country, null when they are not known, and its own */
+        get: {
+            parameters: {
+                query: {
+                    day: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            country: {
+                                standard: number;
+                                reduced: number[];
+                            } | null;
+                            own: {
+                                id: string;
+                                rate: number;
+                                label: string;
+                                from: string;
+                                until: string | null;
+                            }[];
+                            ownOnOtherDays: {
+                                id: string;
+                                rate: number;
+                                label: string;
+                                from: string;
+                                until: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a VAT rate of the company, beside those of its country, from a day and up to another if any */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        rate: number;
+                        label: string;
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        until?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "RATE_EXISTS";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vat-rates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a VAT rate of the company */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setting-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists who changed which setting, when, from what and to what, from the latest change. A person who joined the company in a team is among the changes of the teams */
+        get: {
+            parameters: {
+                query?: {
+                    area?: "approval" | "retention" | "accounts" | "category" | "project" | "rule" | "vat-rate" | "mileage-rate" | "team" | "manager" | "substitute" | "reading" | "bank-account";
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            changes: {
+                                id: string;
+                                actor: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                at: string;
+                                /** @enum {string} */
+                                area: "approval" | "retention" | "accounts" | "category" | "project" | "rule" | "vat-rate" | "mileage-rate" | "team" | "manager" | "substitute" | "reading" | "bank-account";
+                                targetId: string | null;
+                                before: unknown;
+                                after: unknown;
+                            }[];
+                            next: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sends a receipt
+         * @description The body is the file itself: a JPEG, a PNG, a WebP or a PDF of at most 20 MB. Sending the same file again under the same id answers the same receipt. A person sends at most 10 files at once, each within five minutes.
+         */
+        post: {
+            parameters: {
+                query: {
+                    /** @description Made by the client */
+                    id: string;
+                    /** @description The name of the file */
+                    name: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The receipt was there already */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description Another receipt of the caller that is the same file */
+                            sameFileAs: string | null;
+                        };
+                    };
+                };
+                /** @description The receipt is stored */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description Another receipt of the caller that is the same file */
+                            sameFileAs: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "TOO_MANY_LOOSE_RECEIPTS";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "BODY_TOO_LARGE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "HEIC_NOT_SUPPORTED" | "UNSUPPORTED_MEDIA_TYPE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FILE_EMPTY";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                507: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "STORAGE_FULL" | "COMPANY_STORAGE_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receipts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads a receipt */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The receipt, without its files */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            size: number;
+                            /** @description In hexadecimal, of the file as it was sent */
+                            sha256: string;
+                            /** Format: date-time */
+                            receivedAt: string;
+                            preview: {
+                                /** @enum {string} */
+                                state: "pending" | "ready" | "failed";
+                                error: string | null;
+                                pages: {
+                                    width: number;
+                                    height: number;
+                                }[];
+                                /** @description Pages after the first 20 are counted, not shown */
+                                pageCount: number | null;
+                            };
+                            reading: {
+                                /** @enum {string} */
+                                state: "waiting" | "running" | "done" | "failed";
+                                reason: string | null;
+                                fields: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Deletes a receipt of the caller that was never submitted */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The receipt is deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RECEIPT_LOCKED";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receipts/{id}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shows a page of a receipt */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    page: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The page as a picture */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/webp": string;
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receipts/{id}/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Downloads the file as it was sent */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file, as an attachment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchange-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What one unit of a currency was officially worth on a day, in the currency of the company */
+        get: {
+            parameters: {
+                query: {
+                    currency: string;
+                    day: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The rate, the day that it was published for and who published it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            rate: string;
+                            /** Format: date */
+                            day: string;
+                            /** @enum {string} */
+                            source: "same" | "ecb" | "ec-monthly";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_UNKNOWN";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the notices of the person, from the latest, and counts those not read yet */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of notices */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            notices: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                                /** Format: uuid */
+                                reportId: string | null;
+                                /** @description Of the report, or the merchant or the trip of an expense that was sent on its own: `data` has `single` */
+                                title: string | null;
+                                data: {
+                                    [key: string]: string;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                readAt: string | null;
+                            }[];
+                            unread: number;
+                            next: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notices/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks notices of the person as read. An id that is not one of theirs is passed over */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                    } | {
+                        /** @enum {boolean} */
+                        all: true;
+                    };
+                };
+            };
+            responses: {
+                /** @description The notices are read */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notice-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tells which notices also come to the person as emails */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every kind of notice. One that is always sent cannot be switched off */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            preferences: {
+                                /** @enum {string} */
+                                kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                                email: boolean;
+                                always: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Chooses whether one kind of notice also comes to the person as an email */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                        email: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description What the person chose */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                            email: boolean;
+                            always: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOTICE_NOT_OPTIONAL";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads the published look of a company */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description May be left out where there is one company only */
+                    company?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The published look. Only `version`, which is 0, for a company that has the look of Reimbear */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            name?: string;
+                            colours?: {
+                                light: {
+                                    background: string;
+                                    panel: string;
+                                    text: string;
+                                    textMuted: string;
+                                    border: string;
+                                    highlight: string;
+                                    primary: string;
+                                    onPrimary: string;
+                                    link: string;
+                                    success: string;
+                                    successBackground: string;
+                                    warning: string;
+                                    warningBackground: string;
+                                    danger: string;
+                                    dangerBackground: string;
+                                };
+                                dark: {
+                                    background: string;
+                                    panel: string;
+                                    text: string;
+                                    textMuted: string;
+                                    border: string;
+                                    highlight: string;
+                                    primary: string;
+                                    onPrimary: string;
+                                    link: string;
+                                    success: string;
+                                    successBackground: string;
+                                    warning: string;
+                                    warningBackground: string;
+                                    danger: string;
+                                    dangerBackground: string;
+                                };
+                            };
+                            /** @description The id of the image of each kind */
+                            assets?: {
+                                /** Format: uuid */
+                                "logo-light": string | null;
+                                /** Format: uuid */
+                                "logo-dark": string | null;
+                                /** Format: uuid */
+                                icon: string | null;
+                                /** Format: uuid */
+                                welcome: string | null;
+                            };
+                            welcome?: string | null;
+                            showBear?: boolean;
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/look/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads an image of the published look of a company */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description May be left out where there is one company only */
+                    company?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The image */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/look/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads the look that is being prepared */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            draft: {
+                                name: string | null;
+                                primary: string | null;
+                                accent: string | null;
+                                welcome: string | null;
+                                footer: string | null;
+                                showBear: boolean;
+                                /** @description The id of the image of each kind */
+                                assets: {
+                                    /** Format: uuid */
+                                    "logo-light": string | null;
+                                    /** Format: uuid */
+                                    "logo-dark": string | null;
+                                    /** Format: uuid */
+                                    icon: string | null;
+                                    /** Format: uuid */
+                                    welcome: string | null;
+                                };
+                            };
+                            /** @description The colours that are hard to read, and the shades that take their place */
+                            adjusted: {
+                                /** @enum {string} */
+                                mode: "light" | "dark";
+                                token: string;
+                                from: string;
+                                to: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        /** Replaces the look that is being prepared */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string | null;
+                        primary: string | null;
+                        accent: string | null;
+                        welcome: string | null;
+                        footer: string | null;
+                        showBear: boolean;
+                        /** @description The id of the image of each kind */
+                        assets: {
+                            /** Format: uuid */
+                            "logo-light": string | null;
+                            /** Format: uuid */
+                            "logo-dark": string | null;
+                            /** Format: uuid */
+                            icon: string | null;
+                            /** Format: uuid */
+                            welcome: string | null;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            draft: {
+                                name: string | null;
+                                primary: string | null;
+                                accent: string | null;
+                                welcome: string | null;
+                                footer: string | null;
+                                showBear: boolean;
+                                /** @description The id of the image of each kind */
+                                assets: {
+                                    /** Format: uuid */
+                                    "logo-light": string | null;
+                                    /** Format: uuid */
+                                    "logo-dark": string | null;
+                                    /** Format: uuid */
+                                    icon: string | null;
+                                    /** Format: uuid */
+                                    welcome: string | null;
+                                };
+                            };
+                            /** @description The colours that are hard to read, and the shades that take their place */
+                            adjusted: {
+                                /** @enum {string} */
+                                mode: "light" | "dark";
+                                token: string;
+                                from: string;
+                                to: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_IMAGE";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/look/draft/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads an image of the look that is being prepared, or one that was sent for it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The image */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/look/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Shows the look that was prepared to everyone */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/look/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Returns to the look of Reimbear */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/look/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends an image for the look: the body is a PNG, a JPEG or a WebP of at most 2 MB */
+        post: {
+            parameters: {
+                query: {
+                    kind: "logo-light" | "logo-dark" | "icon" | "welcome";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            width: number;
+                            height: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "BODY_TOO_LARGE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNSUPPORTED_MEDIA_TYPE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "IMAGE_REFUSED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PREVIEW_UNAVAILABLE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                507: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "STORAGE_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lists the expenses of the person: all, those in no report, or those of one report
+         * @description With `open` as the report, those that are still with the person: in no report, or in a draft.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    report?: string;
+                    /** @description Whether the receipts of these expenses are given too */
+                    receipts?: boolean;
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            expenses: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                /** @enum {string} */
+                                kind: "purchase" | "mileage" | "reversal";
+                                /** Format: uuid */
+                                reportId: string | null;
+                                spentOn: string | null;
+                                datePrinted: string | null;
+                                merchant: string | null;
+                                merchantLatin: string | null;
+                                note: string | null;
+                                /** Format: uuid */
+                                categoryId: string | null;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                country: string | null;
+                                currency: string | null;
+                                currencyDigits: number | null;
+                                amount: number | null;
+                                tip: number | null;
+                                companyAmount: number | null;
+                                rate: string | null;
+                                /** @enum {string|null} */
+                                rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                                rateDay: string | null;
+                                /** Format: uuid */
+                                receiptId: string | null;
+                                confirmedFields: string[];
+                                attendees: string[];
+                                lines: {
+                                    vatRate: number;
+                                    gross: number;
+                                    vat: number;
+                                }[];
+                                taxes: {
+                                    label: string;
+                                    rate: number | null;
+                                    amount: number;
+                                }[];
+                                trip: {
+                                    /** Format: uuid */
+                                    vehicleId: string;
+                                    from: string;
+                                    to: string;
+                                    metres: number;
+                                } | null;
+                                /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
+                                wasSent: boolean;
+                                missing: string[];
+                                findings: {
+                                    kind: string;
+                                    /** @enum {string} */
+                                    level: "warn" | "block";
+                                    detail?: {
+                                        fields: {
+                                            field: string;
+                                            read: string | null;
+                                            sent: string;
+                                        }[];
+                                    };
+                                    /** Format: uuid */
+                                    otherExpenseId: string | null;
+                                    explanation: string | null;
+                                }[];
+                            }[];
+                            next: string | null;
+                            /** @description When `receipts` asks for them */
+                            receipts?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                receivedAt: string;
+                                preview: {
+                                    /** @enum {string} */
+                                    state: "pending" | "ready" | "failed";
+                                };
+                                reading: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    reason: string | null;
+                                    fields: {
+                                        [key: string]: unknown;
+                                    } | null;
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Creates an expense, of which any part can be missing until it is submitted */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date */
+                        spentOn?: string | null;
+                        merchant?: string | null;
+                        merchantLatin?: string | null;
+                        note?: string | null;
+                        /** Format: uuid */
+                        categoryId?: string | null;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        country?: string | null;
+                        currency?: string | null;
+                        amount?: number | null;
+                        tip?: number | null;
+                        chargedAmount?: number | null;
+                        typedRate?: string | null;
+                        lines?: {
+                            vatRate: number;
+                            gross: number;
+                            vat?: number | null;
+                        }[];
+                        taxes?: {
+                            label: string;
+                            rate: number | null;
+                            amount: number;
+                        }[];
+                        attendees?: string[];
+                        /** Format: uuid */
+                        receiptId?: string | null;
+                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                        /** Format: uuid */
+                        reportId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "purchase" | "mileage" | "reversal";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string | null;
+                            datePrinted: string | null;
+                            merchant: string | null;
+                            merchantLatin: string | null;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string | null;
+                            currency: string | null;
+                            currencyDigits: number | null;
+                            amount: number | null;
+                            tip: number | null;
+                            companyAmount: number | null;
+                            rate: string | null;
+                            /** @enum {string|null} */
+                            rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                            rateDay: string | null;
+                            /** Format: uuid */
+                            receiptId: string | null;
+                            confirmedFields: string[];
+                            attendees: string[];
+                            lines: {
+                                vatRate: number;
+                                gross: number;
+                                vat: number;
+                            }[];
+                            taxes: {
+                                label: string;
+                                rate: number | null;
+                                amount: number;
+                            }[];
+                            trip: {
+                                /** Format: uuid */
+                                vehicleId: string;
+                                from: string;
+                                to: string;
+                                metres: number;
+                            } | null;
+                            /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
+                            wasSent: boolean;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                detail?: {
+                                    fields: {
+                                        field: string;
+                                        read: string | null;
+                                        sent: string;
+                                    }[];
+                                };
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "purchase" | "mileage" | "reversal";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string | null;
+                            datePrinted: string | null;
+                            merchant: string | null;
+                            merchantLatin: string | null;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string | null;
+                            currency: string | null;
+                            currencyDigits: number | null;
+                            amount: number | null;
+                            tip: number | null;
+                            companyAmount: number | null;
+                            rate: string | null;
+                            /** @enum {string|null} */
+                            rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                            rateDay: string | null;
+                            /** Format: uuid */
+                            receiptId: string | null;
+                            confirmedFields: string[];
+                            attendees: string[];
+                            lines: {
+                                vatRate: number;
+                                gross: number;
+                                vat: number;
+                            }[];
+                            taxes: {
+                                label: string;
+                                rate: number | null;
+                                amount: number;
+                            }[];
+                            trip: {
+                                /** Format: uuid */
+                                vehicleId: string;
+                                from: string;
+                                to: string;
+                                metres: number;
+                            } | null;
+                            /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
+                            wasSent: boolean;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                detail?: {
+                                    fields: {
+                                        field: string;
+                                        read: string | null;
+                                        sent: string;
+                                    }[];
+                                };
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads an expense of the person */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "purchase" | "mileage" | "reversal";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string | null;
+                            datePrinted: string | null;
+                            merchant: string | null;
+                            merchantLatin: string | null;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string | null;
+                            currency: string | null;
+                            currencyDigits: number | null;
+                            amount: number | null;
+                            tip: number | null;
+                            companyAmount: number | null;
+                            rate: string | null;
+                            /** @enum {string|null} */
+                            rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                            rateDay: string | null;
+                            /** Format: uuid */
+                            receiptId: string | null;
+                            confirmedFields: string[];
+                            attendees: string[];
+                            lines: {
+                                vatRate: number;
+                                gross: number;
+                                vat: number;
+                            }[];
+                            taxes: {
+                                label: string;
+                                rate: number | null;
+                                amount: number;
+                            }[];
+                            trip: {
+                                /** Format: uuid */
+                                vehicleId: string;
+                                from: string;
+                                to: string;
+                                metres: number;
+                            } | null;
+                            /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
+                            wasSent: boolean;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                detail?: {
+                                    fields: {
+                                        field: string;
+                                        read: string | null;
+                                        sent: string;
+                                    }[];
+                                };
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Deletes an expense with its receipt, or withdraws it if it was ever submitted */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_DRAFT" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Changes an expense whose report is a draft. Of a trip, only what does not follow from the trip */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        /** Format: date */
+                        spentOn?: string | null;
+                        merchant?: string | null;
+                        merchantLatin?: string | null;
+                        note?: string | null;
+                        /** Format: uuid */
+                        categoryId?: string | null;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        country?: string | null;
+                        currency?: string | null;
+                        amount?: number | null;
+                        tip?: number | null;
+                        chargedAmount?: number | null;
+                        typedRate?: string | null;
+                        lines?: {
+                            vatRate: number;
+                            gross: number;
+                            vat?: number | null;
+                        }[];
+                        taxes?: {
+                            label: string;
+                            rate: number | null;
+                            amount: number;
+                        }[];
+                        attendees?: string[];
+                        /** Format: uuid */
+                        receiptId?: string | null;
+                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                        /** Format: uuid */
+                        reportId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "purchase" | "mileage" | "reversal";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string | null;
+                            datePrinted: string | null;
+                            merchant: string | null;
+                            merchantLatin: string | null;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string | null;
+                            currency: string | null;
+                            currencyDigits: number | null;
+                            amount: number | null;
+                            tip: number | null;
+                            companyAmount: number | null;
+                            rate: string | null;
+                            /** @enum {string|null} */
+                            rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                            rateDay: string | null;
+                            /** Format: uuid */
+                            receiptId: string | null;
+                            confirmedFields: string[];
+                            attendees: string[];
+                            lines: {
+                                vatRate: number;
+                                gross: number;
+                                vat: number;
+                            }[];
+                            taxes: {
+                                label: string;
+                                rate: number | null;
+                                amount: number;
+                            }[];
+                            trip: {
+                                /** Format: uuid */
+                                vehicleId: string;
+                                from: string;
+                                to: string;
+                                metres: number;
+                            } | null;
+                            /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
+                            wasSent: boolean;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                detail?: {
+                                    fields: {
+                                        field: string;
+                                        read: string | null;
+                                        sent: string;
+                                    }[];
+                                };
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                            dropped: {
+                                lines: {
+                                    vatRate: number;
+                                    gross: number;
+                                    vat: number;
+                                }[];
+                                taxes: {
+                                    label: string;
+                                    rate: number | null;
+                                    amount: number;
+                                }[];
+                                chargedAmount: number | null;
+                                typedRate: string | null;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the vehicles of the person */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            vehicles: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                registration: string;
+                                /** @enum {string} */
+                                kind: "car" | "motorcycle" | "moped" | "bicycle";
+                                optionId: string | null;
+                                electric: boolean;
+                                archived: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a vehicle */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "car" | "motorcycle" | "moped" | "bicycle";
+                        name: string;
+                        registration: string;
+                        optionId?: string | null;
+                        electric?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            registration: string;
+                            /** @enum {string} */
+                            kind: "car" | "motorcycle" | "moped" | "bicycle";
+                            optionId: string | null;
+                            electric: boolean;
+                            archived: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            registration: string;
+                            /** @enum {string} */
+                            kind: "car" | "motorcycle" | "moped" | "bicycle";
+                            optionId: string | null;
+                            electric: boolean;
+                            archived: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MILEAGE_OPTION_UNKNOWN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vehicles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a vehicle, or archives it */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        registration?: string;
+                        optionId?: string | null;
+                        electric?: boolean;
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            registration: string;
+                            /** @enum {string} */
+                            kind: "car" | "motorcycle" | "moped" | "bicycle";
+                            optionId: string | null;
+                            electric: boolean;
+                            archived: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MILEAGE_OPTION_UNKNOWN";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/mileage/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists what a vehicle can be paid by on a day */
+        get: {
+            parameters: {
+                query: {
+                    day: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            options: {
+                                id: string | null;
+                                /** @enum {string} */
+                                vehicle: "car" | "motorcycle" | "moped" | "bicycle";
+                                variant: string | null;
+                                system: string | null;
+                                /** @enum {string} */
+                                purpose: "any" | "reduced";
+                                /** @enum {string} */
+                                source: "country" | "company";
+                                rule: {
+                                    /** @enum {string} */
+                                    kind: "rate";
+                                    perKm: string;
+                                    currency: string;
+                                    includesFuel: boolean | null;
+                                    roundsUpKilometre: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "scale";
+                                    bands: {
+                                        upToKm: number | null;
+                                        perKm: string;
+                                        plus: string;
+                                    }[];
+                                    currency: string;
+                                    includesFuel: boolean | null;
+                                    roundsUpKilometre: boolean;
+                                };
+                                limits: {
+                                    yearlyKm: number | null;
+                                    monthlyAmount: number | null;
+                                };
+                                knownUntil: string | null;
+                            }[];
+                            /** @enum {string|null} */
+                            source: "country" | "company" | null;
+                            checked: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calculates what a trip would be paid if it were submitted now */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description The stored trip that is being changed: it keeps its vehicle and its place in the year
+                         */
+                        expenseId?: string;
+                        /** Format: uuid */
+                        vehicleId: string;
+                        /** Format: date */
+                        spentOn: string;
+                        metres: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            amount: number;
+                            currency: string;
+                            rule: {
+                                /** @enum {string} */
+                                kind: "rate";
+                                perKm: string;
+                                currency: string;
+                                includesFuel: boolean | null;
+                                roundsUpKilometre: boolean;
+                            } | {
+                                /** @enum {string} */
+                                kind: "scale";
+                                bands: {
+                                    upToKm: number | null;
+                                    perKm: string;
+                                    plus: string;
+                                }[];
+                                currency: string;
+                                includesFuel: boolean | null;
+                                roundsUpKilometre: boolean;
+                            };
+                            metresBefore: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_VEHICLE" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates the expense of a trip */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date */
+                        spentOn: string;
+                        /** Format: uuid */
+                        vehicleId: string;
+                        from: string;
+                        to: string;
+                        metres: number;
+                        roundTrip?: boolean;
+                        note?: string | null;
+                        /** Format: uuid */
+                        categoryId?: string | null;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** Format: uuid */
+                        reportId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "mileage";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string;
+                            /** Format: uuid */
+                            vehicleId: string;
+                            from: string;
+                            to: string;
+                            metres: number;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string;
+                            amount: number;
+                            currency: string;
+                            currencyDigits: number;
+                            companyAmount: number;
+                            rate: string | null;
+                            rateSource: string | null;
+                            rateDay: string | null;
+                            datePrinted: string | null;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "mileage";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string;
+                            /** Format: uuid */
+                            vehicleId: string;
+                            from: string;
+                            to: string;
+                            metres: number;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string;
+                            amount: number;
+                            currency: string;
+                            currencyDigits: number;
+                            companyAmount: number;
+                            rate: string | null;
+                            rateSource: string | null;
+                            rateDay: string | null;
+                            datePrinted: string | null;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_VEHICLE" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage/{expenseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a trip whose report is a draft */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        /** Format: date */
+                        spentOn?: string;
+                        /** Format: uuid */
+                        vehicleId?: string;
+                        from?: string;
+                        to?: string;
+                        metres?: number;
+                        roundTrip?: boolean;
+                        note?: string | null;
+                        /** Format: uuid */
+                        categoryId?: string | null;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** Format: uuid */
+                        reportId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "mileage";
+                            /** Format: uuid */
+                            reportId: string | null;
+                            spentOn: string;
+                            /** Format: uuid */
+                            vehicleId: string;
+                            from: string;
+                            to: string;
+                            metres: number;
+                            note: string | null;
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            country: string;
+                            amount: number;
+                            currency: string;
+                            currencyDigits: number;
+                            companyAmount: number;
+                            rate: string | null;
+                            rateSource: string | null;
+                            rateDay: string | null;
+                            datePrinted: string | null;
+                            missing: string[];
+                            findings: {
+                                kind: string;
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                /** Format: uuid */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_VEHICLE" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/mileage/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the company's own mileage rates, who decided what, and what its country has today */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            rates: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
+                                fromDay: string;
+                                perKm: string | null;
+                                setBy: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                };
+                                setAt: string;
+                            }[];
+                            changes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
+                                fromDay: string;
+                                before: string | null;
+                                after: string | null;
+                                by: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                };
+                                at: string;
+                            }[];
+                            country: {
+                                options: {
+                                    id: string | null;
+                                    /** @enum {string} */
+                                    vehicle: "car" | "motorcycle" | "moped" | "bicycle";
+                                    variant: string | null;
+                                    system: string | null;
+                                    /** @enum {string} */
+                                    purpose: "any" | "reduced";
+                                    /** @enum {string} */
+                                    source: "country" | "company";
+                                    rule: {
+                                        /** @enum {string} */
+                                        kind: "rate";
+                                        perKm: string;
+                                        currency: string;
+                                        includesFuel: boolean | null;
+                                        roundsUpKilometre: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        kind: "scale";
+                                        bands: {
+                                            upToKm: number | null;
+                                            perKm: string;
+                                            plus: string;
+                                        }[];
+                                        currency: string;
+                                        includesFuel: boolean | null;
+                                        roundsUpKilometre: boolean;
+                                    };
+                                    limits: {
+                                        yearlyKm: number | null;
+                                        monthlyAmount: number | null;
+                                    };
+                                    knownUntil: string | null;
+                                }[];
+                                checked: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        /** Sets what the company pays for a kind of vehicle from a day on, or goes back to the official rate. Only an administrator sets a past day */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
+                        /** Format: date */
+                        fromDay: string;
+                        perKm: string | null;
+                        /** @description The rate of that day as the person saw it, null for the official one. When another one counts by now, the answer is 409 `CHANGED_MEANWHILE` */
+                        expectedPerKm?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
+                            fromDay: string;
+                            perKm: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_IN_THE_PAST" | "MILEAGE_RATE_MISSING";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage/rates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes one of the company's own mileage rates. Only an administrator deletes one of a past day */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description The same as for a change, with `official` for the official rate */
+                    expectedPerKm?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_IN_THE_PAST";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage/years/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compares what each vehicle was paid for a year with what the scale gives */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    year: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            year: number;
+                            currency: string;
+                            vehicles: {
+                                /** Format: uuid */
+                                userId: string;
+                                person: string;
+                                /** Format: uuid */
+                                vehicleId: string;
+                                name: string;
+                                registration: string;
+                                /** @enum {string} */
+                                kind: "car" | "motorcycle" | "moped" | "bicycle";
+                                metres: number;
+                                paid: number;
+                                scale: number;
+                                difference: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells whether receipts are read, and by whom
+         * @description The settings and the use are for administrators and accountants.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            on: boolean;
+                            /** @description Who receives the images */
+                            provider: string;
+                            /** @enum {string} */
+                            state?: "off" | "untested" | "working" | "refused" | "no-credit";
+                            /**
+                             * @description Who gives the key. A company neither sees nor changes the one of the installation
+                             * @enum {string}
+                             */
+                            keyOf?: "company" | "installation";
+                            /** @description The last characters of the key */
+                            keyEnd?: string | null;
+                            monthlyTokenLimit?: number;
+                            dailyPerPerson?: number;
+                            months?: {
+                                month: string;
+                                read: number;
+                                failed: number;
+                                inputTokens: number;
+                                outputTokens: number;
+                                /** @description A decimal number */
+                                estimatedDollars: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sets how much may be read: tokens in a month, and receipts of one person in a day */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        monthlyTokenLimit?: number;
+                        dailyPerPerson?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused" | "no-credit";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "READING_KEY_OF_INSTALLATION";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/reading/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Gives the key that receipts are read with
+         * @description With `PROVIDER_DOWN` the key is kept, and receipts are read once a test of it succeeds.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        key: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused" | "no-credit";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "READING_KEY_OF_INSTALLATION";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "KEY_REFUSED" | "NO_CREDIT" | "PROVIDER_DOWN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Removes the key: receipts are no longer read */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused" | "no-credit";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "READING_KEY_OF_INSTALLATION";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reading/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tests the key again, which starts the reading when it works */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused" | "no-credit";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "READING_KEY_MISSING" | "READING_KEY_OF_INSTALLATION" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "KEY_REFUSED" | "NO_CREDIT" | "PROVIDER_DOWN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reading/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Says that the caller was told who receives the images of their receipts */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Their receipts can be read from now on */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the reports of the person, from the newest, and what the company owes them */
+        get: {
+            parameters: {
+                query?: {
+                    state?: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                    /** @description Whether it is said who has each report, and how one came back */
+                    details?: boolean;
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            reports: {
+                                id: string;
+                                number: number;
+                                title: string;
+                                /** @description Whether it is one expense that was sent on its own, which no screen calls a report */
+                                single: boolean;
+                                /** @enum {string} */
+                                state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                                version: number;
+                                currency: string;
+                                /** @description In the currency of the company. Of a draft, what its expenses come to so far */
+                                total: number;
+                                /** @description The report that this one takes back */
+                                reversesId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                submittedAt: string | null;
+                                /** @description How many expenses it holds */
+                                count: number;
+                                /** @description With `details`, the names of those who can approve it now. Empty when it waits for no approval */
+                                waitingFor?: string[];
+                                /** @description With `details`, how a draft was sent back to its owner. Null when it was not */
+                                returned?: {
+                                    /** @enum {string} */
+                                    action: "refuse" | "ask-correction" | "return";
+                                    reason: string | null;
+                                } | null;
+                            }[];
+                            next: string | null;
+                            /** @description What was approved and is not reimbursed yet, whatever the page and the state that are asked for */
+                            owed: {
+                                amount: number;
+                                currency: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Creates a report of expenses that are in no other, or of none yet */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        expenseIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            number: number;
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            number: number;
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "EXPENSE_IN_REPORT";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_EXPENSE" | "REPORT_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads a report with all that it holds, and what the caller can do with it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            number: number;
+                            title: string;
+                            /** @description Whether it is one expense that was sent on its own, which no screen calls a report */
+                            single: boolean;
+                            /** @enum {string} */
+                            state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                            version: number;
+                            currency: string;
+                            /** @description In the currency of the company. Of a draft, what its expenses come to so far */
+                            total: number;
+                            /** @description The report that this one takes back */
+                            reversesId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            round: number;
+                            /** @enum {integer} */
+                            level: 1 | 2;
+                            owner: {
+                                userId: string;
+                                name: string;
+                            };
+                            totals: {
+                                currency: string;
+                                amount: number;
+                            }[];
+                            /** @description The round that is shown as it was sent, to whoever may not see what its owner changes. Null: as it is now */
+                            asSentInRound: number | null;
+                            /** @description The report that takes this one back: what was owed for it is deducted again */
+                            reversedBy: {
+                                /** @description Null for whoever may not read the reversal */
+                                id: string | null;
+                                reason: string | null;
+                                /** Format: date-time */
+                                at: string;
+                            } | null;
+                            expenses: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                /** @enum {string} */
+                                kind: "purchase" | "mileage" | "reversal";
+                                /** Format: uuid */
+                                reportId: string | null;
+                                spentOn: string | null;
+                                datePrinted: string | null;
+                                merchant: string | null;
+                                merchantLatin: string | null;
+                                note: string | null;
+                                /** Format: uuid */
+                                categoryId: string | null;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                country: string | null;
+                                currency: string | null;
+                                currencyDigits: number | null;
+                                amount: number | null;
+                                tip: number | null;
+                                companyAmount: number | null;
+                                rate: string | null;
+                                /** @enum {string|null} */
+                                rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                                rateDay: string | null;
+                                /** Format: uuid */
+                                receiptId: string | null;
+                                confirmedFields: string[];
+                                attendees: string[];
+                                lines: {
+                                    vatRate: number;
+                                    gross: number;
+                                    vat: number;
+                                }[];
+                                taxes: {
+                                    label: string;
+                                    rate: number | null;
+                                    amount: number;
+                                }[];
+                                trip: {
+                                    /** Format: uuid */
+                                    vehicleId: string;
+                                    from: string;
+                                    to: string;
+                                    metres: number;
+                                } | null;
+                                /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
+                                wasSent: boolean;
+                                missing: string[];
+                                findings: {
+                                    /** @enum {string} */
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    /** @enum {string} */
+                                    level: "warn" | "block";
+                                    /** @description The rule as it was when the report was sent. Null for a flag */
+                                    rule: {
+                                        kind: string;
+                                        category?: string;
+                                        max?: number;
+                                        above?: number;
+                                        currency?: string;
+                                        days?: number;
+                                    } | null;
+                                    /** @description Of a duplicate. Null when someone else has the other expense */
+                                    otherExpenseId: string | null;
+                                    explanation: string | null;
+                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                    detail?: {
+                                        fields: {
+                                            field: string;
+                                            read: string | null;
+                                            sent: string;
+                                        }[];
+                                    };
+                                }[];
+                                comments: {
+                                    id: string;
+                                    by: {
+                                        userId: string;
+                                        name: string;
+                                    };
+                                    body: string;
+                                    expenseId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                }[];
+                                /** @description What accounting changed of what was sent, if it did, with who changed it last */
+                                corrected?: {
+                                    categoryId?: {
+                                        from: string | null;
+                                        to: string | null;
+                                        by: {
+                                            userId: string;
+                                            name: string;
+                                        };
+                                        /** Format: date-time */
+                                        at: string;
+                                    };
+                                    projectId?: {
+                                        from: string | null;
+                                        to: string | null;
+                                        by: {
+                                            userId: string;
+                                            name: string;
+                                        };
+                                        /** Format: date-time */
+                                        at: string;
+                                    };
+                                    lines?: {
+                                        from: {
+                                            vatRate: number;
+                                            gross: number;
+                                            vat: number;
+                                        }[];
+                                        to: {
+                                            vatRate: number;
+                                            gross: number;
+                                            vat: number;
+                                        }[];
+                                        by: {
+                                            userId: string;
+                                            name: string;
+                                        };
+                                        /** Format: date-time */
+                                        at: string;
+                                    };
+                                };
+                            }[];
+                            /** @description About the report, or about an expense that has left it */
+                            comments: {
+                                id: string;
+                                by: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                body: string;
+                                expenseId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            steps: {
+                                round: number;
+                                /** @enum {string} */
+                                action: "create" | "submit" | "withdraw" | "approve" | "refuse" | "ask-correction" | "correct" | "return" | "review" | "export" | "reimburse" | "reverse";
+                                /** @enum {string|null} */
+                                from: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed" | null;
+                                /** @enum {string} */
+                                to: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                                by: {
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                reason: string | null;
+                                /** Format: date-time */
+                                at: string;
+                            }[];
+                            approvals: {
+                                round: number;
+                                /** @enum {integer} */
+                                level: 1 | 2;
+                                /** @enum {string} */
+                                decision: "approved" | "refused" | "correction";
+                                by: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                actingFor: {
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                reason: string | null;
+                                /** Format: date-time */
+                                at: string;
+                            }[];
+                            /** @description What the caller can do now */
+                            actions: ("edit" | "delete" | "submit" | "withdraw" | "approve" | "refuse" | "ask-correction" | "correct" | "return" | "review" | "export" | "reimburse" | "reverse" | "comment")[];
+                            /** @description The names of those who can do the next step. Of a draft, of those who can approve it once it is sent */
+                            waitingFor: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Deletes a draft that was never submitted. Its expenses are kept */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_DRAFT" | "REPORT_WAS_SUBMITTED" | "REPORT_IS_SINGLE";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Renames a draft, and moves expenses into it and out of it */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        title?: string;
+                        add?: string[];
+                        remove?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE" | "CHANGED_MEANWHILE" | "EXPENSE_IN_REPORT";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_EXPENSE" | "REPORT_FULL";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/reports/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a report to whoever approves it, and says which amounts were fixed otherwise than shown */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        /** @description What the person says of what was found, by expense and kind */
+                        explanations: {
+                            /** Format: uuid */
+                            expenseId: string;
+                            /** @enum {string} */
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                            text: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            total: number;
+                            /** @description The amounts that were fixed otherwise than the person saw them: a newer rate, or the place of a trip */
+                            changedAmounts: {
+                                expenseId: string;
+                                from: number | null;
+                                to: number;
+                            }[];
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_DRAFT" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_EMPTY" | "EXPENSES_INCOMPLETE" | "UNCONFIRMED_FIELDS" | "RULE_BLOCKS" | "MILEAGE_RATE_MISSING";
+                            /** @description With `EXPENSES_INCOMPLETE`, what is `missing`. With `UNCONFIRMED_FIELDS`, the doubtful `fields` */
+                            expenses?: {
+                                id: string;
+                                missing?: string[];
+                                fields?: string[];
+                            }[];
+                            /** @description With `RULE_BLOCKS` */
+                            findings?: {
+                                expenseId: string;
+                                /** @enum {string} */
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                /** @description The rule as it was when the report was sent. Null for a flag */
+                                rule: {
+                                    kind: string;
+                                    category?: string;
+                                    max?: number;
+                                    above?: number;
+                                    currency?: string;
+                                    days?: number;
+                                } | null;
+                                /** @description Of a duplicate. Null when someone else has the other expense */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                                /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                detail?: {
+                                    fields: {
+                                        field: string;
+                                        read: string | null;
+                                        sent: string;
+                                    }[];
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a report back while nobody has decided on it */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ALREADY_DECIDED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Comments on a report that the caller may read, or on one of its expenses */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Made by the caller, so that a comment that is sent again is written once
+                         */
+                        id?: string;
+                        body: string;
+                        /** Format: uuid */
+                        expenseId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The same comment was sent before */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            by: {
+                                userId: string;
+                                name: string;
+                            };
+                            body: string;
+                            expenseId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description The comment is written */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            by: {
+                                userId: string;
+                                name: string;
+                            };
+                            body: string;
+                            expenseId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "COMMENTS_CLOSED" | "ID_ALREADY_USED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_EXPENSE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expenses/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends expenses on their own, without a report, and says for each why it was not sent */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expenses: {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                        }[];
+                        /** @description What the person says of what was found, by expense and kind */
+                        explanations: {
+                            /** Format: uuid */
+                            expenseId: string;
+                            /** @enum {string} */
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                            text: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            results: {
+                                id: string;
+                                reportId: string | null;
+                                /** @enum {string|null} */
+                                code: "EXPENSES_INCOMPLETE" | "UNCONFIRMED_FIELDS" | "RULE_BLOCKS" | "EXPENSE_IN_REPORT" | "CHANGED_MEANWHILE" | "UNKNOWN_EXPENSE" | "MILEAGE_RATE_MISSING" | null;
+                                missing?: string[];
+                                fields?: string[];
+                                findings?: {
+                                    expenseId: string;
+                                    /** @enum {string} */
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    /** @enum {string} */
+                                    level: "warn" | "block";
+                                    /** @description The rule as it was when the report was sent. Null for a flag */
+                                    rule: {
+                                        kind: string;
+                                        category?: string;
+                                        max?: number;
+                                        above?: number;
+                                        currency?: string;
+                                        days?: number;
+                                    } | null;
+                                    /** @description Of a duplicate. Null when someone else has the other expense */
+                                    otherExpenseId: string | null;
+                                    explanation: string | null;
+                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                    detail?: {
+                                        fields: {
+                                            field: string;
+                                            read: string | null;
+                                            sent: string;
+                                        }[];
+                                    };
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the reports that wait for a decision of the caller, from the latest */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            reports: {
+                                id: string;
+                                number: number;
+                                title: string;
+                                single: boolean;
+                                version: number;
+                                owner: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                /** Format: date-time */
+                                submittedAt: string;
+                                total: number;
+                                currency: string;
+                                /** @description What was paid in each currency */
+                                totals: {
+                                    currency: string;
+                                    amount: number;
+                                }[];
+                                count: number;
+                                findings: {
+                                    /** @enum {string} */
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    /** @enum {string} */
+                                    level: "warn" | "block";
+                                    count: number;
+                                }[];
+                                flagged: boolean;
+                                actingFor: {
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                /** @enum {integer} */
+                                level: 1 | 2;
+                            }[];
+                            next: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/approvals/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves several reports, each on its own, and says for each why it was not */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reports: {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            results: {
+                                id: string;
+                                /** @enum {string|null} */
+                                code: "NOT_YOURS_TO_APPROVE" | "CHANGED_MEANWHILE" | "ALREADY_DECIDED" | "OPEN_IT_FIRST" | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/approvals/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves a report */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                            /** @enum {integer} */
+                            level: 1 | 2;
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ALREADY_DECIDED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/approvals/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuses a report and gives it back to its owner, with a reason */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                            /** @enum {integer} */
+                            level: 1 | 2;
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ALREADY_DECIDED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REASON_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/approvals/{id}/ask-correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives a report back to its owner to correct it, with a reason */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                            /** @enum {integer} */
+                            level: 1 | 2;
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ALREADY_DECIDED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REASON_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the expenses of the reports that were sent, from the report that was sent last */
+        get: {
+            parameters: {
+                query?: {
+                    state?: "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                    person?: string;
+                    from?: string;
+                    to?: string;
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            expenses: {
+                                report: {
+                                    id: string;
+                                    number: number;
+                                    title: string;
+                                    single: boolean;
+                                    /** @enum {string} */
+                                    state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                                    version: number;
+                                    reversesId: string | null;
+                                    /** @description Whether another report takes this one back, wherever that one is */
+                                    reversed: boolean;
+                                    /** Format: date-time */
+                                    submittedAt: string | null;
+                                    /** @description Of the whole report, also those that the filter or the page leaves out */
+                                    expenses: number;
+                                    /** @description What all of them come to, in the currency of the company */
+                                    amount: number;
+                                };
+                                owner: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                id: string;
+                                version: number;
+                                /** @enum {string} */
+                                kind: "purchase" | "mileage" | "reversal";
+                                spentOn: string | null;
+                                merchant: string | null;
+                                merchantLatin: string | null;
+                                note: string | null;
+                                trip: {
+                                    from: string;
+                                    to: string;
+                                    metres: number;
+                                } | null;
+                                country: string | null;
+                                currency: string | null;
+                                currencyDigits: number | null;
+                                amount: number | null;
+                                companyAmount: number | null;
+                                rate: string | null;
+                                /** @enum {string|null} */
+                                rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                                rateDay: string | null;
+                                receiptId: string | null;
+                                category: {
+                                    id: string;
+                                    name: string;
+                                } | null;
+                                project: {
+                                    id: string;
+                                    name: string;
+                                } | null;
+                                taxes: {
+                                    label: string;
+                                    rate: number | null;
+                                    amount: number;
+                                }[];
+                                findings: {
+                                    /** @enum {string} */
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    /** @enum {string} */
+                                    level: "warn" | "block";
+                                    rule: {
+                                        kind: string;
+                                        /** @enum {string} */
+                                        level: "warn" | "block";
+                                        category?: string;
+                                        max?: number;
+                                        above?: number;
+                                        currency?: string;
+                                        days?: number;
+                                    } | null;
+                                    /** @description The other expense of a duplicate, once it was sent */
+                                    otherExpenseId: string | null;
+                                    explanation: string | null;
+                                    detail?: {
+                                        fields: {
+                                            field: string;
+                                            read: string | null;
+                                            sent: string;
+                                        }[];
+                                    };
+                                }[];
+                                /** @description What the reading was not sure of */
+                                doubts: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                                lines: {
+                                    position: number;
+                                    vatRate: number;
+                                    gross: number;
+                                    vat: number;
+                                    account: string | null;
+                                    vatAccount: string | null;
+                                    recoveryPercent: number | null;
+                                    /** @description In the currency of the company: as it was booked, or as it would be now */
+                                    booked: {
+                                        gross: number;
+                                        vat: number;
+                                        recoverable: number;
+                                        percent: number;
+                                        account: string | null;
+                                        accountName: string | null;
+                                        vatAccount: string | null;
+                                        vatAccountName: string | null;
+                                    };
+                                    problems: ("ACCOUNT_MISSING" | "ACCOUNT_INVALID" | "VAT_ACCOUNT_MISSING")[];
+                                }[];
+                            }[];
+                            /** @description Of all that the filter finds, and not of this page alone */
+                            totals: {
+                                expenses: number;
+                                amount: number;
+                                currency: string;
+                            };
+                            next: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/foreign-taxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Adds up the taxes paid in other countries, by country, currency, label and rate */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            taxes: {
+                                country: string | null;
+                                currency: string | null;
+                                currencyDigits: number | null;
+                                label: string;
+                                rate: number | null;
+                                amount: number;
+                                expenses: number;
+                                /** @description Whether the refund procedure of the European Union covers it */
+                                inUnion: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes how an expense of an approved report is booked, and never its amount */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        /** Format: uuid */
+                        categoryId?: string;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** @description All the lines. Where a line says nothing of its accounts, the category decides */
+                        lines?: {
+                            /** @description In hundredths of a percent */
+                            vatRate: number;
+                            gross: number;
+                            /** @description Without it, it is calculated from the rate */
+                            vat?: number | null;
+                            account?: string | null;
+                            vatAccount?: string | null;
+                            recoveryPercent?: number | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            report: {
+                                id: string;
+                                number: number;
+                                title: string;
+                                single: boolean;
+                                /** @enum {string} */
+                                state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                                version: number;
+                                reversesId: string | null;
+                                /** @description Whether another report takes this one back, wherever that one is */
+                                reversed: boolean;
+                                /** Format: date-time */
+                                submittedAt: string | null;
+                                /** @description Of the whole report, also those that the filter or the page leaves out */
+                                expenses: number;
+                                /** @description What all of them come to, in the currency of the company */
+                                amount: number;
+                            };
+                            owner: {
+                                userId: string;
+                                name: string;
+                            };
+                            id: string;
+                            version: number;
+                            /** @enum {string} */
+                            kind: "purchase" | "mileage" | "reversal";
+                            spentOn: string | null;
+                            merchant: string | null;
+                            merchantLatin: string | null;
+                            note: string | null;
+                            trip: {
+                                from: string;
+                                to: string;
+                                metres: number;
+                            } | null;
+                            country: string | null;
+                            currency: string | null;
+                            currencyDigits: number | null;
+                            amount: number | null;
+                            companyAmount: number | null;
+                            rate: string | null;
+                            /** @enum {string|null} */
+                            rateSource: "same" | "ecb" | "ec-monthly" | "card" | "typed" | null;
+                            rateDay: string | null;
+                            receiptId: string | null;
+                            category: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            project: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            taxes: {
+                                label: string;
+                                rate: number | null;
+                                amount: number;
+                            }[];
+                            findings: {
+                                /** @enum {string} */
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                /** @enum {string} */
+                                level: "warn" | "block";
+                                rule: {
+                                    kind: string;
+                                    /** @enum {string} */
+                                    level: "warn" | "block";
+                                    category?: string;
+                                    max?: number;
+                                    above?: number;
+                                    currency?: string;
+                                    days?: number;
+                                } | null;
+                                /** @description The other expense of a duplicate, once it was sent */
+                                otherExpenseId: string | null;
+                                explanation: string | null;
+                                detail?: {
+                                    fields: {
+                                        field: string;
+                                        read: string | null;
+                                        sent: string;
+                                    }[];
+                                };
+                            }[];
+                            /** @description What the reading was not sure of */
+                            doubts: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                            lines: {
+                                position: number;
+                                vatRate: number;
+                                gross: number;
+                                vat: number;
+                                account: string | null;
+                                vatAccount: string | null;
+                                recoveryPercent: number | null;
+                                /** @description In the currency of the company: as it was booked, or as it would be now */
+                                booked: {
+                                    gross: number;
+                                    vat: number;
+                                    recoverable: number;
+                                    percent: number;
+                                    account: string | null;
+                                    accountName: string | null;
+                                    vatAccount: string | null;
+                                    vatAccountName: string | null;
+                                };
+                                problems: ("ACCOUNT_MISSING" | "ACCOUNT_INVALID" | "VAT_ACCOUNT_MISSING")[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_APPROVED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_IN_WRONG_PLACE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/review/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Books approved reports, each on its own, and says for each why it was not */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reports: {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            results: {
+                                id: string;
+                                /** @enum {string|null} */
+                                code: "ACCOUNT_MISSING" | "ACCOUNT_INVALID" | "VAT_ACCOUNT_MISSING" | "CHANGED_MEANWHILE" | "REPORT_NOT_APPROVED" | null;
+                                /** @description The lines that cannot be booked */
+                                lines: {
+                                    expenseId: string;
+                                    position: number;
+                                    problems: ("ACCOUNT_MISSING" | "ACCOUNT_INVALID" | "VAT_ACCOUNT_MISSING")[];
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives an approved report back to its owner, with a reason */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "draft" | "submitted" | "approved" | "reviewed" | "exported" | "reimbursed";
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REPORT_NOT_APPROVED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REASON_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a reviewed report with a new one that holds the negative of each expense */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The same request was made before */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            reportId: string;
+                        };
+                    };
+                };
+                /** @description The report is reversed */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            reportId: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "ALREADY_REVERSED" | "NOT_REVIEWED" | "IS_A_REVERSAL";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "REASON_REQUIRED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the exports to accounting, from the latest */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            exports: {
+                                id: string;
+                                number: number;
+                                entryCount: number;
+                                firstEntry: number;
+                                lastEntry: number;
+                                /** @description In the smallest unit of `currency` */
+                                total: number;
+                                createdBy: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            next: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Exports reviewed reports, at most 1,000 with 5,000 expenses: each expense gets the number of its entry */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        reportIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The same request was made before */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            number: number;
+                            firstEntry: number;
+                            lastEntry: number;
+                        };
+                    };
+                };
+                /** @description The reports are exported */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            number: number;
+                            firstEntry: number;
+                            lastEntry: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "ALREADY_EXPORTED";
+                        };
+                    };
+                };
+                /** @description For a company in France, nothing is exported while a FEC could not name an account. With `FEC_ACCOUNT_INVALID`, `accounts` lists those that do not start with three digits */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_REPORT" | "NOT_REVIEWED" | "TOO_MANY" | "ACCOUNTING_SETTINGS_MISSING" | "FEC_ACCOUNT_INVALID";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exports/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the reviewed reports that can be exported, by month */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            months: {
+                                /** @description Written YYYY-MM: the month of the review, which is that of the entries */
+                                month: string;
+                                total: number;
+                                reports: {
+                                    id: string;
+                                    number: number;
+                                    title: string;
+                                    owner: {
+                                        userId: string;
+                                        name: string;
+                                    };
+                                    /** @description Whether it takes back an earlier report */
+                                    isReversal: boolean;
+                                    /** @description How many expenses it has, each of which becomes an entry */
+                                    expenses: number;
+                                    total: number;
+                                    /** Format: date-time */
+                                    reviewedAt: string;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Downloads the entries of an export, as a CSV file or as a French FEC */
+        get: {
+            parameters: {
+                query: {
+                    format: "csv" | "fec";
+                    /** @description The end of the financial year, required for a FEC */
+                    closingDate?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                        "text/plain": string;
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description With `FEC_ACCOUNT_INVALID`, `accounts` lists those that do not start with three digits */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FEC_ONLY_IN_FRANCE" | "SIREN_MISSING" | "CLOSING_DATE_MISSING" | "FEC_ACCOUNT_INVALID";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exports/{id}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Downloads the receipts of an export as a ZIP, each named by the number of its entry */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The archive */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the batches of payments, from the latest */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            batches: {
+                                id: string;
+                                number: number;
+                                /** @enum {string} */
+                                state: "prepared" | "reimbursed" | "cancelled";
+                                currency: string;
+                                /** Format: date */
+                                executeOn: string;
+                                /** @enum {string} */
+                                fileKind: "pain.001" | "csv";
+                                /** @description False when the batch has no transfer, and once its file was erased */
+                                hasFile: boolean;
+                                /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
+                                companyAccountStopped: boolean;
+                                /** @description In the smallest unit of `currency` */
+                                total: number;
+                                payments: {
+                                    person: {
+                                        userId: string;
+                                        name: string;
+                                    };
+                                    /** @description In the smallest unit of `currency` */
+                                    amount: number;
+                                    /** @description Paid another way: it is not in the file */
+                                    byHand: boolean;
+                                    ibanEnd: string | null;
+                                    /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
+                                    accountStopped: boolean;
+                                    reports: {
+                                        id: string;
+                                        number: number;
+                                        /** @description In the smallest unit of `currency` */
+                                        amount: number;
+                                    }[];
+                                }[];
+                                createdBy: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                                downloadedBy: {
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                /** Format: date-time */
+                                firstDownloadedAt: string | null;
+                                closedBy: {
+                                    userId: string;
+                                    name: string;
+                                } | null;
+                                /** Format: date-time */
+                                closedAt: string | null;
+                                cancelReason: string | null;
+                            }[];
+                            next: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Prepares the payment of exported reports, with one payment for each of their owners */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * Format: date
+                         * @description When the bank is asked to pay: today, or up to 60 days ahead
+                         */
+                        executeOn: string;
+                        reportIds: string[];
+                        /** @description The people of the batch who are paid another way, and not by its file */
+                        byHand: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The same request was made before */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            number: number;
+                        };
+                    };
+                };
+                /** @description The batch is prepared */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            number: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "ALREADY_IN_A_BATCH";
+                        };
+                    };
+                };
+                /** @description With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists the reversals that have to be in it. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_REPORT" | "NOT_EXPORTED" | "UNKNOWN_PERSON" | "REVERSAL_LEFT_OUT" | "COMPANY_ACCOUNT_MISSING" | "COMPANY_ACCOUNT_HELD" | "BATCH_REFUSED";
+                            problems?: {
+                                userId: string | null;
+                                code: string;
+                            }[];
+                            numbers?: number[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the people who are owed something, with their exported reports and what stands in the way */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            companyAccount: {
+                                /**
+                                 * @description An account that is `pending` waits for someone to confirm it, and an older one is not paid meanwhile. One that is `held` was confirmed before a newer one was refused: it waits for someone to say that it is still right
+                                 * @enum {string}
+                                 */
+                                state: "confirmed" | "pending" | "held" | "none";
+                                ibanEnd: string | null;
+                            };
+                            /** @description What stands in the way of every payment */
+                            problems: string[];
+                            people: {
+                                userId: string;
+                                name: string;
+                                /** @description False for someone who left, and who is paid all the same */
+                                active: boolean;
+                                /** @description In the smallest unit of `currency` */
+                                total: number;
+                                account: {
+                                    /**
+                                     * @description An account that is `pending` waits for someone to confirm it, and an older one is not paid meanwhile. One that is `held` was confirmed before a newer one was refused: it waits for someone to say that it is still right
+                                     * @enum {string}
+                                     */
+                                    state: "confirmed" | "pending" | "held" | "none";
+                                    ibanEnd: string | null;
+                                };
+                                /** @description Why the file cannot pay this person */
+                                problems: string[];
+                                reports: {
+                                    id: string;
+                                    number: number;
+                                    title: string;
+                                    /** @description Negative for a reversal */
+                                    amount: number;
+                                    /** @description A reversal, which has to be in the batch that pays the person */
+                                    locked: boolean;
+                                    /** @description A cancelled batch that it was in, and whose file had been downloaded */
+                                    downloadedBatch: {
+                                        number: number;
+                                        /** Format: date-time */
+                                        downloadedAt: string;
+                                    } | null;
+                                }[];
+                                /** @description The numbers of the reversals that wait for an export */
+                                reversalsNotExported: number[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Downloads the file of a batch for the bank: the same one each time */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file, with its SHA-256 in the header X-Content-SHA256 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/xml": string;
+                        "text/csv": string;
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description There is no such batch, or it has no transfer */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description With `BATCH_CLOSED`, the batch is cancelled. With `ACCOUNT_STOPPED`, an account of the file was held or replaced before its first download: the batch has to be cancelled and prepared again */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "BATCH_CLOSED" | "ACCOUNT_STOPPED";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{id}/reimbursed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks a batch as paid by the bank, and its reports as reimbursed */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            number: number;
+                            /** @enum {string} */
+                            state: "prepared" | "reimbursed" | "cancelled";
+                            currency: string;
+                            /** Format: date */
+                            executeOn: string;
+                            /** @enum {string} */
+                            fileKind: "pain.001" | "csv";
+                            /** @description False when the batch has no transfer, and once its file was erased */
+                            hasFile: boolean;
+                            /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
+                            companyAccountStopped: boolean;
+                            /** @description In the smallest unit of `currency` */
+                            total: number;
+                            payments: {
+                                person: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                /** @description In the smallest unit of `currency` */
+                                amount: number;
+                                /** @description Paid another way: it is not in the file */
+                                byHand: boolean;
+                                ibanEnd: string | null;
+                                /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
+                                accountStopped: boolean;
+                                reports: {
+                                    id: string;
+                                    number: number;
+                                    /** @description In the smallest unit of `currency` */
+                                    amount: number;
+                                }[];
+                            }[];
+                            createdBy: {
+                                userId: string;
+                                name: string;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            downloadedBy: {
+                                userId: string;
+                                name: string;
+                            } | null;
+                            /** Format: date-time */
+                            firstDownloadedAt: string | null;
+                            closedBy: {
+                                userId: string;
+                                name: string;
+                            } | null;
+                            /** Format: date-time */
+                            closedAt: string | null;
+                            cancelReason: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description With `ACCOUNT_STOPPED`, the file was never downloaded, and one of its accounts was held or replaced since */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "BATCH_CLOSED" | "ACCOUNT_STOPPED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a batch, so that its reports can be paid again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description That the bank was not given the file, once it was downloaded */
+                        notSent?: boolean;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            number: number;
+                            /** @enum {string} */
+                            state: "prepared" | "reimbursed" | "cancelled";
+                            currency: string;
+                            /** Format: date */
+                            executeOn: string;
+                            /** @enum {string} */
+                            fileKind: "pain.001" | "csv";
+                            /** @description False when the batch has no transfer, and once its file was erased */
+                            hasFile: boolean;
+                            /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
+                            companyAccountStopped: boolean;
+                            /** @description In the smallest unit of `currency` */
+                            total: number;
+                            payments: {
+                                person: {
+                                    userId: string;
+                                    name: string;
+                                };
+                                /** @description In the smallest unit of `currency` */
+                                amount: number;
+                                /** @description Paid another way: it is not in the file */
+                                byHand: boolean;
+                                ibanEnd: string | null;
+                                /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
+                                accountStopped: boolean;
+                                reports: {
+                                    id: string;
+                                    number: number;
+                                    /** @description In the smallest unit of `currency` */
+                                    amount: number;
+                                }[];
+                            }[];
+                            createdBy: {
+                                userId: string;
+                                name: string;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            downloadedBy: {
+                                userId: string;
+                                name: string;
+                            } | null;
+                            /** Format: date-time */
+                            firstDownloadedAt: string | null;
+                            closedBy: {
+                                userId: string;
+                                name: string;
+                            } | null;
+                            /** Format: date-time */
+                            closedAt: string | null;
+                            cancelReason: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description With `FILE_WAS_DOWNLOADED`, `notSent` and `reason` are needed */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "BATCH_CLOSED" | "FILE_WAS_DOWNLOADED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Downloads all that the server knows of the person in this company, as a ZIP with their receipts */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The archive: `data.json`, and the receipts in the folder `receipts` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/leavers/{userId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Downloads all that the server knows of someone who has left the company, for them, as the same ZIP */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The archive: `data.json`, and the receipts in the folder `receipts` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROOF_NEEDED" | "INVALID_CREDENTIALS" | "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PERSON_STILL_ACTIVE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_PERSON";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts what is past its legal period, and lists who has left, with what can go at once */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            retentionYears: number;
+                            /** @description Reports whose receipts and texts can be erased */
+                            reports: number;
+                            /** @description What is in no report to erase: expenses, receipts, files made for the accounting or the bank, and the bank accounts and vehicles of people that are no longer used */
+                            others: number;
+                            /** @description The day from which the oldest of it could be erased, or null when nothing can be */
+                            dueSince: string | null;
+                            /** @description Everyone who has left, with what each never submitted */
+                            leavers: {
+                                userId: string;
+                                name: string;
+                                reports: number;
+                                expenses: number;
+                                receipts: number;
+                                /** @description What tells two people of the same name apart */
+                                email: string;
+                                /** @description Whether something is left that can go at once, settings and notices included */
+                                erasable: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Erases for good what is past its legal period, or what someone who has left never submitted */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description The number that the administrator was shown, and confirms */
+                        reports: number;
+                        /** @description The same */
+                        others: number;
+                        password?: string;
+                    } | {
+                        /** Format: uuid */
+                        userId: string;
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            reports: number;
+                            expenses: number;
+                            receipts: number;
+                            /** @description Whether there was too much for one request: ask again */
+                            more: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PROOF_NEEDED" | "INVALID_CREDENTIALS" | "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE" | "PERSON_STILL_ACTIVE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_PERSON";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        GuardRefusal: {
+            /** @enum {string} */
+            code: "NOT_FOUND" | "CROSS_SITE_REQUEST" | "RATE_LIMITED" | "UNAUTHENTICATED" | "SESSION_CHANGED" | "PASSWORD_SESSION_REQUIRED" | "SECOND_FACTOR_REQUIRED" | "SECOND_FACTOR_SETUP_REQUIRED" | "COMPANY_REQUIRED" | "SSO_SESSION_OTHER_COMPANY" | "SSO_REQUIRED" | "EMERGENCY_SESSION_EXPIRED" | "EMERGENCY_SESSION_OTHER_COMPANY" | "FORBIDDEN" | "INVALID_REQUEST" | "BODY_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "SERVER_ERROR";
+        };
+        SsoRefusal: {
+            /** @enum {string} */
+            code: "EMAIL_REQUIRED" | "EMAIL_DOMAIN_NOT_ALLOWED" | "EMAIL_NOT_VERIFIED_BY_PROVIDER" | "SUBJECT_INVALID" | "SUBJECT_CHANGED" | "MEMBERSHIP_REMOVED" | "NOT_A_MEMBER" | "PROVIDER_CHANGED" | "ADDRESS_MISMATCH" | "OIDC_REFUSED" | "SAML_REFUSED" | "RATE_LIMITED";
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;

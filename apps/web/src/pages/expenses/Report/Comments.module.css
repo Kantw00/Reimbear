@@ -1,0 +1,110 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Inside a list of lines, a comment is not one of them. */
+.list > li {
+  display: flex;
+  gap: var(--rb-space-3);
+  border: 0;
+  line-height: 1.4;
+}
+
+.list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list strong {
+  font-weight: 500;
+}
+
+.list p {
+  white-space: pre-wrap;
+}
+
+.list small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.send {
+  align-self: flex-start;
+  min-height: var(--rb-target-size);
+  padding-inline: 1.25rem;
+  font-size: var(--rb-font-size-body);
+}
+
+.sign {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-size: var(--rb-font-size-small);
+  font-weight: 700;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* The comments of an expense hang from its line. */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  padding: var(--rb-space-4);
+  border-inline-start: 3px solid var(--rb-link);
+  background: var(--rb-panel);
+}
+
+.about {
+  display: block;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-size: var(--rb-font-size-small);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.about:hover {
+  text-decoration: underline;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+}
+
+.conversation h2 {
+  font-size: var(--rb-font-size-card-title);
+}
+
+.conversation h3 {
+  font-size: var(--rb-font-size-body);
+}
+
+.closed {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}

@@ -1,0 +1,101 @@
+import type { paths } from '@reimbear/api-types'
+import { api } from '../../../api/client.ts'
+import { codeOf } from '../../../api/errors.ts'
+import { type Explanation, saidBefore } from '../../../expenses/saidBefore.ts'
+import type { SendResult } from './reportRoutes.ts'
+
+type Answer<Path extends keyof paths, Method extends keyof paths[Path]> = paths[Path][Method] extends {
+  responses: { 200: { content: { 'application/json': infer Body } } }
+}
+  ? Body
+  : never
+
+export type Vehicle = Answer<'/api/vehicles', 'get'>['vehicles'][number]
+export type VehicleKind = Vehicle['kind']
+export type Option = Answer<'/api/mileage/options', 'get'>['options'][number]
+export type Estimate = Answer<'/api/mileage/estimate', 'post'>
+export type Category = Answer<'/api/categories', 'get'>['categories'][number]
+export type Settings = Answer<'/api/accounting-settings', 'get'>
+export type OwnRates = Answer<'/api/mileage/rates', 'get'>
+export type Me = Answer<'/api/people/me', 'get'>
+export type Expense = Answer<'/api/expenses/{id}', 'get'>
+
+/** What the form holds of a trip. `metres` is the whole way, there and back. */
+export type TripContent = {
+  spentOn: string
+  vehicleId: string
+  from: string
+  to: string
+  metres: number
+  note: string | null
+  categoryId: string | null
+  reportId: string | null
+}
+
+/** A trip as the server has it. */
+export type StoredTrip = TripContent & {
+  id: string
+  version: number
+  amount: number | null
+  currency: string | null
+  /** Known of a trip that was read. One that was just saved for the first time was not. */
+  wasSent?: boolean
+  /** What was said of it when it was last sent, known of a trip that was read. */
+  said?: Explanation[]
+}
+
+export type Refused = { code: string }
+
+/** The trip of an expense, or null for a purchase. */
+export function tripOf({ trip, spentOn, ...expense }: Expense): StoredTrip | null {
+  if (trip === null || spentOn === null) return null
+  const { id, version, note, categoryId, reportId, amount, currency, wasSent } = expense
+  const said = saidBefore([expense])
+  return { ...trip, id, version, spentOn, note, categoryId, reportId, amount, currency, wasSent, said }
+}
+
+function isStored(content: TripContent, stored: StoredTrip): boolean {
+  return (Object.keys(content) as (keyof TripContent)[]).every((key) => content[key] === stored[key])
+}
+
+/**
+ * Saves a trip, and gives it as it is stored. The id is made by the page and stays the same when it tries again, so an
+ * answer that was lost on the way makes no second expense: the server then gives what it has, which may be older than
+ * the form.
+ */
+export async function saveTrip(
+  id: string,
+  content: TripContent,
+  known: StoredTrip | null,
+): Promise<StoredTrip | Refused> {
+  let stored = known
+  if (stored === null) {
+    const { data, error, response } = await api.POST('/api/mileage', { body: { id, ...content } })
+    if (error) return { code: codeOf(error) }
+    if (response.status === 201) return data
+    stored = data
+  }
+  if (isStored(content, stored)) return stored
+  const { data, error } = await api.PATCH('/api/mileage/{expenseId}', {
+    params: { path: { expenseId: stored.id } },
+    body: { version: stored.version, ...content },
+  })
+  if (!error) return data
+  // The answer to an earlier try can have been lost: then the change that is in the way is this one.
+  const current = codeOf(error) === 'CHANGED_MEANWHILE' ? await readTrip(stored.id) : null
+  return current && isStored(content, current) ? current : { code: codeOf(error) }
+}
+
+async function readTrip(id: string): Promise<StoredTrip | null> {
+  const { data } = await api.GET('/api/expenses/{id}', { params: { path: { id } } })
+  return data ? tripOf(data) : null
+}
+
+/** Sends the expense of a trip on its own. One that was already sent answers as the first time. */
+export async function sendTrip({ id, version }: StoredTrip, explanations: Explanation[] = []): Promise<SendResult> {
+  const { data, error } = await api.POST('/api/expenses/submit', {
+    body: { expenses: [{ id, version }], explanations },
+  })
+  if (error) return { id, reportId: null, code: codeOf(error) }
+  return data.results[0] ?? { id, reportId: null, code: 'UNKNOWN' }
+}

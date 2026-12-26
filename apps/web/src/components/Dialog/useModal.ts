@@ -30,7 +30,8 @@ function stopsOverModal(): HTMLElement[] {
 
 /**
  * Makes an element that is on the page a modal one, for as long as it is there: the focus goes in and stays in,
- * the rest of the page cannot be reached, Escape asks to close, and the focus returns to where it was. The element
+ * the rest of the page cannot be reached, Escape asks to close, and the focus returns to where it was. When the control
+ * that has the focus goes away, the element takes it. The element
  * has to be outside the root of the app, in a branch of the body of its own, so that everything else can be set
  * aside. It needs `tabIndex={-1}`, to take the focus itself when it holds no control.
  *
@@ -72,7 +73,16 @@ export function useModal(modal: RefObject<HTMLElement | null>, onClose: () => vo
     }
     document.addEventListener('keydown', keepFocus)
 
+    // A control that is taken away or disabled while it has the focus leaves it to nobody, and the Escape key with it.
+    const watch = new MutationObserver(() => {
+      const holder = document.activeElement
+      const isLost = holder === null || holder === document.body
+      if (isLost || (element.contains(holder) && holder.matches(':disabled'))) element.focus()
+    })
+    watch.observe(element, { childList: true, subtree: true, attributeFilter: ['disabled'] })
+
     return () => {
+      watch.disconnect()
       document.removeEventListener('keydown', keepFocus)
       for (const other of setAside) other.removeAttribute('inert')
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus()

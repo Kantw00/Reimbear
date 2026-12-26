@@ -1,0 +1,347 @@
+import { formatAmount } from '@reimbear/core'
+import { type ReactNode, useState } from 'react'
+import { VisuallyHidden } from '../../../components/index.ts'
+import { useTranslation } from '../../../i18n/index.ts'
+import { ApproveIcon, ReceiptIcon, WarningIcon } from '../../../icons/index.ts'
+import { CommentIcon } from './CommentIcon.tsx'
+import { ChoiceCell, FigureCell } from './EditableCell.tsx'
+import { writeDay, writeFigures, writeRate } from './figures.ts'
+import styles from './Review.module.css'
+import {
+  type BookingLine,
+  type Change,
+  type Expense,
+  isFlagged,
+  withCategory,
+  withRate,
+  withVat,
+} from './reviewData.ts'
+import { useFlagWords } from './useFlagWords.ts'
+
+export type Category = {
+  id: string
+  name: string
+  account?: string | null
+  accountName?: string | null
+  archived: boolean
+}
+
+/** The name of an account, and the category that leads to it where another one leads to the same. */
+export function writeAccount({ name, account, accountName }: Omit<Category, 'id' | 'archived'>, none: string): string {
+  if (!account) return `${name}: ${none}`
+  const named = [account, accountName].filter(Boolean).join(' ')
+  return !accountName || accountName === name ? `${account} ${name}` : `${named} (${name})`
+}
+
+type ExpenseRowsProps = {
+  expense: Expense
+  name: string
+  /** That of the company. */
+  currency: string
+  /** Whether this can still be changed, and whether a change is on its way. */
+  editable: boolean
+  saving: boolean
+  ticked: boolean
+  isChecked: boolean
+  categories: readonly Category[]
+  /** The VAT rates of a day, once they are known. */
+  rates: readonly number[] | undefined
+  /** Asks for them. */
+  onRates: () => void
+  /** The country of the company. Null while it is not known. */
+  home: string | null
+  onCorrect: (change: Change) => void
+  onOpen: () => void
+  talking: boolean
+  onTalk: () => void
+}
+
+/** An expense: one row, and one more for each further rate of its VAT. */
+export function ExpenseRows(props: ExpenseRowsProps) {
+  const { expense, name, currency, ticked, isChecked, onOpen, talking, onTalk } = props
+  const { t, i18n } = useTranslation()
+  const flagWords = useFlagWords()
+  const { spentOn, companyAmount, amount, lines, receiptId } = expense
+  return lines.map((line, index) => {
+    const isFirst = index === 0
+    return (
+      <tr
+        key={line.position}
+        data-row={`${expense.id}:${line.position}`}
+        data-expense={expense.id}
+        data-report={expense.report.id}
+        data-ticked={ticked || undefined}
+        data-further={!isFirst || undefined}
+        className={styles.line}
+      >
+        <td />
+        {isFirst && spentOn !== null ? (
+          <td className={styles.date} data-stop="date" tabIndex={-1}>
+            {writeDay(spentOn, i18n.language)}
+          </td>
+        ) : (
+          <td className={styles.date} />
+        )}
+        {isFirst ? (
+          <th scope="row" className={styles.text}>
+            <button type="button" data-stop="text" tabIndex={-1} className={styles.name} title={name} onClick={onOpen}>
+              {name}
+            </button>
+            {isFlagged(expense) && <Finding words={flagWords(expense)} isChecked={isChecked} />}
+          </th>
+        ) : (
+          <td className={styles.text} />
+        )}
+        {isFirst ? <AccountCell {...props} line={line} /> : <td className={styles.account} />}
+        <RateCell {...props} line={line} />
+        <VatCell {...props} line={line} />
+        {isFirst ? (
+          <td data-end data-stop="amount" tabIndex={-1} className={styles.amount}>
+            {companyAmount !== null && writeFigures(companyAmount, currency, i18n.language)}
+            {amount !== null && expense.currency !== null && expense.currency !== currency && (
+              <small>{formatAmount(amount, expense.currency, i18n.language)}</small>
+            )}
+          </td>
+        ) : (
+          <td className={styles.amount} />
+        )}
+        <td className={styles.icons}>
+          {isFirst && receiptId !== null && (
+            <button
+              type="button"
+              data-stop="receipt"
+              tabIndex={-1}
+              className={styles.icon}
+              aria-label={t('accounting.review.receiptOf', { name })}
+              onClick={onOpen}
+            >
+              <ReceiptIcon size={18} />
+            </button>
+          )}
+          {isFirst && (
+            <button
+              type="button"
+              data-stop="comments"
+              tabIndex={-1}
+              className={styles.icon}
+              aria-expanded={talking}
+              aria-label={t('accounting.review.commentsOn', { name })}
+              onClick={onTalk}
+            >
+              <CommentIcon size={18} />
+            </button>
+          )}
+        </td>
+      </tr>
+    )
+  })
+}
+
+/**
+ * What is to check about an expense, on one line. Pressed, by the pointer or with Enter, it takes the lines that it
+ * needs: a column is too narrow for both values of each field that was changed.
+ */
+function Finding({ words, isChecked }: { words: string; isChecked: boolean }) {
+  const { t } = useTranslation()
+  const [isOpen, setOpen] = useState(false)
+  const short = isChecked ? t('accounting.review.checked') : words
+  return (
+    <button
+      type="button"
+      data-stop="finding"
+      tabIndex={-1}
+      className={styles.finding}
+      title={words}
+      aria-expanded={isOpen}
+      onClick={() => setOpen(!isOpen)}
+    >
+      {isChecked ? <ApproveIcon size={15} /> : <WarningIcon size={15} />}
+      <span className={isOpen ? undefined : styles.cut}>{isOpen && isChecked ? `${short} · ${words}` : short}</span>
+    </button>
+  )
+}
+
+type CellProps = ExpenseRowsProps & { line: BookingLine }
+
+/** A value that nobody changes here. The arrows reach it, so that it is heard too. */
+function PlainCell({
+  column,
+  className,
+  end,
+  children,
+}: {
+  column: string
+  className?: string | undefined
+  end?: boolean
+  children: ReactNode
+}) {
+  return (
+    <td data-stop={column} tabIndex={-1} data-end={end || undefined} className={className}>
+      {children}
+    </td>
+  )
+}
+
+function AccountCell({ expense, name, line, editable, saving, categories, onCorrect }: CellProps) {
+  const { t } = useTranslation()
+  const none = t('accounting.review.noAccount')
+  const { account, accountName } = line.booked
+  const isMissing = line.problems.includes('ACCOUNT_MISSING')
+  const isWrong = isMissing || line.problems.includes('ACCOUNT_INVALID')
+  const words =
+    account === null
+      ? [expense.category?.name, none].filter(Boolean).join(', ')
+      : [account, accountName ?? t('accounting.review.noAccountName')].join(' ')
+  const drawn = (
+    <>
+      {isWrong && <WarningIcon size={15} />}
+      <span>{words}</span>
+    </>
+  )
+  if (!editable) {
+    return (
+      <PlainCell column="account" className={styles.account}>
+        {drawn}
+      </PlainCell>
+    )
+  }
+  const own = expense.category
+  const offered = categories.filter(({ id, archived }) => !archived || id === own?.id)
+  // Also while the categories are not here, the field says what is there now.
+  const isOwnMissing = !offered.some(({ id }) => id === own?.id)
+  return (
+    <td className={styles.account}>
+      <ChoiceCell
+        column="account"
+        label={t('accounting.review.accountOf', { name })}
+        words={words}
+        saving={saving}
+        marked={isWrong}
+        value={own?.id ?? ''}
+        options={[
+          ...(isOwnMissing ? [{ value: own?.id ?? '', label: own === null ? none : words }] : []),
+          ...offered.map((category) => ({ value: category.id, label: writeAccount(category, none) })),
+        ]}
+        onSave={(id) => onCorrect(withCategory(id))}
+      >
+        {drawn}
+      </ChoiceCell>
+    </td>
+  )
+}
+
+/** What was paid to another country stays in the cost: its lines have no rate of the company's country to choose. */
+const isForeign = ({ taxes, country }: Expense, home: string | null) =>
+  home === null ? taxes.length > 0 : country !== null && country !== home
+
+function RateCell(props: CellProps) {
+  const { expense, name, line, editable, saving, rates, onRates, onCorrect, home } = props
+  const { t, i18n } = useTranslation()
+  const { lines, taxes, currency } = expense
+  const part =
+    lines.length > 1 && currency !== null ? (
+      <small>{t('accounting.review.onPart', { amount: writeFigures(line.gross, currency, i18n.language) })}</small>
+    ) : null
+  const written = (rate: number) => (rate === 0 ? t('accounting.review.noVat') : writeRate(rate, i18n.language))
+  if (isForeign(expense, home)) {
+    const printed = taxes.map(({ label, rate }) =>
+      rate === null ? label : `${label} ${writeRate(rate, i18n.language)}`,
+    )
+    return (
+      <PlainCell column="rate" className={styles.rate}>
+        <span>{taxes.length > 0 ? t('accounting.review.foreignTax') : t('accounting.review.noVat')}</span>
+        {taxes.length > 0 && <small title={printed.join(', ')}>{printed.join(', ')}</small>}
+      </PlainCell>
+    )
+  }
+  const words = written(line.vatRate)
+  if (!editable) {
+    return (
+      <PlainCell column="rate" className={styles.rate}>
+        <span>{words}</span>
+        {part}
+      </PlainCell>
+    )
+  }
+  const offered = [...new Set([line.vatRate, ...(rates ?? []), 0])].sort((a, b) => b - a)
+  return (
+    <td className={styles.rate}>
+      <ChoiceCell
+        column="rate"
+        label={
+          lines.length > 1
+            ? t('accounting.review.rateOfLine', { name, line: line.position })
+            : t('accounting.review.rateOf', { name })
+        }
+        words={words}
+        saving={saving}
+        value={String(line.vatRate)}
+        options={offered.map((rate) => ({ value: String(rate), label: written(rate) }))}
+        onOpen={onRates}
+        onSave={(rate) => onCorrect(withRate(line.position, Number(rate)))}
+      >
+        <span>{words}</span>
+        {part}
+      </ChoiceCell>
+    </td>
+  )
+}
+
+function VatCell({ expense, name, line, currency, editable, saving, onCorrect, home }: CellProps) {
+  const { t, i18n } = useTranslation()
+  if (line.vatRate === 0 || isForeign(expense, home)) {
+    return (
+      <PlainCell column="vat" className={styles.vat}>
+        {null}
+      </PlainCell>
+    )
+  }
+  const { booked, problems } = line
+  const words = writeFigures(booked.vat, currency, i18n.language)
+  const isWrong = problems.includes('VAT_ACCOUNT_MISSING')
+  const drawn = (
+    <>
+      {isWrong && (
+        <>
+          <WarningIcon size={15} />
+          <VisuallyHidden>{t('accounting.review.noVatAccount')}</VisuallyHidden>
+        </>
+      )}
+      <span className={styles.stacked}>
+        {words}
+        {booked.percent < 100 && (
+          <small>{t('accounting.review.recovered', { percent: writeRate(booked.percent * 100, i18n.language) })}</small>
+        )}
+      </span>
+    </>
+  )
+  if (!editable) {
+    return (
+      <PlainCell column="vat" end className={styles.vat}>
+        {drawn}
+      </PlainCell>
+    )
+  }
+  const own = expense.currency ?? currency
+  return (
+    <td data-end className={styles.vat}>
+      <FigureCell
+        column="vat"
+        label={
+          expense.lines.length > 1
+            ? t('accounting.review.vatOfLine', { name, line: line.position })
+            : t('accounting.review.vatOf', { name })
+        }
+        words={isWrong ? `${words}, ${t('accounting.review.noVatAccount')}` : words}
+        saving={saving}
+        marked={isWrong}
+        value={line.vat}
+        currency={own}
+        most={line.gross}
+        onSave={(vat) => onCorrect(withVat(line.position, vat))}
+      >
+        {drawn}
+      </FigureCell>
+    </td>
+  )
+}

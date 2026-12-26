@@ -1,20 +1,18 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../test/axe.ts'
+import { type Catalogue, catalogueOf } from '../../test/catalogues.ts'
 import { stubSystemTheme } from '../../test/system-theme.ts'
 import { ToastProvider } from '../components/Toast/Toast.tsx'
-import en from '../i18n/en.json' with { type: 'json' }
-import { LANGUAGES } from '../i18n/index.ts'
+import { i18n, LANGUAGES } from '../i18n/index.ts'
 import { ThemeProvider } from '../theme/ThemeProvider.tsx'
 import { ComponentGallery } from './ComponentGallery.tsx'
 
 afterEach(() => vi.unstubAllGlobals())
 
-type Messages = { [key: string]: string | Messages }
-
 /** The full key of every message of a catalogue, such as `gallery.title`. */
-function keys(messages: Messages, prefix = ''): string[] {
+function keys(messages: Catalogue, prefix = ''): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
     typeof value === 'string' ? [prefix + key] : keys(value, `${prefix}${key}.`),
   )
@@ -53,19 +51,30 @@ test('the gallery passes the accessibility rules', async () => {
 test.each(Object.entries(LANGUAGES))('the gallery has all its texts in %s', async (_language, name) => {
   const user = userEvent.setup()
   const { container } = renderGallery()
-  await user.selectOptions(screen.getAllByRole('combobox')[0] as HTMLElement, name)
+  await user.click(screen.getByRole('button', { name: 'Language: English' }))
+  await user.click(screen.getByRole('menuitemradio', { name }))
   // A text that is missing from a catalogue shows as its key.
-  expect(keys(en).filter((key) => container.textContent.includes(key))).toEqual([])
+  expect(keys(catalogueOf('en')).filter((key) => container.textContent.includes(key))).toEqual([])
 })
 
 test('the gallery lets a reviewer change the language and the mode', async () => {
   const user = userEvent.setup()
   renderGallery()
 
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'Deutsch')
+  await user.click(screen.getByRole('button', { name: 'Language: English' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Deutsch' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Komponentengalerie' })).toBeInTheDocument()
   await user.click(screen.getByRole('radio', { name: 'Dunkel' }))
   expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+})
+
+test('the scenes of the empty states are labelled in the language of the page', async () => {
+  await i18n.changeLanguage('fr')
+  renderGallery()
+  const section = screen.getByRole('region', { name: 'EmptyState' })
+  for (const label of ['Vide', 'Approuvé', 'Erreur', 'Hors connexion']) {
+    expect(within(section).getByText(label)).toBeInTheDocument()
+  }
 })
 
 test('the gallery shows each layout as a page of its own, at the width of a phone too', () => {

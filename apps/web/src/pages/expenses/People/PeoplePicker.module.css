@@ -1,0 +1,75 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker legend {
+  margin-bottom: var(--rb-space-4);
+  padding: 0;
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--rb-space-4);
+}
+
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--rb-target-size);
+}
+
+.nobody,
+.people {
+  padding: var(--rb-space-2) var(--rb-space-4);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-control);
+}
+
+.nobody {
+  padding-block: var(--rb-space-5);
+  color: var(--rb-text-muted);
+}
+
+/* The list scrolls by itself, so that the buttons under it stay near when fifty people are shown. */
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0 var(--rb-space-6);
+  max-height: 25rem;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.people li {
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.person label > :last-child {
+  flex: 1;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-3);
+  justify-content: space-between;
+}
+
+.team {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}

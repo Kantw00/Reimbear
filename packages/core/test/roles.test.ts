@@ -3,9 +3,12 @@ import { ALL_PERMISSIONS, can, canApprove, type Role } from '../src/index.ts'
 
 test.each([
   ['employee', ['expense.create']],
-  ['manager', ['expense.create', 'report.approve']],
-  ['accountant', ['expense.create', 'report.review', 'export.create', 'payment.prepare', 'audit.read']],
-  ['admin', ['expense.create', 'member.manage', 'settings.manage', 'audit.read']],
+  ['manager', ['expense.create', 'report.approve', 'mileage-rate.manage']],
+  [
+    'accountant',
+    ['expense.create', 'report.review', 'export.create', 'payment.prepare', 'mileage-rate.manage', 'audit.read'],
+  ],
+  ['admin', ['expense.create', 'member.manage', 'settings.manage', 'mileage-rate.manage', 'audit.read']],
 ] as const)('%s has exactly its permissions', (role, expected) => {
   expect(ALL_PERMISSIONS.filter((p) => can([role], p)).sort()).toEqual([...expected].sort())
 })
@@ -15,6 +18,7 @@ test('roles combine', () => expect(can(['employee', 'accountant'], 'export.creat
 test('combined roles grant nothing that none of them grants', () => {
   expect(ALL_PERMISSIONS.filter((p) => can(['employee', 'manager'], p)).sort()).toEqual([
     'expense.create',
+    'mileage-rate.manage',
     'report.approve',
   ])
 })

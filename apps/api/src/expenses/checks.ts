@@ -1,0 +1,191 @@
+import { checkExpense, type ExpenseRule, todayIn, vatFits } from '@reimbear/core'
+import { isKnownRate } from '@reimbear/countries'
+import { and, eq, inArray } from 'drizzle-orm'
+import type { Tx } from '../db/client.ts'
+import { category, type ExpenseRow, expense } from '../db/expense-schema.ts'
+import type { Deps } from '../deps.ts'
+import { readingFindings } from '../reading/flags.ts'
+import { readingSettingsOf, stateOf } from '../reading/service.ts'
+import type { AccountingSettings, ExpenseFlag, Finding, FullExpense } from '../reports/shapes.ts'
+import { accountingOf, companyRules, vatRatesFor } from '../settings/service.ts'
+import { checkedOf, hashesOf, type OtherExpense, possibleDuplicates } from './duplicates.ts'
+import { judgeOwnRate } from './money.ts'
+
+/**
+ * In France, above EUR 150 without VAT, only the seller may write who the customer is. Up to there, a restaurant can
+ * leave the customer to fill it in. Tax authorities, BOI-TVA-DECLA-30-20-20-20, paragraph 140, read on 2026-12-26:
+ * https://bofip.impots.gouv.fr/bofip/142-PGP.html/identifiant=BOI-TVA-DECLA-30-20-20-20-20190925
+ */
+const FRENCH_INVOICE_WITHOUT_NAME = 150_00
+
+/**
+ * How many duplicates of one expense are named. Without an end, 500 expenses with one receipt, such as the statement of
+ * a card, would give 250,000 findings.
+ */
+const DUPLICATES_NAMED = 10
+
+/**
+ * The names of the fields that an expense still needs before it can be submitted. `companyAmount` is missing without a
+ * rate, and when the amount converts to zero: the person then types what they were charged. Whether attendees are needed
+ * is in the category: see `categoriesWithAttendees`.
+ */
+export function missingOf({ row, lines, trip }: FullExpense, needsAttendees = false): string[] {
+  if (row.kind === 'reversal') return []
+  const { spentOn, merchant, categoryId, country, currency, amount, companyAmount, attendees } = row
+  const isConvertible = spentOn !== null && currency !== null && amount !== null
+  const needs: Record<string, boolean> = {
+    spentOn: spentOn === null,
+    merchant: merchant === null && !trip,
+    categoryId: categoryId === null,
+    // It decides between VAT and foreign taxes.
+    country: country === null,
+    currency: currency === null,
+    amount: amount === null,
+    companyAmount: companyAmount === null && isConvertible,
+    lines: lines.length === 0 && amount !== null && country !== null,
+    attendees: needsAttendees && attendees.length === 0,
+  }
+  return Object.keys(needs).filter((field) => needs[field])
+}
+
+/** Which of these categories ask who took part. */
+export async function categoriesWithAttendees(tx: Tx, companyId: string): Promise<Set<string>> {
+  const rows = await tx
+    .select({ id: category.id })
+    .from(category)
+    .where(and(eq(category.companyId, companyId), eq(category.needsAttendees, true)))
+  return new Set(rows.map(({ id }) => id))
+}
+
+/**
+ * What the rules of the company and the flags say of these expenses, by the id of the expense. The flags of a trip come
+ * from `fixMileage`, at its submission.
+ *
+ * At most ten duplicates of an expense are given, those that were sent in another report first. Each names the other
+ * expense, whoever has it. Use `hideOthers` before the answer reaches someone who may not know of it, the owner included.
+ */
+export async function findingsOf(
+  tx: Tx,
+  deps: Deps,
+  companyId: string,
+  expenses: readonly FullExpense[],
+): Promise<Map<string, Finding[]>> {
+  const judged = expenses.filter(({ row }) => row.kind !== 'reversal')
+  if (judged.length === 0) return new Map()
+  const settings = await accountingOf(tx, deps, companyId)
+  const rules = (await companyRules(tx)).map(({ rule }) => rule)
+  const hashes = await hashesOf(tx, companyId, judged)
+  const others = await possibleDuplicates(tx, companyId, judged, hashes)
+  const submittedOn = todayIn(settings.country, new Date())
+  // Also while a key that the company gave does not work: whoever approves expects to be told what nobody read.
+  const areReceiptsRead = stateOf(deps, await readingSettingsOf(tx, companyId)) !== 'off'
+
+  const findings = new Map<string, Finding[]>()
+  for (const full of judged) {
+    const hash = full.row.receiptId === null ? null : (hashes.get(full.row.receiptId) ?? null)
+    const broken = brokenRules(full, hash, rules, { companyCurrency: settings.currency, submittedOn, others })
+    const flags = full.trip ? [] : await flagsOf(tx, settings, full)
+    const ofReading = full.trip ? [] : readingFindings(full, settings.country, areReceiptsRead)
+    findings.set(full.row.id, [...broken, ...flags.map(flagged), ...ofReading])
+  }
+  return findings
+}
+
+/** The same findings for one person: another expense keeps its id only when it is theirs. */
+export async function hideOthers(
+  tx: Tx,
+  { companyId, userId }: { companyId: string; userId: string },
+  findings: ReadonlyMap<string, readonly Finding[]>,
+): Promise<Map<string, Finding[]>> {
+  const named = [...findings.values()].flat().flatMap(({ otherExpenseId: id }) => (id === null ? [] : [id]))
+  const rows =
+    named.length === 0
+      ? []
+      : await tx
+          .select({ id: expense.id })
+          .from(expense)
+          .where(and(eq(expense.companyId, companyId), inArray(expense.id, named), eq(expense.ownerId, userId)))
+  const own = new Set(rows.map(({ id }) => id))
+  const hide = (finding: Finding): Finding =>
+    finding.otherExpenseId === null || own.has(finding.otherExpenseId) ? finding : { ...finding, otherExpenseId: null }
+  return new Map([...findings].map(([id, list]) => [id, list.map(hide)]))
+}
+
+type RuleContext = { companyCurrency: string; submittedOn: string; others: readonly OtherExpense[] }
+
+/** Each rule is checked by itself, so that a finding holds the rule that it comes from. Blocking ones come first. */
+function brokenRules(
+  full: FullExpense,
+  receiptHash: string | null,
+  rules: readonly ExpenseRule[],
+  context: RuleContext,
+): Finding[] {
+  const checked = checkedOf(full, receiptHash)
+  // The draft of someone else is their own business until they send it.
+  const visible = context.others.filter(({ personId, wasSent }) => personId === checked.personId || wasSent)
+  // What was sent in another report may be paid already, so it is named before what stands beside the expense.
+  const isSentElsewhere = ({ reportId, wasSent }: OtherExpense) => wasSent && reportId !== full.row.reportId
+  const others = [...visible.filter(isSentElsewhere), ...visible.filter((other) => !isSentElsewhere(other))]
+  const findings = rules
+    .filter((rule) => canBeChecked(rule, full))
+    .flatMap((rule) =>
+      // Only a duplicate is found more than once by one rule.
+      checkExpense(checked, [rule], { ...context, others })
+        .slice(0, DUPLICATES_NAMED)
+        .map(
+          ({ kind, level, otherId }): Finding => ({
+            kind,
+            level,
+            rule,
+            otherExpenseId: otherId ?? null,
+            explanation: null,
+          }),
+        ),
+    )
+  return [...findings.filter(({ level }) => level === 'block'), ...findings.filter(({ level }) => level === 'warn')]
+}
+
+function canBeChecked({ kind }: ExpenseRule, { row, trip }: FullExpense): boolean {
+  if (kind === 'max-delay') return row.spentOn !== null
+  // A trip in one's own vehicle gives no receipt.
+  return kind !== 'receipt-required' || !trip
+}
+
+const flagged = (kind: ExpenseFlag): Finding => ({
+  kind,
+  level: 'warn',
+  rule: null,
+  otherExpenseId: null,
+  explanation: null,
+})
+
+async function flagsOf(tx: Tx, settings: AccountingSettings, full: FullExpense): Promise<ExpenseFlag[]> {
+  const ownRate = await judgeOwnRate(tx, { row: full.row, companyCurrency: settings.currency })
+  return [...(ownRate ? [ownRate] : []), ...(await vatFlags(tx, settings, full))]
+}
+
+/** VAT is looked at in the company's own country only. Elsewhere, taxes are kept as printed. */
+async function vatFlags(tx: Tx, settings: AccountingSettings, { row, lines }: FullExpense): Promise<ExpenseFlag[]> {
+  if (row.country !== settings.country || lines.length === 0) return []
+  const flags: ExpenseFlag[] = []
+  if (lines.some(({ gross, vat, vatRate }) => !vatFits(gross, vat, vatRate))) flags.push('vat-differs')
+  const day = row.spentOn
+  if (day !== null) {
+    const { country, own } = await vatRatesFor(tx, settings, day)
+    if (country === null) flags.push('rates-unknown')
+    else {
+      const isUsual = (rate: number) =>
+        isKnownRate(settings.country, day, rate) || own.some((other) => other.rate === rate)
+      if (!lines.every(({ vatRate }) => isUsual(vatRate))) flags.push('unusual-rate')
+    }
+  }
+  if (settings.country === 'FR' && needsCompanyName(row, lines)) flags.push('invoice-needs-company-name')
+  return flags
+}
+
+function needsCompanyName({ amount, companyAmount }: ExpenseRow, lines: FullExpense['lines']): boolean {
+  if (amount === null || companyAmount === null) return false
+  const net = amount - lines.reduce((sum, { vat }) => sum + vat, 0)
+  // The net amount in the currency of the company, without rounding.
+  return BigInt(net) * BigInt(companyAmount) > BigInt(FRENCH_INVOICE_WITHOUT_NAME) * BigInt(amount)
+}

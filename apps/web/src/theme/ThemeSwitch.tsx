@@ -6,7 +6,7 @@ import { DarkIcon, LightIcon, SystemIcon } from '../icons/index.ts'
 import { THEME_CHOICES, useTheme } from './ThemeProvider.tsx'
 import styles from './ThemeSwitch.module.css'
 
-const ICONS = { system: SystemIcon, light: LightIcon, dark: DarkIcon }
+const ICONS = { light: LightIcon, dark: DarkIcon, system: SystemIcon }
 
 type ThemeSwitchProps = {
   /** Shows the icons alone, where room is short. The words stay for screen readers and show when pointed at. */
@@ -14,7 +14,7 @@ type ThemeSwitchProps = {
   className?: string | undefined
 }
 
-/** The choice between the mode of the system, light and dark. It applies at once and is remembered on the device. */
+/** The choice between light, dark and the mode of the device. It applies at once and is remembered on the device. */
 export function ThemeSwitch({ compact = false, className }: ThemeSwitchProps) {
   const { t } = useTranslation()
   const { choice, choose } = useTheme()

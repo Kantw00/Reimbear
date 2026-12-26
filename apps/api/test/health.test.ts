@@ -1,6 +1,8 @@
+import { type AddressInfo, connect } from 'node:net'
 import type { FastifyInstance } from 'fastify'
 import { expect, onTestFinished, test } from 'vitest'
 import { loadConfig } from '../src/config.ts'
+import { ApiError } from '../src/errors.ts'
 import { buildServer } from '../src/server.ts'
 import { quiet } from './valid-env.ts'
 
@@ -21,7 +23,7 @@ test('the OpenAPI document describes the API at its public URL', async () => {
   const app = await start()
   const document = (await app.inject('/api/openapi.json')).json()
   expect(document.servers).toEqual([{ url: 'https://reimbear.example' }])
-  expect(Object.keys(document.paths)).toEqual(['/api/health'])
+  expect(Object.keys(document.paths)).toContain('/api/health')
   const response = document.paths['/api/health'].get.responses['200']
   expect(response.description).toBe('The server is running')
   expect(response.content['application/json'].schema).toMatchObject({
@@ -40,7 +42,7 @@ function errorWithStatus(statusCode: number, message: string): Error {
 
 test('answers an unexpected error with 500 and none of its detail', async () => {
   const app = await start()
-  app.get('/throws', async () => {
+  app.get('/throws', { config: { access: 'public' } }, async () => {
     throw new Error(MARKER)
   })
   const response = await app.inject('/throws')
@@ -48,6 +50,7 @@ test('answers an unexpected error with 500 and none of its detail', async () => 
   expect(response.body).not.toContain(MARKER)
   expect(response.json()).toEqual({
     statusCode: 500,
+    code: 'SERVER_ERROR',
     error: 'Internal Server Error',
     message: 'The server could not complete the request',
     requestId: expect.any(String),
@@ -66,7 +69,7 @@ test('hides the detail of an error whatever is thrown', async () => {
     null,
   ]
   thrown.forEach((value, index) => {
-    app.get(`/throws/${index}`, async () => {
+    app.get(`/throws/${index}`, { config: { access: 'public' } }, async () => {
       throw value
     })
   })
@@ -80,7 +83,7 @@ test('hides the detail of an error whatever is thrown', async () => {
 
 test('hides the detail of an error thrown after the route chose a client error status', async () => {
   const app = await start()
-  app.get('/throws', async (_request, reply) => {
+  app.get('/throws', { config: { access: 'public' } }, async (_request, reply) => {
     reply.code(400)
     throw new Error(MARKER)
   })
@@ -89,26 +92,34 @@ test('hides the detail of an error thrown after the route chose a client error s
   expect(response.body).not.toContain(MARKER)
 })
 
-test('keeps the status of a server error that names one, without its detail', async () => {
+test('answers 500 for an error that names a status, and keeps the status and the code of a refusal', async () => {
   const app = await start()
-  app.get('/unavailable', async () => {
-    throw Object.assign(errorWithStatus(503, MARKER), { headers: { 'x-detail': MARKER } })
+  const thrown = [
+    Object.assign(new Error(MARKER), { status: 401 }),
+    errorWithStatus(404, MARKER),
+    errorWithStatus(503, MARKER),
+  ]
+  thrown.forEach((error, index) => {
+    app.get(`/throws/${index}`, { config: { access: 'public' } }, async () => {
+      throw error
+    })
   })
-  const response = await app.inject('/unavailable')
-  expect(response.statusCode).toBe(503)
-  expect(response.payload + JSON.stringify(response.headers)).not.toContain(MARKER)
-  expect(response.json()).toEqual({
-    statusCode: 503,
-    error: 'Service Unavailable',
-    message: 'The server could not complete the request',
-    requestId: expect.any(String),
+  app.get('/refuses', { config: { access: 'public' } }, async () => {
+    throw new ApiError(409, 'LAST_ADMIN')
   })
+  for (const index of thrown.keys()) {
+    const response = await app.inject(`/throws/${index}`)
+    expect(response.statusCode).toBe(500)
+    expect(response.body).not.toContain(MARKER)
+  }
+  const refused = await app.inject('/refuses')
+  expect([refused.statusCode, refused.json()]).toEqual([409, { code: 'LAST_ADMIN' }])
 })
 
 test('hides the detail of an error thrown by a plugin registered later', async () => {
   const app = await start()
   await app.register(async (plugin) => {
-    plugin.get('/plugin/throws', async () => {
+    plugin.get('/plugin/throws', { config: { access: 'public' } }, async () => {
       throw new Error(MARKER)
     })
   })
@@ -117,55 +128,117 @@ test('hides the detail of an error thrown by a plugin registered later', async (
   expect(response.body).not.toContain(MARKER)
 })
 
-test('keeps the detail of a validation error', async () => {
+test('leaves the detail of a validation error out of the answer', async () => {
   const app = await start()
   app.get(
     '/validated',
     {
+      config: { access: 'public' },
       schema: {
-        querystring: { type: 'object', required: ['limit'], properties: { limit: { type: 'integer' } } },
+        querystring: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['limit'],
+          properties: { limit: { type: 'integer' } },
+        },
       },
     },
     async () => ({}),
   )
   const response = await app.inject('/validated?limit=many')
   expect(response.statusCode).toBe(400)
-  expect(response.json()).toEqual({
-    statusCode: 400,
-    code: 'FST_ERR_VALIDATION',
-    error: 'Bad Request',
-    message: 'querystring/limit must be integer',
-  })
-})
-
-test('keeps the detail and the headers of a client error', async () => {
-  const app = await start()
-  app.get('/missing', async () => {
-    throw errorWithStatus(404, 'This report does not exist')
-  })
-  app.get('/limited', async () => {
-    throw Object.assign(errorWithStatus(429, 'Too many attempts'), { headers: { 'retry-after': '60' } })
-  })
-  const missing = await app.inject('/missing')
-  expect(missing.statusCode).toBe(404)
-  expect(missing.json()).toEqual({ statusCode: 404, error: 'Not Found', message: 'This report does not exist' })
-  const limited = await app.inject('/limited')
-  expect(limited.statusCode).toBe(429)
-  expect(limited.headers['retry-after']).toBe('60')
-  expect(limited.json().message).toBe('Too many attempts')
+  expect(response.json()).toEqual({ code: 'INVALID_REQUEST' })
 })
 
 test('answers an unknown route with 404', async () => {
   const app = await start()
   const response = await app.inject('/api/unknown')
   expect(response.statusCode).toBe(404)
-  expect(response.json()).toMatchObject({ statusCode: 404, error: 'Not Found' })
+  expect(response.json()).toEqual({ code: 'NOT_FOUND' })
+})
+
+test('answers HEAD with 404, also on the address of a GET', async () => {
+  const app = await start()
+  const get = await app.inject('/api/health')
+  const head = await app.inject({ method: 'HEAD', url: '/api/health' })
+  expect([get.statusCode, head.statusCode]).toEqual([200, 404])
+  // The answer to a HEAD has no body. Its length is that of the refusal.
+  expect(head.headers['content-length']).toBe(String(JSON.stringify({ code: 'NOT_FOUND' }).length))
+})
+
+test.each([
+  ['an address that cannot be decoded', '/api/%zz'],
+  ['an address that cannot be decoded, written in another way', '/%61pi/%zz'],
+  ['a parameter that is too long', `/api/things/${'x'.repeat(101)}`],
+  ['a parameter that is too long, in an address written in another way', `/%61pi/things/${'x'.repeat(101)}`],
+])('no cache keeps the refusal of %s', async (_name, url) => {
+  const app = await start()
+  app.get('/api/things/:id', { config: { access: 'public' } }, async () => ({}))
+  const response = await app.inject(url)
+  expect([response.statusCode, response.json()]).toEqual([400, { code: 'INVALID_REQUEST' }])
+  expect(response.headers['cache-control']).toBe('no-store')
+})
+
+/** Sends the text of a request to a server that listens, and reads all that it answers before the connection ends. */
+function exchange(app: FastifyInstance, ...lines: string[]): Promise<string> {
+  const { port } = app.server.address() as AddressInfo
+  return new Promise((resolve, reject) => {
+    let answer = ''
+    const socket = connect(port, '127.0.0.1', () => socket.write(`${lines.join('\r\n')}\r\n\r\n`))
+    socket.setEncoding('utf8')
+    socket.on('data', (chunk) => {
+      answer += chunk
+    })
+    socket.on('error', reject)
+    socket.on('close', () => resolve(answer))
+  })
+}
+
+test.each([
+  ['an unknown method', 400, ['BREW /api/health HTTP/1.1', 'Host: localhost']],
+  ['a method that no route has', 404, ['PROPFIND /api/health HTTP/1.1', 'Host: localhost', 'Connection: close']],
+  ['a request without a host', 400, ['GET /api/health HTTP/1.1']],
+  [
+    'headers that are too large',
+    431,
+    ['GET /api/health HTTP/1.1', 'Host: localhost', `X-Large: ${'x'.repeat(20_000)}`],
+  ],
+  [
+    'an expectation that the server does not know',
+    417,
+    ['GET /api/health HTTP/1.1', 'Host: localhost', 'Connection: close', 'Expect: tea'],
+  ],
+])('no cache keeps the answer to %s', async (_name, status, lines) => {
+  const app = await start()
+  await app.listen({ host: '127.0.0.1', port: 0 })
+  const answer = await exchange(app, ...lines)
+  expect(answer).toContain(`HTTP/1.1 ${status} `)
+  expect(answer.toLowerCase()).toContain('\r\ncache-control: no-store\r\n')
+})
+
+test('a request that cannot be read is refused with a code', async () => {
+  const app = await start()
+  await app.listen({ host: '127.0.0.1', port: 0 })
+  const [, body] = (await exchange(app, 'BREW /api/health HTTP/1.1', 'Host: localhost')).split('\r\n\r\n')
+  expect(JSON.parse(body ?? '')).toEqual({ code: 'INVALID_REQUEST' })
+})
+
+test('no cache keeps the answer of a server that is closing', async () => {
+  const app = await start()
+  let answer = ''
+  app.addHook('preClose', async () => {
+    answer = await exchange(app, 'GET /api/health HTTP/1.1', 'Host: localhost', 'Connection: close')
+  })
+  await app.listen({ host: '127.0.0.1', port: 0 })
+  await app.close()
+  expect(answer).toContain('HTTP/1.1 503 ')
+  expect(answer.toLowerCase()).toContain('\r\ncache-control: no-store\r\n')
 })
 
 /** The address that the server takes as the client's, for a request that arrives from `remoteAddress`. */
 async function clientAddress(env: NodeJS.ProcessEnv, remoteAddress: string, forwardedFor: string): Promise<string> {
   const app = await start(env)
-  app.get('/address', async (request) => ({ address: request.ip }))
+  app.get('/address', { config: { access: 'public' } }, async (request) => ({ address: request.ip }))
   const response = await app.inject({ url: '/address', remoteAddress, headers: { 'x-forwarded-for': forwardedFor } })
   return response.json().address
 }

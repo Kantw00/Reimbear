@@ -1,0 +1,242 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-6);
+  max-width: 72rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+}
+
+.section h2:focus {
+  outline: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-4);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  max-width: 42rem;
+}
+
+.words p,
+.muted {
+  color: var(--rb-text-muted);
+}
+
+.small {
+  min-height: var(--rb-target-size);
+  padding-inline: 1.125rem;
+  font-size: var(--rb-font-size-body);
+}
+
+/* A list has one line for each item: 46 pixels with its border, whatever stands in it. */
+@container (min-width: 32.01rem) {
+  .list :is(td, tbody th, tfoot th) {
+    height: 2.875rem;
+    padding-block: 0;
+  }
+
+  /* Two long names on a line leave room for what stands beside them. */
+  .list .clip {
+    max-width: min(20rem, 22cqi);
+  }
+}
+
+@container (min-width: 56rem) {
+  .list :is(td, tbody th, tfoot th) {
+    white-space: nowrap;
+  }
+}
+
+/* A name that is longer than its column is cut there, and whole in the title of the element. */
+.clip {
+  display: block;
+  max-width: min(20rem, 60cqi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--rb-space-4);
+}
+
+/* An action beside what it changes, as quiet as a link: a list has too many of them for real buttons. */
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rb-radius-small);
+  background: transparent;
+  color: var(--rb-link);
+  font-weight: 500;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.textButton:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+.archived summary {
+  width: fit-content;
+  /* With its line of text, the height that a finger needs. */
+  padding-block: calc((var(--rb-target-size) - 1.5em) / 2);
+  color: var(--rb-text-muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.archived summary:hover {
+  text-decoration: underline;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--rb-space-4);
+  align-items: start;
+}
+
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-3);
+  align-items: center;
+}
+
+/* Warns and blocks keep the same two looks everywhere: a dashed line lets through, a full one does not. */
+.level {
+  padding: 0.125rem 0.625rem;
+  border: 2px dashed var(--rb-text-muted);
+  border-radius: 1rem;
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.level[data-level="block"] {
+  border: 2px solid var(--rb-text);
+}
+
+.level[data-level="off"] {
+  border-color: transparent;
+  color: var(--rb-text-muted);
+}
+
+.levels {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.levels legend:not(.hidden) {
+  margin-bottom: var(--rb-space-2);
+  padding: 0;
+  font-weight: 500;
+}
+
+.hidden {
+  composes: hidden from "../../../components/VisuallyHidden/VisuallyHidden.module.css";
+}
+
+.levels > div {
+  display: inline-flex;
+  gap: var(--rb-space-1);
+}
+
+.levels label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 4.5rem;
+  min-height: var(--rb-target-size);
+  padding-inline: var(--rb-space-3);
+  border: 2px solid transparent;
+  border-radius: 1.375rem;
+  color: var(--rb-text-muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.levels label:hover {
+  background: var(--rb-highlight);
+}
+
+.levels input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+.levels label:has(:checked) {
+  border: 2px solid var(--rb-text);
+  background: var(--rb-highlight);
+  color: var(--rb-text);
+}
+
+.levels label[data-level="warn"]:has(:checked) {
+  border: 2px dashed var(--rb-text-muted);
+}
+
+/* While something is not saved, the bar stays in sight. */
+.saveBar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-3);
+  align-items: center;
+  padding-block: var(--rb-space-3);
+  border-top: 2px solid var(--rb-text);
+  background: var(--rb-background);
+}
+
+.saveBar p {
+  flex: 1 1 14rem;
+  font-weight: 500;
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--rb-font-size-small);
+  list-style: none;
+}
+
+.sources a {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,112 @@
+import type { Country, Currency, ExpenseRule, Level } from '@reimbear/core'
+import type { ReceiptFields } from '@reimbear/reading'
+import type {
+  ApprovalRow,
+  accountingSettings,
+  ExpenseLineRow,
+  ExpenseRow,
+  ExpenseTaxRow,
+  MileageTripRow,
+  ReportCommentRow,
+  ReportRow,
+  ReportStepRow,
+} from '../db/expense-schema.ts'
+import type { Locale } from '../jobs/email.ts'
+
+// What the areas of the business code hand to one another. Types only.
+
+/** What the approver and the accountant should look at, beside the rules of the company. */
+export type ExpenseFlag =
+  | 'charged-far-from-rate'
+  | 'rate-not-verified'
+  | 'vat-differs'
+  | 'unusual-rate'
+  | 'rates-unknown'
+  | 'differs-from-reading'
+  | 'doubted-by-reading'
+  | 'invoice-needs-company-name'
+  | 'new-vehicle'
+  | 'vehicle-changed'
+  | 'mileage-limit'
+  | 'rate-set-by-driver'
+  | 'typed-by-hand'
+
+/**
+ * A field that a person changed, typed or confirmed. `read` is null when nothing was read. Amounts are decimal texts in
+ * the currency of their side, such as `46.50`. Taxes are those of each rate, such as `2.6% 0.26, 8.1% 3.48`, and empty
+ * when there is none.
+ */
+export type ChangedField = {
+  field: 'merchant' | 'merchantLatin' | 'country' | 'spentOn' | 'currency' | 'amount' | 'taxes'
+  read: string | null
+  sent: string
+}
+
+/** `rule` is the rule as it was, and null for a flag. */
+export type Finding = {
+  kind: ExpenseRule['kind'] | ExpenseFlag
+  level: Level
+  rule: ExpenseRule | null
+  /** For the three flags of a reading. `typed-by-hand` has none when nothing at all was read. */
+  detail?: { fields: ChangedField[] }
+  otherExpenseId: string | null
+  explanation: string | null
+}
+
+export type FullExpense = {
+  row: ExpenseRow
+  lines: ExpenseLineRow[]
+  taxes: ExpenseTaxRow[]
+  trip: MileageTripRow | null
+  reading: ReceiptFields | null
+  findings: Finding[]
+}
+
+export type FullReport = {
+  row: ReportRow
+  expenses: FullExpense[]
+  steps: ReportStepRow[]
+  approvals: ApprovalRow[]
+  comments: ReportCommentRow[]
+  /** The round whose submission this shows, for whoever may not see the draft. Null: the report as it is now. */
+  asSentInRound: number | null
+}
+
+export type ReportTotals = { total: number; needsSecond: boolean }
+
+/** An expense as the accountant booked it, in the currency of the company. `original` is what was paid in another. */
+export type BookedExpense = {
+  expenseId: string
+  reportId: string
+  ownerId: string
+  ownerName: string
+  spentOn: string
+  reviewedOn: string
+  text: string
+  receiptId: string | null
+  project: string | null
+  original: { amount: number; currency: string } | null
+  lines: {
+    vatRate: number
+    gross: number
+    vat: number
+    recoverable: number
+    account: string
+    accountName: string
+    vatAccount: string | null
+    vatAccountName: string | null
+  }[]
+}
+
+export type AccountingSettings = Omit<typeof accountingSettings.$inferSelect, 'retentionYears'> & {
+  country: Country
+  currency: Currency
+  locale: Locale
+  /** The period in force: the one that the company chose, or else that of its country. */
+  retentionYears: number
+}
+
+/** Who moves a report, and in what capacity. `actingFor` is the absent person whom a substitute replaces. */
+export type Actor =
+  | { as: 'owner' | 'accountant' | 'exporter' | 'payer'; userId: string }
+  | { as: 'approver'; userId: string; actingFor: string | null }

@@ -1,0 +1,328 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-6);
+  max-width: 72rem;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  max-width: 42rem;
+}
+
+/* They take the focus when the page changes, or when a link leads there. They are no controls and show no ring. */
+:is(.titles h1, .section h2):focus {
+  outline: none;
+}
+
+.titles p,
+.muted {
+  color: var(--rb-text-muted);
+}
+
+.onTheirWay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+}
+
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-7);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+}
+
+.section h2 {
+  font-size: var(--rb-font-size-section-title);
+}
+
+/* Above the boxes of the lines, which stand a little inside. */
+.all {
+  padding-inline-start: var(--rb-space-2);
+}
+
+.together {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-4);
+  align-items: center;
+}
+
+/* What is ticked is counted, and can be approved, from anywhere in the list. */
+.together[data-sticks] {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  padding-block: var(--rb-space-3);
+  border-top: 1px solid var(--rb-border);
+  background: var(--rb-background);
+}
+
+.together p {
+  font-variant-numeric: tabular-nums;
+}
+
+.failed {
+  padding: 0 var(--rb-space-2) var(--rb-space-2);
+  color: var(--rb-danger);
+  font-size: var(--rb-font-size-small);
+}
+
+.keys {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* A device without a keyboard has no use for it. */
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-block: calc(var(--rb-space-4) * -1);
+  gap: var(--rb-space-1);
+  align-items: center;
+  min-height: var(--rb-target-size);
+  color: var(--rb-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.open {
+  display: grid;
+  gap: var(--rb-space-6);
+}
+
+.expenses,
+.detail,
+.found,
+.receipt,
+.facts,
+.whole {
+  min-width: 0;
+}
+
+.total {
+  display: flex;
+  gap: var(--rb-space-4);
+  justify-content: space-between;
+  padding: var(--rb-space-3) var(--rb-space-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.totals small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 400;
+}
+
+.whole,
+.said,
+.found,
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.whole h2,
+.said h3 {
+  font-size: var(--rb-font-size-body);
+}
+
+.said {
+  margin-top: var(--rb-space-2);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+}
+
+.found h2 {
+  font-size: var(--rb-font-size-section-title);
+  overflow-wrap: anywhere;
+}
+
+.sum {
+  font-size: 2.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.quiet {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.quiet:empty {
+  display: none;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.fields > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--rb-space-3);
+  padding-block: 0.375rem;
+  border-bottom: 1px solid var(--rb-border);
+  line-height: 1.4;
+}
+
+.fields dt {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  line-height: 1.6;
+}
+
+.fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.notAsRead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-1) var(--rb-space-2);
+  align-items: center;
+  padding-top: var(--rb-space-1);
+}
+
+.notAsRead small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.flag {
+  padding: 0.0625rem 0.5rem;
+}
+
+.noReceipt {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: var(--rb-space-5);
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+  text-align: center;
+}
+
+/* The answer is always in reach, however long the receipt is. */
+.answer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-3);
+  align-items: center;
+  padding-block: var(--rb-space-4);
+  border-top: 1px solid var(--rb-border);
+  background: var(--rb-background);
+}
+
+.left {
+  font-weight: 500;
+}
+
+.left:empty {
+  display: none;
+}
+
+@media (max-width: 45rem) {
+  .approve {
+    width: 100%;
+  }
+
+  .answer > * {
+    flex: 1 1 auto;
+    padding-inline: var(--rb-space-4);
+  }
+
+  .answer > .left,
+  .answer > .left + * {
+    flex-basis: 100%;
+  }
+
+  .answer > .left {
+    padding-inline: 0;
+  }
+}
+
+/* The list beside the expense that is open, and what is said of the whole report under the list. */
+@media (min-width: 64rem) {
+  .open:not([data-alone]) {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .open:not([data-alone]) > .detail {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+}
+
+/* The receipt beside what was sent. */
+@media (min-width: 75rem) {
+  .detail {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--rb-space-3);
+    align-items: start;
+  }
+
+  .receipt {
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+}
+
+@media (min-width: 45rem) {
+  .open[data-alone] > .detail {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--rb-space-3);
+    align-items: start;
+  }
+
+  .open[data-alone] .receipt {
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+}

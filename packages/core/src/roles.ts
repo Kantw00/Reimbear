@@ -9,6 +9,7 @@ export const ALL_PERMISSIONS = [
   'payment.prepare',
   'member.manage',
   'settings.manage',
+  'mileage-rate.manage',
   'audit.read',
 ] as const
 
@@ -16,9 +17,16 @@ export type Permission = (typeof ALL_PERMISSIONS)[number]
 
 const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   employee: ['expense.create'],
-  manager: ['expense.create', 'report.approve'],
-  accountant: ['expense.create', 'report.review', 'export.create', 'payment.prepare', 'audit.read'],
-  admin: ['expense.create', 'member.manage', 'settings.manage', 'audit.read'],
+  manager: ['expense.create', 'report.approve', 'mileage-rate.manage'],
+  accountant: [
+    'expense.create',
+    'report.review',
+    'export.create',
+    'payment.prepare',
+    'mileage-rate.manage',
+    'audit.read',
+  ],
+  admin: ['expense.create', 'member.manage', 'settings.manage', 'mileage-rate.manage', 'audit.read'],
 }
 
 /**

@@ -11,59 +11,87 @@ const ROLE_NAMES: readonly RoleName[] = ['reimbear_auth', 'reimbear_app', 'reimb
 /** What every role is. None may bypass row-level security. */
 const ROLE_ATTRIBUTES = 'LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT'
 
-/**
- * Stated again at every start, whatever the role was before. PostgreSQL lets only a role that has BYPASSRLS name
- * that attribute for another role, and the owner has it.
- */
-const ATTRIBUTES_ALWAYS_RESET = 'LOGIN NOBYPASSRLS'
+/** Stated again at every run, whatever the role was before. */
+const ATTRIBUTES_ALWAYS_RESET = 'LOGIN'
 
 /**
  * Attributes that no role may have, by their column in `pg_roles`, and what takes each away. An owner that is not
- * a superuser may not name some of them at all, not even to take them away: SUPERUSER, and CREATEDB or REPLICATION
- * unless it has them itself. Each is therefore named only where a role has it. An owner that cannot take it away
- * is then refused and the start fails, which is right for a role that became a superuser.
+ * a superuser may not name some of them at all, not even to take them away: SUPERUSER, and CREATEDB, REPLICATION or
+ * BYPASSRLS unless it has them itself. Each is therefore named only where a role has it. An owner that cannot take
+ * it away is then refused and the run fails, which is right for a role that became able to read every company.
  */
 const ATTRIBUTES_RESET_IF_SET = {
   rolsuper: 'NOSUPERUSER',
   rolcreatedb: 'NOCREATEDB',
   rolcreaterole: 'NOCREATEROLE',
   rolreplication: 'NOREPLICATION',
+  rolbypassrls: 'NOBYPASSRLS',
   rolinherit: 'NOINHERIT',
 } as const
 
 /** The role that owns a schema. The owner of the database must be allowed to act as it to hand the schema over. */
 const SCHEMA_OWNING_ROLE: RoleName = 'reimbear_jobs'
 
-/** A request that stops answering must not keep its connection and its locks. */
-const APP_ROLE_SETTING = "idle_in_transaction_session_timeout = '30s'"
+/** The roles that serve requests. A request that stops answering must not keep its connection and its locks. */
+const REQUEST_ROLES: readonly RoleName[] = ['reimbear_auth', 'reimbear_app']
+const REQUEST_ROLE_SETTING = "idle_in_transaction_session_timeout = '30s'"
+
+/**
+ * Printable ASCII without the space. PostgreSQL and the driver do not prepare other characters in the same way before
+ * they hash a password, so a role could be given one that never opens a connection.
+ */
+export const ROLE_PASSWORD_FORMAT = /^[\x21-\x7e]+$/
 
 /** The SQL files are next to this module, in the sources and in the build. */
 const MIGRATIONS = new URL('./migrations/', import.meta.url)
 
+/** Says which file could not be applied. The cause is the error of the database. */
+export class MigrationError extends Error {
+  readonly file: string
+
+  constructor(file: string, cause: unknown) {
+    super(`The migration ${file} failed`, { cause })
+    this.file = file
+  }
+}
+
 /** Any number that nothing else in the database uses as an advisory lock. */
 const LOCK_KEY = 7_233_901_554
+
+/** For connecting only. Waiting for the lock has no limit: the migration that holds it may take long. */
+const CONNECTION_TIMEOUT_MS = 10_000
 
 /**
  * Brings the database to the current version: creates or updates the three roles, then applies the SQL files that
  * are not yet recorded in `public.schema_migration`, in the order of their names, each in its own transaction.
+ * With `rolesOnly`, stops once the roles are ready and creates nothing in the database: a backup is loaded into an
+ * empty database, and names the roles.
  *
- * Safe to call at every start, and by several servers at once: a lock lets one caller work while the others wait
+ * Safe to call before every start, and several times at once: a lock lets one caller work while the others wait
  * and then find nothing left to do. Calling it again is also how a changed password reaches the database.
  *
- * `ownerUrl` must connect as a superuser, or as a role that owns the database and has both BYPASSRLS, because it
- * owns tables whose row-level security is forced, which an ordinary owner cannot read, and CREATEROLE, because it
- * creates the three roles. If the roles exist already, such an owner also needs the ADMIN option on each of them,
- * which it has for the roles it created. It becomes a member of `reimbear_jobs`, with the right to act as that role
- * and without inheriting from it: PostgreSQL asks for that right before a schema can be given to the role.
+ * `ownerUrl` must connect as a role that owns the database and has CREATEROLE, because it creates the three roles.
+ * It needs neither SUPERUSER nor BYPASSRLS, and should have neither. It then reads no row of a table whose row-level
+ * security is forced, although it owns the table: a migration changes the structure and never the rows. If the
+ * three roles exist already, the owner also needs the ADMIN option on each of them, which it has for the roles it
+ * created. It becomes a member of `reimbear_jobs`, with the right to act as that role and without inheriting from
+ * it: PostgreSQL asks for that right before a schema can be given to the role.
  */
-export async function migrate(ownerUrl: string, roles: readonly RoleLogin[]): Promise<void> {
+export async function migrate(
+  ownerUrl: string,
+  roles: readonly RoleLogin[],
+  options: { rolesOnly?: boolean } = {},
+): Promise<void> {
   for (const role of roles) {
     if (!ROLE_NAMES.includes(role.name)) throw new Error('Unknown database role')
+    if (!ROLE_PASSWORD_FORMAT.test(role.password)) {
+      throw new Error('The password of a database role must be printable ASCII')
+    }
   }
   for (const name of ROLE_NAMES) {
     if (!roles.some((role) => role.name === name)) throw new Error(`A password is needed for the role ${name}`)
   }
-  const client = new pg.Client({ connectionString: ownerUrl })
+  const client = new pg.Client({ connectionString: ownerUrl, connectionTimeoutMillis: CONNECTION_TIMEOUT_MS })
   // A connection that breaks between two queries is reported here. The next query fails and says so.
   client.on('error', () => {})
   try {
@@ -71,6 +99,8 @@ export async function migrate(ownerUrl: string, roles: readonly RoleLogin[]): Pr
     // The lock belongs to the session, so closing the connection releases it, whatever happened before.
     await client.query('select pg_advisory_lock($1)', [LOCK_KEY])
     for (const role of roles) await ensureRole(client, role)
+    if (options.rolesOnly) return
+    await limitDatabaseAccess(client)
     await client.query(`create table if not exists public.schema_migration (
       name text primary key,
       applied_at timestamptz not null default now()
@@ -87,6 +117,19 @@ export async function migrate(ownerUrl: string, roles: readonly RoleLogin[]): Pr
   }
 }
 
+/**
+ * Lets only the three roles connect to the database, and nobody create a temporary table in it. The privileges on a
+ * database are not part of its backup, so a restored one has lost them although its first migration is recorded.
+ */
+async function limitDatabaseAccess(client: pg.Client): Promise<void> {
+  await client.query(`DO $$
+    BEGIN
+      EXECUTE format('REVOKE ALL ON DATABASE %I FROM PUBLIC', current_database());
+      EXECUTE format('GRANT CONNECT ON DATABASE %I TO ${ROLE_NAMES.join(', ')}', current_database());
+    END
+    $$`)
+}
+
 async function applyFile(client: pg.Client, file: string): Promise<void> {
   const statements = await readFile(new URL(file, MIGRATIONS), 'utf8')
   await client.query('begin')
@@ -98,7 +141,7 @@ async function applyFile(client: pg.Client, file: string): Promise<void> {
   } catch (error) {
     // If the connection is lost, closing it undoes the transaction, and the first error is the one to report.
     await client.query('rollback').catch(() => {})
-    throw new Error(`The migration ${file} failed`, { cause: error })
+    throw new MigrationError(file, error)
   }
 }
 
@@ -129,7 +172,7 @@ async function ensureRole(client: pg.Client, role: RoleLogin): Promise<void> {
       } else {
         await client.query(`CREATE ROLE ${name} ${ROLE_ATTRIBUTES} ${password}`)
       }
-      if (role.name === 'reimbear_app') await client.query(`ALTER ROLE ${name} SET ${APP_ROLE_SETTING}`)
+      if (REQUEST_ROLES.includes(role.name)) await client.query(`ALTER ROLE ${name} SET ${REQUEST_ROLE_SETTING}`)
       if (role.name === SCHEMA_OWNING_ROLE) await allowActingAs(client, role.name)
       return
     } catch (error) {

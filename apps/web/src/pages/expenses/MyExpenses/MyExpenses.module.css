@@ -1,0 +1,128 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-6);
+  max-width: 72rem;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-4);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+}
+
+.section h2 {
+  font-size: var(--rb-font-size-section-title);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+}
+
+.head p {
+  color: var(--rb-text-muted);
+}
+
+.row,
+.bar,
+.barActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  align-items: center;
+}
+
+.small {
+  min-height: var(--rb-target-size);
+  padding-inline: 1.25rem;
+  font-size: var(--rb-font-size-body);
+}
+
+.stays {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  align-items: flex-start;
+}
+
+.link {
+  min-height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rb-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+.link[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+/* The bar stays in reach for as long as something is ticked. */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  justify-content: space-between;
+  margin-top: calc(var(--rb-space-4) * -1);
+  padding-block: var(--rb-space-3);
+  border-top: 2px solid var(--rb-text);
+  background: var(--rb-background);
+}
+
+.chosen {
+  font-variant-numeric: tabular-nums;
+}
+
+.cannot {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+}
+
+.way {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+}
+
+.way > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 45rem) {
+  .heading > button,
+  .barActions {
+    flex: 1 1 100%;
+  }
+
+  .barActions > button {
+    flex: 1 1 auto;
+  }
+}

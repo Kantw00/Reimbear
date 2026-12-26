@@ -1,0 +1,121 @@
+/* What the exports and the payments share. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-7);
+  max-width: 64rem;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  max-width: 42rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.muted {
+  max-width: 42rem;
+  color: var(--rb-text-muted);
+}
+
+.note {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 400;
+}
+
+/* Fields side by side where there is room, each as wide as what it holds. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--rb-space-4);
+  max-width: 48rem;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3) var(--rb-space-4);
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--rb-space-4);
+}
+
+/* It takes the focus to be found, and is not a control: it shows no ring. */
+.result:focus {
+  outline: none;
+}
+
+/* The colour of a link is not read on the ground of a message. */
+.inMessage {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+  color: var(--rb-text);
+  font-weight: 700;
+}
+
+.money {
+  white-space: nowrap;
+}
+
+/* Where the columns have little room, their words go on a second line. */
+@container (min-width: 32.01rem) {
+  .list :is(tbody, tfoot) :is(th, td) {
+    max-width: 14rem;
+    overflow-wrap: break-word;
+  }
+}
+
+/*
+ * One line for each item, however long its name is. The boxes and the actions of a line are as high as a finger needs,
+ * so the line adds nothing to them.
+ */
+@container (min-width: 58rem) {
+  .list :is(tbody, tfoot) :is(th, td) {
+    max-width: 18rem;
+    height: calc(var(--rb-target-size) + 1px);
+    padding-block: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list :is(tbody, tfoot) :is(th, td) label > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .list .actions {
+    flex-wrap: nowrap;
+  }
+}
+
+.list tfoot strong {
+  font-weight: 700;
+}
+
+/* Each line is a block there. A long value gives way to the name of its column. */
+@container (max-width: 32rem) {
+  .list td > [aria-hidden="true"]:first-child {
+    flex: none;
+  }
+}
+
+@media (max-width: 45rem) {
+  .next > button {
+    width: 100%;
+  }
+}

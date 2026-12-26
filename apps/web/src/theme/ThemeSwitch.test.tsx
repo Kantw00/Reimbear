@@ -17,13 +17,13 @@ function renderSwitch() {
   )
 }
 
-test('the switch offers the system, light and dark, and starts on the system', () => {
+test('the switch offers light, dark and the system, and starts on light', () => {
   stubSystemTheme('dark')
   renderSwitch()
   const group = screen.getByRole('radiogroup', { name: 'Appearance' })
   expect(group).toBeInTheDocument()
-  expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual(['system', 'light', 'dark'])
-  expect(screen.getByRole('radio', { name: 'System' })).toBeChecked()
+  expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual(['light', 'dark', 'system'])
+  expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked()
 })
 
 test('choosing a mode applies it and remembers it', async () => {
@@ -46,10 +46,10 @@ test('the arrow keys move from one mode to the next', async () => {
   renderSwitch()
 
   await user.tab()
-  expect(screen.getByRole('radio', { name: 'System' })).toHaveFocus()
+  expect(screen.getByRole('radio', { name: 'Light' })).toHaveFocus()
   await user.keyboard('{ArrowRight}')
-  expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked()
-  expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
 })
 
 test('the switch follows the language and passes the accessibility rules', async () => {

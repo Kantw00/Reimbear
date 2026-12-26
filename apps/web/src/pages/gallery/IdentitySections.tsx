@@ -44,7 +44,7 @@ export function IdentitySections() {
       </Section>
 
       <Section name="EmptyState">
-        <Example label="empty" wide stretch>
+        <Example label={t('gallery.emptyState.empty')} wide stretch>
           <EmptyState
             titleLevel={3}
             title={t('gallery.sample.noMembersTitle')}
@@ -53,7 +53,7 @@ export function IdentitySections() {
             {t('gallery.sample.noMembersText')}
           </EmptyState>
         </Example>
-        <Example label="approved" wide stretch>
+        <Example label={t('gallery.emptyState.approved')} wide stretch>
           <EmptyState
             illustration="approved"
             titleLevel={3}
@@ -63,7 +63,7 @@ export function IdentitySections() {
             {t('gallery.sample.ssoWorksText')}
           </EmptyState>
         </Example>
-        <Example label="error" wide stretch>
+        <Example label={t('gallery.emptyState.error')} wide stretch>
           <EmptyState
             illustration="error"
             titleLevel={3}
@@ -73,7 +73,7 @@ export function IdentitySections() {
             {t('gallery.sample.fileTooLargeText')}
           </EmptyState>
         </Example>
-        <Example label="offline" wide stretch>
+        <Example label={t('gallery.emptyState.offline')} wide stretch>
           <EmptyState
             illustration="offline"
             titleLevel={3}

@@ -1,7 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import { useEffect } from 'react'
 import { expect, test } from 'vitest'
+import { json, mockApi } from '../../../test/api-mock.ts'
 import { axeViolations } from '../../../test/axe.ts'
+import { publishedLook } from '../../../test/looks.ts'
+import { stubSystemTheme } from '../../../test/system-theme.ts'
 import { i18n } from '../../i18n/index.ts'
+import { ThemeProvider, useTheme } from '../../theme/ThemeProvider.tsx'
 import { Button } from '../Button/Button.tsx'
 import { EmptyState } from './EmptyState.tsx'
 
@@ -66,4 +71,25 @@ test('every scene passes the accessibility rules', async () => {
     )),
   )
   expect(await axeViolations(container)).toEqual([])
+})
+
+/** Brings the look of the company, as the app does. */
+function Company() {
+  const { showLook } = useTheme()
+  useEffect(() => void showLook(null), [showLook])
+  return null
+}
+
+test('the bear is hidden when the look of the company says so', async () => {
+  mockApi({ 'GET /api/look': () => json(publishedLook({ showBear: false })) })
+  stubSystemTheme('light')
+  render(
+    <ThemeProvider>
+      <Company />
+      <EmptyState title="No members yet">Invite them.</EmptyState>
+    </ThemeProvider>,
+  )
+  expect(screen.getByRole('img', { name: 'Sleeping bear above an empty tray' })).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('img')).not.toBeInTheDocument())
+  expect(screen.getByRole('heading', { name: 'No members yet' })).toBeInTheDocument()
 })

@@ -1,0 +1,6 @@
+[
+  "GET /api/notices | member | -",
+  "POST /api/notices/read | member | -",
+  "GET /api/notice-preferences | member | -",
+  "PATCH /api/notice-preferences | member | -"
+]

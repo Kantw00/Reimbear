@@ -5,3 +5,12 @@
 if (!('AnimationEvent' in window)) {
   Object.defineProperty(window, 'AnimationEvent', { value: class AnimationEvent extends Event {} })
 }
+
+// Node has this channel, and it reaches the other workers: test files that run at the same time would hear each other.
+const realm = crypto.randomUUID()
+const NodeChannel = globalThis.BroadcastChannel
+globalThis.BroadcastChannel = class extends NodeChannel {
+  constructor(name: string) {
+    super(`${realm}:${name}`)
+  }
+}

@@ -1,0 +1,35 @@
+.stage {
+  display: grid;
+  place-items: center;
+  padding: var(--rb-space-6) var(--rb-space-5);
+  border-radius: var(--rb-radius);
+  background: var(--rb-highlight);
+}
+
+.shadow {
+  position: relative;
+  width: 100%;
+  max-width: 19rem;
+}
+
+/* The shadow is a layer of its own, so that its opacity does not reach the paper. */
+.shadow::before {
+  position: absolute;
+  inset: 0.75rem 0.25rem 0;
+  background: var(--rb-scrim);
+  opacity: 0.18;
+  content: "";
+  filter: blur(0.625rem);
+}
+
+/* The lower edge is torn by a row of teeth cut out of the paper. */
+.paper {
+  position: relative;
+  padding: var(--rb-space-5) var(--rb-space-5) calc(var(--rb-space-5) + 0.75rem);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  mask:
+    conic-gradient(from -45deg at 50% 100%, var(--rb-text) 90deg, transparent 0) 50% 100% / 1.1875rem 0.59375rem
+    repeat-x,
+    linear-gradient(var(--rb-text) 0 0) 0 0 / 100% calc(100% - 0.5625rem) no-repeat;
+}

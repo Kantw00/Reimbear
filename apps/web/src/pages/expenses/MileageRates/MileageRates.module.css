@@ -1,0 +1,145 @@
+.vehicles {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rb-border);
+  list-style: none;
+}
+
+.vehicles > li {
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.line {
+  display: grid;
+  gap: 0 var(--rb-space-4);
+  align-items: center;
+  min-height: 2.875rem;
+}
+
+.line h3 {
+  font-size: var(--rb-font-size-body);
+  letter-spacing: 0;
+}
+
+.rate {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.about {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.fold summary {
+  width: fit-content;
+  /* With its line of text, the height that a finger needs. */
+  padding-block: calc((var(--rb-target-size) - 1.5em) / 2);
+  color: var(--rb-link);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fold summary:hover {
+  text-decoration: underline;
+}
+
+.scroll {
+  overflow-x: auto;
+  padding-block-end: var(--rb-space-4);
+}
+
+.scale {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--rb-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.scale caption {
+  padding-block-end: var(--rb-space-2);
+  color: var(--rb-text-muted);
+  text-align: start;
+}
+
+.scale :is(th, td) {
+  padding: var(--rb-space-2) var(--rb-space-4) var(--rb-space-2) 0;
+  border-bottom: 1px solid var(--rb-border);
+  font-weight: 400;
+  text-align: start;
+}
+
+.scale thead th {
+  color: var(--rb-text-muted);
+}
+
+.sentence {
+  padding: var(--rb-space-3) var(--rb-space-4);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-highlight);
+}
+
+/* One line for each vehicle, 46 pixels high, with its parts under those of the others. */
+@media (min-width: 60rem) {
+  .vehicles {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    column-gap: var(--rb-space-5);
+  }
+
+  .vehicles > li,
+  .line {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .vehicles > li > :not(.line) {
+    grid-column: 1 / -1;
+  }
+
+  .rate,
+  .about {
+    white-space: nowrap;
+  }
+
+  .about {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--rb-space-5);
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 72rem) {
+  .rest {
+    flex-wrap: nowrap;
+  }
+
+  .rest > :last-child {
+    flex: none;
+  }
+}
+
+/* The actions go under what they are about before anything is wider than the page. */
+@media (max-width: 71.99rem) {
+  .rest > span {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .line {
+    padding-block: var(--rb-space-3) var(--rb-space-1);
+  }
+}

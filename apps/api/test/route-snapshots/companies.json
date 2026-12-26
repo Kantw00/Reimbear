@@ -1,0 +1,19 @@
+[
+  "GET /api/setup | public | -",
+  "POST /api/setup | public | 5/60 failures",
+  "GET /api/companies | session | -",
+  "GET /api/companies/current | member | -",
+  "PATCH /api/companies/current | settings.manage | -",
+  "PATCH /api/companies/current/settings | settings.manage | -",
+  "GET /api/members | member.manage | -",
+  "PATCH /api/members/:id | member.manage | -",
+  "DELETE /api/members/:id | member.manage | -",
+  "GET /api/invitations | member.manage | -",
+  "POST /api/invitations | member.manage | -",
+  "POST /api/invitations/:id/resend | member.manage | -",
+  "DELETE /api/invitations/:id | member.manage | -",
+  "POST /api/invitations/inspect | public | 10/60 failures",
+  "POST /api/invitations/accept | public | 10/60 failures",
+  "GET /api/audit-events | audit.read | -",
+  "GET /api/audit-events/check | audit.read | -"
+]
