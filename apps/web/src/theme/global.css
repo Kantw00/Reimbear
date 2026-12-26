@@ -1,0 +1,148 @@
+/*
+ * The base of every screen. Colours, the radius and the typeface come from the theme, as the --rb-… properties that
+ * ThemeProvider puts on the page. The properties below are built from them and shared by all components.
+ */
+:root {
+  /* Grounds made from theme colours. Main text and links keep a contrast above 4.5 on them, in both modes. */
+  --rb-highlight: color-mix(in srgb, var(--rb-border) 45%, var(--rb-panel));
+  --rb-accent-background: color-mix(in srgb, var(--rb-link) 14%, var(--rb-background));
+
+  /* The theme radius is for cards and panels. Fields are a little tighter, small marks tighter still. */
+  --rb-radius-control: calc(var(--rb-radius) * 7 / 9);
+  --rb-radius-small: calc(var(--rb-radius) * 4 / 9);
+
+  --rb-space-1: 0.25rem;
+  --rb-space-2: 0.5rem;
+  --rb-space-3: 0.75rem;
+  --rb-space-4: 1rem;
+  --rb-space-5: 1.5rem;
+  --rb-space-6: 2rem;
+  --rb-space-7: 3rem;
+  --rb-space-8: 4rem;
+
+  --rb-font-size-page-title: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+  --rb-font-size-section-title: clamp(1.5rem, 1.35rem + 0.7vw, 1.75rem);
+  --rb-font-size-card-title: 1.25rem;
+  --rb-font-size-button: 1.0625rem;
+  --rb-font-size-body: 1rem;
+  --rb-font-size-small: 0.875rem;
+
+  /* Buttons and fields share a height. Nothing a finger has to hit is smaller than the target size. */
+  --rb-control-height: 3.25rem;
+  --rb-target-size: 2.75rem;
+  --rb-line-width: 2px;
+
+  --rb-focus-ring: 3px solid var(--rb-link);
+  --rb-focus-offset: 2px;
+
+  --rb-duration: 160ms;
+  --rb-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--rb-background);
+  color: var(--rb-text);
+  font-family: var(--rb-font-family), system-ui, sans-serif;
+  font-size: var(--rb-font-size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--rb-font-size-page-title);
+}
+
+h2 {
+  font-size: var(--rb-font-size-section-title);
+}
+
+h3,
+h4 {
+  font-size: var(--rb-font-size-card-title);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--rb-link);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-thickness var(--rb-duration) var(--rb-ease);
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+:focus-visible {
+  outline: var(--rb-focus-ring);
+  outline-offset: var(--rb-focus-offset);
+}
+
+::selection {
+  background: var(--rb-link);
+  color: var(--rb-background);
+}
+
+/*
+ * A person who asks their device for less motion sees the last frame of each animation, and no transition. The rule
+ * has to win over every component, whatever its selectors: that is what !important is for.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore-start lint/complexity/noImportantStyles: this rule must win over every component */
+    animation-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+    /* biome-ignore-end lint/complexity/noImportantStyles: this rule must win over every component */
+  }
+}

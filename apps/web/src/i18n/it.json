@@ -1,0 +1,119 @@
+{
+  "common": {
+    "documentTitle": "{{page}} – Reimbear",
+    "loading": "Caricamento",
+    "optional": "(facoltativo)"
+  },
+  "language": {
+    "label": "Lingua"
+  },
+  "theme": {
+    "label": "Aspetto",
+    "system": "Sistema",
+    "light": "Chiaro",
+    "dark": "Scuro"
+  },
+  "password": {
+    "show": "Mostrare la password",
+    "hide": "Nascondere la password"
+  },
+  "alert": {
+    "info": "Informazione",
+    "success": "Operazione riuscita",
+    "warning": "Attenzione",
+    "danger": "Errore"
+  },
+  "notFound": {
+    "title": "Questa pagina non esiste",
+    "text": "L’indirizzo potrebbe essere errato, oppure la pagina è stata spostata.",
+    "action": "Alla pagina iniziale"
+  },
+  "gallery": {
+    "title": "Galleria dei componenti",
+    "intro": "Tutti i componenti in ciascuno dei loro stati, per la revisione visiva. Passi il puntatore su un componente o lo raggiunga con il tasto Tab per vedere come reagisce. Questa pagina non fa parte delle versioni di produzione.",
+    "kind": {
+      "primary": "Principale",
+      "secondary": "Secondario",
+      "quiet": "Discreto",
+      "danger": "Pericolo"
+    },
+    "state": {
+      "default": "Predefinito",
+      "withHint": "Con un suggerimento",
+      "optional": "Facoltativo",
+      "filled": "Compilato",
+      "error": "Con un errore",
+      "disabled": "Disattivato",
+      "loading": "In caricamento",
+      "withIcon": "Con un’icona",
+      "fullWidth": "Larghezza intera",
+      "hiddenLabel": "Etichetta solo per screen reader",
+      "off": "Non attivo",
+      "on": "Attivo",
+      "unticked": "Non selezionata",
+      "ticked": "Selezionata",
+      "withTitle": "Con un titolo",
+      "withoutTitle": "Senza titolo",
+      "besideText": "Accanto a un testo",
+      "large": "Grande",
+      "paragraph": "Paragrafo",
+      "block": "Blocco",
+      "circle": "Cerchio",
+      "customControl": "Attorno a un altro controllo"
+    },
+    "sample": {
+      "signIn": "Accedere",
+      "cancel": "Annullare",
+      "skip": "Saltare per ora",
+      "removeMember": "Rimuovere il membro",
+      "exportLog": "Esportare il registro delle attività",
+      "createCompany": "Creare l’azienda",
+      "companyName": "Nome dell’azienda",
+      "email": "Indirizzo e-mail",
+      "emailHint": "Inviamo l’invito a questo indirizzo.",
+      "emailError": "Inserisca un indirizzo e-mail completo, ad esempio mia@example.com.",
+      "costCentre": "Centro di costo",
+      "search": "Cercare tra i membri",
+      "password": "Password",
+      "newPassword": "Nuova password",
+      "passwordHint": "Almeno 12 caratteri.",
+      "passwordError": "Questa password ha 8 caratteri. Ne usi almeno 12.",
+      "code": "Codice di verifica",
+      "codeHint": "Inserisca il codice di 6 cifre della Sua app di autenticazione.",
+      "codeError": "Questo codice non è valido. Inserisca il codice più recente della Sua app.",
+      "role": "Ruolo",
+      "roleHint": "Il ruolo stabilisce che cosa questa persona può vedere e fare.",
+      "roleError": "Scelga un ruolo.",
+      "roleNone": "Nessun ruolo scelto",
+      "roleEmployee": "Dipendente",
+      "roleManager": "Responsabile",
+      "roleAccountant": "Contabile",
+      "roleAdmin": "Amministratore",
+      "message": "Messaggio per il nuovo membro",
+      "messageHint": "Viene aggiunto all’e-mail di invito.",
+      "remember": "Ricordare questo dispositivo per 30 giorni",
+      "rememberHint": "Non selezioni questa casella su un computer condiviso.",
+      "codesSaved": "Ho salvato i miei codici di recupero",
+      "codesSavedError": "Selezioni questa casella dopo aver salvato i Suoi codici di recupero.",
+      "secondFactor": "Richiedere un secondo fattore a tutti",
+      "secondFactorHint": "I membri che non ne hanno uno lo configurano al prossimo accesso.",
+      "ssoInfo": "Il Single Sign-On non è ancora configurato. I membri accedono con indirizzo e-mail e password.",
+      "invitationSentTitle": "Invito inviato",
+      "invitationSent": "{{name}} ha sette giorni per accettarlo.",
+      "invitationExpires": "Questo invito scade domani. Lo invii di nuovo se {{name}} non lo avrà accettato entro allora.",
+      "invitationFailedTitle": "L’invito non è stato inviato",
+      "invitationFailed": "Il server di posta non ha risposto. Riprovi tra qualche minuto.",
+      "statusDraft": "Bozza",
+      "statusReviewing": "In revisione",
+      "statusReady": "Pronto",
+      "statusToCheck": "Da verificare",
+      "statusMissingReceipt": "Ricevuta mancante",
+      "ssoTitle": "Single Sign-On",
+      "ssoText": "Consenta ai membri di accedere con l’account che usano già al lavoro.",
+      "ssoAction": "Configurare il Single Sign-On",
+      "youGetBack": "Riceverà",
+      "loadingMembers": "Caricamento dei membri",
+      "saving": "Salvataggio delle modifiche"
+    }
+  }
+}

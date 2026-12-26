@@ -1,0 +1,119 @@
+{
+  "common": {
+    "documentTitle": "{{page}} – Reimbear",
+    "loading": "Chargement",
+    "optional": "(facultatif)"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "theme": {
+    "label": "Apparence",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "password": {
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe"
+  },
+  "alert": {
+    "info": "Information",
+    "success": "Réussite",
+    "warning": "Attention",
+    "danger": "Erreur"
+  },
+  "notFound": {
+    "title": "Cette page n’existe pas",
+    "text": "L’adresse est peut-être erronée, ou la page a été déplacée.",
+    "action": "Aller à la page d’accueil"
+  },
+  "gallery": {
+    "title": "Galerie des composants",
+    "intro": "Tous les composants dans chacun de leurs états, pour la revue visuelle. Survolez un composant ou atteignez-le avec la touche Tab pour voir comment il réagit. Cette page ne fait pas partie des versions de production.",
+    "kind": {
+      "primary": "Principal",
+      "secondary": "Secondaire",
+      "quiet": "Discret",
+      "danger": "Danger"
+    },
+    "state": {
+      "default": "Par défaut",
+      "withHint": "Avec une aide",
+      "optional": "Facultatif",
+      "filled": "Rempli",
+      "error": "Avec une erreur",
+      "disabled": "Désactivé",
+      "loading": "En cours de chargement",
+      "withIcon": "Avec une icône",
+      "fullWidth": "Pleine largeur",
+      "hiddenLabel": "Libellé réservé aux lecteurs d’écran",
+      "off": "Inactif",
+      "on": "Actif",
+      "unticked": "Non cochée",
+      "ticked": "Cochée",
+      "withTitle": "Avec un titre",
+      "withoutTitle": "Sans titre",
+      "besideText": "À côté d’un texte",
+      "large": "Grand",
+      "paragraph": "Paragraphe",
+      "block": "Bloc",
+      "circle": "Cercle",
+      "customControl": "Autour d’un autre champ"
+    },
+    "sample": {
+      "signIn": "Se connecter",
+      "cancel": "Annuler",
+      "skip": "Passer pour l’instant",
+      "removeMember": "Retirer le membre",
+      "exportLog": "Exporter le journal d’activité",
+      "createCompany": "Créer l’entreprise",
+      "companyName": "Nom de l’entreprise",
+      "email": "Adresse e-mail",
+      "emailHint": "Nous envoyons l’invitation à cette adresse.",
+      "emailError": "Saisissez une adresse e-mail complète, par exemple mia@example.com.",
+      "costCentre": "Centre de coûts",
+      "search": "Rechercher parmi les membres",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "passwordHint": "Au moins 12 caractères.",
+      "passwordError": "Ce mot de passe compte 8 caractères. Il en faut au moins 12.",
+      "code": "Code de vérification",
+      "codeHint": "Saisissez le code à 6 chiffres de votre application d’authentification.",
+      "codeError": "Ce code n’est pas valable. Saisissez le dernier code affiché par votre application.",
+      "role": "Rôle",
+      "roleHint": "Le rôle détermine ce que cette personne peut voir et faire.",
+      "roleError": "Choisissez un rôle.",
+      "roleNone": "Aucun rôle choisi",
+      "roleEmployee": "Employé",
+      "roleManager": "Responsable",
+      "roleAccountant": "Comptable",
+      "roleAdmin": "Administrateur",
+      "message": "Message pour le nouveau membre",
+      "messageHint": "Il est ajouté à l’e-mail d’invitation.",
+      "remember": "Se souvenir de cet appareil pendant 30 jours",
+      "rememberHint": "Ne cochez pas cette case sur un ordinateur partagé.",
+      "codesSaved": "J’ai enregistré mes codes de secours",
+      "codesSavedError": "Cochez cette case une fois vos codes de secours enregistrés.",
+      "secondFactor": "Exiger un second facteur pour tout le monde",
+      "secondFactorHint": "Les membres qui n’en ont pas en configurent un à leur prochaine connexion.",
+      "ssoInfo": "L’authentification unique n’est pas encore configurée. Les membres se connectent avec leur adresse e-mail et leur mot de passe.",
+      "invitationSentTitle": "Invitation envoyée",
+      "invitationSent": "{{name}} a sept jours pour l’accepter.",
+      "invitationExpires": "Cette invitation expire demain. Renvoyez-la si {{name}} ne l’a pas acceptée d’ici là.",
+      "invitationFailedTitle": "L’invitation n’a pas été envoyée",
+      "invitationFailed": "Le serveur de messagerie n’a pas répondu. Réessayez dans quelques minutes.",
+      "statusDraft": "Brouillon",
+      "statusReviewing": "En cours d’examen",
+      "statusReady": "Prêt",
+      "statusToCheck": "À vérifier",
+      "statusMissingReceipt": "Justificatif manquant",
+      "ssoTitle": "Authentification unique",
+      "ssoText": "Permettez aux membres de se connecter avec le compte qu’ils utilisent déjà au travail.",
+      "ssoAction": "Configurer l’authentification unique",
+      "youGetBack": "Vous recevrez",
+      "loadingMembers": "Chargement des membres",
+      "saving": "Enregistrement de vos modifications"
+    }
+  }
+}

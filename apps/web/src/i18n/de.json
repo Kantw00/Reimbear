@@ -1,0 +1,119 @@
+{
+  "common": {
+    "documentTitle": "{{page}} – Reimbear",
+    "loading": "Wird geladen",
+    "optional": "(optional)"
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "theme": {
+    "label": "Darstellung",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "password": {
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen"
+  },
+  "alert": {
+    "info": "Hinweis",
+    "success": "Erfolg",
+    "warning": "Achtung",
+    "danger": "Fehler"
+  },
+  "notFound": {
+    "title": "Diese Seite gibt es nicht",
+    "text": "Vielleicht stimmt die Adresse nicht, oder die Seite wurde verschoben.",
+    "action": "Zur Startseite"
+  },
+  "gallery": {
+    "title": "Komponentengalerie",
+    "intro": "Alle Komponenten in jedem ihrer Zustände, für die visuelle Prüfung. Zeigen Sie auf eine Komponente oder erreichen Sie sie mit der Tabulatortaste, um zu sehen, wie sie reagiert. Diese Seite ist nicht Teil der Produktionsversion.",
+    "kind": {
+      "primary": "Primär",
+      "secondary": "Sekundär",
+      "quiet": "Dezent",
+      "danger": "Gefahr"
+    },
+    "state": {
+      "default": "Standard",
+      "withHint": "Mit Hinweis",
+      "optional": "Optional",
+      "filled": "Ausgefüllt",
+      "error": "Mit Fehler",
+      "disabled": "Deaktiviert",
+      "loading": "Lädt",
+      "withIcon": "Mit Symbol",
+      "fullWidth": "Volle Breite",
+      "hiddenLabel": "Beschriftung nur für Screenreader",
+      "off": "Aus",
+      "on": "Ein",
+      "unticked": "Nicht angekreuzt",
+      "ticked": "Angekreuzt",
+      "withTitle": "Mit Titel",
+      "withoutTitle": "Ohne Titel",
+      "besideText": "Neben einem Text",
+      "large": "Groß",
+      "paragraph": "Absatz",
+      "block": "Block",
+      "circle": "Kreis",
+      "customControl": "Um ein anderes Eingabeelement"
+    },
+    "sample": {
+      "signIn": "Anmelden",
+      "cancel": "Abbrechen",
+      "skip": "Vorerst überspringen",
+      "removeMember": "Mitglied entfernen",
+      "exportLog": "Aktivitätsprotokoll exportieren",
+      "createCompany": "Unternehmen anlegen",
+      "companyName": "Name des Unternehmens",
+      "email": "E-Mail-Adresse",
+      "emailHint": "An diese Adresse senden wir die Einladung.",
+      "emailError": "Geben Sie eine vollständige E-Mail-Adresse ein, zum Beispiel mia@example.com.",
+      "costCentre": "Kostenstelle",
+      "search": "Mitglieder durchsuchen",
+      "password": "Passwort",
+      "newPassword": "Neues Passwort",
+      "passwordHint": "Mindestens 12 Zeichen.",
+      "passwordError": "Dieses Passwort hat 8 Zeichen. Verwenden Sie mindestens 12.",
+      "code": "Bestätigungscode",
+      "codeHint": "Geben Sie den 6-stelligen Code aus Ihrer Authentifizierungs-App ein.",
+      "codeError": "Dieser Code ist nicht gültig. Geben Sie den neuesten Code aus Ihrer App ein.",
+      "role": "Rolle",
+      "roleHint": "Die Rolle legt fest, was diese Person sehen und tun kann.",
+      "roleError": "Wählen Sie eine Rolle.",
+      "roleNone": "Keine Rolle gewählt",
+      "roleEmployee": "Mitarbeitende",
+      "roleManager": "Führungskraft",
+      "roleAccountant": "Buchhaltung",
+      "roleAdmin": "Administration",
+      "message": "Nachricht an das neue Mitglied",
+      "messageHint": "Sie wird der Einladungs-E-Mail hinzugefügt.",
+      "remember": "Dieses Gerät 30 Tage lang merken",
+      "rememberHint": "Setzen Sie dieses Häkchen nicht auf einem gemeinsam genutzten Computer.",
+      "codesSaved": "Ich habe meine Wiederherstellungscodes gesichert",
+      "codesSavedError": "Setzen Sie das Häkchen, sobald Sie Ihre Wiederherstellungscodes gesichert haben.",
+      "secondFactor": "Zweiten Faktor für alle verlangen",
+      "secondFactorHint": "Mitglieder ohne zweiten Faktor richten ihn bei der nächsten Anmeldung ein.",
+      "ssoInfo": "Single Sign-on ist noch nicht eingerichtet. Mitglieder melden sich mit E-Mail-Adresse und Passwort an.",
+      "invitationSentTitle": "Einladung gesendet",
+      "invitationSent": "{{name}} hat sieben Tage Zeit, sie anzunehmen.",
+      "invitationExpires": "Diese Einladung läuft morgen ab. Senden Sie sie erneut, falls {{name}} sie bis dahin nicht angenommen hat.",
+      "invitationFailedTitle": "Die Einladung wurde nicht gesendet",
+      "invitationFailed": "Der E-Mail-Server hat nicht geantwortet. Versuchen Sie es in einigen Minuten erneut.",
+      "statusDraft": "Entwurf",
+      "statusReviewing": "In Prüfung",
+      "statusReady": "Bereit",
+      "statusToCheck": "Zu prüfen",
+      "statusMissingReceipt": "Beleg fehlt",
+      "ssoTitle": "Single Sign-on",
+      "ssoText": "Mitglieder melden sich mit dem Konto an, das sie bei der Arbeit bereits nutzen.",
+      "ssoAction": "Single Sign-on einrichten",
+      "youGetBack": "Sie erhalten zurück",
+      "loadingMembers": "Mitglieder werden geladen",
+      "saving": "Ihre Änderungen werden gespeichert"
+    }
+  }
+}
