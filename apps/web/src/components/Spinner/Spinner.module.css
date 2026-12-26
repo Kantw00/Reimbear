@@ -1,0 +1,18 @@
+.spinner {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.ring {
+  animation: turn 0.8s linear infinite;
+}
+
+.track {
+  opacity: 0.25;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

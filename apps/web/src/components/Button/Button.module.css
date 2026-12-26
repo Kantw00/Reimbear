@@ -1,0 +1,97 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--rb-control-height);
+  padding: var(--rb-space-2) 1.75rem;
+  border: var(--rb-line-width) solid transparent;
+  border-radius: calc(var(--rb-control-height) / 2);
+  background: transparent;
+  color: var(--rb-text);
+  font-size: var(--rb-font-size-button);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--rb-duration) var(--rb-ease),
+    border-color var(--rb-duration) var(--rb-ease),
+    color var(--rb-duration) var(--rb-ease),
+    transform var(--rb-duration) var(--rb-ease);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rb-space-2);
+  transition: opacity var(--rb-duration) var(--rb-ease);
+}
+
+/* While it loads, a button keeps its width: the label makes room for the spinner without leaving. */
+.button[aria-busy="true"] .content {
+  opacity: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.primary {
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+}
+
+.secondary {
+  border-color: var(--rb-text);
+  background: var(--rb-background);
+}
+
+.quiet {
+  padding-inline: var(--rb-space-4);
+}
+
+/* The danger colour is only ever read on its own ground, so the pair swaps places under the pointer. */
+.danger {
+  border-color: var(--rb-danger);
+  background: var(--rb-danger-background);
+  color: var(--rb-danger);
+}
+
+.primary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--rb-primary) 84%, var(--rb-background));
+}
+
+.secondary:hover:not(:disabled, [aria-disabled="true"]),
+.quiet:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--rb-highlight);
+}
+
+.danger:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--rb-danger);
+  color: var(--rb-danger-background);
+}
+
+/* A press pushes the button in a little. */
+.button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.97);
+}
