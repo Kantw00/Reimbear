@@ -5,7 +5,7 @@ import { assertWhole, divideRounded } from './money.ts'
  * the expense, `companyAmount` and the result in that of the company.
  *
  * Each line is converted with the ratio of the two amounts and rounded once. The largest line takes the difference
- * that rounding leaves, so that the lines add up to `companyAmount`.
+ * that rounding leaves, so that the lines add up to `companyAmount`. A trip can be worth nothing, and its line then too.
  */
 export function bookLines(input: {
   amount: number
@@ -15,7 +15,6 @@ export function bookLines(input: {
   const { amount, companyAmount, lines } = input
   assertWhole(amount, 'the amount')
   assertWhole(companyAmount, 'the amount in the currency of the company')
-  if (amount === 0) throw new RangeError('An expense of zero cannot be booked')
   for (const line of lines) {
     assertWhole(line.gross, 'the gross amount')
     assertWhole(line.vat, 'the VAT')
@@ -23,6 +22,13 @@ export function bookLines(input: {
   }
   const total = sumOfGross(lines)
   if (total !== amount) throw new RangeError(`The lines add up to ${total}, but the amount is ${amount}`)
+
+  if (amount === 0) {
+    if (companyAmount !== 0 || lines.some(({ gross, vat }) => gross !== 0 || vat !== 0)) {
+      throw new RangeError('An expense of zero is worth nothing in any line or currency')
+    }
+    return lines.map(() => ({ gross: 0, vat: 0, recoverable: 0 }))
+  }
 
   // The divisor has to be positive. In a reversal, the two amounts are negative.
   const sign = amount < 0 ? -1n : 1n

@@ -594,7 +594,8 @@ describe('the older account, once a new one was refused', () => {
     const newer = expect.objectContaining({ ibanEnd: '2957', refusedAt: expect.any(String) })
     expect(await paidTo('ada')).toBeNull()
     expect(await own()).toEqual({ ...NOTHING_YET, held: shown, refused: newer })
-    const person = { userId: ids.ada, name: 'ada' }
+    // Two people can have one name, and anyone changes theirs: the address says whose account it is.
+    const person = { userId: ids.ada, name: 'ada', email: expect.stringMatching(/^ada@/) }
     const held = { id, person, name: 'Peter Haller', ibanEnd: '7766', heldAt: expect.stringMatching(/Z$/) }
     expect(await list()).toEqual({ accounts: [], held: [held] })
 
@@ -739,7 +740,7 @@ test('whoever confirms sees the whole IBAN, whether it changed and the end of th
   const list = async () => (await send('omar', 'GET', '/api/bank-accounts/pending'))[1].accounts
   const first = await enter('ada', FIRST)
   const entered = { name: 'Peter Haller', address, enteredAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/) }
-  const ada = { person: { userId: ids.ada, name: 'Ada L.' }, ...entered }
+  const ada = { person: { userId: ids.ada, name: 'Ada L.', email: expect.stringMatching(/^ada@/) }, ...entered }
   expect(await list()).toEqual([{ id: first, iban: FIRST, changed: false, previousEnd: null, paidEnd: null, ...ada }])
   await decide('nora', first)
   // One that nobody confirmed is not the one before: the money still goes to the first.
@@ -749,7 +750,7 @@ test('whoever confirms sees the whole IBAN, whether it changed and the end of th
   await decide('nora', ben, 'refuse')
   const bens = await enter('ben', FOURTH)
   const own = await enter('nora', SECOND, '/api/company-account')
-  const person = { userId: ids.ben, name: 'ben' }
+  const person = { userId: ids.ben, name: 'ben', email: expect.stringMatching(/^ben@/) }
   expect(await list()).toEqual([
     { id: third, iban: THIRD, changed: true, previousEnd: '7766', paidEnd: '7766', ...ada },
     // Ben's first account was refused: none is used again if this one is refused too.

@@ -59,6 +59,12 @@ function AccountToConfirm({ account, onDecided }: { account: Account; onDecided:
       <h2 id={titleId}>{t(`accounting.payment.confirm.${changed ? 'changed' : 'first'}`, { name })}</h2>
       <Alert kind="warning">{t(`accounting.payment.confirm.${about}`, { date })}</Alert>
       <dl>
+        {person && (
+          <div>
+            <dt>{t('auth.email')}</dt>
+            <dd>{person.email}</dd>
+          </div>
+        )}
         <div>
           <dt>{t('accounting.payment.confirm.before')}</dt>
           <dd>

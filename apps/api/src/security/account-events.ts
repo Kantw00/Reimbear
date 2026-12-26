@@ -16,14 +16,14 @@ import { raiseAlert } from './alerts.ts'
 export function registerAccountEvents(deps: Deps): void {
   const { authDb, audit, outbox } = deps
 
-  outbox.handle('account-event', async ({ userId, action }) => {
+  outbox.handle('account-event', async ({ userId, action, data = {} }) => {
     const companies = await withPerson(authDb, userId, (tx) =>
       tx
         .select({ id: membership.companyId })
         .from(membership)
         .where(and(eq(membership.userId, userId), isNull(membership.removedAt))),
     )
-    const event = { actorId: userId, action: `account.${action}`, targetId: userId }
+    const event = { actorId: userId, action: `account.${action}`, targetId: userId, data }
     for (const { id: companyId } of companies) {
       await withCompany(authDb, companyId, async (tx) => {
         if (action === 'sign-in.repeated-failures') {

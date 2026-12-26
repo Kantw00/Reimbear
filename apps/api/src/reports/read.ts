@@ -191,7 +191,7 @@ export async function readReport(deps: Deps, member: Member, id: string): Promis
     const expenses = await expensesFor(tx, deps, member, full)
     const reversedBy = isNow ? await reversalOf(tx, deps, member, full) : null
     const held = new Set(expenses.map((each) => each.row.id))
-    const corrections = isNow ? await correctionsOf(tx, member.companyId, expenses) : new Map<string, Corrections>()
+    const corrections = isNow ? await correctionsOf(tx, row, expenses) : new Map<string, Corrections>()
     const correctedOf = (expenseId: string): ShownCorrections | undefined => {
       const found = corrections.get(expenseId)
       return (

@@ -10,7 +10,7 @@ import type { Deps } from '../deps.ts'
 import type { Named } from '../people/service.ts'
 import { companyOf } from '../settings/starter.ts'
 import { byName } from './list.ts'
-import { type Account, amountOf, NO_ACCOUNT, planPayments, readAccounts, writeFile } from './plan.ts'
+import { type Account, amountOf, isOwedBack, NO_ACCOUNT, planPayments, readAccounts, writeFile } from './plan.ts'
 
 type ShownAccount = Pick<Account, 'state' | 'ibanEnd'>
 
@@ -27,12 +27,12 @@ export type ReadyPerson = Named & {
     number: number
     title: string
     amount: number
-    /** A reversal: whoever pays this person has to take it into the batch. */
+    /** It is owed back: whoever pays this person has to take it into the batch. */
     locked: boolean
     /** The last cancelled batch that it was in after its file had been downloaded: the bank may have that file. */
     downloadedBatch: { number: number; downloadedAt: string } | null
   }[]
-  /** The numbers of the reversals that a batch cannot take yet. */
+  /** The numbers of the reversals, and of the others that are owed back, that a batch cannot take yet. */
   reversalsNotExported: number[]
 }
 
@@ -83,7 +83,7 @@ export async function readyPayments(deps: Deps, { companyId }: Member): Promise<
               number: row.number,
               title: row.title,
               amount: amountOf(row),
-              locked: row.reversesId !== null,
+              locked: isOwedBack(row),
               downloadedBatch: downloaded.get(row.id) ?? null,
             })),
             reversalsNotExported: waiting.get(personId) ?? [],
@@ -124,18 +124,12 @@ async function reversalsNotExported(tx: Tx, companyId: string, owners: readonly 
   const numbers = new Map<string, number[]>()
   if (owners.length === 0) return numbers
   const rows = await tx
-    .select({ ownerId: report.ownerId, number: report.number })
+    .select({ ownerId: report.ownerId, number: report.number, reversesId: report.reversesId, total: report.total })
     .from(report)
-    .where(
-      and(
-        eq(report.companyId, companyId),
-        eq(report.state, 'reviewed'),
-        isNotNull(report.reversesId),
-        inArray(report.ownerId, [...owners]),
-      ),
-    )
+    .where(and(eq(report.companyId, companyId), eq(report.state, 'reviewed'), inArray(report.ownerId, [...owners])))
     .orderBy(report.number)
-  for (const { ownerId, number } of rows) numbers.set(ownerId, [...(numbers.get(ownerId) ?? []), number])
+  for (const { ownerId, number } of rows.filter(isOwedBack))
+    numbers.set(ownerId, [...(numbers.get(ownerId) ?? []), number])
   return numbers
 }
 

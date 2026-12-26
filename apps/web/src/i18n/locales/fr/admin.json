@@ -203,6 +203,8 @@
     "copyName": "Copier : {{name}}",
     "copied": "Copié : {{name}}.",
     "notCopied": "Votre navigateur n’a pas copié le texte. Sélectionnez-le et copiez-le vous-même.",
+    "onlyWay_one": "{{count}} personne se connecte uniquement par {{name}} et n’a pas de mot de passe. Elle recevra un e-mail qui dit comment en choisir un : sur la page « Mot de passe oublié ? », puis avec une application d’authentification.",
+    "onlyWay_other": "{{count}} personnes se connectent uniquement par {{name}} et n’ont pas de mot de passe. Elles recevront un e-mail qui dit comment en choisir un : sur la page « Mot de passe oublié ? », puis avec une application d’authentification.",
     "deleteDialog": {
       "title": "Supprimer {{name}} ?",
       "text": "Les personnes qui se connectent par {{name}} sont déconnectées immédiatement et ne peuvent plus se connecter ainsi. Celles qui ont un mot de passe peuvent l’utiliser.",
@@ -346,8 +348,12 @@
     "given": "donné",
     "taken": "retiré",
     "language": "Langue : {{name}}",
+    "renamed": "De {{before}} à {{after}}",
     "actions": {
       "account": {
+        "name": {
+          "changed": "Nom changé"
+        },
         "password": {
           "changed": "Mot de passe changé",
           "reset": "Mot de passe réinitialisé"

@@ -24,6 +24,8 @@ export const authUser = auth.table('user', {
   emailVerifiedAt: time('email_verified_at'),
   passwordHash: text('password_hash'),
   passwordChangedAt: time('password_changed_at'),
+  /** Set for an account that only used single sign-on, when it got its first password by a link. */
+  passwordAddedAt: time('password_added_at'),
   createdAt: createdAt(),
 })
 
@@ -190,4 +192,6 @@ export const rateLimit = auth.table('rate_limit', {
   key: text('key').primaryKey(),
   windowStart: time('window_start').notNull(),
   count: integer('count').notNull(),
+  /** How many of them have no outcome yet. */
+  pending: integer('pending').notNull().default(0),
 })

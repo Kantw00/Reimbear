@@ -377,6 +377,34 @@ test('the providers of a domain are found once it is verified', async () => {
   expect(await discover('acme-two.test')).toEqual([400, { code: 'INVALID_REQUEST' }])
 })
 
+test('forty people of one office sign in through their provider at the same moment', async () => {
+  const everyone = <T>(act: (index: number) => Promise<T>) =>
+    Promise.all(Array.from({ length: 40 }, (_, index) => act(index)))
+  const discovered = await everyone(() => call('POST', '/api/sso/discover', { body: { email: 'ada@acme.test' } }))
+  expect(discovered.map(({ statusCode }) => statusCode)).toEqual(Array(40).fill(200))
+  idp.knobs.email = 'verified@acme.test'
+  const flows = await everyone(() => startAndAuthorize(provider))
+  const back = await everyone((index) => {
+    const { callbackUrl = '', flowCookie = '' } = flows[index] ?? {}
+    return call('GET', callbackUrl, { origin: null, headers: { cookie: flowCookie } })
+  })
+  expect(back.map(({ statusCode }) => statusCode)).toEqual(Array(40).fill(303))
+  expect(await sessionCount()).toBe(40)
+})
+
+test('whoever tries domains, providers or answers of a provider is limited, also at once', async () => {
+  const nobody = { companyId: acme.id, id: randomUUID() }
+  for (const [guess, answered] of [
+    [(index: number) => call('POST', '/api/sso/discover', { body: { email: `x@domain-${index}.test` } }), 200],
+    [() => call('POST', startPath(nobody), { body: {} }), 404],
+    [() => call('GET', `/api/sso/${acme.id}/${provider.id}/oidc/callback?state=guess`), 403],
+  ] as const) {
+    const answers = await Promise.all(Array.from({ length: 50 }, (_, index) => guess(index)))
+    const statuses = answers.map(({ statusCode }) => statusCode).sort()
+    expect(statuses).toEqual([...Array(30).fill(answered), ...Array(20).fill(429)])
+  }
+})
+
 test('a test that comes back as the administrator marks the provider tested, and signs nobody in', async () => {
   const before = await countEvents(superDb, acme.id, 'sso.provider-tested')
   const answer = await testProvider(admin, 'Ada@acme.test')
@@ -447,10 +475,10 @@ test('tests count among the requests that a company makes to its providers', asy
 
 test('a refusal is a page that leads back to the sign-in page', async () => {
   const callback = `/api/sso/${acme.id}/${provider.id}/oidc/callback`
-  const expectPage = (answer: LightMyRequestResponse, statusCode: number, code: string) => {
+  const expectPage = (answer: LightMyRequestResponse, statusCode: number, code: string, wait = '') => {
     expect([answer.statusCode, answer.headers['content-type']]).toEqual([statusCode, 'text/html; charset=utf-8'])
-    expect(answer.body).toContain(`<meta http-equiv="refresh" content="0; url=/sign-in?sso_error=${code}">`)
-    expect(answer.body).toContain(`<a href="/sign-in?sso_error=${code}">`)
+    expect(answer.body).toContain(`<meta http-equiv="refresh" content="0; url=/sign-in?sso_error=${code}${wait}">`)
+    expect(answer.body).toContain(`<a href="/sign-in?sso_error=${code}${wait}">`)
     expect(answer.headers['set-cookie']).toBeUndefined()
   }
   expectPage(await call('GET', callback), 403, 'OIDC_REFUSED')
@@ -459,8 +487,9 @@ test('a refusal is a page that leads back to the sign-in page', async () => {
   }
   let answer = await call('GET', callback)
   while (answer.statusCode === 403) answer = await call('GET', callback)
-  expectPage(answer, 429, 'RATE_LIMITED')
-  expect(Number(answer.headers['retry-after'])).toBeGreaterThan(0)
+  const wait = Number(answer.headers['retry-after'])
+  expect(wait).toBeGreaterThan(0)
+  expectPage(answer, 429, 'RATE_LIMITED', `&amp;retry_after=${wait}`)
 })
 
 /** Starts another server on the same data, and keeps what it logs. */

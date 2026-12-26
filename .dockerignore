@@ -9,6 +9,9 @@
 !LICENSE
 !apps/
 !packages/
+# What writes the licences of the packages, and those that they do not bring.
+!infra/third-party-notices.mjs
+!infra/licences/
 # The icon of the browser tab, which the web app takes from the brand.
 !brand/logo/favicon.svg
 
@@ -18,3 +21,9 @@ apps/api/data
 **/coverage
 **/.env
 **/.env.*
+
+# The commit that is built, for the link to the source code of what runs. These files hold the names of branches and
+# commits, no history, and stay in the stage that builds.
+!.git/HEAD
+!.git/packed-refs
+!.git/refs/heads/

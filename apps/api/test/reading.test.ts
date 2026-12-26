@@ -33,7 +33,7 @@ type Server = Awaited<ReturnType<typeof startTestServer>>
 
 const KEY = 'the-key-of-the-company-1234'
 const USED = { inputTokens: 1300, outputTokens: 180 }
-/** The most that a receipt of one page can take: an image, 1,000 for the instruction and the longest answer. */
+/** The most that a receipt of one page can take: an image, 4,000 for the instruction and the longest answer. */
 const ONE_PAGE = 4_784 + 4_000 + 4_096
 const FIVE_PAGES = 5 * 4_784 + 4_000 + 4_096
 

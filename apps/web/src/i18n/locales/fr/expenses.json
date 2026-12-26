@@ -502,6 +502,8 @@
       "wayBack": "{{from}} – {{to}}, aller et retour",
       "part": "{{distance}} à {{rate}}",
       "step": "Palier du barème à {{distance}}",
+      "setsRight": "Pour remettre l’année à niveau",
+      "why": "Un autre trajet de {{year}} a été extourné ou modifié, et celui-ci remet l’année à niveau : le barème donne {{scale}} pour les {{distance}} au total, et {{paid}} ont déjà été payés pour les autres trajets.",
       "retry": "Réessayer",
       "waiting": "Le montant apparaît ici dès que le véhicule, la date et la distance sont saisis."
     },

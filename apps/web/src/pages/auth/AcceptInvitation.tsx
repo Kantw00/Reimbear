@@ -22,6 +22,8 @@ type Invited = {
   companyName: string
   email: string
   accountExists: boolean
+  /** The account came by the single sign-on of another company, and opens this one only with a password. */
+  needsPassword?: boolean
   /** The team that the person enters and who approves for it, when the invitation says so. */
   team?: string | null
   approver?: string | null
@@ -55,7 +57,7 @@ function comparable(email: string): string {
 
 function Invitation({ invitation }: { invitation: string }) {
   const { t, i18n } = useTranslation()
-  const { status, user, refresh } = useSession()
+  const { status, user, ssoCompanyId, refresh } = useSession()
   const { choose, review } = useCompany()
   const navigate = useNavigate()
   const refusalText = useRefusalText()
@@ -68,6 +70,7 @@ function Invitation({ invitation }: { invitation: string }) {
   const [tried, setTried] = useState(false)
   const [sending, setSending] = useState(false)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
+  const [linkSent, setLinkSent] = useState(false)
 
   const forget = useCallback((next: 'unknown' | 'gone') => {
     writeTab(KEPT, null)
@@ -118,6 +121,19 @@ function Invitation({ invitation }: { invitation: string }) {
     setSending(false)
   }
 
+  async function sendPasswordLink() {
+    if (sending) return
+    setSending(true)
+    setRefusal(null)
+    const { error } = await api.POST('/api/invitations/password-link', { body: { companyId, token } })
+    if (!error) setLinkSent(true)
+    else if (codeOf(error) === 'INVITATION_GONE') forget('gone')
+    // The account got a password since the page was opened.
+    else if (codeOf(error) === 'PASSWORD_NOT_NEEDED') await inspect()
+    else setRefusal(refusalOf(error))
+    setSending(false)
+  }
+
   async function signOut() {
     setSending(true)
     setRefusal(null)
@@ -159,6 +175,7 @@ function Invitation({ invitation }: { invitation: string }) {
 
   const { companyName: company, email, accountExists, team, approver } = state
   const title = t('auth.invitation.join', { company })
+  const signInHere = `${PATHS.signIn}?${new URLSearchParams({ return_to: PATHS.invitation })}`
   const placement = [
     team && t('auth.invitation.team', { team }),
     approver && t('auth.invitation.approver', { approver }),
@@ -174,6 +191,26 @@ function Invitation({ invitation }: { invitation: string }) {
         <Button fullWidth loading={sending} onClick={() => void signOut()}>
           {t('shell.signOut')}
         </Button>
+      </AuthScreen>
+    )
+  }
+  if (state.needsPassword && ssoCompanyId !== companyId) {
+    return (
+      <AuthScreen
+        view={linkSent ? 'password-link-sent' : 'needs-password'}
+        title={title}
+        intro={t('auth.invitation.needsPassword', { email, company })}
+      >
+        {placed}
+        {linkSent && <Alert kind="success">{t('auth.invitation.passwordLinkSent', { email })}</Alert>}
+        {refusal && <Alert kind="danger">{refusalText(refusal)}</Alert>}
+        {linkSent ? (
+          <LinkButton to={signInHere}>{t('auth.invitation.signIn', { company })}</LinkButton>
+        ) : (
+          <Button fullWidth loading={sending} onClick={() => void sendPasswordLink()}>
+            {t('auth.invitation.sendPasswordLink')}
+          </Button>
+        )}
       </AuthScreen>
     )
   }
@@ -204,9 +241,7 @@ function Invitation({ invitation }: { invitation: string }) {
     return (
       <AuthScreen view="has-account" title={title} intro={t('auth.invitation.hasAccount', { email })}>
         {placed}
-        <LinkButton to={`${PATHS.signIn}?${new URLSearchParams({ return_to: PATHS.invitation })}`}>
-          {t('auth.invitation.signIn', { company })}
-        </LinkButton>
+        <LinkButton to={signInHere}>{t('auth.invitation.signIn', { company })}</LinkButton>
       </AuthScreen>
     )
   }

@@ -733,6 +733,7 @@ test('for an address that has an account, only a full session of that person acc
     companyName: 'Acme',
     email: at('member'),
     accountExists: true,
+    needsPassword: true,
     team: null,
     approver: null,
   })
@@ -938,6 +939,7 @@ test('an invitation is sent again with a new link, and cancelled, only by its ow
     companyName: 'Acme',
     email: at('again'),
     accountExists: false,
+    needsPassword: false,
     team: null,
     approver: null,
   })
@@ -967,7 +969,13 @@ test('the activity log names people and things as they are now, newest first, a 
   const read = async (query = '') => (await as(admin, 'GET', `/api/audit-events${query}`)).json().events
 
   const events = await read()
-  const byAdmin = { occurredAt: expect.stringMatching(/Z$/), actorId: admin.userId, actorName: 'admin' }
+  const byAdmin = {
+    occurredAt: expect.stringMatching(/Z$/),
+    actorId: admin.userId,
+    actorName: 'admin',
+    actorEmail: at('admin'),
+    targetEmail: null,
+  }
   expect(events).toEqual([
     { seq: 3, ...byAdmin, action: 'company.renamed', targetId: null, targetName: null, data: {} },
     {
@@ -976,6 +984,7 @@ test('the activity log names people and things as they are now, newest first, a 
       action: 'member.roles-changed',
       targetId: employee.memberId,
       targetName: 'Renamed',
+      targetEmail: at('employee'),
       data: { userId: employee.userId, previousRoles: ['employee'], roles: ['manager'] },
     },
     {
@@ -1010,7 +1019,7 @@ test('the activity log names a provider and a domain while they exist', async ()
     'named.companies.test',
     'Acme SSO',
   ])
-  expect(events[0]).toMatchObject({ actorId: null, actorName: null })
+  expect(events[0]).toMatchObject({ actorId: null, actorName: null, actorEmail: null, targetEmail: null })
 })
 
 test('the activity log can be checked, and an employee reads none of it', async () => {

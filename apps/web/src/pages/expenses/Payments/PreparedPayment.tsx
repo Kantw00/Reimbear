@@ -155,7 +155,7 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
 
 type PaidForProps = { reports: Payment['payments'][number]['reports']; currency: string }
 
-/** The numbers of what a person is paid for, and under them each reversal that lowers the amount. */
+/** The numbers of what a person is paid for, and under them each report that lowers the amount. */
 function PaidFor({ reports, currency }: PaidForProps) {
   const { t } = useTranslation()
   const locale = useLocale()

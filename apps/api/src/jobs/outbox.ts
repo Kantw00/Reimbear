@@ -23,6 +23,7 @@ export const outboxRow = pgSchema('auth').table('outbox', {
 
 /** What can happen to an account that its owner, or the administrators of its companies, are told about. */
 export type AccountAction =
+  | 'name.changed'
   | 'password.changed'
   | 'password.reset'
   | 'second-factor.enrolled'
@@ -33,8 +34,10 @@ export type AccountAction =
 
 /** Work that needs more than the transaction of the change can do, such as finding every company of a person. */
 export type OutboxWork =
-  | { kind: 'account-event'; userId: string; action: AccountAction }
-  | { kind: 'password-forgot'; email: string }
+  /** `data` is what the log says of the event beside whose it is, such as the two names of a change of name. */
+  | { kind: 'account-event'; userId: string; action: AccountAction; data?: Record<string, string> }
+  /** `invitedTo` is the company of the invitation with which the link was asked for. */
+  | { kind: 'password-forgot'; email: string; invitedTo?: string }
   /** `unverifiedUserId` is who gave the right password without having confirmed their address, or null. */
   | { kind: 'refused-sign-in'; unverifiedUserId: string | null }
 

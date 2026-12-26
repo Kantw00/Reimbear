@@ -30,6 +30,9 @@ export function useSentences() {
     if (typeof data.emergencyAccess === 'boolean') {
       return t(data.emergencyAccess ? 'admin.activity.given' : 'admin.activity.taken')
     }
+    if (typeof data.previousName === 'string' && typeof data.name === 'string') {
+      return t('admin.activity.renamed', { before: data.previousName, after: data.name })
+    }
     if (isLanguage(data.locale)) return t('admin.activity.language', { name: LANGUAGES[data.locale] })
     return ''
   }
@@ -40,10 +43,11 @@ export function useSentences() {
       return key === null ? action : t(key as 'admin.activity.actions.company.created')
     },
     /** As in "Eve Employee: Manager", or one of the two, or nothing. */
-    detailsOf({ targetName, data }: AuditEvent): string {
+    detailsOf({ targetName, targetEmail, data }: AuditEvent): string {
       const what = whatOf(data)
-      if (targetName === null || what === '') return targetName ?? what
-      return t('admin.activity.about', { who: targetName, what })
+      const who = targetEmail === null ? targetName : `${targetName} (${targetEmail})`
+      if (who === null || what === '') return who ?? what
+      return t('admin.activity.about', { who, what })
     },
   }
 }

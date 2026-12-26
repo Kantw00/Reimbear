@@ -35,10 +35,13 @@ export type OwnAccounts = {
   held: ShownAccount | null
 }
 
+/** The address stands beside the name, which anyone can change and two people can share. */
+export type Owner = Named & { email: string }
+
 export type PendingAccount = AccountDetails & {
   id: string
   /** Null for the account of the company. */
-  person: Named | null
+  person: Owner | null
   /** Whether it replaces another one. */
   changed: boolean
   /** The end of the account before, which can be one that was refused. */
@@ -52,7 +55,7 @@ export type PendingAccount = AccountDetails & {
 export type HeldAccount = {
   id: string
   /** Null for the account of the company. */
-  person: Named | null
+  person: Owner | null
   /** Of whom it is at the bank. */
   name: string
   ibanEnd: string
@@ -213,7 +216,7 @@ export async function readPendingAccounts(
     await stillAllowed(tx, member, mayDecide)
     const people = await colleaguesOf(tx)
     const waiting = await tx
-      .select({ account: bankAccount, personName: memberView.name })
+      .select({ account: bankAccount, personName: memberView.name, personEmail: memberView.email })
       .from(bankAccount)
       .leftJoin(memberView, eq(memberView.userId, bankAccount.ownerId))
       .where(
@@ -231,14 +234,15 @@ export async function readPendingAccounts(
     )
     const previous = await previousAccounts(tx, companyId)
     const key = await companyKey(tx, deps.config.secretKey, companyId)
-    const personOf = (ownerId: string | null, name: string | null) =>
-      ownerId === null ? null : { userId: ownerId, name: name ?? '' }
-    const accounts = rows.map(({ account, personName }) => {
+    const personOf = ({ account: { ownerId }, personName, personEmail }: (typeof waiting)[number]) =>
+      ownerId === null ? null : { userId: ownerId, name: personName ?? '', email: personEmail ?? '' }
+    const accounts = rows.map((row) => {
+      const { account } = row
       const { id, ownerId, createdAt } = account
       const before = previous.get(ownerId)
       return {
         id,
-        person: personOf(ownerId, personName),
+        person: personOf(row),
         ...detailsOf(key, account),
         changed: before !== undefined,
         previousEnd: before?.ibanEnd ?? null,
@@ -246,11 +250,12 @@ export async function readPendingAccounts(
         enteredAt: createdAt.toISOString(),
       }
     })
-    const held = mine.flatMap(({ account, personName }) => {
+    const held = mine.flatMap((row) => {
+      const { account } = row
       const { id, ownerId, ibanEnd, heldAt } = account
       if (heldAt === null || withNewer.has(ownerId)) return []
       const { name } = detailsOf(key, account)
-      return [{ id, person: personOf(ownerId, personName), name, ibanEnd, heldAt: heldAt.toISOString() }]
+      return [{ id, person: personOf(row), name, ibanEnd, heldAt: heldAt.toISOString() }]
     })
     const accountIds = accounts.map(({ id }) => id)
     await deps.audit.recordEvent(tx, { companyId, actorId, action: 'bank-accounts.read', data: { accountIds } })

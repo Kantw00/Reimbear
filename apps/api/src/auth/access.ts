@@ -34,7 +34,8 @@ function isAccess(value: unknown): value is Access {
 
 /**
  * At most `max` attempts in `windowSeconds` from one client address. With `failures`, an answer below 400 does not
- * count.
+ * count, unless the route sets `isMiss`, and neither does a refusal by another limit. Requests then wait while `max` of
+ * them are under way, and there are at most `ATTEMPTS_OF_CLIENT` of them, whatever the answers.
  */
 export type RouteRateLimit = { max: number; windowSeconds: number; counts: 'all' | 'failures' }
 
@@ -63,6 +64,8 @@ declare module 'fastify' {
     session?: SessionInfo
     /** Set when the access of the route is `member` or a permission. */
     member?: Member
+    /** Set by a route whose answer is a success in form only, such as a search that found nothing: it is a failure. */
+    isMiss?: boolean
   }
 
   interface FastifyInstance {

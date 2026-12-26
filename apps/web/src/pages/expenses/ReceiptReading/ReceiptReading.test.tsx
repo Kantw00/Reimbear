@@ -159,7 +159,7 @@ test('the budget is set in receipts a day and tokens a month, and only what chan
   const { user } = await open()
   expect(button('Save the limits')).toBeDisabled()
   const month = screen.getByLabelText<HTMLInputElement>('Tokens a month for the company')
-  expect(month).toHaveAccessibleDescription(/about 1,500 receipts.*\$2/)
+  expect(month).toHaveAccessibleDescription(/about 1,200 receipts.*\$2/)
   const day = screen.getByLabelText<HTMLInputElement>('Receipts a day for each person')
   await user.clear(day)
   await user.click(button('Save the limits'))

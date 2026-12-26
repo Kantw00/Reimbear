@@ -25,7 +25,10 @@ RUN --network=none --mount=type=bind,from=age-source,source=/age.tar.gz,target=/
     tar -xzf /age.tar.gz --strip-components=1 \
     && CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" GOTOOLCHAIN=local GOFLAGS=-mod=vendor \
        go build -trimpath -ldflags='-s -w -X main.Version=v1.4.0' -o /out/bin/ ./cmd/age ./cmd/age-keygen \
-    && find LICENSE vendor -name LICENSE -exec install -D -m 0644 {} /out/licenses/{} \;
+    && find LICENSE vendor -name LICENSE -exec install -D -m 0644 {} /out/licenses/{} \; \
+    && install -D -m 0644 /usr/local/go/LICENSE /out/licenses/go/LICENSE
+# The notices of the image are made from the copies that the repository keeps, so these have to be the same.
+RUN --network=none --mount=type=bind,source=infra/licences/age-1.4.0,target=/kept diff -r /kept /out/licenses
 
 # --- Build: compile the API, gather its production dependencies, and build the web app ---
 FROM ${NODE_IMAGE} AS build
@@ -43,6 +46,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --offline
 RUN pnpm --filter '@reimbear/api...' build
 RUN pnpm --filter @reimbear/api deploy --prod /out
+# This also writes THIRD-PARTY-NOTICES.txt beside the web app, and fails when a licence text is missing.
 RUN pnpm --filter '@reimbear/web...' build
 
 # --- The image ---
@@ -64,6 +68,7 @@ COPY --from=age /out/licenses/ /usr/share/licenses/age/
 
 WORKDIR /app
 COPY LICENSE ./
+COPY --from=build /repo/apps/web/dist/THIRD-PARTY-NOTICES.txt ./
 COPY --from=build /out/package.json ./
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/dist ./dist

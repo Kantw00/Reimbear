@@ -84,6 +84,35 @@ test('a person who has an account signs in and comes back, and the way there hol
   expect(stored()).not.toContain(TOKEN)
 })
 
+test.each([null, signedIn])('someone without a password asks for a link to choose one: %o', async (visitor) => {
+  let answer = () => json({ code: 'RATE_LIMITED', retryAfter: 40 }, 429)
+  const { answers } = sessionAnswers(visitor)
+  const { calls } = mockApi({
+    ...answers,
+    // From the provider of another company, which opens nothing here.
+    ...(visitor && { 'GET /api/session': () => json({ ...visitor, method: 'saml', ssoCompanyId: 'another' }) }),
+    [INSPECT]: () => json({ ...invited, accountExists: true, needsPassword: true }),
+    'POST /api/invitations/password-link': () => answer(),
+  })
+  renderApp(LINK)
+  await title('Join Acme')
+  const main = screen.getByRole('main')
+  expect(main).toHaveTextContent('To join Acme too, first choose a password.')
+  const send = screen.getByRole('button', { name: 'Send me a link to choose a password' })
+  await userEvent.click(send)
+  expect(await screen.findByText('Too many attempts. Try again in 40 seconds.')).toBeInTheDocument()
+  answer = () => json({ ok: true })
+  await userEvent.click(send)
+  expect(await screen.findByText(/^A link is on its way to ada@acme.test/)).toBeInTheDocument()
+  expect(calls.at(-1)?.body).toEqual({ companyId: ACME.id, token: TOKEN })
+  // The invitation waits in this tab for the way back.
+  expect(screen.getByRole('link', { name: 'Sign in to join Acme' })).toHaveAttribute(
+    'href',
+    '/sign-in?return_to=%2Finvitation',
+  )
+  expect(stored()).toContain(TOKEN)
+})
+
 test('an invitation that no longer works says whom to ask, and is forgotten', async () => {
   mockApi({ ...sessionAnswers(null).answers, [INSPECT]: gone })
   renderApp(LINK)

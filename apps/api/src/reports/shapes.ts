@@ -30,6 +30,7 @@ export type ExpenseFlag =
   | 'mileage-limit'
   | 'rate-set-by-driver'
   | 'typed-by-hand'
+  | 'mileage-year-set-right'
 
 /**
  * A field that a person changed, typed or confirmed. `read` is null when nothing was read. Amounts are decimal texts in
@@ -72,7 +73,11 @@ export type FullReport = {
   asSentInRound: number | null
 }
 
-export type ReportTotals = { total: number; needsSecond: boolean }
+/**
+ * What a report comes to when it is sent. `total` is what is owed, and what everybody is shown. `paidOut` leaves out
+ * what a trip takes back, so that nothing passes below the amount of a second approval beside such a trip.
+ */
+export type ReportTotals = { total: number; paidOut: number }
 
 /** An expense as the accountant booked it, in the currency of the company. `original` is what was paid in another. */
 export type BookedExpense = {

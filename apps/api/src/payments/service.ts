@@ -28,6 +28,7 @@ import {
   amountOf,
   fileKindOf,
   holdAccounts,
+  isOwedBack,
   NO_ACCOUNT,
   numbersOf,
   type PlannedPayment,
@@ -37,6 +38,7 @@ import {
 } from './plan.ts'
 import { unpaidReports } from './ready.ts'
 
+const MAX_REPORTS = 1_000
 const MAX_DAYS_AHEAD = 60
 
 const FILE_TYPES: Readonly<Record<PaymentBatchRow['fileKind'], { extension: string; type: string }>> = {
@@ -97,6 +99,7 @@ async function writeBatch(
   bodySha256: Buffer,
 ): Promise<void> {
   const { companyId, userId } = member
+  if (reportIds.length > MAX_REPORTS) throw new ApiError(422, 'TOO_MANY')
   const { country, currency } = await companyOf(tx, companyId)
   const now = new Date()
   const today = todayIn(country, now)
@@ -169,9 +172,8 @@ async function requireReversals(
   owners: readonly string[],
   reportIds: readonly string[],
 ): Promise<void> {
-  const ofOwners = and(isNotNull(report.reversesId), inArray(report.ownerId, [...owners]))
-  const owed = await unpaidReports(tx, companyId, ofOwners)
-  const leftOut = owed.filter(({ id }) => !reportIds.includes(id)).map(({ number }) => number)
+  const unpaid = await unpaidReports(tx, companyId, inArray(report.ownerId, [...owners]))
+  const leftOut = unpaid.filter((row) => isOwedBack(row) && !reportIds.includes(row.id)).map(({ number }) => number)
   if (leftOut.length > 0) throw new ApiError(422, 'REVERSAL_LEFT_OUT', { numbers: leftOut })
 }
 

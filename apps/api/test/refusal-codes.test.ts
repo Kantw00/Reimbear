@@ -73,6 +73,7 @@ const REFUSALS: Record<string, readonly string[]> = {
   'GET /exports/{id}/file': ['FEC_ONLY_IN_FRANCE', 'FEC_ACCOUNT_INVALID', 'SIREN_MISSING', 'CLOSING_DATE_MISSING'],
   'POST /payments': [
     ...['ALREADY_IN_A_BATCH', 'BATCH_REFUSED', 'REVERSAL_LEFT_OUT', 'COMPANY_ACCOUNT_MISSING', 'COMPANY_ACCOUNT_HELD'],
+    'TOO_MANY',
   ],
   'POST /payments/{id}/reimbursed': ['BATCH_CLOSED'],
   'POST /payments/{id}/cancel': ['BATCH_CLOSED', 'FILE_WAS_DOWNLOADED'],

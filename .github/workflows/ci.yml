@@ -30,10 +30,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - name: Check the licences of the dependencies
+      - name: Check the licences of the dependencies, and their notices
         run: |
           node --test infra/check-licences.test.mjs
           node infra/check-licences.mjs
+          node --test infra/third-party-notices.test.mjs
 
   typecheck:
     name: Typecheck

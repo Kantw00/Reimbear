@@ -59,4 +59,4 @@ Remove the person from the company first. Their drafts can then go at once, with
 
 What was submitted stays until its date. While a report of the person is still on its way to its payment, the bank account and the settings stay too: ask again after the payment.
 
-The name and the email address stay with the membership, because the reports, the decisions and the activity log refer to it. The account itself belongs to the person, who can use it in other companies.
+The name and the email address stay with the membership, because the reports, the decisions and the activity log refer to it. When somebody changes their name, the activity log of each of their companies keeps the old and the new one, because whoever confirms a bank account must be able to see that a name is new. The account itself belongs to the person, who can use it in other companies.

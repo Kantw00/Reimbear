@@ -72,6 +72,16 @@ test('a new password is explained field by field, then saved', async () => {
   ])
 })
 
+test('too many wrong passwords say how long to wait', async () => {
+  const refused = () => json({ code: 'RATE_LIMITED', retryAfter: 700 }, 429)
+  mockApi({ ...accountOfAda, 'POST /api/account/recovery-codes': refused })
+  renderAt('/account')
+  await userEvent.click(await screen.findByRole('button', { name: 'Get new recovery codes' }))
+  await userEvent.type(inDialog().getByLabelText('Password'), 'the present password')
+  await userEvent.click(inDialog().getByRole('button', { name: 'Get new codes' }))
+  expect(await inDialog().findByText('Too many attempts. Try again in 12 minutes.')).toBeInTheDocument()
+})
+
 const CODES = Array.from({ length: 10 }, (_, index) => `CODE-NUMBER-${index}`)
 
 test('new recovery codes are shown once, until the person has saved them', async () => {

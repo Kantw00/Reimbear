@@ -31,7 +31,7 @@ url=https://localhost:18443
 
 # Nothing comes from the environment of the caller or from a local .env file.
 unset COMPOSE_FILE COMPOSE_PROFILES MAIL_FROM SIGNUPS LOG_LEVEL TRUSTED_PROXIES APP_MEMORY DB_MEMORY
-unset BACKUP_RECIPIENT BACKUP_IDENTITY_FILE SITE_ADDRESS PUBLIC_URL HTTP_PORT HTTPS_PORT
+unset BACKUP_RECIPIENT BACKUP_IDENTITY_FILE SITE_ADDRESS PUBLIC_URL HTTP_PORT HTTPS_PORT SOURCE_URL
 export COMPOSE_PROJECT_NAME=reimbear-infra-test
 export COMPOSE_ENV_FILES=$scratch/compose.env
 export SECRETS_DIR=$scratch/secrets
@@ -468,6 +468,26 @@ docker compose exec --no-TTY preview sh -c '
   ! nc -z -w 3 db 5432 2>/dev/null || { echo "It reaches the database"; exit 1; }
 ' || fail 'the preview service can reach what it must not'
 echo 'It finds no secret, no file and no network'
+
+step 'Check that the image holds the licences, and that the web app serves those of others'
+docker compose exec --no-TTY app sh -c 'grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" LICENSE && cat THIRD-PARTY-NOTICES.txt' \
+  >"$scratch/notices-in-image" || fail 'the image does not hold LICENSE and THIRD-PARTY-NOTICES.txt'
+curl --silent --fail --max-time 5 --cacert "$scratch/root.crt" --output "$scratch/notices-served" \
+  "$url/THIRD-PARTY-NOTICES.txt" || fail 'the web app does not serve THIRD-PARTY-NOTICES.txt'
+cmp -s "$scratch/notices-in-image" "$scratch/notices-served" || fail 'the web app serves other notices than those of the image'
+grep -q '^@img/sharp-libvips-linuxmusl-' "$scratch/notices-served" || fail 'the notices are not those of this image'
+echo 'LICENSE and THIRD-PARTY-NOTICES.txt are in the image, and the web app serves the second one'
+
+step 'Check that the link to the source code leads to the code that the image was built from'
+# In a second worktree, .git is a file, and the build does not know the commit.
+if [ -d .git ]; then
+  built_from=$(git -c safe.directory="$root" rev-parse HEAD)
+else
+  built_from=v$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json)
+fi
+curl --silent --fail --max-time 5 --cacert "$scratch/root.crt" "$url/api/about" |
+  grep -qF "/tree/$built_from\"" || fail "the link to the source code does not lead to $built_from"
+echo "The link leads to $built_from"
 
 step 'Check that the settings reach the application'
 [ "$(docker compose exec --no-TTY app printenv RATES)" = off ] || fail 'RATES does not reach the application'

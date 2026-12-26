@@ -30,6 +30,7 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { openBytes, sealBytes } from '../files/cipher.ts'
+import { EXTENSIONS } from '../receipts/file-name.ts'
 import { moveReport } from '../reports/engine.ts'
 import { bookedLines } from '../reports/load.ts'
 import type { AccountingSettings, BookedExpense } from '../reports/shapes.ts'
@@ -354,13 +355,6 @@ function fecFile(
     type: 'text/plain; charset=utf-8',
     content: buildFec(entries, { validatedOn: todayIn(country, createdAt) }),
   }
-}
-
-export const EXTENSIONS: Record<(typeof receipt.$inferSelect)['mediaType'], string> = {
-  'application/pdf': 'pdf',
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
 }
 
 /** The receipts of an export as a ZIP, each named by the number of its entry. */

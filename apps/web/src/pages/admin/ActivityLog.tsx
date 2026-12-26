@@ -95,9 +95,16 @@ function EventTable({ events }: { events: AuditEvent[] }) {
   const formats = useCompanyFormats()
   const { actionOf, detailsOf } = useSentences()
 
-  function personOf({ actorId, actorName }: AuditEvent): string {
+  function personOf({ actorId, actorName, actorEmail }: AuditEvent) {
     // Without a person, the app itself did it.
-    return actorId === null ? 'Reimbear' : (actorName ?? t('admin.activity.unknownPerson'))
+    if (actorId === null) return words('Reimbear')
+    if (actorName === null) return words(t('admin.activity.unknownPerson'))
+    return (
+      <span className={`${styles.words} ${styles.person}`}>
+        <span>{actorName}</span>
+        <span className={styles.address}>{actorEmail}</span>
+      </span>
+    )
   }
 
   function details(event: AuditEvent) {
@@ -114,7 +121,7 @@ function EventTable({ events }: { events: AuditEvent[] }) {
       rowKey={({ seq }) => String(seq)}
       columns={[
         { id: 'at', header: t('admin.activity.date'), cell: ({ occurredAt }) => formats.shortMoment(occurredAt) },
-        { id: 'person', header: t('admin.activity.person'), cell: (event) => words(personOf(event)) },
+        { id: 'person', header: t('admin.activity.person'), cell: personOf },
         { id: 'action', header: t('admin.activity.action'), cell: (event) => words(actionOf(event)) },
         { id: 'details', header: t('admin.activity.details'), cell: (event) => details(event) || undefined },
       ]}

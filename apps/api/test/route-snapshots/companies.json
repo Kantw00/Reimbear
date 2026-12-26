@@ -13,6 +13,7 @@
   "POST /api/invitations/:id/resend | member.manage | -",
   "DELETE /api/invitations/:id | member.manage | -",
   "POST /api/invitations/inspect | public | 10/60 failures",
+  "POST /api/invitations/password-link | public | 10/60 failures",
   "POST /api/invitations/accept | public | 10/60 failures",
   "GET /api/audit-events | audit.read | -",
   "GET /api/audit-events/check | audit.read | -"

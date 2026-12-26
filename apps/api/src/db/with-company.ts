@@ -27,10 +27,11 @@ export async function withCompany<T>(db: Db, companyId: string, fn: (tx: Tx) => 
 }
 
 /**
- * Runs `fn` in a transaction that reads what a person is in every company: the memberships of that person. Of the
- * other rows that belong to a company, it sees only the settings, in every scope of the identity role: three columns
- * (`company_id`, `sso_required`, `locale`) of every company, so a query on them names the companies that it means. It
- * writes nothing. `authDb` is the handle of the identity role, and `tx` works as in `withCompany`.
+ * Runs `fn` in a transaction that reads what a person is in every company: the memberships of that person, and the
+ * enabled providers that know them. Of the other rows that belong to a company, it sees only the settings, in every
+ * scope of the identity role: three columns (`company_id`, `sso_required`, `locale`) of every company, so a query on
+ * them names the companies that it means. It writes nothing. `authDb` is the handle of the identity role, and `tx`
+ * works as in `withCompany`.
  */
 export async function withPerson<T>(authDb: Db, userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
   const value = canonicalUuid(userId, 'The user id')

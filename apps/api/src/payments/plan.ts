@@ -81,11 +81,18 @@ export function planPayments(
   })
 }
 
-/** What a report adds to a payment. That of a reversal is negative. */
+/** What a report adds to a payment. It is negative for what is owed back. */
 export function amountOf({ total }: ReportRow): number {
   if (total === null) throw new Error('A report that was exported has no total')
   return total
 }
+
+/**
+ * Whether a person is paid only together with this report: a reversal, or one that comes to less than nothing because a
+ * trip in it takes back what its year was paid too much.
+ */
+export const isOwedBack = ({ reversesId, total }: Pick<ReportRow, 'reversesId' | 'total'>): boolean =>
+  reversesId !== null || (total ?? 0) < 0
 
 /** Whether the bank is asked to pay it. A sum of zero is settled without a transfer. */
 export const isTransfer = ({ amount, byHand }: { amount: number; byHand: boolean }): boolean => amount > 0 && !byHand

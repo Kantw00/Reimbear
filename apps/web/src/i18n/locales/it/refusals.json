@@ -70,7 +70,7 @@
   "CLOSING_DATE_MISSING": "Il file FEC richiede l’ultimo giorno dell’esercizio. Lo inserisca, poi scarichi di nuovo il file.",
   "ALREADY_IN_A_BATCH": "Una parte è già in un altro pagamento, e nulla viene pagato due volte. Ricarichi la pagina per vedere che cosa resta.",
   "BATCH_REFUSED": "Questo pagamento non può ancora essere preparato. Legga ciò che è segnalato, poi lo risolva o escluda la persona interessata.",
-  "REVERSAL_LEFT_OUT": "Una persona deve ancora un importo in seguito a uno storno. Aggiunga questo storno al pagamento, così l’importo viene dedotto.",
+  "REVERSAL_LEFT_OUT": "Una persona deve ancora un importo, in seguito a uno storno o a un viaggio che pareggia un anno. Lo aggiunga al pagamento, così viene dedotto.",
   "COMPANY_ACCOUNT_MISSING": "La Sua azienda non ha un conto confermato da cui pagare. Lo inserisca, poi lo faccia confermare da una seconda persona.",
   "COMPANY_ACCOUNT_HELD": "Il conto della Sua azienda è sospeso, perché uno più recente è stato rifiutato. Una persona che non lo ha inserito dice che è ancora corretto, oppure ne viene inserito e confermato uno nuovo.",
   "BATCH_CLOSED": "Questo pagamento è già contrassegnato come rimborsato o annullato. Ricarichi la pagina per vederne lo stato.",
@@ -142,7 +142,8 @@
     "new-vehicle": "Questo è un secondo veicolo dello stesso tipo quest’anno, quindi i suoi chilometri si contano da zero. Controlli la targa.",
     "vehicle-changed": "I dati di questo veicolo sono cambiati da un viaggio precedente, e con essi l’indennità. Controlli il veicolo e la sua targa.",
     "mileage-limit": "Con questo viaggio la distanza supera il limite che il Paese fissa per mese o per anno. Controlli la distanza e se l’indennità si applica ancora.",
-    "rate-set-by-driver": "Chi ha fatto questo viaggio ne ha anche scelto l’indennità chilometrica: l’ha definita o ha eliminato quella che valeva. Controlli che l’indennità sia corretta."
+    "rate-set-by-driver": "Chi ha fatto questo viaggio ne ha anche scelto l’indennità chilometrica: l’ha definita o ha eliminato quella che valeva. Controlli che l’indennità sia corretta.",
+    "mileage-year-set-right": "Un viaggio di questo veicolo è stato stornato o modificato dopo che altri erano stati pagati. Questo riceve quindi ciò che la tabella dà per tutto l’anno, meno quanto pagato per gli altri: lontano da ciò che vale da solo, o perfino meno di zero. Controlli che riguardi questo veicolo e quest’anno."
   },
   "places": {
     "proof": {
@@ -170,6 +171,9 @@
       "UNKNOWN_EXPENSE": "Questa spesa non esiste più. È stata eliminata o ritirata, forse in un’altra finestra.",
       "EXPENSE_IN_REPORT": "Questa spesa è già in una nota spese. Viene inviata insieme a quella nota spese.",
       "COMMENTS_CLOSED": "Questa spesa è rimborsata, quindi i commenti sono chiusi. Scriva direttamente alla persona."
+    },
+    "payment": {
+      "TOO_MANY": "È troppo per un solo pagamento: comprende al massimo {{reports}} note spese. Scelga meno persone, poi faccia un secondo pagamento."
     }
   },
   "RATE_IN_THE_PAST": "Solo un amministratore può definire un’indennità per un giorno passato. Scelga oggi o un giorno successivo, oppure si rivolga a un amministratore.",

@@ -1,9 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { returnPath } from '@reimbear/core'
-import { and, asc, eq, isNotNull } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { authCompany, ssoDomain, ssoProvider } from '../../db/auth-schema.ts'
-import { withCompany, withSsoDomain } from '../../db/with-company.ts'
+import { withCompany } from '../../db/with-company.ts'
 import type { Deps } from '../../deps.ts'
 import { errorCode } from '../../error-code.ts'
 import { ApiError, refusal } from '../../errors.ts'
@@ -15,10 +13,10 @@ import { flowOfBrowser, startFlow } from './flows.ts'
 import type { SsoAssertion } from './linking.ts'
 import { finishOidc, startOidc } from './oidc.ts'
 import { countOutbound } from './outbound-limit.ts'
-import { clientSecretOf, loadProvider, type ProviderRow, verifiedDomainsOf } from './providers.ts'
+import { clientSecretOf, loadProvider, type ProviderRow, providersOfDomain, verifiedDomainsOf } from './providers.ts'
 import { samlStartUrl } from './saml.ts'
 
-export const PUBLIC = { access: 'public', rateLimit: { max: 30, windowSeconds: 60, counts: 'all' } } as const
+export const PUBLIC = { access: 'public', rateLimit: { max: 30, windowSeconds: 60, counts: 'failures' } } as const
 
 export const closed = (properties: object, required: readonly string[] = []) => ({
   type: 'object',
@@ -101,7 +99,10 @@ export async function ssoRoutes(app: FastifyInstance, deps: Deps): Promise<void>
     async (request) => {
       const email = parseEmail(request.body.email)
       if (!email) throw new ApiError(400, 'INVALID_REQUEST')
-      return { providers: await providersOf(deps, email.domain) }
+      const providers = await providersOfDomain(deps.authDb, email.domain)
+      // Whoever tries domains one after the other is limited like someone who guesses.
+      request.isMiss = providers.length === 0
+      return { providers }
     },
   )
 
@@ -213,23 +214,4 @@ async function begin(
 /** Messages of the library can hold what the provider sent, so only the code of an error is written. */
 function logProviderError(request: FastifyRequest, providerId: string, error: unknown): void {
   request.log.warn({ code: errorCode(error), providerId }, 'An identity provider could not be used')
-}
-
-/** The enabled providers of every company that proved to own a domain. */
-async function providersOf(deps: Deps, domain: string) {
-  return withSsoDomain(deps.authDb, domain, (tx) =>
-    tx
-      .select({
-        companyId: authCompany.id,
-        companyName: authCompany.name,
-        providerId: ssoProvider.id,
-        name: ssoProvider.name,
-        kind: ssoProvider.kind,
-      })
-      .from(ssoDomain)
-      .innerJoin(ssoProvider, eq(ssoProvider.id, ssoDomain.providerId))
-      .innerJoin(authCompany, eq(authCompany.id, ssoProvider.companyId))
-      .where(and(eq(ssoDomain.domain, domain), isNotNull(ssoDomain.verifiedAt), eq(ssoProvider.enabled, true)))
-      .orderBy(asc(authCompany.name), asc(ssoProvider.name), asc(ssoProvider.id)),
-  )
 }

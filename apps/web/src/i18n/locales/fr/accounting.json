@@ -191,6 +191,7 @@
       "vehicle-changed": "Véhicule modifié",
       "mileage-limit": "Distance limite dépassée",
       "rate-set-by-driver": "Indemnité fixée soi-même",
+      "mileage-year-set-right": "Remet l’année à niveau",
       "unsure": "Difficile à lire",
       "other": "Quelque chose d’inhabituel"
     },
@@ -211,6 +212,14 @@
       "elsewhere": "Pour les autres pays, demandez à leur administration fiscale si elle rembourse ces taxes, et comment.",
       "onlyElsewhere": "Demandez à l’administration fiscale de chaque pays si elle rembourse ces taxes à une entreprise du vôtre, et comment.",
       "when": "Seul compte ce que vous avez vérifié, au jour de la dépense."
+    },
+    "years": {
+      "title": "L’année d’un véhicule ne correspond pas au barème",
+      "line": "{{person}}, {{vehicle}} ({{registration}}), {{year}} : {{paid}} pour {{distance}}, et le barème donne {{scale}}.",
+      "less": "Il manque {{amount}}.",
+      "more": "{{amount}} de trop.",
+      "next": "Un trajet a été extourné ou modifié, et ceux qui étaient payés restent tels quels. Le prochain trajet du même véhicule pour cette année remet tout à niveau de lui-même.",
+      "unknown": "Reimbear n’a pas pu vérifier si l’année de chaque véhicule correspond au barème."
     }
   },
   "export": {
@@ -345,6 +354,7 @@
       "noneText": "Les notes de frais et les dépenses apparaissent ici une fois exportées.",
       "exports": "Aller aux exports",
       "caption": "Dans ce paiement",
+      "tooMany": "C’est plus qu’un seul paiement ne peut prendre : au plus {{reports}} notes de frais, et une dépense envoyée seule compte pour une. Préparez d’abord ce paiement, puis faites un second paiement pour le reste.",
       "name": "Nom",
       "account": "IBAN",
       "for": "Pour",
@@ -358,8 +368,9 @@
       "nothing": "Rien à virer",
       "inactive": "a quitté l’entreprise",
       "reversal": "Extourne : {{title}}",
-      "reversals": "Une extourne est une somme que la personne doit rendre. Elle reste incluse tant que la personne est dans le paiement.",
-      "notExported": "{{name}} doit encore une somme pour une extourne qui n’est pas exportée (n° {{numbers}}). Exportez-la d’abord pour la déduire de ce paiement.",
+      "owedBack": "À rendre : {{title}}",
+      "reversals": "Ce qu’une personne doit rendre vient d’une extourne, ou d’un trajet qui remet l’année d’un véhicule à niveau. Cette somme reste incluse tant que la personne est dans le paiement.",
+      "notExported": "{{name}} doit encore une somme qui n’est pas exportée, pour une extourne ou pour un trajet qui remet une année à niveau (n° {{numbers}}). Exportez-la d’abord pour la déduire de ce paiement.",
       "problems": "Hors de ce paiement",
       "downloaded": "Une partie était dans le paiement {{number}}",
       "downloadedText": "Ce paiement a été annulé après le téléchargement de son fichier, le {{date}}. Votre banque ne peut pas voir qu’un nouveau fichier paie la même chose : assurez-vous que l’ancien n’a jamais été envoyé. Cela concerne {{names}}.",
@@ -387,7 +398,7 @@
       "again": "Ce paiement existait déjà, et rien n’a été préparé une seconde fois.",
       "done": "Le paiement {{number}} est préparé.",
       "numbers": "N° {{numbers}}",
-      "less": "Moins {{amount}} : extourne n° {{number}}",
+      "less": "Moins {{amount}} : n° {{number}}",
       "anotherWay": "Payé autrement",
       "inFile_one": "Paiements en {{currency}}, pour {{count}} personne",
       "inFile_other": "Paiements en {{currency}}, pour {{count}} personnes",

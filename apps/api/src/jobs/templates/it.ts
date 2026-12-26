@@ -58,6 +58,30 @@ Il Suo account Reimbear è ora collegato al Single Sign-On di {{companyName}}. D
 
 Se questo collegamento non deriva da un Suo accesso, avvisi subito un amministratore di {{companyName}}.`,
   },
+  'sso-stopped': {
+    subject: 'Le serve una password per aprire {{companyName}}',
+    text: `Buongiorno,
+
+{{companyName}} non usa più il Single Sign-On con cui Lei apriva Reimbear, e il Suo account non ha ancora una password. Tutto ciò che ha salvato è ancora lì.
+
+Per scegliere una password, apra questa pagina e inserisca il Suo indirizzo e-mail. Riceverà un link:
+
+{{link}}
+
+Poi acceda con la nuova password. Le sarà chiesto una sola volta di configurare un secondo fattore, con un’app di autenticazione sul Suo telefono.`,
+  },
+  'use-company-sign-in': {
+    subject: 'Acceda a Reimbear tramite {{companyName}}',
+    text: `Buongiorno,
+
+Abbiamo ricevuto una richiesta di nuova password per il Suo account Reimbear. Non ne ha bisogno: Lei accede con il Suo account di lavoro, tramite {{companyName}}.
+
+Apra la pagina di accesso, inserisca il Suo attuale indirizzo e-mail di lavoro e scelga il Single Sign-On della Sua azienda:
+
+{{link}}
+
+Se non funziona, contatti un amministratore di {{companyName}}. Se la richiesta non proviene da Lei, può ignorare questa e-mail.`,
+  },
   'alert-admin-added': {
     subject: 'Nuovo amministratore presso {{companyName}}',
     text: `Buongiorno,

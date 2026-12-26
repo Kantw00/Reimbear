@@ -13,6 +13,8 @@ export type EmailTemplate =
   | 'password-changed'
   | 'second-factor-changed'
   | 'sso-linked'
+  | 'sso-stopped'
+  | 'use-company-sign-in'
   | 'alert-admin-added'
   | 'alert-admin-removed'
   | 'alert-sso-changed'

@@ -22,6 +22,7 @@ import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { categoriesWithAttendees, findingsOf, hideOthers, missingOf } from '../expenses/checks.ts'
 import { sameCase } from '../expenses/content.ts'
+import { lockFiles } from '../expenses/duplicates.ts'
 import { convertPaid } from '../expenses/money.ts'
 import { partsOf } from '../expenses/view.ts'
 import { fixMileage } from '../mileage/slots.ts'
@@ -30,7 +31,7 @@ import { accountingOf } from '../settings/service.ts'
 import { lockHeld } from './drafts.ts'
 import { moveReport } from './engine.ts'
 import { type SentContent, sentContent } from './load.ts'
-import type { AccountingSettings, Finding, FullExpense } from './shapes.ts'
+import type { AccountingSettings, Finding, FullExpense, ReportTotals } from './shapes.ts'
 
 /** What the person says of something that is found. */
 export type Explanation = { expenseId: string; kind: Finding['kind']; text: string }
@@ -44,7 +45,7 @@ export type Sent = { total: number; changedAmounts: ChangedAmount[]; version: nu
 /** What the expenses of a submission are, once nothing about them can be refused any more. */
 export type Prepared = {
   expenses: FullExpense[]
-  total: number
+  totals: ReportTotals
   changedAmounts: ChangedAmount[]
   settings: AccountingSettings
 }
@@ -136,6 +137,7 @@ export async function prepare(
   }))
   requireConfirmed(read)
 
+  await lockFiles(tx, companyId, read)
   const found = await findingsOf(tx, deps, companyId, read)
   const expenses = read.map((full) => {
     const { id } = full.row
@@ -152,9 +154,12 @@ export async function prepare(
     const from = seen.get(expenseId) ?? null
     return companyAmount === null || companyAmount === from ? [] : [{ expenseId, from, to: companyAmount }]
   })
-  const total = expenses.reduce((sum, { row }) => sum + (row.companyAmount ?? 0), 0)
-  return { expenses, total, changedAmounts, settings }
+  const amounts = expenses.map(({ row }) => row.companyAmount ?? 0)
+  const totals = { total: sumOf(amounts), paidOut: sumOf(amounts.filter((amount) => amount > 0)) }
+  return { expenses, totals, changedAmounts, settings }
 }
+
+const sumOf = (amounts: readonly number[]) => amounts.reduce((sum, amount) => sum + amount, 0)
 
 /** Keeps what is sent as it is now, and moves the report. `row` is a draft that holds exactly these expenses. */
 export async function send(
@@ -162,8 +167,9 @@ export async function send(
   deps: Deps,
   { companyId, userId }: Member,
   row: ReportRow,
-  { expenses, total, changedAmounts, settings }: Prepared,
+  { expenses, totals, changedAmounts, settings }: Prepared,
 ): Promise<Sent> {
+  const { total } = totals
   const { id: reportId, round } = row
   // The expense of a single report may have been corrected since it was named after it.
   const title = row.single ? titleOf(expenses) : row.title
@@ -209,8 +215,7 @@ export async function send(
     action: 'submit',
     by: { as: 'owner', userId },
     version: row.version,
-    // Whether a second approval is needed is decided there.
-    totals: { total, needsSecond: false },
+    totals,
   })
   return { total, changedAmounts, version }
 }

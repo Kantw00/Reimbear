@@ -5,6 +5,7 @@ import { extname } from 'node:path'
 import cookie from '@fastify/cookie'
 import swagger from '@fastify/swagger'
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
+import { registerAbout } from './about.ts'
 import { registerAccessRules } from './auth/access.ts'
 import { API_PREFIX, GUARD_REFUSALS, registerGuard } from './auth/guard.ts'
 import { sessionRoutes } from './auth/routes.ts'
@@ -224,6 +225,8 @@ export async function buildServer(
     },
     async () => ({ status: 'ok' }),
   )
+
+  registerAbout(app, config)
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, async () => app.swagger())
 

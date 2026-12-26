@@ -203,6 +203,8 @@
     "copyName": "Kopieren: {{name}}",
     "copied": "Kopiert: {{name}}.",
     "notCopied": "Ihr Browser hat den Text nicht kopiert. Markieren und kopieren Sie ihn selbst.",
+    "onlyWay_one": "{{count}} Person meldet sich nur über {{name}} an und hat kein Passwort. Sie erhält eine E-Mail, die erklärt, wie sie eines wählt: auf der Seite „Passwort vergessen?“, danach mit einer Authentifizierungs-App.",
+    "onlyWay_other": "{{count}} Personen melden sich nur über {{name}} an und haben kein Passwort. Sie erhalten eine E-Mail, die erklärt, wie sie eines wählen: auf der Seite „Passwort vergessen?“, danach mit einer Authentifizierungs-App.",
     "deleteDialog": {
       "title": "{{name}} löschen?",
       "text": "Wer sich über {{name}} anmeldet, wird sofort abgemeldet und kann sich so nicht mehr anmelden. Wer ein Passwort hat, kann es verwenden.",
@@ -346,8 +348,12 @@
     "given": "gegeben",
     "taken": "entzogen",
     "language": "Sprache: {{name}}",
+    "renamed": "Von {{before}} zu {{after}}",
     "actions": {
       "account": {
+        "name": {
+          "changed": "Name geändert"
+        },
         "password": {
           "changed": "Passwort geändert",
           "reset": "Passwort zurückgesetzt"

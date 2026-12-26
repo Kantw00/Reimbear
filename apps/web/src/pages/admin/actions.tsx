@@ -2,6 +2,7 @@ import { type ComponentProps, type FormEvent, type ReactNode, useId, useState } 
 import { codeOf, useErrorText } from '../../api/errors.ts'
 import { Alert, Button, Dialog, useToast } from '../../components/index.ts'
 import { useTranslation } from '../../i18n/index.ts'
+import { type Refusal, refusalOf, useRefusalText } from '../auth/refusals.ts'
 import styles from './admin.module.css'
 import type { Reply } from './useAnswer.ts'
 
@@ -75,24 +76,24 @@ export function ActionDialog<T>({
   children,
 }: ActionDialogProps<T>) {
   const { t } = useTranslation()
-  const errorText = useErrorText()
+  const refusalText = useRefusalText()
   const form = useId()
   const [busy, setBusy] = useState(false)
-  const [code, setCode] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<Refusal | null>(null)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     // A dialog can stand in a form of the page, which React would tell of this one too.
     event.stopPropagation()
     if (busy || disabled) return
-    setCode(null)
+    setRefusal(null)
     const request = send()
     if (request === null) return
     setBusy(true)
     const { data, error } = await request
     setBusy(false)
     if (error === undefined) return void onDone(data)
-    if (!onRefused?.(error)) setCode(codeOf(error))
+    if (!onRefused?.(error)) setRefusal(refusalOf(error))
   }
 
   return (
@@ -114,7 +115,7 @@ export function ActionDialog<T>({
     >
       <form id={form} noValidate className={styles.dialogForm} onSubmit={(event) => void submit(event)}>
         {children}
-        {code !== null && <Alert kind="danger">{errorText(code)}</Alert>}
+        {refusal !== null && <Alert kind="danger">{refusalText(refusal)}</Alert>}
       </form>
     </Dialog>
   )

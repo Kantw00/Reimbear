@@ -70,7 +70,7 @@
   "CLOSING_DATE_MISSING": "Le fichier FEC a besoin du dernier jour de l’exercice. Saisissez-le, puis téléchargez à nouveau le fichier.",
   "ALREADY_IN_A_BATCH": "Une partie se trouve déjà dans un autre paiement, et rien n’est payé deux fois. Rechargez la page pour voir ce qui reste.",
   "BATCH_REFUSED": "Ce paiement ne peut pas encore être préparé. Lisez ce qui est signalé, puis réglez-le ou laissez de côté la personne concernée.",
-  "REVERSAL_LEFT_OUT": "Une personne doit encore un montant à la suite d’une extourne. Ajoutez cette extourne au paiement, afin que le montant soit déduit.",
+  "REVERSAL_LEFT_OUT": "Une personne doit encore un montant, à la suite d’une extourne ou d’un trajet qui remet une année à niveau. Ajoutez-le au paiement, afin qu’il soit déduit.",
   "COMPANY_ACCOUNT_MISSING": "Votre entreprise n’a pas de compte confirmé pour payer. Saisissez-le, puis faites-le confirmer par une seconde personne.",
   "COMPANY_ACCOUNT_HELD": "Le compte de votre entreprise est suspendu, car un compte plus récent a été refusé. Une personne qui ne l’a pas saisi dit qu’il est encore correct, ou un nouveau compte est saisi puis confirmé.",
   "BATCH_CLOSED": "Ce paiement est déjà marqué comme remboursé ou annulé. Rechargez la page pour voir son état.",
@@ -142,7 +142,8 @@
     "new-vehicle": "C’est un second véhicule du même type cette année : ses kilomètres sont comptés à partir de zéro. Vérifiez l’immatriculation.",
     "vehicle-changed": "Les données de ce véhicule ont changé depuis un trajet précédent, et l’indemnité avec elles. Vérifiez le véhicule et son immatriculation.",
     "mileage-limit": "Avec ce trajet, la distance dépasse la limite que le pays fixe par mois ou par an. Vérifiez la distance et si l’indemnité s’applique encore.",
-    "rate-set-by-driver": "La personne qui a fait ce trajet a aussi choisi son indemnité kilométrique : elle l’a fixée, ou a supprimé celle qui s’appliquait. Vérifiez que l’indemnité est correcte."
+    "rate-set-by-driver": "La personne qui a fait ce trajet a aussi choisi son indemnité kilométrique : elle l’a fixée, ou a supprimé celle qui s’appliquait. Vérifiez que l’indemnité est correcte.",
+    "mileage-year-set-right": "Un trajet de ce véhicule a été extourné ou modifié alors que d’autres étaient déjà payés. Celui-ci reçoit donc ce que le barème donne pour toute l’année, moins ce que les autres ont reçu : loin de ce qu’il vaut seul, ou même moins que zéro. Vérifiez qu’il concerne bien ce véhicule et cette année."
   },
   "places": {
     "proof": {
@@ -170,6 +171,9 @@
       "UNKNOWN_EXPENSE": "Cette dépense n’existe plus. Elle a été supprimée ou reprise, peut-être dans une autre fenêtre.",
       "EXPENSE_IN_REPORT": "Cette dépense est déjà dans une note de frais. Elle est envoyée avec cette note de frais.",
       "COMMENTS_CLOSED": "Cette dépense est remboursée, les commentaires sont donc fermés. Écrivez directement à la personne."
+    },
+    "payment": {
+      "TOO_MANY": "C’est trop pour un seul paiement : il prend au plus {{reports}} notes de frais. Choisissez moins de personnes, puis faites un second paiement."
     }
   },
   "RATE_IN_THE_PAST": "Seul un administrateur peut définir une indemnité pour un jour passé. Choisissez aujourd’hui ou une date ultérieure, ou adressez-vous à un administrateur.",

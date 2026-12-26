@@ -299,7 +299,7 @@ async function submitAgain(id: string): Promise<number> {
       reportId: id,
       action: 'submit',
       by,
-      totals: { total: 4650, needsSecond: false },
+      totals: { total: 4650, paidOut: 4650 },
     }),
   )
   return sent.version

@@ -1,0 +1,32 @@
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A button that looks like a small link: it opens in place. */
+.open {
+  min-height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.open:hover {
+  text-decoration-thickness: 0.16em;
+}

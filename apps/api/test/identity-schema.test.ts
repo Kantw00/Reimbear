@@ -134,6 +134,7 @@ test('the company-owned identity rows are isolated by the database', async () =>
     'auth.sso_domain: discovery SELECT to reimbear_auth',
     'auth.sso_provider: company_rows ALL to reimbear_auth',
     'auth.sso_provider: discovery SELECT to reimbear_auth',
+    'auth.sso_provider: own_identity SELECT to reimbear_auth',
   ])
 })
 

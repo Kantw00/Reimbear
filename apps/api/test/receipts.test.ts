@@ -126,6 +126,20 @@ describe('sending a receipt', () => {
     expect((await get(ada, `${id}/original`)).headers['content-disposition']).toBe(`attachment; filename="${id}.jpg"`)
   })
 
+  test('a file is never called a program, whatever it was sent as', async () => {
+    const file = pdf([{ width: 100, height: 100 }])
+    const nameOf = async (id: string) => (await get(ada, id)).json().name
+    const { id } = await send(ada, file, { name: 'Invoice December.pdf.hta' })
+    expect((await stored(id))?.originalName).toBe('Invoice December.pdf')
+    expect(await nameOf(id)).toBe('Invoice December.pdf')
+    const { id: backwards } = await send(ada, file, { name: 'lunch\u202Efdp.exe' })
+    expect(await nameOf(backwards)).toBe('lunchfdp.pdf')
+
+    // One that was stored under the name that it came with.
+    await superDb.update(receipt).set({ originalName: '..\\Invoice December.pdf.hta' }).where(eq(receipt.id, id))
+    expect(await nameOf(id)).toBe('Invoice December.pdf')
+  })
+
   const heic = Buffer.concat([Buffer.from('\0\0\0\x18ftypheic', 'latin1'), Buffer.alloc(100_000)])
   test.each<[string, unknown, { name?: string; type?: string; id?: string }, number, string]>([
     ['a page of HTML named .jpg', HTML, { name: 'lunch.jpg', type: 'image/jpeg' }, 415, 'UNSUPPORTED_MEDIA_TYPE'],
@@ -136,8 +150,6 @@ describe('sending a receipt', () => {
     ['an empty file', Buffer.alloc(0), { type: 'image/jpeg' }, 422, 'FILE_EMPTY'],
     ['no file', undefined, {}, 422, 'FILE_EMPTY'],
     ['JSON', { file: 'x' }, { type: 'application/json' }, 415, 'UNSUPPORTED_MEDIA_TYPE'],
-    ['a name with a line break', HTML, { name: 'a\nb.jpg' }, 400, 'INVALID_REQUEST'],
-    ['a name that reads backwards', HTML, { name: 'a\u202Egpj.exe' }, 400, 'INVALID_REQUEST'],
     ['no name', HTML, { name: '' }, 400, 'INVALID_REQUEST'],
     ['an id that is none', HTML, { id: 'x' }, 400, 'INVALID_REQUEST'],
     ['an id written as an address', HTML, { id: `urn:uuid:${randomUUID()}` }, 400, 'INVALID_REQUEST'],

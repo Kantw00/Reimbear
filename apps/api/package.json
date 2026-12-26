@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "build": "tsc --project tsconfig.build.json && node --eval \"fs.cpSync('src/db/migrations', 'dist/db/migrations', { recursive: true })\"",
+    "build": "tsc --project tsconfig.build.json && node --eval \"fs.cpSync('src/db/migrations', 'dist/db/migrations', { recursive: true })\" && node scripts/write-version.ts",
     "dev": "node --conditions=development --env-file-if-exists=.env --watch src/main.ts",
     "migrate": "node --conditions=development --env-file-if-exists=.env src/migrate-main.ts",
     "start": "node dist/main.js",

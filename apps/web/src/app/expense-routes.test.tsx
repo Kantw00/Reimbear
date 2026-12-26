@@ -13,7 +13,7 @@ import { EXPENSE_PATHS } from './expense-paths.ts'
 
 const waiting = vi.hoisted(() => ({ approvals: null as number | null, review: null as number | null }))
 vi.mock('./slots/useApprovalsWaiting.ts', () => ({ useApprovalsWaiting: () => waiting.approvals }))
-vi.mock('./slots/useReviewWaiting.ts', () => ({ useReviewWaiting: () => waiting.review }))
+vi.mock('./slots/useReviewWaiting.ts', () => ({ useReviewWaiting: () => waiting.review, useReviewChanged: () => {} }))
 beforeEach(() => void Object.assign(waiting, { approvals: null, review: null }))
 
 const ACME = '6f1a4b52-0c1e-4d3a-9a55-3f0f5f6f0a01'

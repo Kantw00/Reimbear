@@ -7,6 +7,7 @@ import { createVerifiedAccount, findAccount } from '../auth/accounts.ts'
 import { type EmailAddress, parseEmail } from '../auth/email-address.ts'
 import type { Member } from '../auth/guard.ts'
 import { parseName } from '../auth/names.ts'
+import { askForPasswordLink, companiesThroughProvider } from '../auth/password-links.ts'
 import { hashPassword, passwordProblem } from '../auth/passwords.ts'
 import type { NewSession, SessionInfo } from '../auth/sessions.ts'
 import { stillAllowed } from '../auth/still-allowed.ts'
@@ -659,10 +660,12 @@ async function findInvitation(tx: Tx, companyId: string, token: string) {
   const [found] = await tx
     .select({
       id: invitation.id,
+      companyId: invitation.companyId,
       email: invitation.emailNormalized,
       teamId: invitation.teamId,
       companyName: authCompany.name,
       accountId: authUser.id,
+      hasPassword: sql<boolean>`${isNotNull(authUser.passwordHash)}`,
     })
     .from(invitation)
     .innerJoin(authCompany, eq(authCompany.id, invitation.companyId))
@@ -686,14 +689,45 @@ export async function inspectInvitation(
   companyName: string
   email: string
   accountExists: boolean
+  needsPassword: boolean
   team: string | null
   approver: string | null
 }> {
-  return withCompany(deps.authDb, companyId, async (tx) => {
-    const { companyName, email, accountId, teamId } = await findInvitation(tx, companyId, token)
-    const place = await placeOf(tx, { companyId, userId: accountId, teamId })
-    return { companyName, email, accountExists: accountId !== null, ...place }
+  const { place, ...found } = await withCompany(deps.authDb, companyId, async (tx) => {
+    const found = await findInvitation(tx, companyId, token)
+    return { ...found, place: await placeOf(tx, { companyId, userId: found.accountId, teamId: found.teamId }) }
   })
+  const { companyName, email, accountId } = found
+  return {
+    companyName,
+    email,
+    accountExists: accountId !== null,
+    needsPassword: await needsPassword(deps, found),
+    ...place,
+  }
+}
+
+/**
+ * Whether the invited person has an account that this company opens only once it has a password: it came by the single
+ * sign-on of another company, or of this one before it stopped, and this one is not entered through a provider now.
+ */
+async function needsPassword(
+  deps: Deps,
+  { companyId, email, accountId, hasPassword }: Awaited<ReturnType<typeof findInvitation>>,
+): Promise<boolean> {
+  if (accountId === null || hasPassword) return false
+  return !(await companiesThroughProvider(deps, { id: accountId, emailNormalized: email })).has(companyId)
+}
+
+/** Sends a link to choose a first password to the invited address, whose account has none. */
+export async function sendPasswordLink(
+  deps: Deps,
+  { companyId, token }: { companyId: string; token: string },
+): Promise<void> {
+  const found = await withCompany(deps.authDb, companyId, (tx) => findInvitation(tx, companyId, token))
+  if (!(await needsPassword(deps, found))) throw new ApiError(409, 'PASSWORD_NOT_NEEDED')
+  const { allowed, retryAfter } = await askForPasswordLink(deps, found.email, found.companyId)
+  if (!allowed) throw new ApiError(429, 'RATE_LIMITED', { retryAfter })
 }
 
 type Acceptance = {
@@ -773,7 +807,8 @@ const actor = alias(authUser, 'actor')
 
 /**
  * A page of the activity log, newest first, from before the event numbered `before`. Events hold ids, and the names are
- * those of now: null for what no longer exists.
+ * those of now: null for what no longer exists. Beside the name of a person is their address, which tells them from
+ * someone who took the same name.
  */
 export async function listEvents(deps: Deps, companyId: string, page: { before?: number; limit: number }) {
   const targetIs = (id: typeof membership.id | typeof invitation.id | typeof ssoProvider.id | typeof ssoDomain.id) =>
@@ -785,11 +820,13 @@ export async function listEvents(deps: Deps, companyId: string, page: { before?:
         occurredAt: auditEvent.occurredAt,
         actorId: auditEvent.actorId,
         actorName: actor.name,
+        actorEmail: actor.email,
         action: auditEvent.action,
         targetId: auditEvent.targetId,
         targetName: sql<string | null>`coalesce(
           ${authUser.name}, ${invitation.emailNormalized}, ${ssoProvider.name}, ${ssoDomain.domain}
         )`,
+        targetEmail: authUser.email,
         data: auditEvent.data,
       })
       .from(auditEvent)

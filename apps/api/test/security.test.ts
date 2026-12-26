@@ -210,6 +210,12 @@ describe('the web app', () => {
     })
   })
 
+  test('a text beside the page, such as the licences of others, is served as text', async () => {
+    const answer = await call('GET', '/THIRD-PARTY-NOTICES.txt')
+    expect([answer.statusCode, answer.headers['content-type']]).toEqual([200, 'text/plain; charset=utf-8'])
+    expect(answer.body).toContain('The licences of others')
+  })
+
   test('without its folder, the server has the API only', async () => {
     const { app, call, stop } = await startTestServer(database, { env: { WEB_ROOT: '' } })
     onTestFinished(stop)

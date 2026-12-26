@@ -2,7 +2,7 @@ import { ALL_PERMISSIONS } from '@reimbear/core'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
-import { activityOfAcme, eventsOf } from '../../../test/acme-answers.ts'
+import { activityOfAcme, ada, eve, eventsOf } from '../../../test/acme-answers.ts'
 import { json, mockApi } from '../../../test/api-mock.ts'
 import { renderApp as renderAt } from '../../../test/render-app.tsx'
 import { sentenceKeyOf } from './activity/sentences.ts'
@@ -14,6 +14,7 @@ const showing = (...events: object[]) => ({
   ...activityOfAcme,
   'GET /api/audit-events': () => json({ events: events.map((one, index) => ({ ...event, seq: 9 - index, ...one })) }),
 })
+const byAda = `${ada.name}${ada.email}`
 const cellsOf = (row: HTMLElement) => [...row.children].map((cell) => cell.lastChild?.textContent)
 
 test('each event says when, who, what and to whom', async () => {
@@ -21,9 +22,21 @@ test('each event says when, who, what and to whom', async () => {
     showing(
       {},
       { action: 'member.emergency-access-changed', data: { emergencyAccess: true } },
-      { action: 'sso.required-changed', targetName: null, data: { ssoRequired: false } },
-      { action: 'company.settings-changed', targetName: null, data: { locale: 'de' } },
-      { action: 'something.new', targetName: null, actorId: null, actorName: null, data: {} },
+      { action: 'sso.required-changed', targetName: null, targetEmail: null, data: { ssoRequired: false } },
+      { action: 'company.settings-changed', targetName: null, targetEmail: null, data: { locale: 'de' } },
+      {
+        action: 'something.new',
+        targetName: null,
+        targetEmail: null,
+        actorId: null,
+        actorName: null,
+        actorEmail: null,
+        data: {},
+      },
+      {
+        ...{ action: 'account.name.changed', targetName: null, targetEmail: null },
+        data: { previousName: 'Ada Admin', name: 'Eve Employee' },
+      },
     ),
   )
   renderAt('/activity')
@@ -31,11 +44,13 @@ test('each event says when, who, what and to whom', async () => {
   const [, ...rows] = screen.getAllByRole('row')
   expect(rows[0]).toHaveTextContent(/12 Mar 2026/)
   expect(rows.map((row) => cellsOf(row).slice(1))).toEqual([
-    ['Ada Admin', 'Roles changed', 'Eve Employee: Employee, Manager'],
-    ['Ada Admin', 'Emergency access changed', 'Eve Employee: given'],
-    ['Ada Admin', 'Single sign-on no longer required', undefined],
-    ['Ada Admin', 'Company settings changed', 'Language: Deutsch'],
+    // Anyone can take the name of someone else, and nobody their address.
+    [byAda, 'Roles changed', `Eve Employee (${eve.email}): Employee, Manager`],
+    [byAda, 'Emergency access changed', `Eve Employee (${eve.email}): given`],
+    [byAda, 'Single sign-on no longer required', undefined],
+    [byAda, 'Company settings changed', 'Language: Deutsch'],
     ['Reimbear', 'something.new', undefined],
+    [byAda, 'Name changed', 'From Ada Admin to Eve Employee'],
   ])
 })
 
@@ -118,6 +133,7 @@ function recordedActions(): string[] {
     'index.html',
     'package.json',
     'reimbear.setup',
+    'version.json',
   ] as string[])
   const named = Object.values(sources).flatMap((text) =>
     [...text.matchAll(/(?<![\w.-])'([a-z]+(?:-[a-z]+)*\.[a-z]+(?:-[a-z]+)*)'/g)].map(([, action]) => action as string),

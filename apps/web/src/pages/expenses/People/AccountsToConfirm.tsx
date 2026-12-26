@@ -141,6 +141,7 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
             ? t('notices.bank.confirm.of', { name: person.name })
             : t('notices.bank.confirm.ofCompany', { company: companyName })}
         </h3>
+        {person && <p className={styles.email}>{person.email}</p>}
         <p className={styles.quiet}>
           {t(changed ? 'notices.bank.confirm.changedOn' : 'notices.bank.confirm.enteredOn', { date })}
         </p>

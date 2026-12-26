@@ -423,7 +423,7 @@ test('a second approval takes an amount and a person', async () => {
 
 const PENDING = {
   id: 'account',
-  person: { userId: 'nadia', name: 'Nadia Haas' },
+  person: { userId: 'nadia', name: 'Nadia Haas', email: 'nadia@acme.test' },
   iban: 'CH9300762011623852957',
   name: 'Nadia Haas',
   address: { street: 'Lindenweg', postCode: '4056', town: 'Basel', country: 'CH' },
@@ -452,6 +452,7 @@ test('without an accountant the administrator confirms an account, and shows who
   const account = within(await screen.findByRole('region', { name: 'Bank account of Nadia Haas' }))
   expect(account.getAllByText('CH93 0076 2011 6238 5295 7')).toHaveLength(2)
   expect(account.getByText('Ended in 7728')).toBeInTheDocument()
+  expect(account.getByText('nadia@acme.test')).toBeInTheDocument()
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
   await user.click(account.getByRole('button', { name: 'Confirm the IBAN' }))
   const password = dialog().getByLabelText('Your password')

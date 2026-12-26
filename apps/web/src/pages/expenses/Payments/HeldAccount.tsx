@@ -35,6 +35,14 @@ export function HeldAccount({ account, onDecided, onLeave }: HeldAccountProps) {
       <Alert kind="warning">
         {t(`accounting.payment.held.${person === null ? 'companyText' : 'text'}`, { date: dates.day(heldAt), end })}
       </Alert>
+      {person && (
+        <dl>
+          <div>
+            <dt>{t('auth.email')}</dt>
+            <dd>{person.email}</dd>
+          </div>
+        </dl>
+      )}
       <div className={styles.choices}>
         <Button variant="secondary" onClick={() => setOpen(true)}>
           {use}

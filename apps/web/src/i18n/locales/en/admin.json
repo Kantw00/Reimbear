@@ -203,6 +203,8 @@
     "copyName": "Copy: {{name}}",
     "copied": "Copied: {{name}}.",
     "notCopied": "Your browser did not copy it. Select the text and copy it yourself.",
+    "onlyWay_one": "{{count}} person signs in only through {{name}} and has no password. They get an email that says how to choose one: on the page “Forgot your password?”, then with an authenticator app.",
+    "onlyWay_other": "{{count}} people sign in only through {{name}} and have no password. They get an email that says how to choose one: on the page “Forgot your password?”, then with an authenticator app.",
     "deleteDialog": {
       "title": "Delete {{name}}?",
       "text": "People who sign in through {{name}} are signed out at once and cannot sign in with it again. Those who have a password can use it.",
@@ -346,8 +348,12 @@
     "given": "given",
     "taken": "taken away",
     "language": "Language: {{name}}",
+    "renamed": "From {{before}} to {{after}}",
     "actions": {
       "account": {
+        "name": {
+          "changed": "Name changed"
+        },
         "password": {
           "changed": "Password changed",
           "reset": "Password reset"

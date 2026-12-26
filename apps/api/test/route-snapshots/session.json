@@ -5,7 +5,7 @@
   "POST /api/session/recovery-code | session:pending | 10/60 failures",
   "POST /api/session/sign-out | session:any | -",
   "POST /api/session/sign-out-everywhere | session | -",
-  "POST /api/second-factor/setup | session:pending | 10/60 all",
+  "POST /api/second-factor/setup | session:pending | 10/60 failures",
   "POST /api/second-factor/confirm | session:pending | 10/60 failures",
   "PATCH /api/account | session | -",
   "POST /api/account/recovery-codes | session:password | 10/60 failures",
@@ -13,6 +13,6 @@
   "POST /api/account/password | session:password | 10/60 failures",
   "GET /api/account/sessions | session | -",
   "DELETE /api/account/sessions/:id | session | -",
-  "POST /api/password/forgot | public | 5/60 all",
+  "POST /api/password/forgot | public | 200/60 all",
   "POST /api/password/reset | public | 10/60 failures"
 ]

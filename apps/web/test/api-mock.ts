@@ -41,6 +41,14 @@ const QUIET: Record<string, Answer> = {
   'GET /api/rules': () => json({ rules: [] }),
   'GET /api/vat-rates': () => json({ country: null, own: [], ownOnOtherDays: [] }),
   'GET /api/account/sessions': () => json({ sessions: [] }),
+  // The review looks at this year and the last one.
+  ...Object.fromEntries(
+    [0, 1].map((ago) => {
+      const year = new Date().getFullYear() - ago
+      return [`GET /api/mileage/years/${year}`, () => json({ year, currency: 'CHF', vehicles: [] })]
+    }),
+  ),
+  'GET /api/about': () => json({ version: '1.0.0', sourceUrl: 'https://code.example.com/reimbear' }),
   'GET /api/privacy/retention': () => json({ retentionYears: 10, reports: 0, others: 0, dueSince: null, leavers: [] }),
   ...ACCOUNT_PAGE,
 }

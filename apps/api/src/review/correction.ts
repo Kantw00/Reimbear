@@ -57,7 +57,8 @@ export async function correctExpense(deps: Deps, member: Member, id: string, { v
         .set({ version: sql`${report.version} + 1` })
         .where(and(eq(report.companyId, companyId), eq(report.id, reportRow.id)))
       const changeId = randomUUID()
-      const change = { id: changeId, companyId, expenseId: row.id, round: reportRow.round, actorId: userId }
+      const inReport = { reportId: reportRow.id, round: reportRow.round }
+      const change = { id: changeId, companyId, expenseId: row.id, ...inReport, actorId: userId }
       await tx.insert(expenseChange).values({ ...change, before, after })
       const sha256 = createHash('sha256').update(canonicalJson({ before, after }), 'utf8').digest('hex')
       await deps.audit.recordEvent(tx, {
@@ -120,6 +121,8 @@ async function correctedWith(
 
   const lines = sent.lines.map(lineWith)
   if (lines.reduce((sum, { gross }) => sum + gross, 0) !== row.amount) throw new ApiError(422, 'LINES_DO_NOT_ADD_UP')
+  // Only a trip can be worth nothing, or less.
+  if (lines.some(({ gross }) => Math.sign(gross) !== Math.sign(row.amount ?? 0))) throw invalid()
   const { country } = await accountingOf(tx, deps, companyId)
   // What was paid to another state stays with the taxes of the expense, as printed.
   if (row.country !== country && lines.some(({ vatRate }) => vatRate !== 0)) {
@@ -129,7 +132,7 @@ async function correctedWith(
 }
 
 function lineWith({ vatRate, gross, vat, account, vatAccount, recoveryPercent }: SentLine): OwnPart {
-  if (typeof vat === 'number' && (vat > gross || (vatRate === 0 && vat > 0))) throw invalid()
+  if (typeof vat === 'number' && vat > 0 && (vat > gross || vatRate === 0)) throw invalid()
   return {
     vatRate,
     gross,

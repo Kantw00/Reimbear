@@ -191,6 +191,7 @@
       "vehicle-changed": "Vehicle changed",
       "mileage-limit": "Above the distance limit",
       "rate-set-by-driver": "Own mileage rate",
+      "mileage-year-set-right": "Sets the year right",
       "unsure": "Hard to read",
       "other": "Something unusual"
     },
@@ -211,6 +212,14 @@
       "elsewhere": "For the other countries, ask their tax office whether it gives these taxes back, and how.",
       "onlyElsewhere": "Ask the tax office of each country whether it gives these taxes back to a company from yours, and how.",
       "when": "Only what you have reviewed counts, by the day of the expense."
+    },
+    "years": {
+      "title": "The year of a vehicle does not add up",
+      "line": "{{person}}, {{vehicle}} ({{registration}}), {{year}}: {{paid}} for {{distance}}, and the scale gives {{scale}}.",
+      "less": "{{amount}} too little.",
+      "more": "{{amount}} too much.",
+      "next": "A trip was taken back or changed, and those that were paid stay as they are. The next trip of the same vehicle and year sets it right by itself.",
+      "unknown": "Reimbear could not check whether the year of each vehicle adds up."
     }
   },
   "export": {
@@ -345,6 +354,7 @@
       "noneText": "Reports and expenses appear here once they are exported.",
       "exports": "Go to the exports",
       "caption": "In this payment",
+      "tooMany": "This is more than one payment can take: at most {{reports}} reports, and an expense that was sent on its own counts as one. Prepare this payment first, then make a second payment for the rest.",
       "name": "Name",
       "account": "IBAN",
       "for": "For",
@@ -358,8 +368,9 @@
       "nothing": "Nothing to transfer",
       "inactive": "left the company",
       "reversal": "Reversal: {{title}}",
-      "reversals": "A reversal is money that a person owes back. It is locked in for as long as the person is in the payment.",
-      "notExported": "{{name}} still owes something from a reversal that is not exported yet (no. {{numbers}}). Export it first to deduct it from this payment.",
+      "owedBack": "Owed back: {{title}}",
+      "reversals": "What a person owes back comes from a reversal, or from a trip that sets the year of a vehicle right. It is locked in for as long as the person is in the payment.",
+      "notExported": "{{name}} still owes something that is not exported yet, from a reversal or from a trip that sets a year right (no. {{numbers}}). Export it first to deduct it from this payment.",
       "problems": "Not in this payment",
       "downloaded": "Part of this was in payment {{number}}",
       "downloadedText": "That payment was cancelled after its file was downloaded on {{date}}. Your bank cannot see that a new file pays the same again: make sure that the old one was never sent. It concerns {{names}}.",
@@ -387,7 +398,7 @@
       "again": "This payment was there already, and nothing was prepared a second time.",
       "done": "Payment {{number}} is prepared.",
       "numbers": "No. {{numbers}}",
-      "less": "Less {{amount}}: reversal no. {{number}}",
+      "less": "Less {{amount}}: no. {{number}}",
       "anotherWay": "Paid another way",
       "inFile_one": "Payments in {{currency}}, for {{count}} person",
       "inFile_other": "Payments in {{currency}}, for {{count}} people",

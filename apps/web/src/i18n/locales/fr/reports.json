@@ -104,6 +104,7 @@
     "vehicle-changed": "Véhicule modifié",
     "mileage-limit": "Distance limite dépassée",
     "rate-set-by-driver": "Indemnité fixée soi-même",
+    "mileage-year-set-right": "Remet l’année à niveau",
     "other": "À vérifier"
   },
   "missing": {

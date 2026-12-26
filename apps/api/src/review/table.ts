@@ -245,7 +245,7 @@ function doubtsOf(fields: Partial<ReceiptFields> | null): (typeof DOUBTED_FIELDS
   return DOUBTED_FIELDS.filter((name) => fields?.[name]?.certain === false)
 }
 
-/** What was found when the present round of each expense was sent, by the id of the expense. */
+/** What was found when each expense was sent in the present round of its report, by the id of the expense. */
 async function findingsOf(tx: Tx, companyId: string, ids: readonly string[]): Promise<Map<string, Finding[]>> {
   const other = alias(expense, 'other')
   const otherReport = alias(report, 'other_report')
@@ -260,6 +260,7 @@ async function findingsOf(tx: Tx, companyId: string, ids: readonly string[]): Pr
       and(
         eq(ruleFinding.companyId, companyId),
         inArray(ruleFinding.expenseId, [...ids]),
+        eq(ruleFinding.reportId, report.id),
         eq(ruleFinding.round, report.round),
       ),
     )

@@ -70,7 +70,7 @@
   "CLOSING_DATE_MISSING": "The FEC file needs the last day of the financial year. Enter it, then download the file again.",
   "ALREADY_IN_A_BATCH": "Some of this is already in another payment, and nothing is paid twice. Load the page again to see what is left.",
   "BATCH_REFUSED": "This payment cannot be prepared yet. Read what is marked, then solve it or leave out the person concerned.",
-  "REVERSAL_LEFT_OUT": "Someone here still owes an amount from a reversal. Add that reversal to the payment, so that the amount is deducted.",
+  "REVERSAL_LEFT_OUT": "Someone here still owes an amount, from a reversal or from a trip that sets a year right. Add it to the payment, so that the amount is deducted.",
   "COMPANY_ACCOUNT_MISSING": "Your company has no confirmed account to pay from. Enter it, then have a second person confirm it.",
   "COMPANY_ACCOUNT_HELD": "The account of your company is on hold, because a newer one was refused. Someone who did not enter it says that it is still right, or a new one is entered and confirmed.",
   "BATCH_CLOSED": "This payment is already marked as reimbursed or cancelled. Load the page again to see which.",
@@ -142,7 +142,8 @@
     "new-vehicle": "This is a second vehicle of the same kind this year, so its mileage is counted from zero. Check the registration.",
     "vehicle-changed": "The details of this vehicle changed since an earlier trip, and the rate with them. Check the vehicle and its registration.",
     "mileage-limit": "With this trip, the distance passes the limit that the country sets for a month or a year. Check the distance and whether the rate still applies.",
-    "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right."
+    "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right.",
+    "mileage-year-set-right": "A trip of this vehicle was taken back or changed after others were paid. So this trip is paid what the scale gives for the whole year, less what the others were paid: far from what it is worth alone, or even less than nothing. Check that the trip belongs to this vehicle and this year."
   },
   "places": {
     "proof": {
@@ -170,6 +171,9 @@
       "UNKNOWN_EXPENSE": "This expense no longer exists. It was deleted or taken back, perhaps in another window.",
       "EXPENSE_IN_REPORT": "This expense is already in a report. It is sent together with that report.",
       "COMMENTS_CLOSED": "This expense is reimbursed, so comments are closed. Write to the person directly."
+    },
+    "payment": {
+      "TOO_MANY": "This is too much for one payment: it takes at most {{reports}} reports. Choose fewer people, then make a second payment."
     }
   },
   "RATE_IN_THE_PAST": "A rate for a day that has passed can only be set by an administrator. Choose today or a later day, or ask an administrator.",

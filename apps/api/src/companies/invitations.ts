@@ -27,15 +27,18 @@ export async function pendingInvitation(tx: Tx, normalized: string): Promise<{ i
  * keeps the roles and the team that they have: only an administrator changes those.
  *
  * The caller has checked that the person owns the invited address. This throws, and the transaction must then be undone,
- * when the account has another address or never verified its own. Call it last in the `withCompany` transaction of the
- * company: it ends with the event.
+ * when the account never verified its address, or has another one than the invitation. Only `vouchedAddress` may differ
+ * from that of the account: the address that a provider of the company gives, in a verified domain, for a person whom it
+ * knows. The caller has also checked that no other verified account has that address. The account keeps its own, because
+ * that provider has no say about it outside the company. Call it last in the `withCompany` transaction of the company:
+ * it ends with the event.
  */
 export async function takeInvitation(
   tx: Tx,
   deps: Deps,
-  input: { companyId: string; invitationId: string; userId: string },
+  input: { companyId: string; invitationId: string; userId: string; vouchedAddress?: string },
 ): Promise<{ memberId: string; roles: Role[] } | null> {
-  const { companyId, invitationId, userId } = input
+  const { companyId, invitationId, userId, vouchedAddress } = input
   const [taken] = await tx
     .update(invitation)
     .set({ acceptedAt: sql`now()`, acceptedBy: userId })
@@ -49,7 +52,8 @@ export async function takeInvitation(
     .from(authUser)
     .where(eq(authUser.id, userId))
   if (!account?.verifiedAt) throw new Error('The address of the account was never verified')
-  if (account.address !== taken.invited) throw new Error('The invitation is for another address')
+  const addresses = [account.address, vouchedAddress]
+  if (!addresses.includes(taken.invited)) throw new Error('The invitation is for another address')
 
   const asMember = { memberId: membership.id, roles: membership.roles }
   const [joined] = await tx

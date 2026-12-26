@@ -203,6 +203,8 @@
     "copyName": "Copia: {{name}}",
     "copied": "Copiato: {{name}}.",
     "notCopied": "Il Suo browser non ha copiato il testo. Lo selezioni e lo copi Lei.",
+    "onlyWay_one": "{{count}} persona accede solo tramite {{name}} e non ha una password. Riceverà un’e-mail che spiega come sceglierne una: nella pagina «Password dimenticata?», poi con un’app di autenticazione.",
+    "onlyWay_other": "{{count}} persone accedono solo tramite {{name}} e non hanno una password. Riceveranno un’e-mail che spiega come sceglierne una: nella pagina «Password dimenticata?», poi con un’app di autenticazione.",
     "deleteDialog": {
       "title": "Eliminare {{name}}?",
       "text": "Chi accede tramite {{name}} viene disconnesso subito e non può più accedere in questo modo. Chi ha una password può usarla.",
@@ -346,8 +348,12 @@
     "given": "dato",
     "taken": "tolto",
     "language": "Lingua: {{name}}",
+    "renamed": "Da {{before}} a {{after}}",
     "actions": {
       "account": {
+        "name": {
+          "changed": "Nome cambiato"
+        },
         "password": {
           "changed": "Password cambiata",
           "reset": "Password reimpostata"

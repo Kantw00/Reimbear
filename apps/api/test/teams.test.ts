@@ -176,7 +176,7 @@ async function sendExpense(ownerId: string): Promise<string> {
   const { id: reportId } = await seedReport(superDb, acme, ownerId, { state: 'draft', expenses: [{ amount: 4650 }] })
   await superDb.update(expense).set({ lockedAt: new Date() }).where(eq(expense.reportId, reportId))
   await seedSubmission(superDb, { companyId: acme, reportId, round: 1, total: 4650 })
-  await move(reportId, 'submit', { as: 'owner', userId: ownerId }, { totals: { total: 4650, needsSecond: false } })
+  await move(reportId, 'submit', { as: 'owner', userId: ownerId }, { totals: { total: 4650, paidOut: 4650 } })
   return reportId
 }
 
@@ -364,7 +364,12 @@ describe('the team that a newcomer enters', () => {
       const answer = await server.call('POST', '/api/invitations/inspect', { body: { companyId: acme, token } })
       expect(answer.statusCode).toBe(200)
       const { team: entered, approver, ...rest } = answer.json()
-      expect(rest).toEqual({ companyName: expect.any(String), email, accountExists: name === 'cleo' })
+      expect(rest).toEqual({
+        companyName: expect.any(String),
+        email,
+        accountExists: name === 'cleo',
+        needsPassword: name === 'cleo',
+      })
       return [entered, approver]
     }
     expect(await place('nora', null)).toEqual([null, null])

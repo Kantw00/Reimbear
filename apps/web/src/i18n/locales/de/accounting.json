@@ -191,6 +191,7 @@
       "vehicle-changed": "Fahrzeug geändert",
       "mileage-limit": "Über der Streckengrenze",
       "rate-set-by-driver": "Eigener Kilometersatz",
+      "mileage-year-set-right": "Gleicht das Jahr aus",
       "unsure": "Schwer lesbar",
       "other": "Etwas Ungewöhnliches"
     },
@@ -211,6 +212,14 @@
       "elsewhere": "Fragen Sie bei den anderen Ländern deren Steuerbehörde, ob und wie sie diese Steuern erstattet.",
       "onlyElsewhere": "Fragen Sie die Steuerbehörde des jeweiligen Landes, ob und wie sie diese Steuern einem Unternehmen aus Ihrem Land erstattet.",
       "when": "Es zählt nur, was Sie geprüft haben, nach dem Tag der Ausgabe."
+    },
+    "years": {
+      "title": "Das Jahr eines Fahrzeugs stimmt nicht mit der Skala überein",
+      "line": "{{person}}, {{vehicle}} ({{registration}}), {{year}}: {{paid}} für {{distance}}, und die Skala ergibt {{scale}}.",
+      "less": "{{amount}} zu wenig.",
+      "more": "{{amount}} zu viel.",
+      "next": "Eine Fahrt wurde storniert oder geändert, und die bezahlten bleiben, wie sie sind. Die nächste Fahrt mit demselben Fahrzeug in diesem Jahr gleicht es von selbst aus.",
+      "unknown": "Reimbear konnte nicht prüfen, ob das Jahr jedes Fahrzeugs mit der Skala übereinstimmt."
     }
   },
   "export": {
@@ -345,6 +354,7 @@
       "noneText": "Spesenabrechnungen und Ausgaben erscheinen hier, sobald sie exportiert sind.",
       "exports": "Zu den Exporten",
       "caption": "In dieser Zahlung",
+      "tooMany": "Das ist mehr, als eine Zahlung fasst: höchstens {{reports}} Spesenabrechnungen, und eine einzeln gesendete Ausgabe zählt als eine. Bereiten Sie zuerst diese Zahlung vor und machen Sie dann eine zweite Zahlung für den Rest.",
       "name": "Name",
       "account": "IBAN",
       "for": "Für",
@@ -358,8 +368,9 @@
       "nothing": "Nichts zu überweisen",
       "inactive": "hat das Unternehmen verlassen",
       "reversal": "Stornierung: {{title}}",
-      "reversals": "Eine Stornierung ist Geld, das eine Person zurückschuldet. Sie bleibt fest enthalten, solange die Person in der Zahlung ist.",
-      "notExported": "{{name}} schuldet noch etwas aus einer Stornierung, die nicht exportiert ist (Nr. {{numbers}}). Exportieren Sie sie zuerst, um sie von dieser Zahlung abzuziehen.",
+      "owedBack": "Zurückgeschuldet: {{title}}",
+      "reversals": "Was eine Person zurückschuldet, kommt aus einer Stornierung oder aus einer Fahrt, die das Jahr eines Fahrzeugs ausgleicht. Es bleibt fest enthalten, solange die Person in der Zahlung ist.",
+      "notExported": "{{name}} schuldet noch etwas, das nicht exportiert ist, aus einer Stornierung oder aus einer Fahrt, die ein Jahr ausgleicht (Nr. {{numbers}}). Exportieren Sie es zuerst, um es von dieser Zahlung abzuziehen.",
       "problems": "Nicht in dieser Zahlung",
       "downloaded": "Ein Teil davon war in Zahlung {{number}}",
       "downloadedText": "Diese Zahlung wurde storniert, nachdem ihre Datei am {{date}} heruntergeladen worden war. Ihre Bank kann nicht sehen, dass eine neue Datei dasselbe noch einmal bezahlt: Stellen Sie sicher, dass die alte nie gesendet wurde. Es betrifft {{names}}.",
@@ -387,7 +398,7 @@
       "again": "Diese Zahlung war schon da, und nichts wurde ein zweites Mal vorbereitet.",
       "done": "Zahlung {{number}} ist vorbereitet.",
       "numbers": "Nr. {{numbers}}",
-      "less": "Abzüglich {{amount}}: Stornierung Nr. {{number}}",
+      "less": "Abzüglich {{amount}}: Nr. {{number}}",
       "anotherWay": "Anders bezahlt",
       "inFile_one": "Zahlungen in {{currency}}, für {{count}} Person",
       "inFile_other": "Zahlungen in {{currency}}, für {{count}} Personen",

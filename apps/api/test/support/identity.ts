@@ -12,6 +12,7 @@ import { decryptSecret, deriveKey } from '../../src/crypto/secrets.ts'
 import { authUser, invitation, recoveryCode, session, totp } from '../../src/db/auth-schema.ts'
 import type { Db } from '../../src/db/client.ts'
 import { companySettings } from '../../src/db/schema.ts'
+import { sqlstateOf } from '../../src/errors.ts'
 import type { EmailMessage, EmailTemplate, Locale } from '../../src/jobs/email.ts'
 import { type AccountAction, type OutboxWork, outboxRow } from '../../src/jobs/outbox.ts'
 import { key as masterKey, valid } from '../valid-env.ts'
@@ -187,6 +188,28 @@ export async function queuedTo(superDb: Db, template: EmailTemplate): Promise<st
 
 /** What happened to the account of a person according to the outbox, handled or not, in order. */
 export async function queuedActions(superDb: Db, userId: string): Promise<AccountAction[]> {
+  return (await queuedAccountEvents(superDb, userId)).map((event) => event.action)
+}
+
+/** The same with all that is told about each event. */
+export async function queuedAccountEvents(superDb: Db, userId: string) {
   const events = await queued<Extract<OutboxWork, { kind: 'account-event' }>>(superDb, 'account-event')
-  return events.filter((event) => event.userId === userId).map((event) => event.action)
+  return events.filter((event) => event.userId === userId)
+}
+
+const DEADLOCK = '40P01'
+
+/**
+ * Empties the accounts, the companies and what waits to be sent. A server that runs its background work can still be
+ * busy with the test before. It takes the same tables in another order, and PostgreSQL then ends one of the two.
+ */
+export async function emptyIdentity(superDb: Db): Promise<void> {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      await superDb.execute('truncate auth."user", auth.company, auth.outbox, auth.rate_limit cascade')
+      return
+    } catch (error) {
+      if (sqlstateOf(error) !== DEADLOCK || tries === 5) throw error
+    }
+  }
 }

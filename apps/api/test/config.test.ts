@@ -61,6 +61,7 @@ function load(env: NodeJS.ProcessEnv): Config {
     storagePerCompany: config.storagePerCompany,
     readingTokensPerCompany: config.readingTokensPerCompany,
     readingApiKey: config.readingApiKey,
+    sourceUrl: config.sourceUrl,
     webRoot: config.webRoot,
   }
 }
@@ -96,6 +97,7 @@ test('reads every variable', () => {
     STORAGE_PER_COMPANY: '50',
     READING_TOKENS_PER_COMPANY: '25000000',
     READING_API_KEY: 'the-key-of-the-installation',
+    SOURCE_URL: 'https://code.example.com/reimbear',
     WEB_ROOT: '/srv/web',
   }
   expect(load(env)).toEqual({
@@ -119,6 +121,7 @@ test('reads every variable', () => {
     storagePerCompany: 50_000_000_000,
     readingTokensPerCompany: 25_000_000,
     readingApiKey: 'the-key-of-the-installation',
+    sourceUrl: 'https://code.example.com/reimbear',
     webRoot: '/srv/web',
   })
 })
@@ -164,6 +167,19 @@ test.each(['0', '-1', '1.5', '20GB', '1000000', 'x'])('refuses %s as the storage
     'STORAGE_PER_COMPANY must be a whole number of gigabytes from 1 to 999999',
   )
 })
+
+test('gives the public repository as the source code by default, at the version that runs', () => {
+  expect(loadConfig(valid).sourceUrl).toMatch(/^https:\/\/github\.com\/Kantw00\/Reimbear\/tree\/v\d+\.\d+\.\d+$/)
+})
+
+test.each(['code.example.com', 'javascript:alert(1)', 'ssh://code.example.com/a', 'https://ada:secret@example.com/a'])(
+  'refuses %s as the address of the source code',
+  (value) => {
+    expect(errorMessage({ ...valid, SOURCE_URL: value })).toBe(
+      'SOURCE_URL must be an https:// or http:// address without credentials',
+    )
+  },
+)
 
 test('logs at the info level by default', () => expect(loadConfig(valid).logLevel).toBe('info'))
 

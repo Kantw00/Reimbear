@@ -86,7 +86,7 @@ Reimbear reads every receipt through an AI provider. No reading engine runs on t
 - **Receipts from the whole world:** any language and script, any currency, with or without decimals, other calendars, local taxes and tips. The merchant's name is kept as printed and also in Latin letters. The date and the currency are marked uncertain when a receipt can be read in two ways.
 - The administrator enters the key, tests it, and can replace it. It is stored encrypted with the company's key and never shown again.
 - The AI is Claude Haiku 5.5. The reading interface is generic, so others can be added.
-- Cost estimate: at most 4,784 image tokens, about 1,000 prompt tokens and 1,000 output tokens, at $0.10 and $0.50 per million.
+- Cost estimate: at most 4,784 image tokens, about 3,000 prompt tokens and 300 output tokens, at $0.10 and $0.50 per million.
 - Before it opens, reading is tested on at least 100 real, anonymised receipts from all continents.
 
 ## Country rules

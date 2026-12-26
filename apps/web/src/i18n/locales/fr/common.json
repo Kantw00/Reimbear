@@ -85,5 +85,11 @@
   "unreachable": {
     "title": "Reimbear est injoignable",
     "action": "Réessayer"
+  },
+  "about": {
+    "title": "À propos de Reimbear",
+    "text": "{{name}} est un logiciel libre sous licence AGPL-3.0.",
+    "source": "Code source de cette version",
+    "notices": "Licences des logiciels tiers"
   }
 }

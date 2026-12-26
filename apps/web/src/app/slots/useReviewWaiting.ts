@@ -11,6 +11,17 @@ export function tellReviewChanged(): void {
   for (const listener of listeners) listener()
 }
 
+/** Asks again each time that something was reviewed, reversed or sent back. */
+export function useReviewChanged(ask: () => unknown): void {
+  useEffect(() => {
+    const listener = () => void ask()
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }, [ask])
+}
+
 /**
  * How many approved expenses accounting has not reviewed yet, for the number beside "Review" in the navigation. Null
  * while that is not known. The frame calls it for everyone: for those who review nothing, it asks nothing.
@@ -24,12 +35,6 @@ export function useReviewWaiting(): number | null {
     return api.GET('/api/review', { params: { query: { state: 'approved', limit: 1 } } })
   }, [companyId])
 
-  useEffect(() => {
-    const ask = () => void reload()
-    listeners.add(ask)
-    return () => {
-      listeners.delete(ask)
-    }
-  }, [reload])
+  useReviewChanged(reload)
   return data?.totals.expenses ?? null
 }

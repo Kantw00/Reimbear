@@ -33,6 +33,7 @@ const listOf = (items: object) => ({ type: 'array', items })
 const orNull = (schema: object) => ({ anyOf: [schema, { type: 'null' }] })
 
 const named = { userId: uuid, name: text }
+const owner = { ...named, email: text }
 const absence = { userId: uuid, from: day, until: day }
 const person = object({
   ...named,
@@ -81,7 +82,7 @@ const ownAccounts = object({
 })
 const pendingAccount = object({
   id: uuid,
-  person: orNull(object(named)),
+  person: orNull(object(owner)),
   iban: text,
   name: text,
   address,
@@ -92,7 +93,7 @@ const pendingAccount = object({
 })
 const heldAccount = object({
   id: uuid,
-  person: orNull(object(named)),
+  person: orNull(object(owner)),
   name: text,
   ibanEnd: text,
   heldAt: { type: 'string', format: 'date-time' },

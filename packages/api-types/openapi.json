@@ -52,6 +52,7 @@
               "SUBJECT_INVALID",
               "SUBJECT_CHANGED",
               "MEMBERSHIP_REMOVED",
+              "INVITATION_OF_ANOTHER_ACCOUNT",
               "NOT_A_MEMBER",
               "PROVIDER_CHANGED",
               "ADDRESS_MISMATCH",
@@ -85,6 +86,37 @@
                       "enum": [
                         "ok"
                       ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/about": {
+      "get": {
+        "summary": "Gives the version of Reimbear and the address of its source code",
+        "responses": {
+          "200": {
+            "description": "What runs on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "What runs on this server",
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "sourceUrl"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "sourceUrl": {
+                      "description": "The source code of this version",
+                      "type": "string"
                     }
                   }
                 }
@@ -1475,6 +1507,7 @@
                     "companyName",
                     "email",
                     "accountExists",
+                    "needsPassword",
                     "team",
                     "approver"
                   ],
@@ -1488,6 +1521,9 @@
                     "accountExists": {
                       "type": "boolean"
                     },
+                    "needsPassword": {
+                      "type": "boolean"
+                    },
                     "team": {
                       "type": [
                         "string",
@@ -1498,6 +1534,123 @@
                       "type": [
                         "string",
                         "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVITATION_GONE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/password-link": {
+      "post": {
+        "summary": "Sends a link to choose a first password to the invited person, whose account has none",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "companyId",
+                  "token"
+                ],
+                "properties": {
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "maxLength": 36
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PASSWORD_NOT_NEEDED"
                       ]
                     }
                   }
@@ -1802,9 +1955,11 @@
                           "occurredAt",
                           "actorId",
                           "actorName",
+                          "actorEmail",
                           "action",
                           "targetId",
                           "targetName",
+                          "targetEmail",
                           "data"
                         ],
                         "properties": {
@@ -1828,6 +1983,12 @@
                               "null"
                             ]
                           },
+                          "actorEmail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "action": {
                             "type": "string"
                           },
@@ -1838,6 +1999,12 @@
                             ]
                           },
                           "targetName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "targetEmail": {
                             "type": [
                               "string",
                               "null"
@@ -3168,7 +3335,7 @@
     },
     "/api/password/forgot": {
       "post": {
-        "summary": "Sends a link to choose a new password, if the address has an account with one",
+        "summary": "Sends a link to choose a password if the address has an account, or says how it signs in",
         "requestBody": {
           "required": true,
           "content": {
@@ -3652,6 +3819,7 @@
                           "autoProvision",
                           "tested",
                           "testedAt",
+                          "onlyWayFor",
                           "domains"
                         ],
                         "properties": {
@@ -3685,6 +3853,9 @@
                               "null"
                             ],
                             "format": "date-time"
+                          },
+                          "onlyWayFor": {
+                            "type": "integer"
                           },
                           "domains": {
                             "type": "array",
@@ -3984,6 +4155,7 @@
                     "autoProvision",
                     "tested",
                     "testedAt",
+                    "onlyWayFor",
                     "domains"
                   ],
                   "properties": {
@@ -4017,6 +4189,9 @@
                         "null"
                       ],
                       "format": "date-time"
+                    },
+                    "onlyWayFor": {
+                      "type": "integer"
                     },
                     "domains": {
                       "type": "array",
@@ -4349,6 +4524,7 @@
                     "autoProvision",
                     "tested",
                     "testedAt",
+                    "onlyWayFor",
                     "domains"
                   ],
                   "properties": {
@@ -4382,6 +4558,9 @@
                         "null"
                       ],
                       "format": "date-time"
+                    },
+                    "onlyWayFor": {
+                      "type": "integer"
                     },
                     "domains": {
                       "type": "array",
@@ -8482,7 +8661,8 @@
                                 "additionalProperties": false,
                                 "required": [
                                   "userId",
-                                  "name"
+                                  "name",
+                                  "email"
                                 ],
                                 "properties": {
                                   "userId": {
@@ -8491,6 +8671,9 @@
                                     "maxLength": 36
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "email": {
                                     "type": "string"
                                   }
                                 }
@@ -8584,7 +8767,8 @@
                                 "additionalProperties": false,
                                 "required": [
                                   "userId",
-                                  "name"
+                                  "name",
+                                  "email"
                                 ],
                                 "properties": {
                                   "userId": {
@@ -8593,6 +8777,9 @@
                                     "maxLength": 36
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "email": {
                                     "type": "string"
                                   }
                                 }
@@ -11431,7 +11618,7 @@
             "in": "query",
             "name": "name",
             "required": true,
-            "description": "The name of the file"
+            "description": "The name of the file. It is kept without its extension, which becomes that of the type of the file"
           }
         ],
         "responses": {
@@ -17018,11 +17205,13 @@
                     "amount",
                     "currency",
                     "rule",
-                    "metresBefore"
+                    "metresBefore",
+                    "year"
                   ],
                   "properties": {
                     "amount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "It can be less than zero, when the other trips of the year were paid too much"
                     },
                     "currency": {
                       "type": "string"
@@ -17121,6 +17310,33 @@
                     },
                     "metresBefore": {
                       "type": "integer"
+                    },
+                    "year": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "metres",
+                        "scale",
+                        "paid",
+                        "alone"
+                      ],
+                      "properties": {
+                        "metres": {
+                          "type": "integer"
+                        },
+                        "scale": {
+                          "type": "integer"
+                        },
+                        "paid": {
+                          "type": "integer"
+                        },
+                        "alone": {
+                          "type": "integer"
+                        }
+                      },
+                      "description": "Null when the trip is paid what the scale gives at its place. Otherwise a trip of the year was taken back or changed, and this one sets the year right: it is paid `scale`, which is what all the `metres` of the year are worth, less the `paid` of the other trips, and not `alone`"
                     }
                   }
                 }
@@ -20045,7 +20261,8 @@
                                     "vehicle-changed",
                                     "mileage-limit",
                                     "rate-set-by-driver",
-                                    "typed-by-hand"
+                                    "typed-by-hand",
+                                    "mileage-year-set-right"
                                   ]
                                 },
                                 "level": {
@@ -20940,7 +21157,8 @@
                             "vehicle-changed",
                             "mileage-limit",
                             "rate-set-by-driver",
-                            "typed-by-hand"
+                            "typed-by-hand",
+                            "mileage-year-set-right"
                           ]
                         },
                         "text": {
@@ -21145,7 +21363,8 @@
                               "vehicle-changed",
                               "mileage-limit",
                               "rate-set-by-driver",
-                              "typed-by-hand"
+                              "typed-by-hand",
+                              "mileage-year-set-right"
                             ]
                           },
                           "level": {
@@ -21659,7 +21878,8 @@
                             "vehicle-changed",
                             "mileage-limit",
                             "rate-set-by-driver",
-                            "typed-by-hand"
+                            "typed-by-hand",
+                            "mileage-year-set-right"
                           ]
                         },
                         "text": {
@@ -21762,7 +21982,8 @@
                                     "vehicle-changed",
                                     "mileage-limit",
                                     "rate-set-by-driver",
-                                    "typed-by-hand"
+                                    "typed-by-hand",
+                                    "mileage-year-set-right"
                                   ]
                                 },
                                 "level": {
@@ -22002,7 +22223,8 @@
                                     "vehicle-changed",
                                     "mileage-limit",
                                     "rate-set-by-driver",
-                                    "typed-by-hand"
+                                    "typed-by-hand",
+                                    "mileage-year-set-right"
                                   ]
                                 },
                                 "level": {
@@ -23041,7 +23263,8 @@
                                     "vehicle-changed",
                                     "mileage-limit",
                                     "rate-set-by-driver",
-                                    "typed-by-hand"
+                                    "typed-by-hand",
+                                    "mileage-year-set-right"
                                   ]
                                 },
                                 "level": {
@@ -23525,8 +23748,9 @@
                         },
                         "gross": {
                           "type": "integer",
-                          "minimum": 1,
-                          "maximum": 10000000000000
+                          "minimum": -10000000000000,
+                          "maximum": 10000000000000,
+                          "description": "Of the sign of the amount"
                         },
                         "vat": {
                           "type": [
@@ -23886,7 +24110,8 @@
                               "vehicle-changed",
                               "mileage-limit",
                               "rate-set-by-driver",
-                              "typed-by-hand"
+                              "typed-by-hand",
+                              "mileage-year-set-right"
                             ]
                           },
                           "level": {
@@ -25717,7 +25942,7 @@
         }
       },
       "post": {
-        "summary": "Prepares the payment of exported reports, with one payment for each of their owners",
+        "summary": "Prepares the payment of at most 1,000 exported reports, with one payment for each of their owners",
         "requestBody": {
           "required": true,
           "content": {
@@ -25740,7 +25965,6 @@
                   "reportIds": {
                     "type": "array",
                     "minItems": 1,
-                    "maxItems": 1000,
                     "items": {
                       "type": "string",
                       "format": "uuid",
@@ -25749,7 +25973,6 @@
                   },
                   "byHand": {
                     "type": "array",
-                    "maxItems": 1000,
                     "items": {
                       "type": "string",
                       "format": "uuid",
@@ -25893,7 +26116,7 @@
             }
           },
           "422": {
-            "description": "With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists the reversals that have to be in it.",
+            "description": "With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists what is owed back and has to be in it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25902,6 +26125,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
+                        "TOO_MANY",
                         "UNKNOWN_REPORT",
                         "NOT_EXPORTED",
                         "UNKNOWN_PERSON",
@@ -25942,7 +26166,7 @@
                   "required": [
                     "code"
                   ],
-                  "description": "With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists the reversals that have to be in it."
+                  "description": "With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists what is owed back and has to be in it."
                 }
               }
             }
@@ -26063,11 +26287,11 @@
                                 },
                                 "amount": {
                                   "type": "integer",
-                                  "description": "Negative for a reversal"
+                                  "description": "Negative for what is owed back"
                                 },
                                 "locked": {
                                   "type": "boolean",
-                                  "description": "A reversal, which has to be in the batch that pays the person"
+                                  "description": "A reversal, or a report below zero: it has to be in the batch that pays the person"
                                 },
                                 "downloadedBatch": {
                                   "type": [
@@ -26105,7 +26329,7 @@
                             "items": {
                               "type": "integer"
                             },
-                            "description": "The numbers of the reversals that wait for an export"
+                            "description": "The numbers of the reversals, and of the reports below zero, that wait for an export"
                           }
                         },
                         "required": [

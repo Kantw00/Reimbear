@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { api } from '../../api/client.ts'
 import { useSession } from '../../api/session.tsx'
 import { Alert, Button, useToast } from '../../components/index.ts'
 import { useTranslation } from '../../i18n/index.ts'
 import { LanguageSwitch } from '../../i18n/LanguageSwitch.tsx'
 import { ThemeSwitch } from '../../theme/ThemeSwitch.tsx'
+import { AboutReimbear } from '../about/AboutReimbear.tsx'
 import { AdminPage, Setting } from './AdminPage.tsx'
 import { Absence } from './account/Absence.tsx'
 import { BankAccount } from './account/BankAccount.tsx'
@@ -27,6 +28,7 @@ export function Account() {
   const sessions = useAnswer(loadSessions)
   const [open, setOpen] = useState<'password' | 'codes' | 'start-over' | null>(null)
   const [codes, setCodes] = useState<string[] | 'saved' | null>(null)
+  const aboutTitle = useId()
   const close = () => setOpen(null)
   if (user === null) return null
   if (Array.isArray(codes)) return <RecoveryCodes codes={codes} onContinue={() => setCodes('saved')} />
@@ -83,6 +85,12 @@ export function Account() {
       <Absence />
       <NoticePreferences />
       <Sessions answer={sessions} />
+      <section className={styles.section} aria-labelledby={aboutTitle}>
+        <h2 id={aboutTitle} className={styles.sectionTitle}>
+          {t('about.title')}
+        </h2>
+        <AboutReimbear />
+      </section>
       {open === 'password' && (
         <PasswordDialog
           onClose={close}

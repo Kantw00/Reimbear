@@ -195,7 +195,7 @@ export async function reviewRoutes(app: FastifyInstance, deps: Deps): Promise<vo
                 closed(
                   {
                     vatRate,
-                    gross: { ...amount, minimum: 1 },
+                    gross: { ...amount, minimum: -amount.maximum, description: 'Of the sign of the amount' },
                     vat: { ...nullable(amount), description: 'Without it, it is calculated from the rate' },
                     account: nullable(text),
                     vatAccount: nullable(text),

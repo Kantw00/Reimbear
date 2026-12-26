@@ -253,6 +253,7 @@ test('a SAML provider is shown with what the identity provider asks for', async 
     autoProvision: true,
     tested: false,
     testedAt: null,
+    onlyWayFor: 0,
     domains: [],
     saml: {
       idpEntityId: samlProvider.idpEntityId,

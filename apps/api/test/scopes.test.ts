@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { invitation, membership, ssoProvider } from '../src/db/auth-schema.ts'
+import { invitation, membership, ssoDomain, ssoIdentity, ssoProvider } from '../src/db/auth-schema.ts'
 import { createDb, type Db, type Tx } from '../src/db/client.ts'
 import { companySettings } from '../src/db/schema.ts'
 import { lockCompany, TransactionLost, withCompany, withPerson, withSsoDomain } from '../src/db/with-company.ts'
@@ -40,6 +41,24 @@ test('a person scope reads that person in every company and writes nothing', asy
   await expect(
     withPerson(authDb, ada.id, (tx) => tx.update(membership).set({ roles: ['admin'] })),
   ).rejects.toMatchObject({ cause: { code: '25006' } })
+})
+
+test('a person scope sees the enabled providers that know the person, and no domain', async () => {
+  const [provider] = await superDb.select().from(ssoProvider).where(eq(ssoProvider.companyId, A))
+  if (!provider) throw new Error('There is no provider')
+  const seen = () => withPerson(authDb, ada.id, (tx) => tx.select({ id: ssoProvider.id }).from(ssoProvider))
+  expect(await seen()).toEqual([])
+  await superDb.insert(ssoIdentity).values({ providerId: provider.id, subject: 'ada', userId: ada.id })
+  try {
+    expect(await seen()).toEqual([{ id: provider.id }])
+    expect(await withPerson(authDb, randomUUID(), (tx) => tx.select().from(ssoProvider))).toEqual([])
+    expect(await withPerson(authDb, ada.id, (tx) => tx.select().from(ssoDomain))).toEqual([])
+    await superDb.update(ssoProvider).set({ enabled: false }).where(eq(ssoProvider.id, provider.id))
+    expect(await seen()).toEqual([])
+  } finally {
+    await superDb.update(ssoProvider).set({ enabled: true }).where(eq(ssoProvider.id, provider.id))
+    await superDb.delete(ssoIdentity)
+  }
 })
 
 test('a domain scope sees the enabled providers of that verified domain and nothing else', async () => {

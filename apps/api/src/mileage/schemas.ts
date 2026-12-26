@@ -105,7 +105,19 @@ export const estimateBody = closed(
   },
   ['vehicleId', 'spentOn', 'metres'],
 )
-export const estimate = answer({ amount: integer, currency: text, rule, metresBefore: integer })
+export const estimate = answer({
+  amount: { ...integer, description: 'It can be less than zero, when the other trips of the year were paid too much' },
+  currency: text,
+  rule,
+  metresBefore: integer,
+  year: {
+    ...orNull(answer({ metres: integer, scale: integer, paid: integer, alone: integer })),
+    description:
+      'Null when the trip is paid what the scale gives at its place. Otherwise a trip of the year was taken back or ' +
+      'changed, and this one sets the year right: it is paid `scale`, which is what all the `metres` of the year are ' +
+      'worth, less the `paid` of the other trips, and not `alone`',
+  },
+})
 
 const tripFields = {
   spentOn: day,

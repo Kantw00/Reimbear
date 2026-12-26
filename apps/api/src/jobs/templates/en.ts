@@ -61,6 +61,30 @@ Your Reimbear account is now linked to the single sign-on of {{companyName}}. Fr
 
 If you did not sign in with your work account yourself, tell an administrator of {{companyName}} right away.`,
   },
+  'sso-stopped': {
+    subject: 'You need a password to open {{companyName}}',
+    text: `Hello,
+
+{{companyName}} no longer uses the single sign-on that opened Reimbear for you, and your account has no password yet. Everything you saved is still there.
+
+To choose a password, open this page and enter your email address. You receive a link:
+
+{{link}}
+
+Then sign in with your new password. You are asked once to set up a second factor, with an authenticator app on your phone.`,
+  },
+  'use-company-sign-in': {
+    subject: 'Sign in to Reimbear through {{companyName}}',
+    text: `Hello,
+
+We received a request for a new password for your Reimbear account. You do not need one: you sign in with your work account, through {{companyName}}.
+
+Open the sign-in page, enter the work email address that you have now and choose your company's single sign-on:
+
+{{link}}
+
+If that does not work, contact an administrator of {{companyName}}. If you did not make this request, you can ignore this email.`,
+  },
   'alert-admin-added': {
     subject: 'New administrator in {{companyName}}',
     text: `Hello,

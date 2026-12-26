@@ -59,6 +59,30 @@ Votre compte Reimbear est maintenant associé à l’authentification unique de 
 
 Si cette association ne fait pas suite à une connexion de votre part, prévenez immédiatement un administrateur de l’entreprise {{companyName}}.`,
   },
+  'sso-stopped': {
+    subject: 'Il vous faut un mot de passe pour ouvrir {{companyName}}',
+    text: `Bonjour,
+
+L’entreprise {{companyName}} n’utilise plus l’authentification unique qui vous ouvrait Reimbear, et votre compte n’a pas encore de mot de passe. Tout ce que vous avez enregistré est toujours là.
+
+Pour choisir un mot de passe, ouvrez cette page et saisissez votre adresse e-mail. Vous recevrez un lien\u00a0:
+
+{{link}}
+
+Connectez-vous ensuite avec votre nouveau mot de passe. Il vous sera demandé une seule fois de configurer un second facteur, avec une application d’authentification sur votre téléphone.`,
+  },
+  'use-company-sign-in': {
+    subject: 'Connectez-vous à Reimbear via {{companyName}}',
+    text: `Bonjour,
+
+Nous avons reçu une demande de nouveau mot de passe pour votre compte Reimbear. Vous n’en avez pas besoin\u00a0: vous vous connectez avec votre compte professionnel, via {{companyName}}.
+
+Ouvrez la page de connexion, saisissez votre adresse e-mail professionnelle actuelle et choisissez l’authentification unique de votre entreprise\u00a0:
+
+{{link}}
+
+Si cela ne fonctionne pas, contactez un administrateur de l’entreprise {{companyName}}. Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail.`,
+  },
   'alert-admin-added': {
     subject: 'Nouvel administrateur chez {{companyName}}',
     text: `Bonjour,

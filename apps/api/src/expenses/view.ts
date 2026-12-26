@@ -10,6 +10,7 @@ import {
   expenseTax,
   mileageTrip,
   report,
+  reportSubmission,
   ruleFinding,
 } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
@@ -113,17 +114,24 @@ async function withExplanations(
   const ids = expenses.filter(({ row }) => row.lockedAt !== null).map(({ row }) => row.id)
   if (ids.length === 0) return found
   const stored = await tx
-    .select()
+    .select({ finding: ruleFinding, sentAt: reportSubmission.at })
     .from(ruleFinding)
+    .innerJoin(
+      reportSubmission,
+      and(
+        eq(reportSubmission.companyId, ruleFinding.companyId),
+        eq(reportSubmission.reportId, ruleFinding.reportId),
+        eq(reportSubmission.round, ruleFinding.round),
+      ),
+    )
     .where(and(eq(ruleFinding.companyId, companyId), inArray(ruleFinding.expenseId, ids)))
   const lastSaid = new Map(
     expenses.map(({ row }) => {
-      const own = stored.filter(({ expenseId }) => expenseId === row.id)
-      // In this report first: the rounds of another one count from the start again.
-      const here = own.filter(({ reportId }) => reportId === row.reportId)
-      const known = here.length > 0 ? here : own
-      const last = Math.max(...known.map(({ round }) => round))
-      return [row.id, new Map(known.filter(({ round }) => round === last).map((each) => [each.kind, each.explanation]))]
+      const own = stored.filter(({ finding }) => finding.expenseId === row.id)
+      // By the time, and not by the round: those of another report count from the start again.
+      const last = Math.max(...own.map(({ sentAt }) => sentAt.getTime()))
+      const said = own.filter(({ sentAt }) => sentAt.getTime() === last)
+      return [row.id, new Map(said.map(({ finding: { kind, explanation } }) => [kind, explanation]))]
     }),
   )
   return new Map(

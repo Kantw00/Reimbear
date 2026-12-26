@@ -249,8 +249,8 @@ export const WAY = `
     case c when 1 then 'Who was there with you?' else 'The two of them from the workshop.' end,
     at + c * interval '1 hour'
   from w cross join generate_series(1, 2) as c where not plain and n % 3 = 0 and (reached > 1 or returned);
-  insert into app.expense_change (company_id, expense_id, round, actor_id, at, before, after)
-  select company_id, pg_temp.id('expense', company_id, n * 1000 + 1), 1, accountant_id, reviewed_at,
+  insert into app.expense_change (company_id, expense_id, report_id, round, actor_id, at, before, after)
+  select company_id, pg_temp.id('expense', company_id, n * 1000 + 1), id, 1, accountant_id, reviewed_at,
     '{"categoryId": null}', '{"categoryId": null}'
   from w where not plain and reached > 3 and n % 7 = 0;
 

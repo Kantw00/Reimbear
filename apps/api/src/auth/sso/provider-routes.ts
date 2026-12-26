@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Configuration } from 'openid-client'
-import { ssoDomain, ssoIdentity, ssoProvider } from '../../db/auth-schema.ts'
+import { authCompany, ssoDomain, ssoIdentity, ssoProvider } from '../../db/auth-schema.ts'
 import type { Tx } from '../../db/client.ts'
 import { lockCompany, withCompany } from '../../db/with-company.ts'
 import type { Deps } from '../../deps.ts'
@@ -28,6 +28,7 @@ import {
   loadProvider,
   type ProviderRow,
   parseCertificate,
+  peopleWithNoOtherWay,
   providerUrls,
   type SigningCertificate,
   sealClientSecret,
@@ -134,6 +135,8 @@ const providerAnswer = {
   autoProvision: flag,
   tested: flag,
   testedAt: { type: ['string', 'null'], format: 'date-time' },
+  // How many members have no other way to sign in.
+  onlyWayFor: { type: 'integer' },
   domains: {
     type: 'array',
     items: answer('A domain of the provider', { id: uuid, domain: text, verified: flag, record: recordAnswer }),
@@ -295,7 +298,9 @@ export async function providerRoutes(app: FastifyInstance, deps: Deps): Promise<
     async (request, reply) => {
       const { companyId } = memberOf(request)
       await changeSso(deps, request, async (tx) => {
-        const { id } = await holdProvider(tx, request.params.id)
+        const provider = await holdProvider(tx, request.params.id)
+        const { id } = provider
+        if (provider.enabled) await tellWhoIsShutOut(tx, deps, provider)
         await stopProvider(tx, id)
         await tx.delete(ssoProvider).where(eq(ssoProvider.id, id))
         await raiseAlert(tx, deps.outbox, { companyId, kind: 'sso-changed' })
@@ -463,6 +468,19 @@ async function changeSso<T>(deps: Deps, request: FastifyRequest, change: (tx: Tx
   }
   deps.outbox.dispatchSoon()
   return result
+}
+
+/** Tells the people whom this provider alone let in how they get a password, now that it stops. */
+async function tellWhoIsShutOut(tx: Tx, deps: Deps, provider: ProviderRow): Promise<void> {
+  const people = await peopleWithNoOtherWay(tx, provider)
+  if (people.length === 0) return
+  const [company] = await tx
+    .select({ name: authCompany.name })
+    .from(authCompany)
+    .where(eq(authCompany.id, provider.companyId))
+  if (!company) throw new Error('The company of the provider was not found')
+  const data = { companyName: company.name, link: `${deps.config.publicUrl.origin}/password/forgot` }
+  for (const person of people) await deps.outbox.queueEmail(tx, { ...person, template: 'sso-stopped', data })
 }
 
 /** Reads a provider for a change of it. Sign-ins that are finishing there end first, and others wait. */
@@ -645,7 +663,10 @@ async function changeProvider(
       .where(eq(ssoProvider.id, providerId))
       .returning()
     if (!updated) throw new Error('The provider was not changed')
-    if (provider.enabled && !updated.enabled) await stopProvider(tx, providerId)
+    if (provider.enabled && !updated.enabled) {
+      await stopProvider(tx, providerId)
+      await tellWhoIsShutOut(tx, deps, updated)
+    }
     await raiseAlert(tx, deps.outbox, { companyId, kind: 'sso-changed' })
     await recordChange(tx, deps, request, 'sso.provider-changed', providerId)
     return describeOne(tx, deps, updated)
@@ -787,6 +808,8 @@ async function describe(tx: Tx, deps: Deps, providers: ProviderRow[]) {
     .from(ssoDomain)
     .where(inArray(ssoDomain.providerId, ids))
     .orderBy(asc(ssoDomain.domain))
+  const onlyWayFor = new Map<string, number>()
+  for (const provider of providers) onlyWayFor.set(provider.id, (await peopleWithNoOtherWay(tx, provider)).length)
   return providers.map((provider) => {
     const { id, kind, name, enabled, autoProvision, configVersion, testedVersion, testedAt } = provider
     const { entityId, acsUrl, metadataUrl, redirectUri } = providerUrls(deps, provider)
@@ -798,6 +821,7 @@ async function describe(tx: Tx, deps: Deps, providers: ProviderRow[]) {
       autoProvision,
       tested: testedVersion === configVersion,
       testedAt: testedAt?.toISOString() ?? null,
+      onlyWayFor: onlyWayFor.get(id) ?? 0,
       domains: domains
         .filter((row) => row.providerId === id)
         .map((row) => ({

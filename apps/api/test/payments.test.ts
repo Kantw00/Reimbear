@@ -221,6 +221,18 @@ describe('the same id', () => {
     expect((await stored()).batches).toHaveLength(1)
   })
 
+  test('is refused with more reports than one batch takes, and says so', async () => {
+    const { owes, bodyOf, send, stored } = await acme()
+    const hers = await owes('ada', 4650)
+    const others = Array.from({ length: 1_000 }, (_, number) => ({ id: randomUUID(), number }))
+    const tooMany = bodyOf([hers, ...others])
+    expect(await send('nora', 'POST', '/api/payments', tooMany)).toEqual(refused(422, 'TOO_MANY'))
+    expect((await stored()).batches).toEqual([])
+    // A thousand are looked for.
+    const most = bodyOf([hers, ...others.slice(1)])
+    expect(await send('nora', 'POST', '/api/payments', most)).toEqual(refused(422, 'UNKNOWN_REPORT'))
+  })
+
   test('answers the first batch once its day is past', async () => {
     const { owes, bodyOf, send } = await acme()
     const body = bodyOf([await owes('ada', 4650)], { executeOn: inDays(0) })

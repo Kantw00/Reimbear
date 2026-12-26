@@ -144,6 +144,7 @@
     "new-vehicle": "Neues Fahrzeug",
     "vehicle-changed": "Fahrzeug geändert",
     "mileage-limit": "Über der Streckengrenze",
-    "rate-set-by-driver": "Eigener Kilometersatz"
+    "rate-set-by-driver": "Eigener Kilometersatz",
+    "mileage-year-set-right": "Gleicht das Jahr aus"
   }
 }

@@ -208,7 +208,9 @@ async function fillCompany() {
     .values({ companyId: A, objectKey: randomUUID(), reason: 'orphan', removeAfter: new Date() })
   await superDb.insert(expenseSchema.reportComment).values({ ...ofReport, authorId: ada.id, body: 'Thank you' })
   await superDb.insert(expenseSchema.ruleFinding).values({ ...ofExpense, kind: 'duplicate', level: 'warn' })
-  await superDb.insert(expenseSchema.expenseChange).values({ ...ofExpense, actorId: manager, before: {}, after: {} })
+  await superDb
+    .insert(expenseSchema.expenseChange)
+    .values({ ...ofReport, ...ofExpense, actorId: manager, before: {}, after: {} })
   await superDb
     .insert(expenseSchema.mileageRate)
     .values({ companyId: A, vehicleKind: 'car', fromDay: '2026-01-01', perKm: '0.75' })

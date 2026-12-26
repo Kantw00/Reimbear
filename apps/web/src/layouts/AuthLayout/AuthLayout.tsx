@@ -20,6 +20,8 @@ type AuthLayoutProps = {
   intro?: ReactNode
   /** Something went well, such as a sign-in: a stamp lands beside the bear. Say it in words on the screen too. */
   stamped?: boolean | undefined
+  /** Something small at the foot of the screen, beside the switches. */
+  foot?: ReactNode
   /** The form. */
   children: ReactNode
 }
@@ -31,7 +33,7 @@ type AuthLayoutProps = {
  * sense without it. A company can put an image of its own in its place, or hide it, and then the form stands alone. It
  * also welcomes its people, in its own words or by its name.
  */
-export function AuthLayout({ title, intro, stamped = false, children }: AuthLayoutProps) {
+export function AuthLayout({ title, intro, stamped = false, foot, children }: AuthLayoutProps) {
   const { t } = useTranslation()
   const { theme, welcomeImage, welcome, showBear, mode } = useTheme()
   const hasPicture = welcomeImage !== null || showBear
@@ -77,6 +79,7 @@ export function AuthLayout({ title, intro, stamped = false, children }: AuthLayo
         <footer className={styles.footer}>
           <LanguageSwitch />
           <ThemeSwitch compact />
+          {foot}
         </footer>
       </div>
     </div>

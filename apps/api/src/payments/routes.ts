@@ -12,8 +12,6 @@ import { batchFile, cancelBatch, createBatch, markReimbursed } from './service.t
 
 const PAYERS = { access: 'payment.prepare' } as const
 
-const MAX_REPORTS = 1_000
-
 const whole = { type: 'integer' } as const
 const money = { ...whole, description: 'In the smallest unit of `currency`' }
 const time = { type: 'string', format: 'date-time' } as const
@@ -35,8 +33,11 @@ const readyReport = answer({
   id: text,
   number: whole,
   title: text,
-  amount: { ...money, description: 'Negative for a reversal' },
-  locked: { ...flag, description: 'A reversal, which has to be in the batch that pays the person' },
+  amount: { ...money, description: 'Negative for what is owed back' },
+  locked: {
+    ...flag,
+    description: 'A reversal, or a report below zero: it has to be in the batch that pays the person',
+  },
   downloadedBatch: {
     ...nullable(answer({ number: whole, downloadedAt: time })),
     description: 'A cancelled batch that it was in, and whose file had been downloaded',
@@ -51,7 +52,10 @@ const readyPerson = answer({
   account,
   problems: { ...listOf(text), description: 'Why the file cannot pay this person' },
   reports: listOf(readyReport),
-  reversalsNotExported: { ...listOf(whole), description: 'The numbers of the reversals that wait for an export' },
+  reversalsNotExported: {
+    ...listOf(whole),
+    description: 'The numbers of the reversals, and of the reports below zero, that wait for an export',
+  },
 })
 
 const shownPayment = answer({
@@ -132,15 +136,14 @@ export async function paymentRoutes(app: FastifyInstance, deps: Deps): Promise<v
     {
       config: PAYERS,
       schema: {
-        summary: 'Prepares the payment of exported reports, with one payment for each of their owners',
+        summary: 'Prepares the payment of at most 1,000 exported reports, with one payment for each of their owners',
         body: closed(
           {
             id: uuid,
             executeOn: { ...day, description: 'When the bank is asked to pay: today, or up to 60 days ahead' },
-            reportIds: { type: 'array', minItems: 1, maxItems: MAX_REPORTS, items: uuid },
+            reportIds: { type: 'array', minItems: 1, items: uuid },
             byHand: {
               type: 'array',
-              maxItems: MAX_REPORTS,
               items: uuid,
               description: 'The people of the batch who are paid another way, and not by its file',
             },
@@ -160,6 +163,7 @@ export async function paymentRoutes(app: FastifyInstance, deps: Deps): Promise<v
                 code: {
                   type: 'string',
                   enum: [
+                    'TOO_MANY',
                     'UNKNOWN_REPORT',
                     'NOT_EXPORTED',
                     'UNKNOWN_PERSON',
@@ -174,7 +178,7 @@ export async function paymentRoutes(app: FastifyInstance, deps: Deps): Promise<v
             ),
             description:
               'With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns ' +
-              'the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists the reversals that have to be in it.',
+              'the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists what is owed back and has to be in it.',
           },
         },
       },

@@ -514,6 +514,7 @@ export const ruleFinding = app.table(
         'mileage-limit',
         'rate-set-by-driver',
         'typed-by-hand',
+        'mileage-year-set-right',
       ],
     }).notNull(),
     level: text('level', { enum: LEVELS }).notNull(),
@@ -531,6 +532,8 @@ export const expenseChange = app.table(
     id: id(),
     companyId: companyId(),
     expenseId: uuid('expense_id').notNull(),
+    /** The report that held the expense then. */
+    reportId: uuid('report_id').notNull(),
     round: integer('round').notNull(),
     actorId: uuid('actor_id').notNull(),
     at: time('at').notNull().defaultNow(),

@@ -2,7 +2,7 @@
 
 How Reimbear looks, moves and speaks. Follow this page when you build a screen, an email, a PDF or anything else that carries the Reimbear name.
 
-The name and the logo are not covered by the code licence: read the [trademark policy](../TRADEMARK.md) before you use them outside this project.
+The name, the logo and the bear belong to the Reimbear authors, and are not covered by the code licence: read the [trademark policy](../TRADEMARK.md) before you use them outside this project.
 
 ## What is in this folder
 

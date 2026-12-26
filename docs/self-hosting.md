@@ -248,11 +248,21 @@ People can sign in with the account they already have at work, through SAML 2.0 
 
 4. If you want, choose **Add people at their first sign-in**: anyone with an address at a verified domain then joins as an employee. Without it, invite them first.
 
+Reimbear believes the provider about the addresses in your verified domains, also when it does not say whether it checked them, as many do not. Use a provider where an administrator sets the addresses, and not one where people can type any address as their own. Somebody whom the provider gives a new address cannot use an invitation sent to that address if it belongs to another Reimbear account: they are refused, and the invitation stays open for its owner.
+
 ### Require it
 
 On the same page, single sign-on can be required: a password then no longer opens the company, and whoever signed in with one loses it at once. This needs a provider that passed its test, with a verified domain, and at least one administrator with **emergency access**, which is given under **Members**.
 
 Emergency access is for the day the identity provider stops working. The person signs in with their password and the code of their app, and the session opens the company for **one hour**, then they have to sign in again. Each use is written to the activity log and emailed to every administrator.
+
+### Stop using a provider
+
+People who came by single sign-on have no password. Before you disable or delete a provider, the page says how many of them have no other way in. At that moment each of them gets an email that says what to do: ask for a link on the page **Forgot your password?**, choose a password, sign in, and set up a second factor with an authenticator app. Everything they saved is still there. This needs a [mail server](#email) that works.
+
+As long as a provider is enabled, someone without a password who asks for a link is sent to the sign-in of the company instead, if one of its verified domains is that of their address, or if they have signed in through that provider before. The second holds even when their address changed at the provider or its old domain is no longer verified. So whoever you block at the provider does not come back in by email.
+
+Someone without a password who is invited by a second company gets a link to choose one on the page of the invitation. That password opens the second company, and not the first one while its provider is enabled and answers for their address or knows them.
 
 ### A provider on your own network
 
@@ -364,13 +374,35 @@ These are in `.env`, where each one is explained. After a change, run `docker co
 | `RATES` | `on`: Reimbear fetches the official exchange rates every day, from the European Central Bank and the European Commission. `off`: it fetches nothing, for a server without access to the internet. People then type what an expense in another currency cost them. |
 | `STORAGE_PER_COMPANY` | How many gigabytes of files each company may keep, 20 by default. When it is full, new receipts are refused, and nothing is deleted. Check that the disk has room for it, and for the backups. |
 | `LOG_LEVEL` | How much the application logs. |
+| `SOURCE_URL` | Where people find the source code of what runs on your server. Set it if you changed the code: see below. |
 | `APP_MEMORY`, `DB_MEMORY` | The memory limits of the application and of the database. |
+
+### If you change the code
+
+Reimbear is under the [AGPL-3.0](../LICENSE). You may change it, for yourself or for others. If people use your changed version over a network, your colleagues included, you owe them its source code, at no charge.
+
+The app gives them the link: on the sign-in page behind "About Reimbear", and at the end of the page "Account". It leads to the public repository, at the commit that your image was built from. That is right for a clone that you did not change, whether it is at a release or between two, and wrong as soon as you change the code. So:
+
+1. Put the source code of your version where the people who use it can get it, with everything needed to build it.
+2. Write its address in `.env`, and change it with each version that you run:
+
+   ```
+   SOURCE_URL=https://code.example.com/our-reimbear/tree/v1.0.0-ours
+   ```
+
+3. Run `docker compose up --detach --wait`, and open the link.
+
+The build reads the commit from the folder `.git` of the clone. If you got the code in another way, for example as an archive, or if you build from a second worktree of Git, it cannot know the commit, and the link leads to the tag of the version, such as `v1.0.0`. If your code is not exactly that of the tag, set `SOURCE_URL` too.
+
+If you offer your version to others, give it its own name and logo too: see the [trademark policy](../TRADEMARK.md).
+
+The same place links to the licences of the software by others that Reimbear holds. The build writes them, in `THIRD-PARTY-NOTICES.txt`: those of the packages, the font, the image libraries, age and Node.js. The system packages of Alpine Linux, which the image also holds, keep their own licences: `docker compose exec app apk list --installed` names them. If you give the image to someone, leave this file and `LICENSE` in it, and see what the licences of the system packages ask of you: several are under the GPL.
 
 ### Several companies
 
 One installation can hold several companies, each closed to the others. A person can belong to more than one, with a single account. The web app has no page to create a second company yet: that takes `SIGNUPS=open` and a request to the API.
 
-Whoever hosts several companies can give one AI key for all of them, and pay for all of them. The companies then neither see nor change the key, nor how much is read: 50 receipts a day for each person, and `READING_TOKENS_PER_COMPANY` tokens a month for each company. That is 10 million if `.env` does not say otherwise, which is about 1,500 receipts of one page. Set a spending limit in the Claude Console too.
+Whoever hosts several companies can give one AI key for all of them, and pay for all of them. The companies then neither see nor change the key, nor how much is read: 50 receipts a day for each person, and `READING_TOKENS_PER_COMPANY` tokens a month for each company. That is 10 million if `.env` does not say otherwise, which is about 1,200 receipts of one page. Set a spending limit in the Claude Console too.
 
 1. Put the key in a file of the `secrets` folder. Run this command, paste the key, press Enter, then Ctrl-D:
 

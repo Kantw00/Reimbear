@@ -94,8 +94,10 @@ export function entriesOf(expenses: readonly ReviewedExpense[], options: EntryOp
 function entryOf(expense: ReviewedExpense, options: EntryOptions, number: number): Entry {
   const { id, employee } = expense
   const lines: EntryLine[] = []
+  // A trip can be worth nothing. It has its entry all the same, with both of its sides.
+  const isZero = expense.lines.length > 0 && expense.lines.every(({ net, vat }) => net === 0 && vat === 0)
   const book = (amount: number, line: Omit<EntryLine, 'debit' | 'credit'>) => {
-    if (amount === 0) return
+    if (amount === 0 && !isZero) return
     if (!line.account.trim()) throw new RangeError(`The expense ${id}: an account is empty`)
     if (!line.accountName.trim()) throw new RangeError(`The expense ${id}: the name of ${line.account} is empty`)
     lines.push({ ...line, debit: Math.max(amount, 0), credit: Math.max(-amount, 0) })

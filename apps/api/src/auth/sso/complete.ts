@@ -110,8 +110,13 @@ export function refuseFlow(reply: FastifyReply, flow: FlowRow, code: SsoRefusal)
  * Answers a refusal with a page, because the browser came here from the provider and not from the web app. The page
  * leads to the sign-in page, which says what happened in the language of the person.
  */
-export function refuseSso(reply: FastifyReply, code: SsoRefusal, statusCode: 400 | 403 | 429 = 403): FastifyReply {
-  const next = `/sign-in?sso_error=${code}`
+export function refuseSso(
+  reply: FastifyReply,
+  code: SsoRefusal,
+  statusCode: 400 | 403 | 429 = 403,
+  retryAfter?: number,
+): FastifyReply {
+  const next = `/sign-in?sso_error=${code}${retryAfter === undefined ? '' : `&amp;retry_after=${retryAfter}`}`
   return reply
     .code(statusCode)
     .type('text/html; charset=utf-8')
@@ -138,8 +143,9 @@ export function refuseSso(reply: FastifyReply, code: SsoRefusal, statusCode: 400
 export function refusalPages(malformed: SsoRefusal) {
   return (error: Partial<FastifyError>, _request: FastifyRequest, reply: FastifyReply): void => {
     if (error instanceof ApiError && error.statusCode === 429) {
-      reply.header('retry-after', error.extra.retryAfter)
-      refuseSso(reply, 'RATE_LIMITED', 429)
+      const retryAfter = Number(error.extra.retryAfter)
+      reply.header('retry-after', retryAfter)
+      refuseSso(reply, 'RATE_LIMITED', 429, retryAfter)
     } else if (error.code?.startsWith('FST_ERR_') && error.statusCode === 400) {
       refuseSso(reply, malformed, 400)
     } else {

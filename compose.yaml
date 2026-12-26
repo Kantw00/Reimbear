@@ -108,6 +108,8 @@ services:
       RATES: ${RATES:-on}
       STORAGE_PER_COMPANY: ${STORAGE_PER_COMPANY:-20}
       READING_TOKENS_PER_COMPANY: ${READING_TOKENS_PER_COMPANY:-10000000}
+      # Empty: the public repository, at the commit that the image was built from.
+      SOURCE_URL: ${SOURCE_URL:-}
       FILES_DIR: /data/files
       PREVIEW_SOCKET: /run/preview/preview.sock
       # Secrets are read from files, so that no value shows in the environment or in "docker inspect".

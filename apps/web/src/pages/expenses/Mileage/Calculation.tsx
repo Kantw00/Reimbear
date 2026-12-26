@@ -12,7 +12,7 @@ import styles from './Calculation.module.css'
 import { Paper } from './Paper.tsx'
 import { type Part, partsOf } from './parts.ts'
 import { RateSource } from './RateSource.tsx'
-import type { Me, Option, Settings, Vehicle } from './trip.ts'
+import type { Estimate, Me, Option, Settings, Vehicle } from './trip.ts'
 import type { EstimateState } from './useEstimate.ts'
 import { classWords, countryWords, distanceWords, rateWords } from './words.ts'
 import { YearOnScale } from './YearOnScale.tsx'
@@ -49,18 +49,35 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
     })
   }
 
+  function whyWords(currency: string, { metres, scale, paid }: NonNullable<Estimate['year']>): string {
+    return t('expenses.mileage.slip.why', {
+      year: spentOn?.slice(0, 4),
+      distance: distanceWords(locale, metres),
+      scale: formatAmount(scale, currency, locale),
+      paid: formatAmount(paid, currency, locale),
+    })
+  }
+
   return (
     <section aria-label={t('expenses.mileage.slip.label')} className={styles.result}>
       <Paper>
         <div className={styles.slip}>
           <h2>{way}</h2>
-          {estimate && <Parts caption={ruleWords()} parts={parts} currency={estimate.currency} />}
+          {estimate && (
+            <Parts
+              caption={ruleWords()}
+              parts={parts}
+              currency={estimate.currency}
+              setsRight={estimate.year && estimate.amount - estimate.year.alone}
+            />
+          )}
           {loading && <Skeleton lines={2} />}
           <output aria-label={t('expenses.mileage.slip.amount')} className={estimate ? styles.amount : undefined}>
             {estimate && formatAmount(estimate.amount, estimate.currency, locale)}
             {loading && <Skeleton shape="block" height="2.375rem" width="70%" />}
             {!estimate && !loading && code === null && t('expenses.mileage.slip.waiting')}
           </output>
+          {estimate?.year && spentOn !== null && <p>{whyWords(estimate.currency, estimate.year)}</p>}
         </div>
       </Paper>
       {code === 'MILEAGE_RATE_MISSING' && <NoRate lacksClass={lacksClass} onChooseClass={onChooseClass} />}
@@ -83,7 +100,15 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
   )
 }
 
-function Parts({ caption, parts, currency }: { caption: ReactNode; parts: Part[]; currency: string }) {
+type PartsProps = {
+  caption: ReactNode
+  parts: Part[]
+  currency: string
+  /** What the trip gets or loses beside its parts, because another one of the year was taken back. */
+  setsRight?: number | null | undefined
+}
+
+function Parts({ caption, parts, currency, setsRight }: PartsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
 
@@ -107,6 +132,12 @@ function Parts({ caption, parts, currency }: { caption: ReactNode; parts: Part[]
             <td>{formatFigures(part.amount, currency, locale)}</td>
           </tr>
         ))}
+        {setsRight != null && (
+          <tr>
+            <th scope="row">{t('expenses.mileage.slip.setsRight')}</th>
+            <td>{formatFigures(setsRight, currency, locale)}</td>
+          </tr>
+        )}
       </tbody>
     </table>
   )

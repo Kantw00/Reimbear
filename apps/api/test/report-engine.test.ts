@@ -119,7 +119,7 @@ const move = (reportId: string, action: ReportAction, by: Actor, more: Partial<M
 const owner = (userId = olga): Actor => ({ as: 'owner', userId })
 const approver = (userId = marc, actingFor: string | null = null): Actor => ({ as: 'approver', userId, actingFor })
 const accountant = (userId = alan): Actor => ({ as: 'accountant', userId })
-const totals = { total: 4650, needsSecond: false }
+const totals = { total: 4650, paidOut: 4650 }
 
 /** Everything that a move can write about the company. */
 async function written() {
@@ -503,16 +503,17 @@ test('two companies with a report of the same id: only the one of the company mo
 
 describe('a second approval', () => {
   test.each([
-    { above: null, total: 4650, needed: false },
-    { above: 4650, total: 4650, needed: false },
-    { above: 4649, total: 4650, needed: true },
-    { above: 0, total: 4650, needed: true },
-  ])('above $above, a report of $total: $needed, whatever the caller says', async ({ above, total, needed }) => {
+    { above: null, paidOut: 4650, needed: false },
+    { above: 4650, paidOut: 4650, needed: false },
+    { above: 4649, paidOut: 4650, needed: true },
+    { above: 0, paidOut: 4650, needed: true },
+  ])('above $above, a report that pays out $paidOut: $needed, whatever its total', async (row) => {
+    const { above, paidOut, needed } = row
     await chooseSecond(nina, above)
     const id = await reportIn('draft')
     await prepare(id)
-    const row = await move(id, 'submit', owner(), { totals: { total, needsSecond: !needed } })
-    expect(row).toMatchObject({ total, needsSecond: needed })
+    const moved = await move(id, 'submit', owner(), { totals: { total: -100, paidOut } })
+    expect(moved).toMatchObject({ total: -100, needsSecond: needed })
   })
 
   test('is not given by the person who gave the first', async () => {
@@ -609,7 +610,7 @@ test('a report goes back and is sent again: each round has its own approvals', a
   const id = await reportIn('submitted')
   await move(id, 'refuse', approver(), { reason: 'No.' })
   await seedSubmission(superDb, { companyId: company, reportId: id, round: 2, total: 5000 })
-  await move(id, 'submit', owner(), { totals: { total: 5000, needsSecond: false } })
+  await move(id, 'submit', owner(), { totals: { total: 5000, paidOut: 5000 } })
   await move(id, 'approve', approver())
   const { row, approvals } = await outcome()
   expect(row).toMatchObject({ state: 'approved', round: 2, total: 5000, version: 4 })

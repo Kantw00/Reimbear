@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import { ROLE_PASSWORD_FORMAT, type RoleLogin, type RoleName } from './db/migrate.ts'
 import { readSmtpUrl } from './jobs/smtp-url.ts'
+import { PUBLISHED_SOURCE } from './version.ts'
 
 /**
  * The configuration of the server. The secrets (the database URLs, the secret key, the setup token, the SMTP URL and
@@ -38,6 +39,8 @@ export type Config = {
   storagePerCompany: number
   /** How much a company may have read in a month with the key of the installation, which it does not pay for. */
   readingTokensPerCompany: number
+  /** Where the people who use the server find the source code of the version that runs. */
+  sourceUrl: string
   /** The folder of the built web app, or undefined when the server has the API only. */
   webRoot: string | undefined
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'
@@ -78,6 +81,13 @@ const postgresUrl = url(
     if (parameters?.has(name)) context.addIssue({ code: 'custom', message: `must not have the parameter ${name}` })
   }
 })
+
+const SOURCE_URL_MESSAGE = 'must be an https:// or http:// address without credentials'
+
+const sourceUrl = url(['https:', 'http:'], SOURCE_URL_MESSAGE).refine((value) => {
+  const parsed = URL.parse(value)
+  return parsed === null || (parsed.username === '' && parsed.password === '')
+}, SOURCE_URL_MESSAGE)
 
 const smtpUrl = required.superRefine((value, context) => {
   try {
@@ -199,6 +209,7 @@ const environment = z.object({
     .regex(TOKENS_FORMAT, 'must be a whole number from 1 to 999999999999')
     .default('10000000')
     .transform(Number),
+  SOURCE_URL: sourceUrl.default(PUBLISHED_SOURCE),
   WEB_ROOT: z
     .string()
     .optional()
@@ -364,6 +375,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       rates: variables.RATES,
       storagePerCompany: variables.STORAGE_PER_COMPANY,
       readingTokensPerCompany: variables.READING_TOKENS_PER_COMPANY,
+      sourceUrl: variables.SOURCE_URL,
       webRoot: variables.WEB_ROOT,
       logLevel: variables.LOG_LEVEL,
     },

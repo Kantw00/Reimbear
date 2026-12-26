@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../../api/client.ts'
-import { Badge, useToast } from '../../../components/index.ts'
+import { Alert, Badge, useToast } from '../../../components/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import { ChevronDownIcon } from '../../../icons/index.ts'
 import { ActionButton, ActionDialog, RowAction } from '../actions.tsx'
@@ -71,12 +71,16 @@ function ProviderValues({ provider: { saml, oidc } }: { provider: Provider }) {
   return <Values values={values} />
 }
 
-function ProviderActions({ provider: { id, name, enabled }, onEdit, reload }: ProviderPanelProps) {
+function ProviderActions({ provider: { id, name, enabled, onlyWayFor }, onEdit, reload }: ProviderPanelProps) {
   const { t } = useTranslation()
   const toast = useToast()
   const [open, setOpen] = useState<'disable' | 'delete' | null>(null)
   const params = { path: { id } }
   const close = () => setOpen(null)
+  // Once the provider is off, these people were told.
+  const shutsOut = enabled && onlyWayFor > 0 && (
+    <Alert kind="warning">{t('admin.ssoSettings.onlyWay', { count: onlyWayFor, name })}</Alert>
+  )
 
   function done(message: string) {
     close()
@@ -128,7 +132,9 @@ function ProviderActions({ provider: { id, name, enabled }, onEdit, reload }: Pr
           send={() => api.PATCH('/api/sso/providers/{id}', { params, body: { enabled: false } })}
           onClose={close}
           onDone={() => done(t('admin.ssoSettings.disableDialog.done', { name }))}
-        />
+        >
+          {shutsOut}
+        </ActionDialog>
       )}
       {open === 'delete' && (
         <ActionDialog
@@ -139,7 +145,9 @@ function ProviderActions({ provider: { id, name, enabled }, onEdit, reload }: Pr
           send={() => api.DELETE('/api/sso/providers/{id}', { params })}
           onClose={close}
           onDone={() => done(t('admin.ssoSettings.deleteDialog.done', { name }))}
-        />
+        >
+          {shutsOut}
+        </ActionDialog>
       )}
     </div>
   )

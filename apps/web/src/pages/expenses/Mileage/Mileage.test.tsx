@@ -469,6 +469,27 @@ test('a yearly scale shows both parts of the trip and the year, before the butto
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
 
+test('a trip that sets the year right explains its amount in one sentence', async () => {
+  const year = { metres: 8_000_000, scale: 4_251_00, paid: 1_707_00, alone: 1_707_00 }
+  const { user } = open('/mileage/new', {
+    'GET /api/accounting-settings': () => json(settings('FR', 'EUR')),
+    'POST /api/mileage/estimate': () =>
+      json({ amount: 2_544_00, currency: 'EUR', rule: FRENCH, metresBefore: 4_000_000, year }),
+  })
+  await fill(user, '4000')
+  await waitFor(() => expect(amount()).toHaveTextContent('EUR 2,544.00'))
+  // The lines still add up to the amount.
+  expect(screen.getAllByRole('row').map((row) => row.textContent)).toEqual([
+    '1,000 km at 0.636636.00',
+    '3,000 km at 0.3571,071.00',
+    'To set the year right837.00',
+  ])
+  expect(screen.getByText(/^Another trip of \d{4} was taken back or changed/)).toHaveTextContent(
+    /the scale gives EUR.4,251\.00 for all 8,000 km, and EUR.1,707\.00 was already paid for the other trips\.$/,
+  )
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
 test('a step of the scale has a line of its own', async () => {
   const { user } = open('/mileage/new', {
     'GET /api/accounting-settings': () => json(settings('FR', 'EUR')),

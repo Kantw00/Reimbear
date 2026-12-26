@@ -185,7 +185,12 @@ async function joinCompany(
 
   const invited = await pendingInvitation(tx, email.normalized)
   if (invited) {
-    if (await takeInvitation(tx, deps, { companyId, invitationId: invited.id, userId })) return
+    // The person may have a new address at the provider, and be invited under it. The word of the provider is enough only
+    // while nobody else proved that the address is theirs: the invitation, with its roles, is for whoever did.
+    const owner = await findAccount(tx, email.normalized)
+    if (owner?.verified && owner.id !== userId) throw new SsoRefused('INVITATION_OF_ANOTHER_ACCOUNT')
+    const vouchedAddress = email.normalized
+    if (await takeInvitation(tx, deps, { companyId, invitationId: invited.id, userId, vouchedAddress })) return
     // It was used or revoked a moment ago, so the rules are applied again to what is there now.
     return joinCompany(tx, deps, provider, userId, email)
   }

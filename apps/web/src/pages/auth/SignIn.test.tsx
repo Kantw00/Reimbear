@@ -162,6 +162,7 @@ test('single sign-on needs the address, and not the password', async () => {
 
 test.each([
   ['MEMBERSHIP_REMOVED', 'You are no longer a member of this company.'],
+  ['INVITATION_OF_ANOTHER_ACCOUNT', 'belongs to another Reimbear account, and so does the invitation sent to it.'],
   ['SAML_REFUSED', "The sign-in through your company's identity provider did not succeed."],
   ['<b>made up</b>', 'Something went wrong.'],
 ])('a refusal by single sign-on, %s, is said on the page', async (code, message) => {
@@ -169,6 +170,12 @@ test.each([
   renderApp(`/sign-in?sso_error=${encodeURIComponent(code)}`)
   await screen.findByLabelText('Email')
   expect(screen.getAllByRole('alert')[0]).toHaveTextContent(message)
+})
+
+test('too many sign-ins through a provider say when to try again', async () => {
+  mockApi(sessionAnswers(null).answers)
+  renderApp('/sign-in?sso_error=RATE_LIMITED&retry_after=40')
+  expect(await screen.findByText('Too many attempts. Try again in 40 seconds.')).toBeInTheDocument()
 })
 
 test('a refusal by single sign-on keeps the page that was wanted', async () => {

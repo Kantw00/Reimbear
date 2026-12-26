@@ -88,6 +88,18 @@ test('an event names the person as the one who acted and the one concerned, and 
   }
 })
 
+test('a change of name is in the log of each company, with the old and the new name', async () => {
+  const data = { previousName: 'Someone', name: 'Eve' }
+  const work = { kind: 'account-event', userId: ada.id, action: 'name.changed', data } as const
+  await deps.authDb.transaction((tx) => deps.outbox.queueWork(tx, work))
+  await deps.outbox.dispatch()
+  const events = await superDb.select().from(auditEvent)
+  expect(events.map((event) => event.companyId).sort()).toEqual([acme.id, bravo.id].sort())
+  for (const event of events) {
+    expect(event).toMatchObject({ action: 'account.name.changed', actorId: ada.id, targetId: ada.id, data })
+  }
+})
+
 test('every other event is recorded each time, without an alert', async () => {
   for (let time = 0; time < 2; time++) await happens(ada.id, 'second-factor.reset')
   expect(await actionsOf(superDb, acme.id)).toEqual(['account.second-factor.reset', 'account.second-factor.reset'])

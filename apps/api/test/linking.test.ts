@@ -300,6 +300,55 @@ test('a member who was removed after linking is refused, until an invitation bri
   expect(await memberByEmail('linked@acme.test')).toMatchObject({ roles: ['accountant'], removedAt: null })
 })
 
+test('a removed member who is invited under a new address comes back when the provider gives that address', async () => {
+  const { id } = await accountOf('linked@acme.test')
+  await superDb.update(membership).set({ removedAt: new Date() }).where(eq(membership.userId, id))
+  await seedInvitation(superDb, acme.id, 'married@acme.test', ['accountant'])
+  await seedInvitation(superDb, acme.id, 'married@example.com', ['admin'])
+  const signIn = (email: string) => resolve({ ...assertionFor(email), subject: 'known' })
+
+  // The provider still gives the old address, or one that the company never proved to be its own.
+  expect(await signIn('linked@acme.test')).toEqual({ refused: 'MEMBERSHIP_REMOVED' })
+  expect(await signIn('married@example.com')).toEqual({ refused: 'EMAIL_DOMAIN_NOT_ALLOWED' })
+  expect(await memberByEmail('linked@acme.test')).toMatchObject({ removedAt: expect.any(Date) })
+
+  expect(await signIn('married@acme.test')).toEqual({ userId: id, created: false, linked: false })
+  // The account keeps its address: the provider of one company has no say about where the emails of the others go.
+  expect(await memberByEmail('linked@acme.test')).toMatchObject({ roles: ['accountant'], removedAt: null })
+  expect(await accountsWith('married@acme.test')).toBe(0)
+  expect((await events()).at(-1)).toMatchObject({ action: 'invitation.accepted', actorId: id })
+})
+
+test('an invitation for the address of someone else is not for the person to whom the provider gives that address', async () => {
+  const { id } = await accountOf('linked@acme.test')
+  await superDb.update(membership).set({ removedAt: new Date() }).where(eq(membership.userId, id))
+  const boss = await seedPerson(superDb, { email: 'boss@acme.test', password: PASSWORD })
+  const open = await seedInvitation(superDb, acme.id, 'boss@acme.test', ['admin'])
+  const stored = async () => (await superDb.select().from(invitation).where(eq(invitation.id, open.id)))[0]
+
+  // Many providers do not say whether they verified an address.
+  for (const emailVerified of [undefined, true]) {
+    const assertion = { ...assertionFor('boss@acme.test'), subject: 'known', emailVerified }
+    expect(await resolve(assertion)).toEqual({ refused: 'INVITATION_OF_ANOTHER_ACCOUNT' })
+  }
+  expect(await memberByEmail('linked@acme.test')).toMatchObject({ roles: ['employee'], removedAt: expect.any(Date) })
+  expect(await stored()).toMatchObject({ acceptedAt: null, acceptedBy: null })
+  expect(await events()).toEqual([])
+
+  expect(await resolve(assertionFor('boss@acme.test'))).toEqual({ userId: boss.id, created: false, linked: true })
+  expect(await rolesByEmail('boss@acme.test')).toEqual(['admin'])
+  expect(await stored()).toMatchObject({ acceptedBy: boss.id })
+})
+
+test('an account that never verified the invited address does not keep the invitation from the person', async () => {
+  const { id } = await accountOf('linked@acme.test')
+  await superDb.update(membership).set({ removedAt: new Date() }).where(eq(membership.userId, id))
+  await seedInvitation(superDb, acme.id, 'unverified@acme.test', ['accountant'])
+  const assertion = { ...assertionFor('unverified@acme.test'), subject: 'known' }
+  expect(await resolve(assertion)).toEqual({ userId: id, created: false, linked: false })
+  expect(await rolesByEmail('linked@acme.test')).toEqual(['accountant'])
+})
+
 test('a member who is invited again keeps the present roles, and the invitation stays open', async () => {
   const { id } = await seedInvitation(superDb, acme.id, 'linked@acme.test', ['admin'])
   await resolve({ ...assertionFor('linked@acme.test'), subject: 'known' })

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { and, asc, eq, inArray, ne } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
-import { expense, expenseChange, type ReportRow } from '../db/expense-schema.ts'
+import { type expense, expenseChange, type ReportRow } from '../db/expense-schema.ts'
 
 /** What the owner of an expense is shown of its lines, one for each rate: the accounts are a matter of accounting. */
 type Line = { vatRate: number; gross: number; vat: number }
@@ -18,10 +18,10 @@ type Change = Pick<typeof expenseChange.$inferSelect, 'expenseId' | 'round' | 'a
 
 const FIELDS = ['categoryId', 'projectId', 'lines'] as const
 
-/** What accounting changed of these expenses, by the id of the expense, and that still holds. */
+/** What accounting changed in this report of the expenses that it holds, by the id of the expense, and that still holds. */
 export async function correctionsOf(
   tx: Tx,
-  companyId: string,
+  { companyId, id: reportId }: Pick<ReportRow, 'companyId' | 'id'>,
   expenses: readonly { row: Pick<typeof expense.$inferSelect, 'id' | 'categoryId' | 'projectId'>; lines: Line[] }[],
 ): Promise<Map<string, Corrections>> {
   if (expenses.length === 0) return new Map()
@@ -29,7 +29,13 @@ export async function correctionsOf(
   const changes = await tx
     .select()
     .from(expenseChange)
-    .where(and(eq(expenseChange.companyId, companyId), inArray(expenseChange.expenseId, ids)))
+    .where(
+      and(
+        eq(expenseChange.companyId, companyId),
+        eq(expenseChange.reportId, reportId),
+        inArray(expenseChange.expenseId, ids),
+      ),
+    )
     .orderBy(asc(expenseChange.at), asc(expenseChange.id))
   const changesOf = Map.groupBy(changes.flatMap(readable), ({ expenseId }) => expenseId)
   return new Map(
@@ -46,22 +52,18 @@ export async function correctionsOf(
 /** Whether somebody else than its owner changed, in this round, something of the report that its owner can see. */
 export async function isCorrected(tx: Tx, { companyId, id, round, ownerId }: ReportRow): Promise<boolean> {
   const changes = await tx
-    .select({ change: expenseChange })
+    .select()
     .from(expenseChange)
-    .innerJoin(expense, and(eq(expense.companyId, expenseChange.companyId), eq(expense.id, expenseChange.expenseId)))
     .where(
       and(
         eq(expenseChange.companyId, companyId),
-        eq(expense.reportId, id),
+        eq(expenseChange.reportId, id),
         eq(expenseChange.round, round),
         ne(expenseChange.actorId, ownerId),
       ),
     )
     .orderBy(asc(expenseChange.at), asc(expenseChange.id))
-  const byExpense = Map.groupBy(
-    changes.flatMap(({ change }) => readable(change)),
-    ({ expenseId }) => expenseId,
-  )
+  const byExpense = Map.groupBy(changes.flatMap(readable), ({ expenseId }) => expenseId)
   return [...byExpense.values()].some((list) => Object.keys(netOf(list)).length > 0)
 }
 

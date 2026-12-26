@@ -191,6 +191,7 @@
       "vehicle-changed": "Veicolo modificato",
       "mileage-limit": "Oltre il limite di distanza",
       "rate-set-by-driver": "Indennità fissata da sé",
+      "mileage-year-set-right": "Pareggia l’anno",
       "unsure": "Difficile da leggere",
       "other": "Qualcosa di insolito"
     },
@@ -211,6 +212,14 @@
       "elsewhere": "Per gli altri Paesi, chieda alla loro amministrazione fiscale se rimborsa queste imposte, e come.",
       "onlyElsewhere": "Chieda all’amministrazione fiscale di ogni Paese se rimborsa queste imposte a un’azienda del Suo, e come.",
       "when": "Conta solo ciò che Lei ha verificato, secondo il giorno della spesa."
+    },
+    "years": {
+      "title": "L’anno di un veicolo non corrisponde alla tabella",
+      "line": "{{person}}, {{vehicle}} ({{registration}}), {{year}}: {{paid}} per {{distance}}, e la tabella dà {{scale}}.",
+      "less": "{{amount}} in meno.",
+      "more": "{{amount}} in più.",
+      "next": "Un viaggio è stato stornato o modificato, e quelli pagati restano come sono. Il prossimo viaggio dello stesso veicolo in quell’anno pareggia tutto da sé.",
+      "unknown": "Reimbear non ha potuto verificare se l’anno di ogni veicolo corrisponde alla tabella."
     }
   },
   "export": {
@@ -345,6 +354,7 @@
       "noneText": "Le note spese e le spese compaiono qui una volta esportate.",
       "exports": "Andare alle esportazioni",
       "caption": "In questo pagamento",
+      "tooMany": "È più di quanto un solo pagamento possa comprendere: al massimo {{reports}} note spese, e una spesa inviata da sola conta come una. Prepari prima questo pagamento, poi faccia un secondo pagamento per il resto.",
       "name": "Nome",
       "account": "IBAN",
       "for": "Per",
@@ -358,8 +368,9 @@
       "nothing": "Nulla da versare",
       "inactive": "ha lasciato l’azienda",
       "reversal": "Storno: {{title}}",
-      "reversals": "Uno storno è denaro che la persona deve restituire. Resta incluso finché la persona è nel pagamento.",
-      "notExported": "{{name}} deve ancora una somma per uno storno non ancora esportato (n. {{numbers}}). Lo esporti prima per dedurlo da questo pagamento.",
+      "owedBack": "Da restituire: {{title}}",
+      "reversals": "Ciò che una persona deve restituire viene da uno storno, o da un viaggio che pareggia l’anno di un veicolo. Resta incluso finché la persona è nel pagamento.",
+      "notExported": "{{name}} deve ancora una somma non ancora esportata, per uno storno o per un viaggio che pareggia un anno (n. {{numbers}}). La esporti prima per dedurla da questo pagamento.",
       "problems": "Non in questo pagamento",
       "downloaded": "Una parte era nel pagamento {{number}}",
       "downloadedText": "Quel pagamento è stato annullato dopo che il suo file era stato scaricato il {{date}}. La Sua banca non può vedere che un nuovo file paga di nuovo la stessa cosa: si assicuri che il vecchio non sia mai stato inviato. Riguarda {{names}}.",
@@ -387,7 +398,7 @@
       "again": "Questo pagamento esisteva già, e nulla è stato preparato una seconda volta.",
       "done": "Il pagamento {{number}} è pronto.",
       "numbers": "N. {{numbers}}",
-      "less": "Meno {{amount}}: storno n. {{number}}",
+      "less": "Meno {{amount}}: n. {{number}}",
       "anotherWay": "Pagato in altro modo",
       "inFile_one": "Pagamenti in {{currency}}, per {{count}} persona",
       "inFile_other": "Pagamenti in {{currency}}, per {{count}} persone",

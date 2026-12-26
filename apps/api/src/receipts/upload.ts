@@ -16,6 +16,7 @@ import { ApiError } from '../errors.ts'
 import { encryptStream } from '../files/cipher.ts'
 import { type FileStore, newObjectKey, StorageFull } from '../files/store.ts'
 import { type AcceptedType, sniffType } from '../preview/render.ts'
+import { fileNameOf } from './file-name.ts'
 
 export const MAX_UPLOAD_BYTES = 20_000_000
 
@@ -245,9 +246,10 @@ async function addReceipt(
     receipt,
     and(eq(receipt.companyId, companyId), eq(receipt.ownerId, userId), eq(receipt.previewState, 'pending')),
   )
-  await tx
-    .insert(receipt)
-    .values({ id, companyId, ownerId: userId, originalName: name, mediaType, byteSize: size, sha256, objectKey })
+  await tx.insert(receipt).values({
+    ...{ id, companyId, ownerId: userId, originalName: fileNameOf(name, mediaType) },
+    ...{ mediaType, byteSize: size, sha256, objectKey },
+  })
   // Whoever sends many files at once waits behind everyone else.
   await deps.outbox.queueJob(tx, { kind: 'receipt.prepare', companyId, receiptId: id }, { priority: -waiting })
   await deps.audit.recordEvent(tx, {

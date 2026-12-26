@@ -83,7 +83,7 @@ const domainOf = (end: string, domain: string, verified: boolean) => ({
   record: { name: `_reimbear-verify.${domain}`, value: RECORD },
 })
 
-const common = { enabled: true, autoProvision: true, testedAt: null }
+const common = { enabled: true, autoProvision: true, testedAt: null, onlyWayFor: 0 }
 
 export const samlProvider = {
   ...common,
@@ -134,9 +134,11 @@ export function eventsOf(last: number, count = 50) {
     occurredAt: '2026-03-12T09:14:00.000Z',
     actorId: ada.userId,
     actorName: ada.name,
+    actorEmail: ada.email,
     action: 'member.roles-changed',
     targetId: eve.id,
     targetName: eve.name,
+    targetEmail: eve.email,
     data: { userId: eve.userId, previousRoles: ['employee'], roles: ['employee', 'manager'] },
   }))
 }

@@ -104,6 +104,7 @@
     "vehicle-changed": "Fahrzeug geändert",
     "mileage-limit": "Über der Streckengrenze",
     "rate-set-by-driver": "Eigener Kilometersatz",
+    "mileage-year-set-right": "Gleicht das Jahr aus",
     "other": "Zu prüfen"
   },
   "missing": {

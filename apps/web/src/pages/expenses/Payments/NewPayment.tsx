@@ -1,9 +1,9 @@
 import type { paths } from '@reimbear/api-types'
-import { type Country, formatAmount, todayIn } from '@reimbear/core'
-import { useState } from 'react'
+import { type Country, formatAmount, formatNumber, todayIn } from '@reimbear/core'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../../api/client.ts'
-import { useErrorText } from '../../../api/errors.ts'
+import { MOST_REPORTS, useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { classNames } from '../../../components/classNames.ts'
 import { Alert, Button, Checkbox, EmptyState, Table, useToast } from '../../../components/index.ts'
@@ -12,6 +12,7 @@ import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import page from '../Exports/page.module.css'
 import type { useCreation } from '../Exports/useCreation.ts'
 import { DownloadedBefore, earlierFilesOf } from './DownloadedBefore.tsx'
+import { isTooMuch, whoFit, withinOnePayment } from './fitting.ts'
 import styles from './Payments.module.css'
 import { fileKindOf, savePayment } from './paymentFiles.ts'
 
@@ -42,13 +43,17 @@ type NewPaymentProps = {
   onSend: () => void
 }
 
-/** The people who are owed something, to choose from. What a person gets is always all of it, less what they owe. */
+/**
+ * The people who are owed something, to choose from. What a person gets is always all that one payment can take of it,
+ * less what they owe.
+ */
 export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPaymentProps) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const errorText = useErrorText()
+  const errorText = useErrorText('payment')
   const toast = useToast()
-  const { currency, people, companyAccount } = ready
+  const { currency, companyAccount } = ready
+  const people = useMemo(() => ready.people.map(withinOnePayment), [ready.people])
   const isList = fileKindOf(currency) === 'csv'
   const today = todayIn(country, new Date())
   const { kept } = creation
@@ -80,14 +85,17 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
   /** Why the payment cannot take a person as they are to be paid now. */
   const obstaclesOf = (person: ReadyPerson) =>
     isByHand(person) ? person.problems.filter((code) => FINAL.includes(code)) : person.problems
-  const isIn = (person: ReadyPerson) =>
-    obstaclesOf(person).length === 0 && (chosen === null || person.reports.some(({ id }) => chosen.includes(id)))
+  const payable = people.filter((person) => obstaclesOf(person).length === 0)
+  const isChosen = chosen && new Set(chosen)
+  const included = whoFit(payable.filter(({ reports }) => !isChosen || reports.some(({ id }) => isChosen.has(id))))
+  const isIn = (person: ReadyPerson) => included.includes(person)
+  const hasRoomFor = (person: ReadyPerson) => isIn(person) || !isTooMuch([...included, person])
+  const isMoreThanOne = isTooMuch(ready.people.filter(({ userId }) => payable.some((one) => one.userId === userId)))
   /** The same, with what the server found when the payment was sent. Ticking the person again sets that aside. */
   function problemsOf(person: ReadyPerson): string[] {
     const found = refusal.problems.filter(({ userId }) => userId === person.userId).map(({ code }) => code)
     return [...new Set([...obstaclesOf(person), ...found])]
   }
-  const included = people.filter(isIn)
   const leftOut = people.filter((person) => problemsOf(person).length > 0)
   const hasTransfer = included.some((person) => person.total > 0 && !isByHand(person))
   /** What the button is about: a file, unless everyone who is chosen is paid another way. */
@@ -105,7 +113,7 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
 
   function choose(person: ReadyPerson, ticked: boolean) {
     const others = people.filter((one) => one !== person && isIn(one))
-    setChosen(reportsOf(ticked ? [...others, person] : others))
+    setChosen(reportsOf(ticked && hasRoomFor(person) ? [...others, person] : others))
     setRefusal(({ problems, numbers }) => ({
       problems: problems.filter(({ userId }) => userId !== person.userId),
       numbers,
@@ -171,6 +179,9 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
             {errorText(code)}
           </Alert>
         ))}
+      {isMoreThanOne && (
+        <Alert>{t('accounting.payment.ready.tooMany', { reports: formatNumber(MOST_REPORTS, locale) })}</Alert>
+      )}
       <Table
         className={classNames(page.list, styles.people)}
         caption={t('accounting.payment.ready.caption')}
@@ -184,7 +195,10 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
               reversal ? (
                 <Checkbox
                   className={styles.reversal}
-                  label={t('accounting.payment.ready.reversal', { title: reversal.title })}
+                  // Only a reversal is locked without lowering what the person gets.
+                  label={t(`accounting.payment.ready.${reversal.amount < 0 ? 'owedBack' : 'reversal'}`, {
+                    title: reversal.title,
+                  })}
                   checked={isIn(person)}
                   disabled
                 />
@@ -192,7 +206,7 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
                 <Checkbox
                   label={person.name}
                   checked={isIn(person)}
-                  disabled={obstaclesOf(person).length > 0}
+                  disabled={obstaclesOf(person).length > 0 || !hasRoomFor(person)}
                   onChange={(event) => choose(person, event.target.checked)}
                 />
               ),
@@ -332,7 +346,7 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
 const ofEveryone = (problems: readonly { userId: string | null; code: string }[]) =>
   problems.filter(({ userId }) => userId === null).map(({ code }) => code)
 
-/** What a person gets before the reversals, which have lines of their own. */
+/** What a person gets before what is locked in, which has lines of its own. */
 const owedTo = ({ reports }: ReadyPerson) =>
   reports.filter(({ locked }) => !locked).reduce((sum, { amount }) => sum + amount, 0)
 

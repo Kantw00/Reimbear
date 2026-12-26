@@ -54,4 +54,8 @@ To run Reimbear from source, see [Running Reimbear from source](docs/development
 
 ## Licence
 
-Copyright (C) 2026 the Reimbear authors. The code is under the [GNU Affero General Public License v3.0](LICENSE). The name, the logo and the bear are protected by the [trademark policy](TRADEMARK.md).
+Copyright (C) 2026 the Reimbear authors, who hold the rights to the code, the name, the logo and the bear.
+
+- The code is under the [GNU Affero General Public License v3.0](LICENSE).
+- The name, the logo and the bear fall under the [trademark policy](TRADEMARK.md). The files of the logo, in [`brand/logo/`](brand/logo/), are not under the AGPL-3.0. The code that draws the bear in the app is, and the bear that it draws stays a mark.
+- The software by others that Reimbear holds keeps its own licences. The build writes those of its packages, the font, the image libraries, age and Node.js in `THIRD-PARTY-NOTICES.txt`, which is in the image, in the app and with each release. The system packages of Alpine Linux in the image keep theirs too: `apk list --installed` names them there.

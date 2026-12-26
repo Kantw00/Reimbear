@@ -1,7 +1,9 @@
 name: Release
 
 # Publishes the image of a version. Pushing a tag such as v1.2.3 builds the image for both architectures, pushes it
-# to the GitHub registry as ghcr.io/<owner>/<repository>:1.2.3, attaches the list of its components and signs it.
+# to the GitHub registry as ghcr.io/<owner>/<repository>:1.2.3, attaches the list of its components and signs it. The
+# release then gets the licences of the packages, the libraries and the programs that Reimbear adds to its base image,
+# and that of Node.js. The system packages of Alpine Linux keep theirs: the image names them.
 
 on:
   push:
@@ -17,14 +19,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Nothing is published when a licence does not allow it. The packages are installed here, in a job that cannot publish.
+  licences:
+    name: Licences
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # The app shows the version of package.json. A build that does not know its commit links to the tag of that
+      # version.
+      - name: Check that the tag is the version
+        run: |
+          version=$(node --print "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME, and package.json says $version"
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile
+      - name: Check the licences of the dependencies
+        run: node infra/check-licences.mjs
+
   image:
     name: Image
+    needs: licences
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
       packages: write # to push the image to the registry
       id-token: write # to sign as this workflow: the signature needs no key that would have to be stored
+    outputs:
+      name: ${{ steps.image.outputs.name }}
+      version: ${{ steps.image.outputs.version }}
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,3 +117,44 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
         run: cosign sign --yes "$IMAGE"
+
+  # The build of the image wrote these licences. What they leave out stands at the top of the file. The two
+  # architectures differ by the names of a few packages, so each has its own file.
+  notices:
+    name: Notices
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # to attach files to the release
+      packages: read # to take them out of the image
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Take the notices out of the image
+        env:
+          IMAGE: ${{ needs.image.outputs.name }}@${{ needs.image.outputs.digest }}
+        run: |
+          for architecture in amd64 arm64; do
+            docker pull --quiet --platform "linux/$architecture" "$IMAGE"
+            container=$(docker create --platform "linux/$architecture" "$IMAGE")
+            docker cp "$container:/app/THIRD-PARTY-NOTICES.txt" "THIRD-PARTY-NOTICES-$architecture.txt"
+            docker rm "$container"
+          done
+      # The release may have been written by hand before, with its tag.
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IMAGE: ${{ needs.image.outputs.name }}:${{ needs.image.outputs.version }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber THIRD-PARTY-NOTICES-*.txt
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Reimbear ${GITHUB_REF_NAME#v}" --notes \
+              "Reimbear is under the AGPL-3.0. The attached files hold the licences of the packages, the font, the image libraries, age and Node.js in the image. The system packages of Alpine Linux in it keep their own licences: \`docker run --rm $IMAGE apk list --installed\` names them." \
+              THIRD-PARTY-NOTICES-*.txt
+          fi

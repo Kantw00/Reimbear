@@ -333,9 +333,9 @@ describe('a fresh proof', () => {
     expect((await server.deps.limiter.hit(signIn, 'ada@acme.test')).allowed).toBe(false)
   })
 
-  test('one client gets thirty attempts a minute, right or wrong', async () => {
-    const client = { name: 'sign-in:client', max: 30, windowSeconds: 60 }
-    for (let attempt = 1; attempt <= 29; attempt++) await server.deps.limiter.hit(client, '198.51.100.1')
+  test('one client gets two hundred attempts a minute, right or wrong', async () => {
+    const client = { name: 'sign-in:client', max: 200, windowSeconds: 60 }
+    for (let attempt = 1; attempt <= 199; attempt++) await server.deps.limiter.hit(client, '198.51.100.1')
     const cookie = await session()
     expect(await prove(cookie, { password: PASSWORD })).toEqual([200, 'proven'])
     expect(await prove(cookie, { password: PASSWORD })).toEqual([429, 'RATE_LIMITED'])

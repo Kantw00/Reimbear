@@ -89,7 +89,7 @@ const RULES = ['limit', 'receipt-required', 'max-delay', 'duplicate']
 const FLAGS = [
   ...['charged-far-from-rate', 'rate-not-verified', 'vat-differs', 'unusual-rate', 'rates-unknown'],
   ...['differs-from-reading', 'doubted-by-reading', 'typed-by-hand', 'invoice-needs-company-name'],
-  ...['new-vehicle', 'vehicle-changed', 'mileage-limit', 'rate-set-by-driver'],
+  ...['new-vehicle', 'vehicle-changed', 'mileage-limit', 'rate-set-by-driver', 'mileage-year-set-right'],
 ]
 
 function group(language: Language, name: string): Catalogue {

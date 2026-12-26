@@ -92,9 +92,17 @@ export async function walkMenu({ page }: Person, roles: readonly Role[]): Promis
   return found
 }
 
+/** The licences of others: a file that the build writes, and no page of the app. */
+const NOTICES = '/THIRD-PARTY-NOTICES.txt'
+
 /** Opens an address and refuses a dead end. The part that the address names after the hash has to be there. */
 export async function leadsSomewhere(page: Page, address: string, from: string): Promise<void> {
-  await page.goto(address)
+  const answer = await page.goto(address)
+  if (address === NOTICES) {
+    expect(answer?.headers()['content-type'], `${address}, a link of ${from}`).toContain('text/plain')
+    await expect(page.locator('body')).toContainText('The Gabarito Project Authors')
+    return
+  }
   await hasOpened(page)
   const text = await page.getByRole('main').innerText()
   const isDead = DEAD_ENDS.some((words) => text.includes(words))

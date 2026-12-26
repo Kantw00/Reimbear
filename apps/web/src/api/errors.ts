@@ -14,7 +14,7 @@ type Refusals = typeof refusals
 
 /**
  * Where a code means something more precise than elsewhere: a person proves who they are with their password, sends a
- * receipt, or an image for the look of the company. `oneExpense` is about a single expense and not about several, and
+ * receipt, or an image for the look of the company, or prepares a payment. `oneExpense` is about a single expense and not about several, and
  * `readAgain` for a page that has just read everything again, where nobody has to load it once more.
  */
 export type Place = keyof Refusals['places']
@@ -36,8 +36,8 @@ function messageKey(code: string, places: readonly Place[]): MessageKey {
   return 'errors.UNKNOWN'
 }
 
-/** As much as one export takes. */
-const MOST_REPORTS = 1000
+/** As much as one export takes, and as many reports as one payment does. */
+export const MOST_REPORTS = 1000
 const MOST_EXPENSES = 5000
 
 /**

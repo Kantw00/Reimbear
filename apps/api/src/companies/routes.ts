@@ -24,6 +24,7 @@ import {
   listMembers,
   removeMember,
   resendInvitation,
+  sendPasswordLink,
   setUp,
   setupState,
 } from './service.ts'
@@ -346,6 +347,8 @@ function addInvitations(app: FastifyInstance, deps: Deps): void {
             companyName: text,
             email: text,
             accountExists: flag,
+            // Whether that account must first get a password, by `/api/invitations/password-link`.
+            needsPassword: flag,
             // Names, for the team that the person will enter and for who approves there.
             team: nullableText,
             approver: nullableText,
@@ -356,6 +359,27 @@ function addInvitations(app: FastifyInstance, deps: Deps): void {
       },
     },
     (request) => inspectInvitation(deps, request.body),
+  )
+
+  app.post<{ Body: { companyId: string; token: string } }>(
+    '/api/invitations/password-link',
+    {
+      config: forInvited,
+      schema: {
+        summary: 'Sends a link to choose a first password to the invited person, whose account has none',
+        body: object({ companyId: id, token: text }),
+        response: {
+          200: object({ ok: { type: 'boolean', const: true } }),
+          409: refusal('PASSWORD_NOT_NEEDED'),
+          410: gone,
+          429: limited,
+        },
+      },
+    },
+    async (request) => {
+      await sendPasswordLink(deps, request.body)
+      return { ok: true }
+    },
   )
 
   app.post<{ Body: Parameters<typeof acceptInvitation>[2] }>(
@@ -413,9 +437,11 @@ function addActivityLog(app: FastifyInstance, deps: Deps): void {
               occurredAt: time,
               actorId: nullableText,
               actorName: nullableText,
+              actorEmail: nullableText,
               action: text,
               targetId: nullableText,
               targetName: nullableText,
+              targetEmail: nullableText,
               data: { type: 'object', additionalProperties: true },
             }),
           ),

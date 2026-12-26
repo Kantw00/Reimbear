@@ -502,6 +502,8 @@
       "wayBack": "{{from}} – {{to}}, andata e ritorno",
       "part": "{{distance}} a {{rate}}",
       "step": "Scatto della tabella a {{distance}}",
+      "setsRight": "Per pareggiare l’anno",
+      "why": "Un altro viaggio del {{year}} è stato stornato o modificato, e questo pareggia l’anno: la tabella dà {{scale}} per {{distance}} in tutto, e {{paid}} sono già stati pagati per gli altri viaggi.",
       "retry": "Riprovare",
       "waiting": "L’importo appare qui quando ci sono il veicolo, la data e la distanza."
     },

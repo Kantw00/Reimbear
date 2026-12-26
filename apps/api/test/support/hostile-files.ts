@@ -13,6 +13,8 @@ export type PdfPage = {
   height: number
   /** Covers the page. */
   colour?: Colour
+  /** Covers its lower half, over `colour`. */
+  lower?: Colour
   /** Covers the page too, as the content of a form field that someone filled in. */
   field?: Colour
 }
@@ -29,8 +31,8 @@ export function pdf(pages: readonly PdfPage[], options: { password?: string } = 
   const fields: string[] = []
   // The list of pages comes after them, and its number is known: each page makes two objects, a field two more.
   const list = `${pages.reduce((total, { field }) => total + (field === undefined ? 2 : 4), 1)} 0 R`
-  for (const { width, height, colour = WHITE, field } of pages) {
-    const fill = (rgb: Colour) => `${rgb.join(' ')} rg 0 0 ${width} ${height} re f`
+  for (const { width, height, colour = WHITE, lower = colour, field } of pages) {
+    const fill = (rgb: Colour, up = height) => `${rgb.join(' ')} rg 0 0 ${width} ${up} re f`
     const area = `[0 0 ${width} ${height}]`
     let annotations = ''
     if (field !== undefined) {
@@ -40,7 +42,7 @@ export function pdf(pages: readonly PdfPage[], options: { password?: string } = 
       fields.push(widget)
       annotations = `/Annots [${widget}]`
     }
-    const content = stream('', fill(colour))
+    const content = stream('', `${fill(colour)} ${fill(lower, height / 2)}`)
     kids.push(add(`<< /Type /Page /Parent ${list} /MediaBox ${area} /Contents ${content} ${annotations} >>`))
   }
   add(`<< /Type /Pages /Count ${kids.length} /Kids [${kids.join(' ')}] >>`)

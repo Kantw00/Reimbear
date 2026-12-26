@@ -32,7 +32,7 @@ export async function withinInvitationLimits<T>(
   const giveBack: (() => Promise<void>)[] = []
   const hit = async (rule: typeof OF_COMPANY, subject: string) => {
     const { window, ...answer } = await limiter.hit(rule, subject)
-    giveBack.push(() => limiter.refund(rule, subject, window))
+    if (answer.allowed) giveBack.push(() => limiter.refund(rule, subject, window))
     return answer
   }
   try {

@@ -144,6 +144,7 @@
     "new-vehicle": "Nouveau véhicule",
     "vehicle-changed": "Véhicule modifié",
     "mileage-limit": "Distance limite dépassée",
-    "rate-set-by-driver": "Indemnité fixée soi-même"
+    "rate-set-by-driver": "Indemnité fixée soi-même",
+    "mileage-year-set-right": "Remet l’année à niveau"
   }
 }

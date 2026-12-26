@@ -85,5 +85,11 @@
   "unreachable": {
     "title": "Reimbear cannot be reached",
     "action": "Try again"
+  },
+  "about": {
+    "title": "About Reimbear",
+    "text": "{{name}} is free software under the AGPL-3.0.",
+    "source": "Source code of this version",
+    "notices": "Licences of third-party software"
   }
 }

@@ -1,16 +1,18 @@
 import { can, type Role } from '@reimbear/core'
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { membership, sessionEmergencyUse } from '../db/auth-schema.ts'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { authUser, membership, sessionEmergencyUse } from '../db/auth-schema.ts'
 import { companySettings } from '../db/schema.ts'
 import { canonicalUuid } from '../db/uuid.ts'
 import { withCompany, withPerson } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
+import { errorCode } from '../error-code.ts'
 import { ApiError } from '../errors.ts'
 import { raiseAlert } from '../security/alerts.ts'
 import { type Access, changesState } from './access.ts'
 import { clearSessionCookie, sessionCookieName } from './cookies.ts'
-import { clientSubject, type RateLimitRule } from './rate-limit.ts'
+import { companiesThroughProvider } from './password-links.ts'
+import { ATTEMPTS_OF_CLIENT, clientSubject } from './rate-limit.ts'
 import type { SessionInfo } from './sessions.ts'
 
 /** The person who makes the request, in the company that it is for. */
@@ -48,19 +50,49 @@ export const API_PREFIX = '/api/'
 export function registerGuard(app: FastifyInstance, deps: Deps): void {
   const { config, limiter, sessions } = deps
   const cookieName = sessionCookieName(config.publicUrl)
-  /** The attempts that are given back if the request succeeds. */
-  const refundable = new WeakMap<FastifyRequest, { rule: RateLimitRule; subject: string; window: string }>()
+  /** What ends the attempts that count only if the request fails. */
+  const unended = new WeakMap<FastifyRequest, (outcome: Outcome) => Promise<void>>()
 
   /** Counts the request against the limit of its route, whose name is its pattern: an address can be varied. */
-  async function countAttempt(request: FastifyRequest): Promise<void> {
+  async function countAttempt(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const { config, url } = request.routeOptions
     if (!config.rateLimit) return
     const { max, windowSeconds, counts } = config.rateLimit
     const rule = { name: `${request.method} ${url}`, max, windowSeconds }
     const subject = clientSubject(request.ip)
-    const { allowed, retryAfter, window } = await limiter.hit(rule, subject)
-    if (!allowed) refuse(429, 'RATE_LIMITED', { retryAfter })
-    if (counts === 'failures') refundable.set(request, { rule, subject, window })
+    if (counts === 'all') {
+      const counted = await limiter.hit(rule, subject)
+      if (!counted.allowed) refuse(429, 'RATE_LIMITED', { retryAfter: counted.retryAfter })
+      return
+    }
+
+    const everyRequest = { name: `${rule.name}:all`, max: ATTEMPTS_OF_CLIENT, windowSeconds }
+    const counted = await limiter.hit(everyRequest, subject)
+    if (!counted.allowed) refuse(429, 'RATE_LIMITED', { retryAfter: counted.retryAfter })
+    const attempt = await limiter.attempt(rule, subject)
+    if (!attempt.allowed) {
+      await limiter.refund(everyRequest, subject, counted.window)
+      refuse(429, 'RATE_LIMITED', { retryAfter: attempt.retryAfter })
+    }
+    unended.set(request, async (outcome) => {
+      if (outcome === 'limited') await limiter.refund(everyRequest, subject, counted.window)
+      await (outcome === 'failure' ? attempt.fail() : attempt.refund())
+    })
+    // Whoever leaves before the answer gets nothing back, and holds up nobody who waits.
+    const leave = () => void endAttempt(request, 'failure')
+    if (reply.raw.closed) leave()
+    else reply.raw.once('close', leave)
+  }
+
+  /** Ends the attempt of a request, once. What cannot be written stays counted, and the answer goes out. */
+  async function endAttempt(request: FastifyRequest, outcome: Outcome): Promise<void> {
+    const end = unended.get(request)
+    unended.delete(request)
+    try {
+      await end?.(outcome)
+    } catch (error) {
+      request.log.error({ code: errorCode(error) }, 'The outcome of an attempt could not be counted')
+    }
   }
 
   app.addHook('onRequest', async (request, reply) => {
@@ -75,7 +107,7 @@ export function registerGuard(app: FastifyInstance, deps: Deps): void {
     if (changesState(request.method) && !crossSite && !isFromOrigin(request, config.publicUrl.origin)) {
       refuse(403, 'CROSS_SITE_REQUEST')
     }
-    await countAttempt(request)
+    await countAttempt(request, reply)
     if (access === 'public') return
 
     const token = request.cookies[cookieName]
@@ -95,11 +127,17 @@ export function registerGuard(app: FastifyInstance, deps: Deps): void {
     request.member = member
   })
 
-  app.addHook('onResponse', async (request, reply) => {
-    const attempt = refundable.get(request)
-    if (attempt && reply.statusCode < 400) await limiter.refund(attempt.rule, attempt.subject, attempt.window)
+  // Before the answer is sent, so that whoever has it can count on it. An answer without an attempt is not held up.
+  app.addHook('onSend', (request, { statusCode }, payload, done) => {
+    if (!unended.has(request)) return done(null, payload)
+    const isFailure = statusCode >= 400 || request.isMiss
+    const outcome = statusCode === 429 ? 'limited' : isFailure ? 'failure' : 'success'
+    void endAttempt(request, outcome).then(() => done(null, payload))
   })
 }
+
+/** How a request ended: `limited` is a refusal by another limit than that of the route. */
+type Outcome = 'success' | 'failure' | 'limited'
 
 /**
  * Tells whether a request comes from a page of the web app. Browsers send `Origin` with every change. Without it, only
@@ -162,17 +200,25 @@ async function enterCompany(deps: Deps, session: SessionInfo, companyId: string)
         isEmergencyAdmin: membership.emergencyAccess,
         ssoRequired: companySettings.ssoRequired,
         emergencyCompanyId: sessionEmergencyUse.companyId,
+        passwordAddedAt: authUser.passwordAddedAt,
+        emailNormalized: authUser.emailNormalized,
         isEmergencyOver: sql<boolean>`${session.createdAt} < now() - interval '1 hour'`,
       })
       .from(membership)
+      .innerJoin(authUser, eq(authUser.id, membership.userId))
       .innerJoin(companySettings, eq(companySettings.companyId, membership.companyId))
       .leftJoin(sessionEmergencyUse, eq(sessionEmergencyUse.sessionId, sessionId))
       .where(and(eq(membership.companyId, companyId), eq(membership.userId, userId), isNull(membership.removedAt))),
   )
   if (!found) refuse(404, 'NOT_FOUND')
 
-  if (found.ssoRequired && !isFromProvider(method)) {
-    if (!isPasswordAllowed(found)) refuse(403, 'SSO_REQUIRED')
+  if (isFromProvider(method)) return { userId, companyId, memberId: found.memberId, roles: found.roles, sessionId }
+  // A first password that came by a link to the mailbox is not a way round a provider.
+  const isForProvider =
+    found.passwordAddedAt !== null && (await companiesThroughProvider(deps, { ...found, id: userId })).has(companyId)
+  const ssoRequired = found.ssoRequired || isForProvider
+  if (ssoRequired) {
+    if (!isPasswordAllowed({ ...found, ssoRequired })) refuse(403, 'SSO_REQUIRED')
     if (found.isEmergencyOver) refuse(403, 'EMERGENCY_SESSION_EXPIRED')
     const openedCompanyId = found.emergencyCompanyId ?? (await useEmergencyAccess(deps, session, companyId))
     if (openedCompanyId !== companyId) refuse(403, 'EMERGENCY_SESSION_OTHER_COMPANY')

@@ -502,6 +502,8 @@
       "wayBack": "{{from}} – {{to}} und zurück",
       "part": "{{distance}} zu {{rate}}",
       "step": "Sprung der Skala bei {{distance}}",
+      "setsRight": "Um das Jahr auszugleichen",
+      "why": "Eine andere Fahrt von {{year}} wurde storniert oder geändert, und diese gleicht das Jahr aus: Die Skala ergibt {{scale}} für insgesamt {{distance}}, und {{paid}} wurden für die anderen Fahrten schon bezahlt.",
       "retry": "Erneut versuchen",
       "waiting": "Der Betrag erscheint hier, sobald Fahrzeug, Datum und Strecke da sind."
     },

@@ -28,7 +28,7 @@ type Move = {
   /** The version that the person saw. */
   version?: number
   reason?: string
-  /** Required to submit. Only `total` is used: whether a second approval is needed is decided here. */
+  /** Required to submit. Whether a second approval is needed is decided here. */
   totals?: ReportTotals
 }
 
@@ -200,11 +200,15 @@ function timesOf(from: ReportState, to: ReportState) {
   }[to]
 }
 
-async function fixedTotals(tx: Tx, deps: Deps, { companyId, totals }: Move): Promise<ReportTotals> {
+async function fixedTotals(
+  tx: Tx,
+  deps: Deps,
+  { companyId, totals }: Move,
+): Promise<Pick<ReportRow, 'total' | 'needsSecond'>> {
   if (!totals) throw new Error('A report is submitted with its total')
   const { secondApprovalAbove } = await accountingOf(tx, deps, companyId)
-  const { total } = totals
-  return { total, needsSecond: secondApprovalAbove !== null && total > secondApprovalAbove }
+  const { total, paidOut } = totals
+  return { total, needsSecond: secondApprovalAbove !== null && paidOut > secondApprovalAbove }
 }
 
 /**

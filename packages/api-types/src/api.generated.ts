@@ -38,6 +38,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/about": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gives the version of Reimbear and the address of its source code */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description What runs on this server */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            version: string;
+                            /** @description The source code of this version */
+                            sourceUrl: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/setup": {
         parameters: {
             query?: never;
@@ -878,8 +918,92 @@ export interface paths {
                             companyName: string;
                             email: string;
                             accountExists: boolean;
+                            needsPassword: boolean;
                             team: string | null;
                             approver: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "INVITATION_GONE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invitations/password-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a link to choose a first password to the invited person, whose account has none */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        companyId: string;
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "PASSWORD_NOT_NEEDED";
                         };
                     };
                 };
@@ -1072,9 +1196,11 @@ export interface paths {
                                 occurredAt: string;
                                 actorId: string | null;
                                 actorName: string | null;
+                                actorEmail: string | null;
                                 action: string;
                                 targetId: string | null;
                                 targetName: string | null;
+                                targetEmail: string | null;
                                 data: {
                                     [key: string]: unknown;
                                 };
@@ -2089,7 +2215,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sends a link to choose a new password, if the address has an account with one */
+        /** Sends a link to choose a password if the address has an account, or says how it signs in */
         post: {
             parameters: {
                 query?: never;
@@ -2431,6 +2557,7 @@ export interface paths {
                                 tested: boolean;
                                 /** Format: date-time */
                                 testedAt: string | null;
+                                onlyWayFor: number;
                                 domains: {
                                     /** Format: uuid */
                                     id: string;
@@ -2526,6 +2653,7 @@ export interface paths {
                             tested: boolean;
                             /** Format: date-time */
                             testedAt: string | null;
+                            onlyWayFor: number;
                             domains: {
                                 /** Format: uuid */
                                 id: string;
@@ -2713,6 +2841,7 @@ export interface paths {
                             tested: boolean;
                             /** Format: date-time */
                             testedAt: string | null;
+                            onlyWayFor: number;
                             domains: {
                                 /** Format: uuid */
                                 id: string;
@@ -4740,6 +4869,7 @@ export interface paths {
                                     /** Format: uuid */
                                     userId: string;
                                     name: string;
+                                    email: string;
                                 } | null;
                                 iban: string;
                                 name: string;
@@ -4763,6 +4893,7 @@ export interface paths {
                                     /** Format: uuid */
                                     userId: string;
                                     name: string;
+                                    email: string;
                                 } | null;
                                 name: string;
                                 ibanEnd: string;
@@ -6212,7 +6343,7 @@ export interface paths {
                 query: {
                     /** @description Made by the client */
                     id: string;
-                    /** @description The name of the file */
+                    /** @description The name of the file. It is kept without its extension, which becomes that of the type of the file */
                     name: string;
                 };
                 header?: never;
@@ -8451,6 +8582,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @description It can be less than zero, when the other trips of the year were paid too much */
                             amount: number;
                             currency: string;
                             rule: {
@@ -8473,6 +8605,13 @@ export interface paths {
                                 roundsUpKilometre: boolean;
                             };
                             metresBefore: number;
+                            /** @description Null when the trip is paid what the scale gives at its place. Otherwise a trip of the year was taken back or changed, and this one sets the year right: it is paid `scale`, which is what all the `metres` of the year are worth, less the `paid` of the other trips, and not `alone` */
+                            year: {
+                                metres: number;
+                                scale: number;
+                                paid: number;
+                                alone: number;
+                            } | null;
                         };
                     };
                 };
@@ -9773,7 +9912,7 @@ export interface paths {
                                 missing: string[];
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     /** @description The rule as it was when the report was sent. Null for a flag */
@@ -10066,7 +10205,7 @@ export interface paths {
                             /** Format: uuid */
                             expenseId: string;
                             /** @enum {string} */
-                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                             text: string;
                         }[];
                     };
@@ -10134,7 +10273,7 @@ export interface paths {
                             findings?: {
                                 expenseId: string;
                                 /** @enum {string} */
-                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                                 /** @enum {string} */
                                 level: "warn" | "block";
                                 /** @description The rule as it was when the report was sent. Null for a flag */
@@ -10398,7 +10537,7 @@ export interface paths {
                             /** Format: uuid */
                             expenseId: string;
                             /** @enum {string} */
-                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                             text: string;
                         }[];
                     };
@@ -10422,7 +10561,7 @@ export interface paths {
                                 findings?: {
                                     expenseId: string;
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     /** @description The rule as it was when the report was sent. Null for a flag */
@@ -10507,7 +10646,7 @@ export interface paths {
                                 count: number;
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     count: number;
@@ -10966,7 +11105,7 @@ export interface paths {
                                 }[];
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     rule: {
@@ -11144,6 +11283,7 @@ export interface paths {
                         lines?: {
                             /** @description In hundredths of a percent */
                             vatRate: number;
+                            /** @description Of the sign of the amount */
                             gross: number;
                             /** @description Without it, it is calculated from the rate */
                             vat?: number | null;
@@ -11222,7 +11362,7 @@ export interface paths {
                             }[];
                             findings: {
                                 /** @enum {string} */
-                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand";
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
                                 /** @enum {string} */
                                 level: "warn" | "block";
                                 rule: {
@@ -12121,7 +12261,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Prepares the payment of exported reports, with one payment for each of their owners */
+        /** Prepares the payment of at most 1,000 exported reports, with one payment for each of their owners */
         post: {
             parameters: {
                 query?: never;
@@ -12216,7 +12356,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists the reversals that have to be in it. */
+                /** @description With `BATCH_REFUSED`, `problems` says who cannot be paid and why, without a person for what concerns the whole batch. With `REVERSAL_LEFT_OUT`, `numbers` lists what is owed back and has to be in it. */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -12224,7 +12364,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "UNKNOWN_REPORT" | "NOT_EXPORTED" | "UNKNOWN_PERSON" | "REVERSAL_LEFT_OUT" | "COMPANY_ACCOUNT_MISSING" | "COMPANY_ACCOUNT_HELD" | "BATCH_REFUSED";
+                            code: "TOO_MANY" | "UNKNOWN_REPORT" | "NOT_EXPORTED" | "UNKNOWN_PERSON" | "REVERSAL_LEFT_OUT" | "COMPANY_ACCOUNT_MISSING" | "COMPANY_ACCOUNT_HELD" | "BATCH_REFUSED";
                             problems?: {
                                 userId: string | null;
                                 code: string;
@@ -12297,9 +12437,9 @@ export interface paths {
                                     id: string;
                                     number: number;
                                     title: string;
-                                    /** @description Negative for a reversal */
+                                    /** @description Negative for what is owed back */
                                     amount: number;
-                                    /** @description A reversal, which has to be in the batch that pays the person */
+                                    /** @description A reversal, or a report below zero: it has to be in the batch that pays the person */
                                     locked: boolean;
                                     /** @description A cancelled batch that it was in, and whose file had been downloaded */
                                     downloadedBatch: {
@@ -12308,7 +12448,7 @@ export interface paths {
                                         downloadedAt: string;
                                     } | null;
                                 }[];
-                                /** @description The numbers of the reversals that wait for an export */
+                                /** @description The numbers of the reversals, and of the reports below zero, that wait for an export */
                                 reversalsNotExported: number[];
                             }[];
                         };
@@ -13021,7 +13161,7 @@ export interface components {
         };
         SsoRefusal: {
             /** @enum {string} */
-            code: "EMAIL_REQUIRED" | "EMAIL_DOMAIN_NOT_ALLOWED" | "EMAIL_NOT_VERIFIED_BY_PROVIDER" | "SUBJECT_INVALID" | "SUBJECT_CHANGED" | "MEMBERSHIP_REMOVED" | "NOT_A_MEMBER" | "PROVIDER_CHANGED" | "ADDRESS_MISMATCH" | "OIDC_REFUSED" | "SAML_REFUSED" | "RATE_LIMITED";
+            code: "EMAIL_REQUIRED" | "EMAIL_DOMAIN_NOT_ALLOWED" | "EMAIL_NOT_VERIFIED_BY_PROVIDER" | "SUBJECT_INVALID" | "SUBJECT_CHANGED" | "MEMBERSHIP_REMOVED" | "INVITATION_OF_ANOTHER_ACCOUNT" | "NOT_A_MEMBER" | "PROVIDER_CHANGED" | "ADDRESS_MISMATCH" | "OIDC_REFUSED" | "SAML_REFUSED" | "RATE_LIMITED";
         };
     };
     responses: never;

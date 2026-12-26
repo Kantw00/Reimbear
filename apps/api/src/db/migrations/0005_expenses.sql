@@ -407,7 +407,9 @@ CREATE TABLE app.expense (
   FOREIGN KEY (company_id, project_id) REFERENCES app.project (company_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, receipt_id, owner_id) REFERENCES app.receipt (company_id, id, owner_id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, reverses_id, owner_id) REFERENCES app.expense (company_id, id, owner_id) ON DELETE RESTRICT,
-  CONSTRAINT expense_positive_check CHECK (kind = 'reversal' OR (amount > 0 AND company_amount > 0)),
+  -- A trip sets the year of its vehicle right, which was paid too much when a trip on a better part of the scale was
+  -- taken back.
+  CONSTRAINT expense_positive_check CHECK (kind <> 'purchase' OR (amount > 0 AND company_amount > 0)),
   -- So a reversal, whose amount is negative, has no tip of its own.
   CONSTRAINT expense_tip_within_amount_check CHECK (tip <= amount),
   CONSTRAINT expense_reversal_check CHECK ((kind = 'reversal') = (reverses_id IS NOT NULL)),
@@ -472,7 +474,7 @@ CREATE TABLE app.rule_finding (
     'limit', 'receipt-required', 'max-delay', 'duplicate',
     'charged-far-from-rate', 'rate-not-verified', 'vat-differs', 'unusual-rate', 'rates-unknown',
     'differs-from-reading', 'doubted-by-reading', 'invoice-needs-company-name', 'new-vehicle', 'vehicle-changed',
-    'mileage-limit', 'rate-set-by-driver', 'typed-by-hand'
+    'mileage-limit', 'rate-set-by-driver', 'typed-by-hand', 'mileage-year-set-right'
   )),
   level text NOT NULL CHECK (level IN ('warn', 'block')),
   -- The rule as it was, for a finding that comes from one.
@@ -492,6 +494,8 @@ CREATE TABLE app.expense_change (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL,
   expense_id uuid NOT NULL,
+  -- The report that held the expense then. The rounds of another one have the same numbers.
+  report_id uuid NOT NULL,
   round integer NOT NULL CHECK (round >= 1),
   actor_id uuid NOT NULL,
   at timestamptz NOT NULL DEFAULT now(),
@@ -499,6 +503,7 @@ CREATE TABLE app.expense_change (
   after jsonb NOT NULL,
   PRIMARY KEY (company_id, id),
   FOREIGN KEY (company_id, expense_id) REFERENCES app.expense (company_id, id) ON DELETE RESTRICT,
+  FOREIGN KEY (company_id, report_id) REFERENCES app.report (company_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, actor_id) REFERENCES auth.membership (company_id, user_id) ON DELETE RESTRICT
 );
 CREATE INDEX expense_change_expense_idx ON app.expense_change (company_id, expense_id);

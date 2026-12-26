@@ -36,6 +36,9 @@ CREATE TABLE auth."user" (
   -- Null for an account that only uses single sign-on.
   password_hash text,
   password_changed_at timestamptz,
+  -- When an account that only used single sign-on got its first password, by a link to its mailbox. That password opens
+  -- no company whose provider answers for the address: whoever the provider shuts out must stay out.
+  password_added_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -250,11 +253,12 @@ CREATE TABLE auth.email_token (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
--- The key is a keyed hash, so the table names nobody.
+-- The key is a keyed hash, so the table names nobody. `pending` is how many of the counted attempts have no outcome yet.
 CREATE TABLE auth.rate_limit (
   key text PRIMARY KEY CHECK (key ~ '^[0-9a-f]{64}$'),
   window_start timestamptz NOT NULL,
-  count integer NOT NULL
+  count integer NOT NULL,
+  pending integer NOT NULL DEFAULT 0
 );
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -309,8 +313,9 @@ CREATE POLICY company_rows ON auth.sso_domain
   USING (company_id = nullif(current_setting('app.company_id', true), '')::uuid)
   WITH CHECK (company_id = nullif(current_setting('app.company_id', true), '')::uuid);
 
--- Three reads look across companies, each through a setting that withPerson or withSsoDomain makes for one read-only
--- transaction: the companies of a person, and the providers that serve a verified domain.
+-- Four reads look across companies, each through a setting that withPerson or withSsoDomain makes for one read-only
+-- transaction: the companies of a person, the providers that know that person, and the providers that serve a verified
+-- domain, with that domain.
 CREATE POLICY own_person ON auth.membership
   FOR SELECT TO reimbear_auth
   USING (user_id = nullif(current_setting('app.user_id', true), '')::uuid);
@@ -321,6 +326,12 @@ CREATE POLICY discovery ON auth.sso_domain
 CREATE POLICY discovery ON auth.sso_provider
   FOR SELECT TO reimbear_auth
   USING (enabled AND EXISTS (SELECT FROM auth.sso_domain AS d WHERE d.provider_id = sso_provider.id));
+CREATE POLICY own_identity ON auth.sso_provider
+  FOR SELECT TO reimbear_auth
+  USING (enabled AND EXISTS (
+    SELECT FROM auth.sso_identity AS i
+    WHERE i.provider_id = sso_provider.id AND i.user_id = nullif(current_setting('app.user_id', true), '')::uuid
+  ));
 
 -- The three columns that the identity role may read hold nothing private, and sign-in needs them across companies.
 CREATE POLICY identity_read ON app.company_settings

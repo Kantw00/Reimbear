@@ -93,7 +93,7 @@ const batches = (...list: Batch[]) => ({ batches: list, next: null })
 
 const newIban: Pending = {
   id: id('b01'),
-  person: { userId: NADIA, name: 'Nadia Haas' },
+  person: { userId: NADIA, name: 'Nadia Haas', email: 'nadia@acme.test' },
   name: 'Nadia Haas',
   iban: 'CH0200762011623844410',
   address: { postCode: '3011', town: 'Bern', country: 'CH' },
@@ -107,7 +107,7 @@ const NONE_WAITS: ToDecide = { accounts: [], held: [] }
 /** Her account before, once the new one was refused. */
 const heldAccount: ToDecide['held'][number] = {
   id: id('b03'),
-  person: { userId: NADIA, name: 'Nadia Haas' },
+  person: { userId: NADIA, name: 'Nadia Haas', email: 'nadia@acme.test' },
   name: 'Nadia Haas',
   ibanEnd: '7728',
   heldAt: '2026-03-12T09:00:00Z',
@@ -149,11 +149,11 @@ function signIn(own: Answers = {}, ssoCompanyId: string | null = null) {
 const button = (name: string | RegExp) => screen.findByRole('button', { name })
 const box = (name: string | RegExp) => screen.findByRole('checkbox', { name })
 
-test('a reversal that a person owes is ticked and locked for as long as they are in the payment', async () => {
+test('what a person owes back is ticked and locked for as long as they are in the payment', async () => {
   const user = userEvent.setup()
   signIn()
   renderApp('/payments')
-  const reversal = await box('Reversal: Taxi in Basel')
+  const reversal = await box('Owed back: Taxi in Basel')
   expect(reversal).toBeChecked()
   expect(reversal).toBeDisabled()
   const total = () => screen.getByRole('row', { name: /^Total/ })
@@ -163,6 +163,14 @@ test('a reversal that a person owes is ticked and locked for as long as they are
   expect(reversal).not.toBeChecked()
   expect(total()).toHaveTextContent('CHF 0.00')
   expect(await button('Download the bank file')).toBeDisabled()
+})
+
+test('a reversal of what a person owed is locked too, and is not called owed', async () => {
+  const back = { ...reportOf(TAXI, 14, 'Taxi in Basel', 3_900), locked: true }
+  signIn({ 'GET /api/payments/ready': () => json(ready({ ...luc, total: 3_900, reports: [back] })) })
+  renderApp('/payments')
+  expect(await box('Reversal: Taxi in Basel')).toBeDisabled()
+  expect(screen.queryByText(/^Owed back/)).not.toBeInTheDocument()
 })
 
 test('a person whom the file cannot pay is left out with the reason, or paid another way', async () => {
@@ -291,7 +299,9 @@ test('a reversal that waits for an export, and a file that the bank may have, ar
       ),
   })
   renderApp('/payments')
-  expect(await screen.findByText(/^Luc Morel still owes something from a reversal.*no\. 19/)).toBeInTheDocument()
+  expect(
+    await screen.findByText(/^Luc Morel still owes something that is not exported yet.*no\. 19/),
+  ).toBeInTheDocument()
   expect(screen.getByText('Part of this was in payment 11')).toBeInTheDocument()
   expect(screen.getByText(/never sent\. It concerns Luc Morel\./)).toHaveTextContent('10 March 2026')
   // Nothing is prepared before someone says that the old file was never sent.
@@ -342,6 +352,7 @@ test('a new IBAN is shown whole beside the end of the one before, and confirmed 
   const account = within(await screen.findByRole('region', { name: 'Nadia Haas has a new IBAN' }))
   expect(account.getByText('CH02 0076 2011 6238 4441 0')).toBeInTheDocument()
   expect(account.getByText('Ends in 7728')).toBeInTheDocument()
+  expect(account.getByText('nadia@acme.test')).toBeInTheDocument()
 
   await user.click(account.getByRole('button', { name: 'Confirm the IBAN of Nadia Haas' }))
   const dialog = within(screen.getByRole('dialog', { name: 'Confirm this IBAN?' }))
@@ -670,7 +681,12 @@ const stopped = (more: Partial<Batch> = {}): Batch => {
 
 test('the file of a prepared payment does not leave once an account of it is on hold, and leaves once it is used again', async () => {
   const user = userEvent.setup()
-  const his = { ...heldAccount, person: { userId: LUC, name: 'Luc Morel' }, name: 'Luc Morel', ibanEnd: '2957' }
+  const his = {
+    ...heldAccount,
+    person: { userId: LUC, name: 'Luc Morel', email: 'luc@acme.test' },
+    name: 'Luc Morel',
+    ibanEnd: '2957',
+  }
   const { answers } = signIn({
     'GET /api/payments': () => json(batches(batchOf())),
     [`GET /api/payments/${id('f12')}/file`]: () => {
@@ -801,14 +817,14 @@ test('after a payment whose lists did not come, the page does not say that there
   expect(screen.queryByRole('region', { name: 'Earlier payments' })).not.toBeInTheDocument()
 })
 
-test('a prepared payment shows the reversal that lowers what somebody gets', async () => {
+test('a prepared payment shows the report that lowers what somebody gets', async () => {
   signIn({ 'GET /api/payments': () => json(batches(batchOf())) })
   renderApp('/payments')
   const payment = within(await screen.findByRole('region', { name: 'Payment 12' }))
   expect(payment.getByRole('row', { name: /^Luc Morel/ })).toHaveTextContent(
-    /No\. 12.*Less CHF.39\.00: reversal no\. 14.*CHF 656\.23/,
+    /No\. 12.*Less CHF.39\.00: no\. 14.*CHF 656\.23/,
   )
-  expect(payment.getByRole('row', { name: /^Camille Roux/ })).not.toHaveTextContent('reversal')
+  expect(payment.getByRole('row', { name: /^Camille Roux/ })).not.toHaveTextContent('Less')
 })
 
 test('cancelling a payment names whoever was to be paid another way', async () => {
@@ -910,3 +926,69 @@ test.each(['en', 'fr', 'de', 'it'])('the page passes the accessibility rules (%s
   expect(screen.getByRole('main')).not.toHaveTextContent('accounting.')
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
+
+/** Someone with this many expenses that were sent alone, each of CHF 1.00. */
+const withMany = (index: number, name: string, count: number): Person => ({
+  ...{ ...inOrder, userId: id(`d0${index}`), name, total: count * 100, account: confirmed('0001') },
+  reports: Array.from({ length: count }, (_, each) => reportOf(`${name} ${each}`, each + 1, `Lunch ${each}`, 100)),
+})
+const [ANNA, BRUNO, CHIARA] = ['Anna Frei', 'Bruno Sutter', 'Chiara Conti']
+
+test('of more reports than one payment takes, only the people who fit are ticked, and the page says it', async () => {
+  const user = userEvent.setup()
+  const everyone = ready(withMany(1, ANNA, 600), withMany(2, BRUNO, 500), withMany(3, CHIARA, 400))
+  const { sent } = signIn({
+    'GET /api/payments/ready': () => json(everyone),
+    'POST /api/payments': () => json({ code: 'TOO_MANY' }, 422),
+  })
+  renderApp('/payments')
+  expect(await box(ANNA)).toBeChecked()
+  expect(await box(CHIARA)).toBeChecked()
+  // A thousand reports are in already.
+  expect(await box(BRUNO)).not.toBeChecked()
+  expect(await box(BRUNO)).toBeDisabled()
+  expect(screen.getByRole('row', { name: /^Total/ })).toHaveTextContent('CHF 1’000.00')
+  expect(screen.getByText(/at most 1’000 reports.*second payment/)).toBeInTheDocument()
+  // To pay him another way brings him in only where there is room.
+  await user.click(await box(`Pay another way: ${BRUNO}`))
+  expect(await box(BRUNO)).not.toBeChecked()
+  expect(await box(ANNA)).toBeChecked()
+
+  await user.click(await box(CHIARA))
+  expect(await box(BRUNO)).toBeDisabled()
+  await user.click(await box(ANNA))
+  await user.click(await box(BRUNO))
+  await user.click(await box(CHIARA))
+  expect(await box(BRUNO)).toBeChecked()
+  expect(await box(ANNA)).toBeDisabled()
+
+  await user.click(await button('Download the bank file'))
+  expect(await screen.findByText(/too much for one payment/)).toBeInTheDocument()
+  expect(sent().map(({ reportIds }) => reportIds.length)).toEqual([900])
+}, 30_000)
+
+test('someone with more reports than one payment takes is paid the first of them', async () => {
+  const user = userEvent.setup()
+  const anna = withMany(1, ANNA, 1_200)
+  const debt = reportOf('debt', 1_300, 'Taxi in Basel', -5_000)
+  const { sent } = signIn({
+    'GET /api/payments/ready': () => json(ready({ ...anna, total: 115_000, reports: [...anna.reports, debt] })),
+    'POST /api/payments': () => json({ code: 'TOO_MANY' }, 422),
+  })
+  renderApp('/payments')
+  expect(await box(ANNA)).toBeChecked()
+  // 999 lunches less the reversal, which has to be in it.
+  expect(screen.getByRole('row', { name: /^Total/ })).toHaveTextContent('CHF 949.00')
+  expect(screen.getByText(/second payment/)).toBeInTheDocument()
+  await user.click(await button('Download the bank file'))
+  await waitFor(() => expect(sent()).toHaveLength(1))
+  expect(sent()[0]?.reportIds).toHaveLength(1_000)
+  expect(sent()[0]?.reportIds).toContain('debt')
+}, 30_000)
+
+test('a payment of as many reports as it can take has nothing more to say', async () => {
+  signIn({ 'GET /api/payments/ready': () => json(ready(withMany(1, ANNA, 600), withMany(2, BRUNO, 400))) })
+  renderApp('/payments')
+  expect(await box(BRUNO)).toBeChecked()
+  expect(screen.queryByText(/second payment/)).not.toBeInTheDocument()
+}, 30_000)

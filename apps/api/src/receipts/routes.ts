@@ -1,7 +1,6 @@
 import type { Readable } from 'node:stream'
 import { desc, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { parseName } from '../auth/names.ts'
 import { memberOf, notFound } from '../business/ids.ts'
 import { companyKey } from '../crypto/secrets.ts'
 import { reading } from '../db/accounting-schema.ts'
@@ -10,9 +9,9 @@ import type { Deps } from '../deps.ts'
 import { ApiError, refusal } from '../errors.ts'
 import { uuid } from '../id-schema.ts'
 import { MAX_PAGES } from '../preview/protocol.ts'
-import type { AcceptedType } from '../preview/render.ts'
 import { openStored, receiptPages, visibleReceipt } from './access.ts'
 import { deleteReceipt } from './delete.ts'
+import { EXTENSIONS, fileNameOf } from './file-name.ts'
 import { prepareReceipt } from './prepare.ts'
 import { MAX_OPEN_UPLOADS, OPEN_UPLOADS_WAIT, openUploads, receiveReceipt, uploadOf } from './upload.ts'
 
@@ -29,13 +28,6 @@ const SENT_TYPES = [
   'image/heic',
   'image/heif',
 ]
-
-const EXTENSIONS: Record<AcceptedType, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'application/pdf': 'pdf',
-}
 
 /** A browser that opens an answer by itself runs nothing in it, and no other site can show it. */
 const INERT = {
@@ -134,7 +126,8 @@ export async function receiptRoutes(app: FastifyInstance, deps: Deps): Promise<v
           .limit(1)
         return {
           id: row.id,
-          name: row.originalName,
+          // One that was stored under the name that it came with is named like the others.
+          name: fileNameOf(row.originalName, row.mediaType),
           size: row.byteSize,
           sha256: row.sha256.toString('hex'),
           receivedAt: row.receivedAt.toISOString(),
@@ -244,7 +237,11 @@ async function uploadRoute(app: FastifyInstance, deps: Deps): Promise<void> {
           required: ['id', 'name'],
           properties: {
             id: { ...uuid, description: 'Made by the client' },
-            name: { type: 'string', description: 'The name of the file' },
+            name: {
+              type: 'string',
+              description:
+                'The name of the file. It is kept without its extension, which becomes that of the type of the file',
+            },
           },
         },
         response: {
@@ -266,7 +263,7 @@ async function uploadRoute(app: FastifyInstance, deps: Deps): Promise<void> {
       const upload = uploadOf(request.body)
       // The database writes an id in lower case.
       const id = request.query.id.toLowerCase()
-      const name = parseName(request.query.name)
+      const { name } = request.query
       const leave = uploads.enter(member.userId)
       if (!leave) {
         // It is not read to its end like the other refused ones: it would be as good as open.
@@ -274,7 +271,7 @@ async function uploadRoute(app: FastifyInstance, deps: Deps): Promise<void> {
         throw new ApiError(429, 'RATE_LIMITED', { retryAfter: OPEN_UPLOADS_WAIT })
       }
       try {
-        if (name === null) throw new ApiError(400, 'INVALID_REQUEST')
+        if (name.trim() === '') throw new ApiError(400, 'INVALID_REQUEST')
         const { created, sameFileAs } = await receiveReceipt(deps, member, { id, name, upload })
         return reply.code(created === 'created' ? 201 : 200).send({ id, sameFileAs })
       } catch (error) {

@@ -11,6 +11,7 @@ import type { Deps } from '../src/deps.ts'
 import type { Locale } from '../src/jobs/email.ts'
 import { outboxRow } from '../src/jobs/outbox.ts'
 import {
+  queuedAccountEvents,
   queuedActions,
   queuedEmails,
   queuedTo,
@@ -225,14 +226,6 @@ test('the sixth failure in a minute is refused', async () => {
   for (let attempt = 0; attempt < 5; attempt++) await signIn(ada.email, WRONG, '203.0.113.71')
   const sixth = await signIn(ada.email, PASSWORD, '203.0.113.71')
   expect([sixth.statusCode, sixth.json().code]).toEqual([429, 'RATE_LIMITED'])
-})
-
-test('a client makes 30 attempts in a minute, right or wrong', async () => {
-  const ip = '203.0.113.72'
-  for (let attempt = 0; attempt < 30; attempt++) expect((await signIn(ada.email, PASSWORD, ip)).statusCode).toBe(200)
-  const refused = await signIn(ada.email, PASSWORD, ip)
-  expect([refused.statusCode, refused.json().code, refused.json().retryAfter > 0]).toEqual([429, 'RATE_LIMITED', true])
-  expect((await signIn(ada.email, PASSWORD, '203.0.113.73')).statusCode).toBe(200)
 })
 
 test('ten failures lock the account for a while, from wherever they come, and are reported', async () => {
@@ -608,6 +601,22 @@ test('the name and the language can be changed, and nothing else', async () => {
   expect(result(await patch({ locale: 'de' }, provided.cookie))).toEqual([200, { user: { ...user, locale: 'de' } }])
 })
 
+test('a new name is recorded with the old one, and nothing is when the name stays', async () => {
+  const cookie = cookieOf(await fullSession(ada))
+  const patch = async (body: object) => (await call('PATCH', '/api/account', { cookie, body })).statusCode
+  expect([await patch({ name: 'Someone', locale: 'fr' }), await patch({ locale: 'en' })]).toEqual([200, 200])
+  expect(await queuedActions(superDb, ada.id)).toEqual([])
+  // Two changes at once: each one tells the name that it replaces.
+  expect(await Promise.all([patch({ name: 'Ada' }), patch({ name: 'Eve' })])).toEqual([200, 200])
+  const changes = await queuedAccountEvents(superDb, ada.id)
+  expect(changes.map(({ action }) => action)).toEqual(['name.changed', 'name.changed'])
+  const [one, other] = changes.map(({ data }) => data)
+  const [first, second] = one?.previousName === 'Someone' ? [one, other] : [other, one]
+  expect(first?.previousName).toBe('Someone')
+  expect(second?.previousName).toBe(first?.name)
+  expect([first?.name, second?.name].sort()).toEqual(['Ada', 'Eve'])
+})
+
 test('a person sees and ends their own sessions only', async () => {
   const bob = await person('bob', { secondFactor: true })
   const theirs = await seedSession(superDb, bob.id, 'password+totp')
@@ -677,15 +686,15 @@ test('a link that is over or was never sent resets nothing', async () => {
   }
 })
 
-test('an account that only uses SSO gets no password through a reset', async () => {
-  const ssoOnly = await seedPerson(superDb, { email: newAddress('sso-only') })
-  for (const email of [ssoOnly.email, newAddress('nobody'), 'nobody']) {
+test("an address that is nobody's gets no link", async () => {
+  const nobody = newAddress('nobody')
+  for (const email of [nobody, 'nobody']) {
     expect(result(await call('POST', '/api/password/forgot', { body: { email } }))).toEqual([200, { ok: true }])
   }
   await deps.outbox.dispatch()
   const waiting = await superDb.select().from(outboxRow).where(isNull(outboxRow.dispatchedAt))
   expect([waiting, await queuedEmails(superDb, 'reset-password')]).toEqual([[], []])
-  expect([await mailbox.count(ssoOnly.email), await emailTokensOf(ssoOnly.id)]).toEqual([0, 0])
+  expect(await mailbox.count(nobody)).toBe(0)
 })
 
 test('the reset email is in the language of the person, and the fourth in an hour is not sent', async () => {

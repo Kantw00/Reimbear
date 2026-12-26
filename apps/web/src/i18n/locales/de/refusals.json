@@ -70,7 +70,7 @@
   "CLOSING_DATE_MISSING": "Die FEC-Datei braucht den letzten Tag des Geschäftsjahres. Geben Sie ihn ein und laden Sie die Datei erneut herunter.",
   "ALREADY_IN_A_BATCH": "Ein Teil davon ist bereits in einer anderen Zahlung, und nichts wird zweimal bezahlt. Laden Sie die Seite neu, um zu sehen, was noch offen ist.",
   "BATCH_REFUSED": "Diese Zahlung kann noch nicht vorbereitet werden. Lesen Sie, was markiert ist, und beheben Sie es oder lassen Sie die betreffende Person weg.",
-  "REVERSAL_LEFT_OUT": "Jemand schuldet hier noch einen Betrag aus einer Stornierung. Nehmen Sie diese Stornierung in die Zahlung auf, damit der Betrag abgezogen wird.",
+  "REVERSAL_LEFT_OUT": "Jemand schuldet hier noch einen Betrag aus einer Stornierung oder aus einer Fahrt, die ein Jahr ausgleicht. Nehmen Sie ihn in die Zahlung auf, damit er abgezogen wird.",
   "COMPANY_ACCOUNT_MISSING": "Ihr Unternehmen hat kein bestätigtes Konto, von dem bezahlt werden kann. Erfassen Sie es und lassen Sie es von einer zweiten Person bestätigen.",
   "COMPANY_ACCOUNT_HELD": "Das Konto Ihres Unternehmens ist gesperrt, weil ein neueres abgelehnt wurde. Jemand, der es nicht erfasst hat, sagt, dass es noch stimmt, oder ein neues wird erfasst und bestätigt.",
   "BATCH_CLOSED": "Diese Zahlung ist bereits als erstattet markiert oder storniert. Laden Sie die Seite neu, um den Stand zu sehen.",
@@ -142,7 +142,8 @@
     "new-vehicle": "Das ist in diesem Jahr ein zweites Fahrzeug derselben Art, seine Kilometer werden ab null gezählt. Prüfen Sie das Kennzeichen.",
     "vehicle-changed": "Die Angaben zu diesem Fahrzeug haben sich seit einer früheren Fahrt geändert und damit auch der Satz. Prüfen Sie das Fahrzeug und sein Kennzeichen.",
     "mileage-limit": "Mit dieser Fahrt überschreitet die Strecke die Grenze, die das Land pro Monat oder Jahr festlegt. Prüfen Sie die Strecke und ob der Satz noch gilt.",
-    "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Kilometersatz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt."
+    "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Kilometersatz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt.",
+    "mileage-year-set-right": "Eine Fahrt mit diesem Fahrzeug wurde storniert oder geändert, nachdem andere bezahlt waren. Diese Fahrt erhält deshalb, was die Skala für das ganze Jahr ergibt, abzüglich dessen, was für die anderen bezahlt wurde: weit von ihrem eigenen Wert entfernt oder sogar weniger als null. Prüfen Sie, ob sie zu diesem Fahrzeug und diesem Jahr gehört."
   },
   "places": {
     "proof": {
@@ -170,6 +171,9 @@
       "UNKNOWN_EXPENSE": "Diese Ausgabe gibt es nicht mehr. Sie wurde gelöscht oder zurückgezogen, vielleicht in einem anderen Fenster.",
       "EXPENSE_IN_REPORT": "Diese Ausgabe ist bereits in einer Spesenabrechnung. Sie wird zusammen mit dieser gesendet.",
       "COMMENTS_CLOSED": "Diese Ausgabe ist erstattet, die Kommentare sind deshalb geschlossen. Schreiben Sie der Person direkt."
+    },
+    "payment": {
+      "TOO_MANY": "Das ist zu viel für eine Zahlung: Sie fasst höchstens {{reports}} Spesenabrechnungen. Wählen Sie weniger Personen aus und machen Sie eine zweite Zahlung."
     }
   },
   "RATE_IN_THE_PAST": "Einen Satz für einen vergangenen Tag kann nur die Administration festlegen. Wählen Sie heute oder einen späteren Tag, oder wenden Sie sich an die Administration.",

@@ -99,6 +99,71 @@ test('an attempt does not lengthen the window, and each rule counts for itself',
   expect((await limiter.hit({ ...RULE, name: 'other' }, 'window')).retryAfter).toBeGreaterThan(50)
 })
 
+test('an attempt that a limit refuses does not count, so a refund makes room again', async () => {
+  const taken = []
+  for (let attempt = 0; attempt < 5; attempt++) taken.push(await limiter.hit(RULE, 'full'))
+  for (let attempt = 0; attempt < 3; attempt++) expect((await limiter.hit(RULE, 'full')).allowed).toBe(false)
+  await limiter.refund(RULE, 'full', taken[0]?.window ?? '')
+  expect((await limiter.hit(RULE, 'full')).allowed).toBe(true)
+  expect((await limiter.hit(RULE, 'full')).allowed).toBe(false)
+})
+
+/** Starts attempts that must all be let through. */
+async function startAttempts(subject: string, count: number, on = limiter) {
+  const attempts = []
+  for (let index = 0; index < count; index++) {
+    const attempt = await on.attempt(RULE, subject)
+    if (!attempt.allowed) throw new Error('The attempt was refused')
+    attempts.push(attempt)
+  }
+  return attempts
+}
+
+test('an attempt waits while those before it are under way, and is refused once they all failed', async () => {
+  const [first, ...others] = await startAttempts('line', 5)
+  let answered = 0
+  const waiting = Array.from({ length: 3 }, async () => {
+    const attempt = await limiter.attempt(RULE, 'line')
+    answered += 1
+    return attempt
+  })
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  expect(answered).toBe(0)
+  await first?.refund()
+  const next = await waiting[0]
+  expect([next?.allowed, answered]).toEqual([true, 1])
+
+  for (const attempt of others) expect(await attempt.fail()).toBe(false)
+  if (next?.allowed) expect(await next.fail()).toBe(true)
+  for (const refused of await Promise.all(waiting.slice(1))) {
+    expect(refused).toEqual({ allowed: false, retryAfter: expect.any(Number) })
+  }
+})
+
+test('an attempt waits for those of another server too', async () => {
+  const [first] = await startAttempts('two servers', 5, createRateLimiter(authDb, masterKey))
+  const waiting = limiter.attempt(RULE, 'two servers')
+  await first?.refund()
+  expect((await waiting).allowed).toBe(true)
+})
+
+test('an attempt ends once, and one of a window that is over ends nothing in the next', async () => {
+  const [first, second] = await startAttempts('once', 5)
+  await first?.fail()
+  await first?.refund()
+  await superDb.execute(sql`update auth.rate_limit set window_start = window_start - interval '61 seconds'`)
+  const now = await startAttempts('once', 5)
+  await second?.refund()
+  for (const attempt of now) await attempt.fail()
+  expect((await limiter.attempt(RULE, 'once')).allowed).toBe(false)
+})
+
+test('nobody waits for ever for an attempt that never ends', async () => {
+  const impatient = createRateLimiter(authDb, masterKey, { longestWaitMs: 200 })
+  await startAttempts('crashed', 5)
+  expect(await impatient.attempt(RULE, 'crashed')).toEqual({ allowed: false, retryAfter: expect.any(Number) })
+})
+
 test('the table holds neither an address nor an email, and IPv6 clients are counted by their /64', async () => {
   await limiter.hit(RULE, 'ada@acme.test')
   await limiter.hit(RULE, clientSubject('203.0.113.9'))

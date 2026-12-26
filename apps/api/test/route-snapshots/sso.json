@@ -1,6 +1,6 @@
 [
   "POST /api/sso/providers/:id/test | settings.manage | -",
-  "POST /api/sso/discover | public | 30/60 all",
-  "POST /api/sso/:companyId/:providerId/start | public | 30/60 all",
-  "GET /api/sso/:companyId/:providerId/oidc/callback | public | 30/60 all"
+  "POST /api/sso/discover | public | 30/60 failures",
+  "POST /api/sso/:companyId/:providerId/start | public | 30/60 failures",
+  "GET /api/sso/:companyId/:providerId/oidc/callback | public | 30/60 failures"
 ]

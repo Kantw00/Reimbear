@@ -1,16 +1,12 @@
 import { and, eq, gte, sql } from 'drizzle-orm'
 import type { FastifyRequest } from 'fastify'
+import { startPasswordAttempt } from '../auth/password-attempts.ts'
 import { verifyPassword } from '../auth/passwords.ts'
-import { clientSubject, type RateLimitRule } from '../auth/rate-limit.ts'
+import { clientSubject } from '../auth/rate-limit.ts'
 import type { SessionInfo } from '../auth/sessions.ts'
 import { authUser, session as sessionTable } from '../db/auth-schema.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
-
-// The limits of the password step of sign-in, under the same names, so that attempts here and there count together. An
-// account has ten failures. A client has thirty attempts, right or wrong: each keeps a processor busy.
-const ACCOUNT_LIMIT: RateLimitRule = { name: 'sign-in:account', max: 10, windowSeconds: 900 }
-const CLIENT_LIMIT: RateLimitRule = { name: 'sign-in:client', max: 30, windowSeconds: 60 }
 
 /**
  * Makes sure that whoever sends the request is the person of the session, and not someone who took it over: with the
@@ -52,19 +48,16 @@ async function checkPassword(deps: Deps, session: SessionInfo, client: string, p
     .where(eq(authUser.id, session.userId))
   if (!account) throw new Error('The person of the session was not found')
 
-  await count(deps, CLIENT_LIMIT, client)
-  // Counted before the check, so that attempts at the same moment cannot pass the limit together.
-  const window = await count(deps, ACCOUNT_LIMIT, account.address)
-  if (!(await verifyPassword(account.passwordHash, password))) {
-    await deps.sessions.recordFailure(session.id)
-    throw new ApiError(403, 'INVALID_CREDENTIALS')
+  // Counted with the attempts to sign in, and before the check, so that attempts at the same moment cannot pass the
+  // limit together.
+  const attempt = await startPasswordAttempt(deps.limiter, { client, address: account.address })
+  let isRight = false
+  try {
+    isRight = await verifyPassword(account.passwordHash, password)
+  } finally {
+    await (isRight ? attempt.refund() : attempt.fail())
   }
-  await deps.limiter.refund(ACCOUNT_LIMIT, account.address, window)
-}
-
-/** Counts an attempt, and returns the window that a refund needs. */
-async function count({ limiter }: Deps, rule: RateLimitRule, subject: string): Promise<string> {
-  const { allowed, retryAfter, window } = await limiter.hit(rule, subject)
-  if (!allowed) throw new ApiError(429, 'RATE_LIMITED', { retryAfter })
-  return window
+  if (isRight) return
+  await deps.sessions.recordFailure(session.id)
+  throw new ApiError(403, 'INVALID_CREDENTIALS')
 }

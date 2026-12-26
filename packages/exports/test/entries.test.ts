@@ -228,7 +228,6 @@ test.each<[string, Parameters<typeof entriesWith>[0], RegExp]>([
   ],
   ['a rate with decimals', { lines: [{ ...MEAL_LINE, vatRate: 8.1 }] }, /exp-1.*rate/],
   ['no line', { lines: [] }, /exp-1.*no amount/],
-  ['only zero amounts', { lines: [{ ...MEAL_LINE, net: 0, vat: 0 }] }, /exp-1.*no amount/],
   ['a day that does not exist', { reviewedOn: '2026-02-30' }, /exp-1.*2026-02-30/],
   ['a date in another format', { date: '03.11.2026' }, /exp-1.*03\.11\.2026/],
   ['an empty account', { lines: [{ ...MEAL_LINE, account: ' ' }] }, /exp-1.*account/],
@@ -238,6 +237,14 @@ test.each<[string, Parameters<typeof entriesWith>[0], RegExp]>([
   ['a currency that does not exist', { original: { amount: 5012, currency: 'ZZZ' } }, /exp-1.*ZZZ/],
 ])('%s is refused', (_, changes, message) => {
   expect(() => entriesWith(changes)).toThrow(message)
+})
+
+test('a trip that is worth nothing has its entry all the same', () => {
+  const [entry] = entriesWith({ lines: [{ ...MEAL_LINE, net: 0, vat: 0, vatAccount: null, vatAccountName: null }] })
+  expect(entry?.lines).toMatchObject([
+    { kind: 'expense', account: MEAL_LINE.account, debit: 0, credit: 0 },
+    { kind: 'employee', debit: 0, credit: 0 },
+  ])
 })
 
 test('the same expense twice is refused, because it would be booked twice', () => {

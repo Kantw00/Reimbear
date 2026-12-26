@@ -30,7 +30,7 @@ const LOADERS: Record<AcceptedType, string | null> = {
 /** No photo, no sheet of paper and no screen of a phone is taller than this for its width. */
 const TALL = 2.5
 
-/** In how many parts a tall page is cut at most, which is how many pages of a receipt are read. */
+/** In how many parts a tall page is cut at most, which is how many images of a receipt are read. */
 const MOST_PARTS = 5
 
 /** The rows of pixels that two parts share, so that each line of text is whole in one of them. */
@@ -74,15 +74,16 @@ function box(job: RenderJob): { width: number; height: number } {
 
 /**
  * Where to cut a page that is so tall that its text would be too small to read in one piece, such as the page of an
- * order on the internet that was kept whole. Null for any other. `natural` is the scale at which nothing is lost.
+ * order on the internet that was kept whole. Null for any other. `natural` is the scale at which nothing is lost, and
+ * `most` how many parts there may be.
  */
-function cutsOf(width: number, height: number, natural: number): Cuts | null {
+function cutsOf(width: number, height: number, natural: number, most = MOST_PARTS): Cuts | null {
   const wanted = Math.min(natural, PART_WIDTH / width)
   const isReadableWhole = height <= width * TALL || MAX_LONG_SIDE / height >= wanted * 0.75
-  if (job.kind !== 'receipt' || isReadableWhole) return null
+  if (job.kind !== 'receipt' || isReadableWhole || most < 2) return null
 
   const step = MAX_LONG_SIDE - SHARED_ROWS
-  const scale = Math.min(wanted, (MOST_PARTS * step + SHARED_ROWS) / height)
+  const scale = Math.min(wanted, (most * step + SHARED_ROWS) / height)
   const drawn = { width: Math.max(1, Math.round(width * scale)), height: Math.floor(height * scale) }
   const count = Math.ceil((drawn.height - SHARED_ROWS) / step)
   const partHeight = Math.ceil((drawn.height + (count - 1) * SHARED_ROWS) / count)
@@ -129,23 +130,43 @@ async function openPdf({ PDFiumLibrary }: typeof Pdfium): Promise<Rendered> {
     return { ok: false, reason: locked ? 'password' : 'damaged' }
   }
   const inFile = document.getPageCount()
-  const most = job.kind === 'receipt' ? MAX_PAGES : 1
+  const opened = Math.min(inFile, job.kind === 'receipt' ? MAX_PAGES : 1)
+  const shares = sharesOf(document, inFile)
   const pages: Page[] = []
-  let opened = 0
-  while (opened < inFile && pages.length < most) {
-    pages.push(...(await drawPage(document.getPage(opened))))
-    opened += 1
+  for (let index = 0; index < opened; index += 1) {
+    pages.push(...(await drawPage(document.getPage(index), shares[index] ?? 1)))
   }
   if (pages.length === 0) return { ok: false, reason: 'damaged' }
-  // Those that were not opened count as one each: nobody knows how tall they are.
-  return { ok: true, pages: pages.slice(0, most), pageCount: pages.length + inFile - opened }
+  return { ok: true, pages, pageCount: pages.length + inFile - opened }
+}
+
+/**
+ * In how many parts each page of a PDF may be cut. The first images are the ones that are read, so each page keeps one
+ * of them, and the tall pages share those that are left. With as many pages as images, none is cut.
+ */
+function sharesOf(document: Pdfium.PDFiumDocument, count: number): number[] {
+  const left = MOST_PARTS - count
+  if (left <= 0) return []
+  const isTall = Array.from({ length: count }, (_, index) => {
+    const page = document.getPage(index)
+    const { originalWidth, originalHeight } = page.getOriginalSize()
+    page.close()
+    return cutsOf(originalWidth, originalHeight, PIXELS_PER_POINT) !== null
+  })
+  const tall = isTall.filter(Boolean).length
+  let given = 0
+  return isTall.map((mayBeCut) => {
+    if (!mayBeCut) return 1
+    given += 1
+    return 1 + Math.floor(left / tall) + (given <= left % tall ? 1 : 0)
+  })
 }
 
 /** Draws a page as large as its box allows, whatever size it says it has: a PDF has no pixels of its own. */
-async function drawPage(page: Pdfium.PDFiumPage): Promise<Page[]> {
+async function drawPage(page: Pdfium.PDFiumPage, parts: number): Promise<Page[]> {
   const { originalWidth, originalHeight } = page.getOriginalSize()
   if (!(originalWidth > 0 && originalHeight > 0)) throw new Error('The page has no size')
-  const cuts = cutsOf(originalWidth, originalHeight, PIXELS_PER_POINT)
+  const cuts = cutsOf(originalWidth, originalHeight, PIXELS_PER_POINT, parts)
   const { width: maxWidth, height: maxHeight } = box(job)
   const scale = Math.min(maxWidth / originalWidth, maxHeight / originalHeight)
   const { width, height } = cuts ?? {

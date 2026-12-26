@@ -86,13 +86,15 @@ const imageAnswers = {
 }
 
 /** What a browser gets is a picture, whatever is in it, and is for the pages of Reimbear alone. */
-function sendImage(reply: FastifyReply, image: Buffer | null): FastifyReply {
+function sendImage(reply: FastifyReply, id: string, image: Buffer | null): FastifyReply {
   if (image === null) throw notFound()
   return reply
     .headers({
       'content-security-policy': "sandbox; default-src 'none'",
       'x-content-type-options': 'nosniff',
       'cross-origin-resource-policy': 'same-origin',
+      // The name for whoever saves it: nothing of the one that it was sent with is kept.
+      'content-disposition': `inline; filename="${id}.png"`,
     })
     .type('image/png')
     .send(image)
@@ -139,7 +141,7 @@ export async function lookRoutes(app: FastifyInstance, deps: Deps): Promise<void
     async (request, reply) => {
       const company = await lookCompany(deps, request.query.company)
       const image = company === null ? null : await publishedAsset(deps, company, request.params.id)
-      return sendImage(reply, image)
+      return sendImage(reply, request.params.id, image)
     },
   )
 
@@ -162,7 +164,10 @@ export async function lookRoutes(app: FastifyInstance, deps: Deps): Promise<void
         response: imageAnswers,
       },
     },
-    async (request, reply) => sendImage(reply, await draftAsset(deps, memberOf(request).companyId, request.params.id)),
+    async (request, reply) => {
+      const { id } = request.params
+      return sendImage(reply, id, await draftAsset(deps, memberOf(request).companyId, id))
+    },
   )
 
   app.put<{ Body: FullLook }>(

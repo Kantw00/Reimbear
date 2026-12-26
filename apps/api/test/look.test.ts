@@ -231,6 +231,7 @@ describe('an image', () => {
     expect((await sharp(image.rawPayload).metadata()).exif).toBeUndefined()
     expect(image.headers).toMatchObject({
       'content-type': 'image/png',
+      'content-disposition': `inline; filename="${answer.json().id}.png"`,
       'content-security-policy': "sandbox; default-src 'none'",
       'x-content-type-options': 'nosniff',
       'cross-origin-resource-policy': 'same-origin',

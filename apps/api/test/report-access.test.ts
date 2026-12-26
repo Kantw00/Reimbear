@@ -105,7 +105,7 @@ async function submitIn(tx: Tx, id: string): Promise<void> {
     reportId: id,
     action: 'submit',
     by,
-    totals: { total, needsSecond: false },
+    totals: { total, paidOut: total },
   })
 }
 

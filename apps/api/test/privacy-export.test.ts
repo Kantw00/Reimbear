@@ -226,6 +226,8 @@ describe('an administrator downloads what the server knows of someone who has le
     expect((await ask(accountant)).json()).toEqual({ code: 'FORBIDDEN' })
     expect(await actionsOf(superDb, company.id)).not.toContain('privacy.handed-over')
 
+    // As it was stored when a name was kept as it came.
+    await superDb.update(receipt).set({ originalName: 'lunch.pdf.hta' }).where(eq(receipt.id, receiptId))
     const answer = await ask(ada)
     expect(answer.statusCode).toBe(200)
     expect(answer.headers['content-disposition']).toBe('attachment; filename="personal-data.zip"')
@@ -234,6 +236,7 @@ describe('an administrator downloads what the server knows of someone who has le
     const data = JSON.parse(files.get('data.json')?.toString('utf8') ?? '')
     expect(data.membership).toMatchObject({ company: 'Company in CH', removedAt: expect.any(String) })
     expect(data.reports).toMatchObject([{ title: 'Visit to Zebulon', state: 'submitted' }])
+    expect(data.receipts).toMatchObject([{ name: 'lunch.jpg', file: `receipts/${receiptId}.jpg` }])
     expect(JSON.stringify(data)).not.toContain(ada.id)
     const last = (await eventsOf(superDb, company.id)).at(-1)
     expect(last).toMatchObject({ action: 'privacy.handed-over', actorId: ada.id, targetId: olga.id })

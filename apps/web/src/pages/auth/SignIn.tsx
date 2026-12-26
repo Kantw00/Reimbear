@@ -8,6 +8,7 @@ import { PATHS } from '../../app/paths.ts'
 import { Alert, Button, PasswordField, TextField } from '../../components/index.ts'
 import { type Language, useTranslation } from '../../i18n/index.ts'
 import { SecurityIcon } from '../../icons/index.ts'
+import { AboutLink } from '../about/AboutLink.tsx'
 import { AuthScreen } from './AuthScreen.tsx'
 import styles from './auth.module.css'
 import { Form } from './Form.tsx'
@@ -44,7 +45,9 @@ export function SignIn() {
   const [refusal, setRefusal] = useState<Refusal | null>(() => {
     // An identity provider sends the browser back with a new page, so the refusal comes in the address.
     const code = query.get('sso_error')
-    return code === null ? null : { code }
+    if (code === null) return null
+    const wait = Number(query.get('retry_after'))
+    return code === 'RATE_LIMITED' && Number.isInteger(wait) && wait > 0 ? { code, retryAfter: wait } : { code }
   })
   const emailField = useRef<HTMLInputElement>(null)
 
@@ -116,7 +119,7 @@ export function SignIn() {
 
   const required = t('auth.required')
   return (
-    <AuthScreen title={t('auth.signIn.title')}>
+    <AuthScreen title={t('auth.signIn.title')} foot={<AboutLink />}>
       <Form compact onSubmit={send} refusal={problem}>
         <TextField
           ref={emailField}

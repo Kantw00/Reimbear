@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node ../../infra/third-party-notices.mjs dist/THIRD-PARTY-NOTICES.txt",
     "dev": "vite",
     "preview": "vite preview",
     "test": "vitest run",

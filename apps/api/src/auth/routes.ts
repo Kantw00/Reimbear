@@ -12,8 +12,10 @@ import { findAccount } from './accounts.ts'
 import { clearSessionCookie, setSessionCookie } from './cookies.ts'
 import { type EmailAddress, parseEmail } from './email-address.ts'
 import { parseName } from './names.ts'
+import { startPasswordAttempt, tooManyAttempts } from './password-attempts.ts'
+import { askForPasswordLink, companiesToSignInThrough } from './password-links.ts'
 import { hashPassword, needsRehash, passwordProblem, verifyPassword } from './passwords.ts'
-import { clientSubject, type RateLimitRule } from './rate-limit.ts'
+import { ATTEMPTS_OF_CLIENT, clientSubject, type Started } from './rate-limit.ts'
 import { hashRecoveryCode, newRecoveryCodes } from './recovery-codes.ts'
 import type { NewSession, SessionInfo, SessionMethod } from './sessions.ts'
 import { hashToken, newToken } from './tokens.ts'
@@ -25,11 +27,7 @@ import { base32Encode, newTotpSecret, openTotpSecret, sealTotpSecret, totpUri, v
 const MINUTE = 60
 const HOUR = 60 * MINUTE
 
-/** Every attempt counts, right or wrong: one valid account must not keep the server busy with hashing. */
-const PASSWORDS_OF_CLIENT = { name: 'sign-in:client', max: 30, windowSeconds: MINUTE }
-const PASSWORDS_OF_ACCOUNT = { name: 'sign-in:account', max: 10, windowSeconds: 15 * MINUTE }
 const CODES_OF_ACCOUNT = { name: 'second-factor:account', max: 10, windowSeconds: 15 * MINUTE }
-const RESET_EMAILS = { name: 'forgot:account', max: 3, windowSeconds: HOUR }
 const SIGN_UP_EMAILS = { name: 'sign-up:account', max: 3, windowSeconds: HOUR }
 
 /** Lets the first of several requests report that wrong codes ended a session. A pending session lives 10 minutes. */
@@ -145,6 +143,16 @@ const isOpenLink = (token: string, purpose: LinkPurpose) =>
     gt(emailToken.expiresAt, sql`now()`),
   )
 
+/** Runs what decides an attempt. When it throws, the attempt counts as failed, and holds up nobody behind it. */
+async function endingOnError<T>(attempt: Pick<Started, 'fail'>, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run()
+  } catch (error) {
+    await attempt.fail()
+    throw error
+  }
+}
+
 type Helpers = ReturnType<typeof createHelpers>
 
 function createHelpers({ authDb, config, limiter, outbox, sessions }: Deps) {
@@ -219,20 +227,6 @@ function createHelpers({ authDb, config, limiter, outbox, sessions }: Deps) {
     await outbox.queueEmail(tx, { to: person.email, locale: person.locale, template: purpose, data: { link } })
   }
 
-  /** Counts an attempt, or refuses it. */
-  async function countAttempt(rule: RateLimitRule, subject: string) {
-    const { allowed, retryAfter, window } = await limiter.hit(rule, subject)
-    if (!allowed) refuse(429, 'RATE_LIMITED', { retryAfter })
-    return {
-      refund: () => limiter.refund(rule, subject, window),
-      /** Says that the attempt failed. True for the failure that is the last one allowed, once in each window. */
-      fail: async (): Promise<boolean> => {
-        const before = { ...rule, name: `${rule.name}:failures`, max: rule.max - 1 }
-        return !(await limiter.hit(before, `${subject}|${window}`)).allowed
-      },
-    }
-  }
-
   async function reportFailures(userId: string): Promise<void> {
     const work = { kind: 'account-event', userId, action: 'sign-in.repeated-failures' } as const
     await authDb.transaction((tx) => outbox.queueWork(tx, work))
@@ -245,10 +239,9 @@ function createHelpers({ authDb, config, limiter, outbox, sessions }: Deps) {
    * not. The caller ends the attempt with `accept` or `reject`.
    */
   async function tryPassword(request: FastifyRequest, { address, person, password }: PasswordAttempt) {
-    await countAttempt(PASSWORDS_OF_CLIENT, clientSubject(request.ip))
-    const attempt = await countAttempt(PASSWORDS_OF_ACCOUNT, address)
+    const attempt = await startPasswordAttempt(limiter, { client: clientSubject(request.ip), address })
     const passwordHash = person?.passwordHash ?? null
-    const isRight = await verifyPassword(passwordHash, password)
+    const isRight = await endingOnError(attempt, () => verifyPassword(passwordHash, password))
     return {
       owner: person && passwordHash !== null && isRight ? { ...person, passwordHash } : null,
       accept: attempt.refund,
@@ -280,8 +273,9 @@ function createHelpers({ authDb, config, limiter, outbox, sessions }: Deps) {
    * gets here knows the password, so a session that ends by wrong codes is reported.
    */
   async function trySecondFactor<T>(current: SessionInfo, open: () => Promise<T | null>): Promise<T> {
-    const attempt = await countAttempt(CODES_OF_ACCOUNT, current.userId)
-    const opened = await open()
+    const attempt = await limiter.attempt(CODES_OF_ACCOUNT, current.userId)
+    if (!attempt.allowed) throw tooManyAttempts(attempt)
+    const opened = await endingOnError(attempt, open)
     if (opened !== null) {
       await attempt.refund()
       return opened
@@ -581,7 +575,7 @@ function secondFactorRoutes(app: FastifyInstance, deps: Deps, helpers: Helpers):
   app.post(
     '/api/second-factor/setup',
     {
-      config: { access: 'session:pending', rateLimit: all(10) },
+      config: { access: 'session:pending', rateLimit: failures(10) },
       schema: {
         summary: 'Gives a new secret for the authenticator app, in place of one that was not confirmed',
         response: {
@@ -781,13 +775,24 @@ function accountRoutes(app: FastifyInstance, deps: Deps, helpers: Helpers): void
       // The name is seen in every company of the person, and a provider answers for one.
       if (name !== undefined && current.ssoCompanyId !== null) refuse(403, 'PASSWORD_SESSION_REQUIRED')
       const parsedName = name === undefined ? undefined : (parseName(name) ?? refuse(400, 'INVALID_REQUEST'))
-      await authDb
-        .update(authUser)
-        .set({
-          ...(parsedName === undefined ? {} : { name: parsedName }),
-          ...(locale === undefined ? {} : { locale }),
-        })
-        .where(eq(authUser.id, current.userId))
+      const isThisPerson = eq(authUser.id, current.userId)
+      await authDb.transaction(async (tx) => {
+        const [before] = await tx
+          .select({ name: authUser.name })
+          .from(authUser)
+          .where(isThisPerson)
+          .for('no key update')
+        if (!before) return
+        await tx
+          .update(authUser)
+          .set({ ...(parsedName !== undefined && { name: parsedName }), ...(locale !== undefined && { locale }) })
+          .where(isThisPerson)
+        if (parsedName === undefined || parsedName === before.name) return
+        // A person could take the name of a colleague, and then ask for money: the log of each company keeps both.
+        const data = { previousName: before.name, name: parsedName }
+        await outbox.queueWork(tx, { kind: 'account-event', userId: current.userId, action: 'name.changed', data })
+      })
+      outbox.dispatchSoon()
       return { user: shown(await personOfSession(current)) }
     },
   )
@@ -850,35 +855,37 @@ function accountRoutes(app: FastifyInstance, deps: Deps, helpers: Helpers): void
 // ---------------------------------------------------------------------------------------------------------------------
 
 function resetRoutes(app: FastifyInstance, deps: Deps, helpers: Helpers): void {
-  const { authDb, limiter, outbox, sessions } = deps
+  const { authDb, config, outbox, sessions } = deps
   const { personOf, personOfLink, queueLink, tell, useEveryLink, useLink } = helpers
 
   // The request does the same for every address. Whether anyone has it is only looked up here, after the answer.
   outbox.handle('password-forgot', async (work) => {
     const address = parseEmail(work.email)
     const person = address && (await personOf(address))
-    // An account that only uses single sign-on gets no password this way.
-    if (!person || person.passwordHash === null) return
-    await authDb.transaction((tx) => queueLink(tx, person, 'reset-password'))
+    if (!person) return
+    const through = person.passwordHash === null ? await companiesToSignInThrough(deps, person, work.invitedTo) : null
+    await authDb.transaction(async (tx) => {
+      if (through === null) return queueLink(tx, person, 'reset-password')
+      const { email: to, locale } = person
+      const data = { companyName: through.join(', '), link: `${config.publicUrl.origin}/sign-in` }
+      return outbox.queueEmail(tx, { to, locale, template: 'use-company-sign-in', data })
+    })
     outbox.dispatchSoon()
   })
 
   app.post<{ Body: { email: string } }>(
     '/api/password/forgot',
     {
-      config: { access: 'public', rateLimit: all(5) },
+      config: { access: 'public', rateLimit: all(ATTEMPTS_OF_CLIENT) },
       schema: {
-        summary: 'Sends a link to choose a new password, if the address has an account with one',
+        summary: 'Sends a link to choose a password if the address has an account, or says how it signs in',
         body: object({ email }),
         response: { 200: done, 429: rateLimited },
       },
     },
     async (request) => {
       const address = parseEmail(request.body.email)
-      if (address && (await limiter.hit(RESET_EMAILS, address.normalized)).allowed) {
-        await authDb.transaction((tx) => outbox.queueWork(tx, { kind: 'password-forgot', email: address.normalized }))
-        outbox.dispatchSoon()
-      }
+      if (address) await askForPasswordLink(deps, address.normalized)
       return { ok: true }
     },
   )
@@ -907,6 +914,7 @@ function resetRoutes(app: FastifyInstance, deps: Deps, helpers: Helpers): void {
           .set({
             passwordHash,
             passwordChangedAt: sql`now()`,
+            passwordAddedAt: sql`case when ${authUser.passwordHash} is null then now() else ${authUser.passwordAddedAt} end`,
             // The link came through the mailbox.
             emailVerifiedAt: sql`coalesce(${authUser.emailVerifiedAt}, now())`,
           })

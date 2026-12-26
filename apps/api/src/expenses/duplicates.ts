@@ -20,6 +20,20 @@ export async function hashesOf(tx: Tx, companyId: string, expenses: readonly Ful
 }
 
 /**
+ * Makes the other submissions of these files in the company wait until the transaction ends, so that of two who send
+ * the same receipt at the same moment, the second one sees the first. Call it before the duplicates are looked for.
+ */
+export async function lockFiles(tx: Tx, companyId: string, expenses: readonly FullExpense[]): Promise<void> {
+  const hashes = new Set((await hashesOf(tx, companyId, expenses)).values())
+  if (hashes.size === 0) return
+  // Always in the same order, so that two transactions never wait for each other.
+  const locks = JSON.stringify([...hashes].sort().map((hash) => `reimbear.file:${companyId}:${hash}`))
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(name, 0)) from jsonb_array_elements_text(${locks}::jsonb) as name`,
+  )
+}
+
+/**
  * The expenses of the company that these may repeat: those with the same file, and those of the same person with the
  * same day and amount. A reversal, what it took back and what its owner withdrew are left out: none is paid.
  */

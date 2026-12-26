@@ -60,6 +60,30 @@ Ihr Reimbear-Konto ist jetzt mit dem Single Sign-on von {{companyName}} verknüp
 
 Falls diese Verknüpfung nicht auf eine Anmeldung von Ihnen zurückgeht, informieren Sie bitte sofort die Administration von {{companyName}}.`,
   },
+  'sso-stopped': {
+    subject: 'Sie brauchen ein Passwort für {{companyName}}',
+    text: `Guten Tag,
+
+{{companyName}} verwendet das Single Sign-on nicht mehr, mit dem Sie Reimbear geöffnet haben, und Ihr Konto hat noch kein Passwort. Alles, was Sie gespeichert haben, ist noch da.
+
+Um ein Passwort zu wählen, öffnen Sie diese Seite und geben Sie Ihre E-Mail-Adresse ein. Sie erhalten einen Link:
+
+{{link}}
+
+Melden Sie sich danach mit Ihrem neuen Passwort an. Sie werden einmal aufgefordert, einen zweiten Faktor einzurichten, mit einer Authentifizierungs-App auf Ihrem Telefon.`,
+  },
+  'use-company-sign-in': {
+    subject: 'Melden Sie sich über {{companyName}} bei Reimbear an',
+    text: `Guten Tag,
+
+Wir haben eine Anfrage nach einem neuen Passwort für Ihr Reimbear-Konto erhalten. Sie brauchen keines: Sie melden sich mit Ihrem Arbeitskonto an, über {{companyName}}.
+
+Öffnen Sie die Anmeldeseite, geben Sie Ihre aktuelle geschäftliche E-Mail-Adresse ein und wählen Sie das Single Sign-on Ihres Unternehmens:
+
+{{link}}
+
+Falls das nicht funktioniert, wenden Sie sich an die Administration von {{companyName}}. Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.`,
+  },
   'alert-admin-added': {
     subject: 'Rolle „Administration“ bei {{companyName}} vergeben',
     text: `Guten Tag,

@@ -382,11 +382,16 @@ describe('a trip that returns to draft', () => {
       const driven = { vehicleId: car, spentOn: '2026-03-02', metres: 4_000_000 }
       return (await ada.send('POST', '/mileage/estimate', { expenseId, ...driven, ...more })).body
     }
-    expect(await estimate()).toMatchObject({ amount: 254_400, metresBefore: 0 })
-    // 7,000 x 0.357 + 1,395 = 3,894, less 3,000 x 0.636 = 1,908
+    expect(await estimate()).toMatchObject({ amount: 254_400, metresBefore: 0, year: null })
+    // 7,000 x 0.357 + 1,395 = 3,894, less the 1,350 that the other trip was paid. At that place alone, it is less
+    // 3,000 x 0.636 = 1,908.
     const behind = { metresBefore: 3_000_000 }
-    expect(await estimate({ spentOn: '2026-03-03' })).toMatchObject({ ...behind, amount: 198_600 })
-    expect(await estimate({ metres: 1_000_000 })).toMatchObject({ ...behind, amount: 63_600 })
+    expect(await estimate({ spentOn: '2026-03-03' })).toMatchObject({
+      ...{ ...behind, amount: 254_400 },
+      year: { metres: 7_000_000, scale: 389_400, paid: 135_000, alone: 198_600 },
+    })
+    // 4,000 x 0.636 = 2,544, less the 1,350.
+    expect(await estimate({ metres: 1_000_000 })).toMatchObject({ ...behind, amount: 119_400, year: { alone: 63_600 } })
     await ada.submit(first.reportId)
     expect(await ada.amountsOf([expenseId])).toEqual([254_400])
   })
@@ -449,11 +454,10 @@ describe('a trip that returns to draft', () => {
     await ada.send('PATCH', `/mileage/${id}`, { version: 1, metres: 3_000_000 })
     await ada.submit(first.reportId)
     expect((await tripOf(id))?.metresBefore).toBe(2_000_000)
-    // 5,000 x 0.636 - 2,000 x 0.636 = 1,908
-    expect(await ada.amountsOf([id, ...later.ids])).toEqual([190_800, 99_300])
-    // The scale gives 5,000 x 0.636 = 3,180.
+    // 5,000 x 0.636 = 3,180, less the 993 of the later trip.
+    expect(await ada.amountsOf([id, ...later.ids])).toEqual([218_700, 99_300])
     expect(await yearOf(ada.person, 2026)).toEqual([
-      { metres: 5_000_000, paid: 290_100, scale: 318_000, difference: -27_900 },
+      { metres: 5_000_000, paid: 318_000, scale: 318_000, difference: 0 },
     ])
   })
 

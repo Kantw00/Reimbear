@@ -31,8 +31,8 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { partsOf } from '../expenses/view.ts'
 import { receiptArchive } from '../exports/archive.ts'
-import { EXTENSIONS } from '../exports/service.ts'
 import { detailsOf } from '../people/bank-accounts.ts'
+import { EXTENSIONS, fileNameOf } from '../receipts/file-name.ts'
 import type { SentContent } from '../reports/load.ts'
 import type { FullExpense } from '../reports/shapes.ts'
 import { requireLeft } from './erase.ts'
@@ -277,8 +277,8 @@ async function expensesOf(tx: Tx, { companyId, userId }: Person) {
         otherExpenseId: other !== null && own.has(other) ? other : null,
       }),
     ),
-    corrections: (changesOf.get(full.row.id) ?? []).map(({ round, at, before, after }) => ({
-      ...{ round, at, before: booked(before), after: booked(after) },
+    corrections: (changesOf.get(full.row.id) ?? []).map(({ reportId, round, at, before, after }) => ({
+      ...{ reportId, round, at, before: booked(before), after: booked(after) },
     })),
   }))
   return { reports: await reportsOf(tx, { companyId, userId }, nameOf), expenses }
@@ -328,7 +328,7 @@ async function receiptsOf(tx: Tx, { companyId, userId }: Person, rows: (typeof r
   const readingsOf = Map.groupBy(readings, ({ receiptId }) => receiptId)
   return rows.map((row) => ({
     id: row.id,
-    name: row.originalName,
+    name: fileNameOf(row.originalName, row.mediaType),
     file: fileOf(row),
     mediaType: row.mediaType,
     byteSize: row.byteSize,

@@ -1,8 +1,19 @@
 import { X509Certificate } from 'node:crypto'
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, exists, isNotNull, isNull, ne, notExists, or, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import { companyKey, decryptSecret, encryptSecret } from '../../crypto/secrets.ts'
-import { session, ssoDomain, ssoFlow, ssoProvider } from '../../db/auth-schema.ts'
-import type { Tx } from '../../db/client.ts'
+import {
+  authCompany,
+  authUser,
+  membership,
+  session,
+  ssoDomain,
+  ssoFlow,
+  ssoIdentity,
+  ssoProvider,
+} from '../../db/auth-schema.ts'
+import type { Db, Tx } from '../../db/client.ts'
+import { withPerson, withSsoDomain } from '../../db/with-company.ts'
 import type { Deps } from '../../deps.ts'
 
 export type ProviderRow = typeof ssoProvider.$inferSelect
@@ -21,6 +32,85 @@ export async function verifiedDomainsOf(tx: Tx, providerId: string): Promise<str
     .where(and(eq(ssoDomain.providerId, providerId), isNotNull(ssoDomain.verifiedAt)))
     .orderBy(asc(ssoDomain.domain))
   return verified.map(({ domain }) => domain)
+}
+
+/** The enabled providers of every company that proved to own a domain. */
+export async function providersOfDomain(authDb: Db, domain: string) {
+  return withSsoDomain(authDb, domain, (tx) =>
+    tx
+      .select({
+        companyId: authCompany.id,
+        companyName: authCompany.name,
+        providerId: ssoProvider.id,
+        name: ssoProvider.name,
+        kind: ssoProvider.kind,
+      })
+      .from(ssoDomain)
+      .innerJoin(ssoProvider, eq(ssoProvider.id, ssoDomain.providerId))
+      .innerJoin(authCompany, eq(authCompany.id, ssoProvider.companyId))
+      .where(and(eq(ssoDomain.domain, domain), isNotNull(ssoDomain.verifiedAt), eq(ssoProvider.enabled, true)))
+      .orderBy(asc(authCompany.name), asc(ssoProvider.name), asc(ssoProvider.id)),
+  )
+}
+
+/** The companies with an enabled provider that a person has signed in through, whatever their address is there now. */
+export async function companiesKnowing(authDb: Db, userId: string) {
+  return withPerson(authDb, userId, (tx) =>
+    tx
+      .selectDistinct({ companyId: authCompany.id, companyName: authCompany.name })
+      .from(ssoIdentity)
+      .innerJoin(ssoProvider, eq(ssoProvider.id, ssoIdentity.providerId))
+      .innerJoin(authCompany, eq(authCompany.id, ssoProvider.companyId))
+      .where(and(eq(ssoIdentity.userId, userId), eq(ssoProvider.enabled, true)))
+      .orderBy(asc(authCompany.name), asc(authCompany.id)),
+  )
+}
+
+/**
+ * The members of the company of `tx` who sign in only through this provider: they have no password, and no other enabled
+ * provider of the company answers for their address or knows them.
+ */
+export async function peopleWithNoOtherWay(tx: Tx, provider: { id: string; companyId: string }) {
+  const { id: providerId, companyId } = provider
+  const answersForAddress = tx
+    .select({ id: ssoDomain.id })
+    .from(ssoDomain)
+    .where(
+      and(
+        eq(ssoDomain.providerId, ssoProvider.id),
+        isNotNull(ssoDomain.verifiedAt),
+        eq(ssoDomain.domain, sql`substring(${authUser.emailNormalized} from '[^@]*$')`),
+      ),
+    )
+  const otherIdentity = alias(ssoIdentity, 'other_identity')
+  const knowsPerson = tx
+    .select({ id: otherIdentity.id })
+    .from(otherIdentity)
+    .where(and(eq(otherIdentity.providerId, ssoProvider.id), eq(otherIdentity.userId, authUser.id)))
+  const otherProvider = tx
+    .select({ id: ssoProvider.id })
+    .from(ssoProvider)
+    .where(
+      and(
+        eq(ssoProvider.companyId, companyId),
+        eq(ssoProvider.enabled, true),
+        ne(ssoProvider.id, providerId),
+        or(exists(answersForAddress), exists(knowsPerson)),
+      ),
+    )
+  return tx
+    .select({ to: authUser.email, locale: authUser.locale })
+    .from(ssoIdentity)
+    .innerJoin(authUser, eq(authUser.id, ssoIdentity.userId))
+    .innerJoin(membership, and(eq(membership.userId, authUser.id), eq(membership.companyId, companyId)))
+    .where(
+      and(
+        eq(ssoIdentity.providerId, providerId),
+        isNull(membership.removedAt),
+        isNull(authUser.passwordHash),
+        notExists(otherProvider),
+      ),
+    )
 }
 
 const secretContext = (providerId: string) => `sso-provider:${providerId}:client-secret`

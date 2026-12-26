@@ -86,6 +86,10 @@ describe('bookLines', () => {
     }
   })
 
+  test('a trip that is worth nothing is booked as nothing', () => {
+    expect(bookLines({ amount: 0, companyAmount: 0, lines: [line(0)] })).toEqual([{ gross: 0, vat: 0, recoverable: 0 }])
+  })
+
   test('a reversal is the exact negative', () => {
     for (const expense of randomExpenses(500)) {
       const negative = bookLines(expense).map(({ gross, vat, recoverable }) => ({
@@ -100,7 +104,8 @@ describe('bookLines', () => {
   test.each<[string, Expense]>([
     ['lines that do not add up', { amount: 10_000, companyAmount: 9_347, lines: [line(9_999)] }],
     ['no line', { amount: 10_000, companyAmount: 9_347, lines: [] }],
-    ['an amount of zero', { amount: 0, companyAmount: 0, lines: [line(0)] }],
+    ['a line of an amount of zero', { amount: 0, companyAmount: 0, lines: [line(5), line(-5)] }],
+    ['zero that is worth something', { amount: 0, companyAmount: 5, lines: [line(0)] }],
     ['a fraction of a cent', { amount: 100, companyAmount: 93.5, lines: [line(100)] }],
     ['a recovery above 100%', { amount: 100, companyAmount: 100, lines: [line(100, 7, 101)] }],
     ['a negative recovery', { amount: 100, companyAmount: 100, lines: [line(100, 7, -1)] }],

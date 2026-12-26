@@ -40,7 +40,7 @@ If you change your account later, nothing is paid to you until the new one is co
 
 ### Add an expense with its receipt
 
-1. On "My expenses", press "Add an expense", then "Take a photo" or "Choose a file". A photo or a PDF is fine, up to 20 MB, in any language. "New expense" in the menu opens the same page.
+1. On "My expenses", press "Add an expense", then "Take a photo" or "Choose a file". A photo, a PDF or a screenshot is fine, up to 20 MB, in any language. "New expense" in the menu opens the same page.
 2. If your company has an AI key, Reimbear reads the receipt and fills in the fields. Without one, or if the receipt cannot be read, you type them.
 3. Compare the fields with the receipt. What was hard to read is marked, and waits until you confirm or correct it. You decide: you can change every field. Whoever approves sees what was read and what you changed.
 4. Choose a category. Some categories ask who was there.
@@ -68,6 +68,8 @@ Choose "Enter it without a receipt". If the company asks for one, ask the shop f
 ### A trip by car
 
 Open "Mileage". Enter where you went and the distance in kilometres: Reimbear does not measure it for you. For a return trip, tick "There and back" and enter the whole way. The first time, press "Add a vehicle". The amount appears with the rate that it comes from. A trip needs no receipt.
+
+Some countries pay by a yearly scale. When an earlier trip was taken back or changed, the next one makes up the difference, and the page says so beside the amount.
 
 ### One expense, or several in a report
 
@@ -149,6 +151,7 @@ A mark is a question, not an accusation.
 | "Vehicle changed" | The details of the vehicle are not those of an earlier trip, and the rate depends on them |
 | "Above the distance limit" | The country sets a limit for a month or a year, and this trip passes it |
 | "Own mileage rate" | The driver also set the rate that pays the trip |
+| "Sets the year right" | Another trip of the vehicle was taken back or changed, so this one makes up the difference to the yearly scale. It can be worth far more or less than alone, or less than nothing |
 
 The reason that the person gave stands beside the mark.
 
@@ -168,7 +171,7 @@ If something waits for three working days, you get one reminder.
 
 ### A second approval
 
-Above an amount that the company chose, a second person approves too. After you, it goes to them, and then to accounting. What waits for you as the second person says "Second approval".
+Above an amount that the company chose, a second person approves too. A trip that comes to less than nothing does not lower what counts for this. After you, it goes to them, and then to accounting. What waits for you as the second person says "Second approval".
 
 ### Going away
 
@@ -207,6 +210,8 @@ Open "Review". It shows what was approved, one line for each expense, by report.
 - If one of these is wrong, press "Send back" with a reason. The whole report becomes a draft again, and has to be approved once more.
 - When it is right, tick it and press "Mark as reviewed". It stops at an expense whose category has no account.
 
+Where a country has a yearly scale for mileage, the top of the page names each vehicle that was not paid what the scale gives for all its trips of this year or the last one. That happens when a trip is taken back. The next trip of that vehicle and year sets it right.
+
 The person gets one notice for the whole review, and the page of the expense shows "Changed by accounting" with the value before. Accounts are not shown to them. If they should know why, write a comment.
 
 After "Mark as reviewed", nothing can be corrected or sent back any more. See [When something was wrong](#when-something-was-wrong).
@@ -231,7 +236,7 @@ Nobody confirms an account of their own.
 
 Open "Payments" once the export is made. Each person gets one payment for all that is owed to them.
 
-1. Look at who is in the payment. Whoever cannot be paid yet is listed with the reason.
+1. Look at who is in the payment. Whoever cannot be paid yet is listed with the reason. A payment takes 1,000 reports at most, and an expense that was sent on its own counts as one: the page says when the rest needs a second payment.
 2. If someone cannot be paid by the file, tick "Pay another way" and pay them yourself.
 3. Choose the "Payment day" and press "Download the bank file".
 4. Import the file in your e-banking and release it there. Reimbear never moves money. Try the first file in the test import of your bank.
@@ -249,6 +254,8 @@ What is reviewed does not change any more. You take it back with a new entry:
 2. Press "Reverse" at the report or the expense, and give the reason. This is done once, for all of it, and cannot be undone.
 3. The person enters the right expense again.
 4. The negative entry goes into the next export, and the amount is taken off what the person is paid next.
+
+A trip that "Sets the year right" can come to less than nothing too. It is taken off in the same way, and "Payments" says when one still waits for an export.
 
 If nothing more is owed to that person, Reimbear cannot get the money back: settle it with them yourself.
 
@@ -278,7 +285,7 @@ An administrator manages people and settings. The role alone neither approves ex
 
 The key comes from Anthropic, the company whose AI reads the receipts. Create one for Reimbear alone, so that you can replace it at any time.
 
-- **What it costs:** about one US dollar for a thousand receipts of one page, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To begin with, Reimbear reads at most 50 receipts a day for each person, and stops at 10 million tokens a month, which is about 1,500 receipts. Administrators are told at 80% and at 100%.
+- **What it costs:** about one US dollar for a thousand receipts of one page, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To begin with, Reimbear reads at most 50 receipts a day for each person, and stops at 10 million tokens a month, which is about 1,200 receipts of one page. Administrators are told at 80% and at 100%.
 - **What leaves your server:** the image of the receipt, up to its first five pages, with everything printed on it. That can include a name, an address or the last digits of a card. Reimbear adds nothing that was typed: no report, no guests, no comments, no IBAN.
 - **What stays:** the key is stored encrypted and never shown again, except for its last four characters.
 - **If the key stops working,** the administrators get an email. People can still type their expenses.

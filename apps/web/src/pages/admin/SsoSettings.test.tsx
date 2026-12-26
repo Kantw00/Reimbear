@@ -177,6 +177,23 @@ test('a provider is disabled after a question, and enabled without one', async (
   ])
 })
 
+test('before a provider stops, the page says how many people it alone lets in, and what they do then', async () => {
+  let provider: object = { ...samlProvider, onlyWayFor: 3 }
+  mockApi({ ...ssoOfAcme(), 'GET /api/sso/providers': () => json({ providers: [provider] }) })
+  const { unmount } = renderAt('/settings/sso')
+  for (const action of ['Disable Acme', 'Delete Acme']) {
+    await open(action)
+    expect(screen.getByRole('dialog')).toHaveTextContent('3 people sign in only through Acme and have no password.')
+    expect(screen.getByRole('dialog')).toHaveTextContent('They get an email that says how to choose one')
+    await userEvent.click(inDialog().getByRole('button', { name: 'Cancel' }))
+  }
+  unmount()
+  provider = samlProvider
+  renderAt('/settings/sso')
+  await open('Disable Acme')
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('no password')
+})
+
 test('a domain is added, checked and removed', async () => {
   const [verified, pending] = samlProvider.domains
   const { calls } = mockApi({

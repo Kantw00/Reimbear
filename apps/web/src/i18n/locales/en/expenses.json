@@ -502,6 +502,8 @@
       "wayBack": "{{from}} to {{to}} and back",
       "part": "{{distance}} at {{rate}}",
       "step": "Step of the scale at {{distance}}",
+      "setsRight": "To set the year right",
+      "why": "Another trip of {{year}} was taken back or changed, so this one sets the year right: the scale gives {{scale}} for all {{distance}}, and {{paid}} was already paid for the other trips.",
       "retry": "Try again",
       "waiting": "The amount appears here once the vehicle, the date and the distance are there."
     },

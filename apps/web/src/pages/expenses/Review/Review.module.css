@@ -39,6 +39,15 @@
   width: min(100%, 19rem);
 }
 
+.years {
+  margin: 0 0 var(--rb-space-2);
+  padding-inline-start: 1.25rem;
+}
+
+.years li {
+  overflow-wrap: anywhere;
+}
+
 .waiting {
   display: flex;
   flex-direction: column;

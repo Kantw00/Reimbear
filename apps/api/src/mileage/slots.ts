@@ -3,15 +3,8 @@ import type { Tx } from '../db/client.ts'
 import { expense, mileageTrip, vehicle } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import type { Finding } from '../reports/shapes.ts'
-import {
-  expenseAmountBy,
-  type FixedRule,
-  type FoundRule,
-  fixedRuleOf,
-  payerOf,
-  ruleFor,
-  type VehicleRow,
-} from './rules.ts'
+import { isFarFromAlone, type Owed, owedFor } from './owed.ts'
+import { type FixedRule, type FoundRule, fixedRuleOf, payerOf, ruleFor, type VehicleRow } from './rules.ts'
 import { writeLine } from './service.ts'
 import { type CountedTrip, isFree, metresOf, type Place, submittedTrips } from './submitted.ts'
 
@@ -49,26 +42,46 @@ export async function fixMileage(
     taken.push({ vehicleId, year, metres, metresBefore })
   }
 
-  for (const { trip, spentOn, amount: estimated } of trips) {
+  // First those that keep their place, in its order: sent again unchanged, they are paid the same.
+  const placeOf = ({ trip }: (typeof trips)[number]) => kept.get(trip.expenseId)
+  const inTurn = [
+    ...trips
+      .filter((each) => placeOf(each) !== undefined)
+      .sort((one, other) => (placeOf(one) ?? 0) - (placeOf(other) ?? 0)),
+    ...trips.filter((each) => placeOf(each) === undefined),
+  ]
+  const counted = [...earlier]
+  const priced = new Map<string, { fixed: CountedTrip; owed: Owed; found: FoundRule }>()
+  for (const { trip, spentOn, createdAt } of inTurn) {
     const driven = vehicles.get(trip.vehicleId)
     if (!driven || spentOn === null) throw new Error('A trip lacks its vehicle or its day')
     const { expenseId, ownerId, vehicleId, year, metres } = trip
     const found = ruleFor(payer, driven, spentOn)
-    const place = kept.get(expenseId)
-    const metresBefore =
-      place ?? metresOf(taken.filter((other) => other.vehicleId === vehicleId && other.year === year))
-    if (place === undefined) taken.push({ vehicleId, year, metres, metresBefore })
-    const amount = expenseAmountBy(found.rule, { metres, metresBefore })
+    const ofYear = counted.filter((other) => other.vehicleId === vehicleId && other.year === year)
+    const metresBefore = kept.get(expenseId) ?? metresOf(ofYear)
     const { registration, kind, optionId, electric } = driven
     const rule: FixedRule = { ...found.rule, vehicle: { registration, kind, optionId, electric } }
+    const placed = { expenseId, ownerId, vehicleId, kind, year, spentOn, createdAt, metres, metresBefore, rule }
+    const owed = owedFor(placed, ofYear)
+    const fixed = { ...placed, amount: owed.amount }
+    counted.push(fixed)
+    priced.set(expenseId, { fixed, owed, found })
+  }
 
-    const counted = { expenseId, ownerId, vehicleId, kind, year, spentOn, metres, metresBefore, amount, rule }
-    flags.set(expenseId, flagsOf(counted, { ...found, earlier, lastRule: fixedRuleOf(trip) }))
-    earlier.push(counted)
+  for (const { trip, amount: estimated } of trips) {
+    const { expenseId } = trip
+    const own = priced.get(expenseId)
+    if (!own) throw new Error('A trip was not priced')
+    const { fixed, owed, found } = own
+    const { amount, metresBefore, rule } = fixed
+    flags.set(expenseId, flagsOf(fixed, { ...found, earlier, owed, lastRule: fixedRuleOf(trip) }))
+    earlier.push(fixed)
 
     const ofTrip = and(eq(mileageTrip.companyId, companyId), eq(mileageTrip.expenseId, expenseId))
-    const fixed = { metresBefore, rule, ruleSource: found.source, ruleFrom: found.from }
-    await tx.update(mileageTrip).set(fixed).where(ofTrip)
+    await tx
+      .update(mileageTrip)
+      .set({ metresBefore, rule, ruleSource: found.source, ruleFrom: found.from })
+      .where(ofTrip)
     if (amount === estimated) continue
     await tx
       .update(expense)
@@ -81,7 +94,10 @@ export async function fixMileage(
 
 function tripsAmong(tx: Tx, expenseIds: readonly string[]) {
   return tx
-    .select({ trip: mileageTrip, spentOn: expense.spentOn, amount: expense.companyAmount })
+    .select({
+      ...{ trip: mileageTrip, spentOn: expense.spentOn },
+      ...{ createdAt: expense.createdAt, amount: expense.companyAmount },
+    })
     .from(mileageTrip)
     .innerJoin(expense, and(eq(expense.companyId, mileageTrip.companyId), eq(expense.id, mileageTrip.expenseId)))
     .where(inArray(mileageTrip.expenseId, [...expenseIds]))
@@ -107,12 +123,13 @@ type Context = {
   earlier: readonly CountedTrip[]
   limits: FoundRule['limits']
   chosenBy: FoundRule['chosenBy']
+  owed: Owed
   /** The rule of the trip when it was last submitted, if it was. */
   lastRule: FixedRule | null
 }
 
 /** What the approver should look at. `otherExpenseId` is the trip to compare with, of the other vehicle or before. */
-function flagsOf(trip: CountedTrip, { earlier, limits, chosenBy, lastRule }: Context): Finding[] {
+function flagsOf(trip: CountedTrip, { earlier, limits, chosenBy, owed, lastRule }: Context): Finding[] {
   const flag = (kind: Finding['kind'], other: CountedTrip | undefined): Finding => ({
     kind,
     level: 'warn',
@@ -138,6 +155,7 @@ function flagsOf(trip: CountedTrip, { earlier, limits, chosenBy, lastRule }: Con
 
   if (limits && passesLimit(trip, sameKind, limits)) flags.push(flag('mileage-limit', undefined))
   if (chosenBy.includes(trip.ownerId)) flags.push(flag('rate-set-by-driver', undefined))
+  if (isFarFromAlone(owed)) flags.push(flag('mileage-year-set-right', undefined))
   return flags
 }
 

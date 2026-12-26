@@ -10,7 +10,8 @@ import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { findingsOf, missingOf } from '../expenses/checks.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
-import { expenseAmountBy, type FoundRule, type PayRule, payerOf, ruleFor, type VehicleRow, yearOf } from './rules.ts'
+import { type Owed, owedFor } from './owed.ts'
+import { type FoundRule, type PayRule, payerOf, ruleFor, type VehicleRow, yearOf } from './rules.ts'
 import { isFree, metresOf, submittedTrips } from './submitted.ts'
 import { nameWithin, noteOf } from './texts.ts'
 import { ownVehicle } from './vehicles.ts'
@@ -37,7 +38,14 @@ export type TripInput = TripChanges &
 
 export type StoredTrip = FullExpense & { trip: MileageTripRow; missing: string[] }
 
-export type Estimate = { amount: number; currency: string; rule: PayRule; metresBefore: number }
+export type Estimate = {
+  amount: number
+  currency: string
+  rule: PayRule
+  metresBefore: number
+  /** Where the amount comes from when it is not what the scale gives at this place. */
+  year: Omit<Owed, 'amount'> | null
+}
 
 type Driven = { vehicleId: string; spentOn: string; metres: number }
 
@@ -54,9 +62,10 @@ export async function estimateTrip(
     const stored = expenseId === undefined ? null : await ownTrip(tx, userId, expenseId)
     if (stored === undefined) throw notFound()
     const { vehicle, place } = await keptBy(tx, userId, stored, driven)
-    const priced = await priceTrip(tx, companyId, { ...driven, vehicle }, place)
-    const { amount, currency, found, metresBefore } = priced
-    return { amount, currency, rule: found.rule, metresBefore }
+    const same = stored && { expenseId: stored.row.id, createdAt: stored.row.createdAt }
+    const { owed, currency, found, metresBefore } = await priceTrip(tx, companyId, { ...driven, vehicle, same }, place)
+    const { amount, ...year } = owed
+    return { amount, currency, rule: found.rule, metresBefore, year: amount === year.alone ? null : year }
   })
 }
 
@@ -75,8 +84,9 @@ export async function createTrip(
       if (reportId !== null) await lockDrafts(tx, ownerId, { from: null, to: reportId })
       await checkChoices(tx, { categoryId, projectId })
       const vehicle = await usableVehicle(tx, ownerId, input.vehicleId)
-      const priced = await priceTrip(tx, companyId, { vehicle, spentOn, metres })
-      const { amount, currency, country, found } = priced
+      const priced = await priceTrip(tx, companyId, { vehicle, spentOn, metres, same: null })
+      const { owed, currency, country, found } = priced
+      const { amount } = owed
       await tx.insert(expense).values({
         id,
         companyId,
@@ -143,7 +153,9 @@ export async function changeTrip(
     const metres = changes.metres === undefined ? trip.metres : wholeWay(changes.metres, changes.roundTrip)
     const driven = { vehicleId: changes.vehicleId ?? trip.vehicleId, spentOn, metres }
     const { vehicle, keepsVehicle, place } = await keptBy(tx, ownerId, stored, driven)
-    const { amount, found } = await priceTrip(tx, companyId, { vehicle, spentOn, metres }, place)
+    const same = { expenseId: row.id, createdAt: row.createdAt }
+    const { owed, found } = await priceTrip(tx, companyId, { vehicle, spentOn, metres, same }, place)
+    const { amount } = owed
 
     await tx
       .update(expense)
@@ -212,11 +224,19 @@ async function keptBy(
   return { vehicle, keepsVehicle: true, place: keepsPlace ? trip.metresBefore : null }
 }
 
-/** The amount of a trip, at its `place` in the year while that is free, or else after all that is submitted now. */
+type PricedTrip = {
+  vehicle: VehicleRow
+  spentOn: string
+  metres: number
+  /** The trip as it is stored. One that is not comes after the others of its day. */
+  same: { expenseId: string; createdAt: Date } | null
+}
+
+/** What a trip is owed, at its `place` in the year while that is free, or else after all that is submitted now. */
 async function priceTrip(
   tx: Tx,
   companyId: string,
-  { vehicle, spentOn, metres }: { vehicle: VehicleRow; spentOn: string; metres: number },
+  { vehicle, spentOn, metres, same }: PricedTrip,
   place: number | null = null,
 ) {
   const payer = await payerOf(tx, companyId)
@@ -227,7 +247,9 @@ async function priceTrip(
   const submitted = await submittedTrips(tx, { years: [year], vehicleId: vehicle.id })
   const keepsPlace = place !== null && isFree({ vehicleId: vehicle.id, year, metres, metresBefore: place }, submitted)
   const metresBefore = keepsPlace ? place : metresOf(submitted)
-  return { amount: expenseAmountBy(found.rule, { metres, metresBefore }), country, currency, found, metresBefore }
+  const { expenseId, createdAt } = same ?? { expenseId: '', createdAt: new Date() }
+  const owed = owedFor({ expenseId, createdAt, spentOn, metres, metresBefore, rule: found.rule }, submitted)
+  return { owed, country, currency, found, metresBefore }
 }
 
 /** A trip of this person that they did not withdraw. */

@@ -1,5 +1,5 @@
-import { type Country, type Currency, type MileageRule, mileageAmount, withSupplement } from '@reimbear/core'
-import { electricSupplementOn, type MileageOption, mileageOn, rulesOf } from '@reimbear/countries'
+import { type Country, type Currency, withSupplement } from '@reimbear/core'
+import { electricSupplementOn, type MileageOption, mileageOn, rulesOf, type TripRule } from '@reimbear/countries'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { type MileageTripRow, mileageRate, settingChange, type vehicle } from '../db/expense-schema.ts'
@@ -28,10 +28,9 @@ export type Payer = {
 }
 
 /** A rule with what else decides on the amount, or has to be said of it. */
-export type PayRule = MileageRule & {
+export type PayRule = TripRule & {
   /** Null for the company's own rate: only the company knows. */
   includesFuel: boolean | null
-  roundsUpKilometre: boolean
 }
 
 /** The rule of a trip as it was paid, with what the vehicle was then: its owner can change it later. */
@@ -153,19 +152,6 @@ function countryOption(country: Country, vehicle: VehicleRow, day: string): Mile
 export function isOption(country: Country, kind: VehicleKind, optionId: string): boolean {
   const options = (rulesOf(country).mileage ?? []).flatMap(({ value }) => value)
   return options.some(({ id, vehicle }) => id === optionId && vehicle === kind)
-}
-
-/** What a trip pays after the metres of the same year before it. */
-export function amountBy(rule: PayRule, trip: { metres: number; metresBefore: number }): number {
-  const metres = rule.roundsUpKilometre ? Math.ceil(trip.metres / 1_000) * 1_000 : trip.metres
-  return mileageAmount(rule, { ...trip, metres })
-}
-
-/** The same for a trip that becomes an expense, which is worth something: a few hundred metres can round to nothing. */
-export function expenseAmountBy(rule: PayRule, trip: { metres: number; metresBefore: number }): number {
-  const amount = amountBy(rule, trip)
-  if (amount <= 0) throw new ApiError(400, 'INVALID_REQUEST')
-  return amount
 }
 
 /** The rule that `fixMileage` stored with a trip, or null for one that was never submitted. */

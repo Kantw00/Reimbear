@@ -10,6 +10,7 @@ import { periodsUntil, writePeriod } from './periods.ts'
 import styles from './Review.module.css'
 import { ReviewTable } from './ReviewTable.tsx'
 import { SHOWN_STATES, type ShownState } from './reviewData.ts'
+import { VehicleYears } from './VehicleYears.tsx'
 
 const isShown = (state: string | null): state is ShownState => SHOWN_STATES.some((each) => each === state)
 
@@ -110,6 +111,7 @@ function Expenses() {
           </Select>
         )}
       </div>
+      <VehicleYears today={new Date()} />
       <ReviewTable
         key={`${state} ${period?.id}`}
         state={state}
