@@ -1,0 +1,32 @@
+.stamp {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rb-link);
+  color: var(--rb-background);
+  animation: stamp 0.45s ease-out 1 both;
+}
+
+.stamp svg {
+  width: 62.5%;
+  height: auto;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.7) rotate(-14deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+
+  100% {
+    transform: none;
+  }
+}

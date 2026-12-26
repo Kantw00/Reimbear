@@ -6,6 +6,8 @@
   /* Grounds made from theme colours. Main text and links keep a contrast above 4.5 on them, in both modes. */
   --rb-highlight: color-mix(in srgb, var(--rb-border) 45%, var(--rb-panel));
   --rb-accent-background: color-mix(in srgb, var(--rb-link) 14%, var(--rb-background));
+  /* The veil over a page that waits behind a dialog: the darkest colour of the mode on screen. */
+  --rb-scrim: light-dark(var(--rb-text), var(--rb-background));
 
   /* The theme radius is for cards and panels. Fields are a little tighter, small marks tighter still. */
   --rb-radius-control: calc(var(--rb-radius) * 7 / 9);

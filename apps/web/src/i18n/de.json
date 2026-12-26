@@ -2,7 +2,9 @@
   "common": {
     "documentTitle": "{{page}} – Reimbear",
     "loading": "Wird geladen",
-    "optional": "(optional)"
+    "optional": "(optional)",
+    "close": "Schließen",
+    "skipToContent": "Zum Hauptinhalt springen"
   },
   "language": {
     "label": "Sprache"
@@ -27,6 +29,31 @@
     "title": "Diese Seite gibt es nicht",
     "text": "Vielleicht stimmt die Adresse nicht, oder die Seite wurde verschoben.",
     "action": "Zur Startseite"
+  },
+  "toast": {
+    "region": "Benachrichtigungen",
+    "dismiss": "Schließen"
+  },
+  "pagination": {
+    "label": "Seiten",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "page": "Seite {{page}}",
+    "status": "Seite {{page}} von {{total}}"
+  },
+  "illustration": {
+    "empty": "Schlafender Bär über einer leeren Ablage",
+    "approved": "Fröhlicher Bär mit einem Häkchen",
+    "error": "Besorgter Bär neben einem entzweigerissenen Beleg",
+    "offline": "Bär über einem ausgesteckten Kabel"
+  },
+  "shell": {
+    "navigation": "Hauptnavigation",
+    "menu": "Menü",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "home": "{{name}}, Startseite",
+    "account": "Konto von {{name}}"
   },
   "gallery": {
     "title": "Komponentengalerie",

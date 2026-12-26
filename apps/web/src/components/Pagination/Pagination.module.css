@@ -1,0 +1,74 @@
+/* The pagination answers to the room it has, not to the width of the screen. */
+.wrap {
+  container-type: inline-size;
+}
+
+.pages {
+  display: flex;
+  gap: var(--rb-space-1);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.page {
+  display: grid;
+  place-items: center;
+  min-width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0 var(--rb-space-2);
+  border: 0;
+  border-radius: calc(var(--rb-target-size) / 2);
+  background: transparent;
+  color: var(--rb-text);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--rb-duration) var(--rb-ease),
+    color var(--rb-duration) var(--rb-ease);
+}
+
+.page:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page[aria-current="page"] {
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+  font-weight: 700;
+}
+
+.page:hover:not(:disabled, [aria-current="page"]) {
+  background: var(--rb-highlight);
+}
+
+.gap {
+  display: grid;
+  place-items: center;
+  min-width: var(--rb-space-5);
+  color: var(--rb-text-muted);
+}
+
+/* "Page 3 of 12" is for narrow places only. */
+.status {
+  display: none;
+  padding-inline: var(--rb-space-3);
+  font-weight: 500;
+}
+
+@container (max-width: 28rem) {
+  .number {
+    display: none;
+  }
+
+  .status {
+    display: block;
+  }
+
+  .pages {
+    justify-content: space-between;
+  }
+}

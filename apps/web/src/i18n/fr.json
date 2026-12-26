@@ -2,7 +2,9 @@
   "common": {
     "documentTitle": "{{page}} – Reimbear",
     "loading": "Chargement",
-    "optional": "(facultatif)"
+    "optional": "(facultatif)",
+    "close": "Fermer",
+    "skipToContent": "Aller au contenu principal"
   },
   "language": {
     "label": "Langue"
@@ -27,6 +29,31 @@
     "title": "Cette page n’existe pas",
     "text": "L’adresse est peut-être erronée, ou la page a été déplacée.",
     "action": "Aller à la page d’accueil"
+  },
+  "toast": {
+    "region": "Notifications",
+    "dismiss": "Fermer"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}",
+    "status": "Page {{page}} sur {{total}}"
+  },
+  "illustration": {
+    "empty": "Ours endormi au-dessus d’un plateau vide",
+    "approved": "Ours content à côté d’une coche",
+    "error": "Ours inquiet à côté d’un reçu déchiré en deux",
+    "offline": "Ours au-dessus d’un câble débranché"
+  },
+  "shell": {
+    "navigation": "Navigation principale",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "home": "{{name}}, page d’accueil",
+    "account": "Compte de {{name}}"
   },
   "gallery": {
     "title": "Galerie des composants",

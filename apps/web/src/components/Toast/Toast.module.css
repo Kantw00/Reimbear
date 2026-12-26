@@ -1,0 +1,134 @@
+/* The region floats above the page at its lower edge and lets presses through, except on the messages. */
+.region {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--rb-space-4);
+  pointer-events: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  width: min(100%, 24rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Read by screen readers when a message arrives, and never seen. */
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * A message is drawn like an alert, with a line in its status colour that sets it apart from the page below: the
+ * brand has no shadow.
+ */
+.toast {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+  padding: var(--rb-space-3) var(--rb-space-2) var(--rb-space-3) var(--rb-space-4);
+  border: var(--rb-line-width) solid var(--rb-link);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-accent-background);
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: arrive 280ms var(--rb-ease) both;
+}
+
+.icon,
+.title {
+  color: var(--rb-link);
+}
+
+.icon {
+  margin-block-start: 0.625rem;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-block: 0.625rem;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.success {
+  border-color: var(--rb-success);
+  background: var(--rb-success-background);
+}
+
+.success :is(.icon, .title) {
+  color: var(--rb-success);
+}
+
+.warning {
+  border-color: var(--rb-warning);
+  background: var(--rb-warning-background);
+}
+
+.warning :is(.icon, .title) {
+  color: var(--rb-warning);
+}
+
+.danger {
+  border-color: var(--rb-danger);
+  background: var(--rb-danger-background);
+}
+
+.danger :is(.icon, .title) {
+  color: var(--rb-danger);
+}
+
+.dismiss {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rb-text);
+  cursor: pointer;
+}
+
+/* The status ground stays under the text: the button shows the pointer with a ring instead of a ground. */
+.dismiss:hover {
+  box-shadow: inset 0 0 0 var(--rb-line-width) var(--rb-text);
+}
+
+/* On a phone the messages take the whole width. */
+@media (max-width: 30rem) {
+  .region {
+    padding: var(--rb-space-3);
+  }
+
+  .list {
+    width: 100%;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
