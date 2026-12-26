@@ -6,7 +6,8 @@
 # Usage: infra/hardening.sh
 #
 # The stack is the Compose project named by COMPOSE_PROJECT_NAME (default: reimbear). Nothing in it is changed.
-# To test the network from the Docker host, short-lived containers are started from the database image.
+# To test the network from the Docker host and to read the mode of the secrets folder there, short-lived containers
+# are started from the database image.
 #
 # Needs: Docker, and the usual shell tools (awk, grep, gzip, od, sort, tar).
 
@@ -336,6 +337,41 @@ db_cannot_be_reached_from_host() {
   done
 }
 
+# --- Check on the folder of the secret files -----------------------------------------------------------------------
+
+# Prints the folder of every secret file that a container of the stack is given, as the Docker host names it.
+secret_folders() {
+  local id list type name source destination
+  for id in $containers; do
+    list=$(mounts "$id") || return 1
+    while IFS= read -r type && IFS= read -r name && IFS= read -r source && IFS= read -r destination; do
+      case $destination in
+        /run/secrets/*) if [ "$type" = bind ]; then printf '%s\n' "${source%/*}"; fi ;;
+      esac
+    done <<<"$list"
+  done
+}
+
+# The secret files can be read by every user, because each container reads them as a user of its own, which is not
+# their owner. What protects them is their folder, so it must be closed to the group and to the other users. Its
+# mode is read where the folder is, on the Docker host, by a short-lived container that is given the folder
+# read-only, as a user that cannot enter it when it is closed.
+secrets_folder_is_closed() {
+  local folder folders mode
+  folders=$(secret_folders) || return 1
+  [ -n "$folders" ] && [ -n "$db" ] || return 1
+  while IFS= read -r folder; do
+    mode=$(docker run --rm --network none --user 65534:65534 --cap-drop ALL --read-only \
+      --security-opt no-new-privileges --label "reimbear-hardening=$project" \
+      --mount "type=bind,source=$folder,target=/folder,readonly" \
+      --entrypoint stat "$(field "$db" '{{.Image}}')" -c '%a' /folder </dev/null 2>/dev/null) || return 1
+    case $mode in
+      *00) ;;
+      *) return 1 ;;
+    esac
+  done <<<"$(sort -u <<<"$folders")"
+}
+
 # --- Check on the image --------------------------------------------------------------------------------------------
 
 # Looks for the secret values in every layer of the application image, in its configuration and in its build
@@ -372,6 +408,8 @@ if [ -n "$db" ]; then
   check 'db: cannot reach the internet' db_cannot_reach_internet
   check 'db: cannot be reached from the host' db_cannot_be_reached_from_host
 fi
+
+check 'the folder of the secret files is closed to the group and to other users' secrets_folder_is_closed
 
 if [ -n "$app" ] && [ -n "$secrets" ]; then
   check 'app: the image holds no secret' image_holds_no_secret

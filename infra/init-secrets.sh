@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 #
-# Creates the secret files that the Reimbear stack reads. A file that already exists is never changed, so the
-# script can be run again at any time: it only adds what is missing.
+# Creates the secret files that the Reimbear stack reads. The content of a file that already exists is never
+# changed, so the script can be run again at any time: it adds what is missing and sets the permissions again.
 #
 # Usage: infra/init-secrets.sh
 #
 # The files go to the folder ./secrets, or to the folder that SECRETS_DIR names. The folder is recorded in the
 # Compose environment file (.env, or the file that COMPOSE_ENV_FILES names), where compose.yaml reads it.
 #
-# Only the owner can enter the folder. The files in it can be read by anyone who gets hold of them, because the
-# containers read them as users of their own, which are not the owner. Keep them in this folder.
+# The files can be read by every user (mode 0444), because each container reads them as a user of its own, which
+# is not their owner. What protects them is the folder, which only its owner can enter (mode 0700). The script
+# closes the folder again on every run, and says so when it found it open. infra/hardening.sh fails when the
+# folder is open. A copy of a single file, outside the folder, is not protected: docs/self-hosting.md tells how
+# to copy the folder.
 #
-# Needs: the usual shell tools only (base64, head, od, sed, tr).
+# Needs: the usual shell tools only (base64, cut, head, ls, od, sed, tr).
 
 set -euo pipefail
 
@@ -49,11 +52,24 @@ random_key() { head -c 32 /dev/urandom | base64; }
 
 database_url() { printf 'postgres://%s:%s@db:5432/reimbear\n' "$1" "$2"; }
 
-# Creates the named secret file from the output of the command that follows the name, unless the file exists.
+# Prints the part of the mode of a file or folder that is about its group and about other users, as ls shows it:
+# "------" when neither can do anything with it.
+access_of_others() {
+  # shellcheck disable=SC2012 # Only the mode is read, never the name.
+  ls -ldL "$1" | cut -c5-10
+}
+
+# Creates the named secret file from the output of the command that follows the name, unless the file exists. A
+# file that exists keeps its content. It is made readable again if it is not, as a copy that was protected and
+# then put back: the containers could not read it.
 secret() {
   local name=$1
   shift
   if [ -e "$path/$name" ]; then
+    case $(access_of_others "$path/$name") in
+      r??r??) ;;
+      *) chmod a+r "$path/$name" ;;
+    esac
     echo "kept     $folder/$name"
     return
   fi
@@ -63,6 +79,10 @@ secret() {
   echo "created  $folder/$name"
 }
 
+# The folder is what protects the files: nobody but its owner may enter it. It is worth a warning when it was
+# open while it held files.
+was_open=false
+if [ -d "$path" ] && [ -n "$(ls -A "$path")" ] && [ "$(access_of_others "$path")" != '------' ]; then was_open=true; fi
 mkdir -p "$path"
 chmod 700 "$path"
 
@@ -101,3 +121,18 @@ if [ -z "$recorded" ]; then
   echo
   echo "recorded SECRETS_DIR=$folder in ${env_file#"$root"/}"
 fi
+
+echo
+if [ "$was_open" = true ]; then
+  {
+    echo "WARNING: other users of this machine could enter $folder"
+    echo 'and read the secret files. The folder is closed again. If someone you do not'
+    echo 'trust has an account on this machine, treat the secrets as known to them.'
+    echo
+  } >&2
+fi
+echo "The folder $folder is closed: only you can enter it."
+echo 'Keep it that way: the files in it can be read by every user, because the'
+echo 'containers read them as users of their own. A copy of a file outside this'
+echo 'folder is not protected. To copy the folder safely, see "Copy the secrets'
+echo 'folder" in docs/self-hosting.md.'

@@ -198,7 +198,7 @@ The backup holds the database and nothing else. It does not hold the `secrets` f
 
 A backup is restored into an empty database only: on a new server, or after the volumes were removed. The script refuses a database that already has tables.
 
-1. Install Reimbear as described in [Install](#install), with one difference: before running `infra/init-secrets.sh`, put your copies of `.env` and of the `secrets` folder back in place. The script keeps every file that is there. As the script made them, the files in `secrets` must be readable by every user (`chmod a+r secrets/*`) and the folder open to its owner only (`chmod 700 secrets`).
+1. Install Reimbear as described in [Install](#install), with one difference: before running `infra/init-secrets.sh`, put your copy of `.env` back in place and unpack your copy of the `secrets` folder, as described in [Copy the secrets folder](#copy-the-secrets-folder). The script then changes no secret that is there. It closes the folder and makes the files readable by the containers again.
 
 2. Bring the backup and the private key to the server, then restore:
 
@@ -224,13 +224,40 @@ The secrets are files in the `secrets` folder, beside `compose.yaml`. Each conta
 | `owner_database_url`, `database_url`, `auth_database_url`, `jobs_database_url` | The four accounts that the application uses in the database, each with its own password. |
 | `smtp_url` | The address of your mail server, with its password. The only file you write yourself. |
 
-Only the owner of the folder can enter it. The files inside can be read by any user, on purpose: the containers read them as users of their own, which are not the owner. So keep the files in that folder, and the folder closed.
-
 When a file is missing, the stack does not start. On an installation that already holds data, bring the file back from your copy instead of creating a new one: a new password does not open the existing database, and a new key does not read what the old one encrypted.
+
+### What protects the files
+
+The folder protects the files, not the files themselves. Only the owner of the folder can enter it. The files inside can be read by every user, on purpose: each container reads them as a user of its own, which is not their owner, and Docker Compose mounts the files as they are: it cannot give them to that user.
+
+So a secret file is safe while it is in that folder, and only there. A copy outside it keeps its permissions: every user of the machine that the copy is on can read it.
+
+- Keep the folder closed. `infra/init-secrets.sh` closes it on every run and warns when it found it open. `infra/hardening.sh` fails while the group or other users can enter it.
+- Never copy a single file out of the folder. If you must, protect the copy at once with `chmod 600`.
+- Copy the folder as a whole, as described below.
+
+### Copy the secrets folder
+
+Make one archive of the folder, which only you can read:
+
+```sh
+(umask 077 && tar -czf "$HOME/reimbear-secrets.tar.gz" secrets)
+```
+
+The archive is not encrypted: whoever can read it has every secret. Move it off the server to a place that encrypts what it holds, for example a password manager or an encrypted disk, then delete it from the server.
+
+To put the folder back, on a new server or after a loss, unpack the archive in the Reimbear folder and run the script that created the secrets:
+
+```sh
+tar -xzf "$HOME/reimbear-secrets.tar.gz"
+infra/init-secrets.sh
+```
+
+The script changes no secret. It closes the folder and makes the files readable by the containers again, whatever the copy did to their permissions.
 
 ### Keep the secret key apart from the backups
 
-Keep a copy of the `secrets` folder outside the server, and keep it in a different place from the backups and from the backup key.
+Keep a [copy of the `secrets` folder](#copy-the-secrets-folder) outside the server, and keep it in a different place from the backups and from the backup key.
 
 - **You need the copy.** Encrypted data can only be read with `secret_key`. If the server is lost and the key with it, the receipts and IBANs in your backups are lost too, for good: nobody can recover them, not even the Reimbear project.
 - **It must not sit with the backups.** A backup is protected twice: the file is encrypted with age, and the sensitive data inside it with `secret_key`. Someone who gets hold of a backup, and even of the backup key, still cannot read a receipt or an IBAN. That second protection is gone if `secret_key` is stored beside the backups.
@@ -241,7 +268,7 @@ The stack ships with these protections. Nothing has to be switched on.
 
 - **One way in.** Only the proxy publishes ports. The database is on a network of its own with the application: it has no route to the internet and cannot be reached from the server itself, let alone from outside.
 - **Locked-down containers.** Every container has a root file system that cannot be written, no Linux capability, no way to gain privileges, a memory limit and a process limit, and a user that is not root. None can reach the Docker socket.
-- **Secrets as files.** No secret is in an environment variable, in the image or in the output of `docker inspect`.
+- **Secrets as files.** No secret is in an environment variable, in the image or in the output of `docker inspect`. The files are in a folder that only its owner can enter.
 - **Fixed versions.** Every image is pinned by its digest, and every dependency by the lockfile. The Reimbear image holds the dependencies that the application runs with and no Node.js package manager. It is scanned for known flaws each time the code changes.
 - **A strict proxy.** HTTPS only, HSTS, a limit on request bodies, and forwarding headers that a client cannot forge: the application believes the proxy only.
 - **Encrypted backups**, which the server itself cannot decrypt.
