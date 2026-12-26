@@ -53,7 +53,8 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "home": "{{name}}, page d’accueil",
-    "account": "Compte de {{name}}"
+    "account": "Compte de {{name}}",
+    "preferences": "Langue et apparence"
   },
   "gallery": {
     "title": "Galerie des composants",

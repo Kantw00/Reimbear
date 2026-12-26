@@ -34,8 +34,13 @@
   height: 2.125rem;
 }
 
+/*
+ * The company gives way last: it keeps a width at which its name can be read, whatever stands beside it. From 720
+ * to 1024 px the switches are not in the banner, so that there is room for it.
+ */
 .company {
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: min(10rem, 100%);
 }
 
 .tools {
@@ -49,9 +54,13 @@
   width: 9.5rem;
 }
 
-/* Under 720 px the account button shows the initials alone. Its name for screen readers says whose account it is. */
+/* Under 1024 px the account button shows the initials alone. Its name for screen readers says whose account it is. */
 .accountName {
   display: none;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menuButton {
@@ -175,7 +184,8 @@
   border-top: 1px solid var(--rb-border);
 }
 
-.drawerTools > :first-child {
+.drawerTools > :first-child,
+.railTools > :first-child {
   align-self: stretch;
 }
 
@@ -194,6 +204,9 @@
   .rail {
     position: sticky;
     inset-block-start: 4.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--rb-space-5);
     align-self: start;
     height: calc(100dvh - 4.5rem);
     padding: var(--rb-space-5) var(--rb-space-4);
@@ -201,15 +214,26 @@
     border-inline-end: 1px solid var(--rb-border);
   }
 
+  /* From 720 to 1024 px: the switches that the banner has no room for, at the foot of the rail. */
+  .railTools {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rb-space-4);
+    align-items: flex-start;
+    margin-top: auto;
+    padding-top: var(--rb-space-5);
+    border-top: 1px solid var(--rb-border);
+  }
+
   .main {
     padding: var(--rb-space-6) clamp(var(--rb-space-5), 4vw, var(--rb-space-7)) var(--rb-space-8);
   }
 }
 
-/* With more room, the account button shows the name too. */
+/* From 1024 px the banner holds the switches, and the account button shows the name too. */
 @media (min-width: 64rem) {
   .accountName {
-    display: inline;
+    display: inline-block;
   }
 }
 

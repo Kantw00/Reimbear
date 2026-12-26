@@ -14,7 +14,7 @@ import { useTheme } from '../../theme/ThemeProvider.tsx'
 import { ThemeSwitch } from '../../theme/ThemeSwitch.tsx'
 import { MAIN_ID, SkipLink } from '../SkipLink/SkipLink.tsx'
 import styles from './AppShell.module.css'
-import { useIsWide } from './useIsWide.ts'
+import { useBannerHasRoom, useIsWide } from './useIsWide.ts'
 
 export type NavigationItem = {
   /** The address of the page. */
@@ -36,13 +36,15 @@ type AppShellProps = {
 
 /**
  * The frame of every screen after sign-in: a banner with the logo, the company, the language and appearance switches
- * and the account menu; the navigation beside the page; and the page itself as the main part. Under 720 px the
- * navigation, the company and the switches wait in a drawer that the menu button opens.
+ * and the account menu; the navigation beside the page; and the page itself as the main part. Under 1024 px the
+ * banner has no room for the switches, which stand below the navigation. Under 720 px the navigation, the company
+ * and the switches wait in a drawer that the menu button opens.
  */
 export function AppShell({ navigation, companySwitcher, account, children }: AppShellProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const wide = useIsWide()
+  const bannerHasRoom = useBannerHasRoom()
   const [drawerOpen, setDrawerOpen] = useState(false)
   // A screen that becomes wide has no drawer: it must not come back open when the screen narrows again.
   if (wide && drawerOpen) setDrawerOpen(false)
@@ -84,7 +86,7 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
         </Link>
         {wide && companySwitcher && <div className={styles.company}>{companySwitcher}</div>}
         <div className={styles.tools}>
-          {wide && (
+          {bannerHasRoom && (
             <>
               <LanguageSwitch hideLabel className={styles.language} />
               <ThemeSwitch compact />
@@ -103,7 +105,17 @@ export function AppShell({ navigation, companySwitcher, account, children }: App
           />
         </div>
       </header>
-      {wide && <div className={styles.rail}>{links()}</div>}
+      {wide && (
+        <div className={styles.rail}>
+          {links()}
+          {!bannerHasRoom && (
+            <section aria-label={t('shell.preferences')} className={styles.railTools}>
+              <LanguageSwitch />
+              <ThemeSwitch compact />
+            </section>
+          )}
+        </div>
+      )}
       <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
         {children}
       </main>

@@ -66,6 +66,39 @@ test('on a wide screen the banner holds the logo, the company, the switches and 
   expect(signOut).toHaveBeenCalledTimes(1)
 })
 
+test('between 720 px and 1024 px the banner keeps the company whole, and the switches stand under the navigation', () => {
+  renderShell({ width: 768 })
+  const banner = screen.getByRole('banner')
+  expect(within(banner).getByText('Alpenblick AG')).toBeInTheDocument()
+  expect(within(banner).getByRole('button', { name: 'Account of Mia Keller' })).toBeInTheDocument()
+  expect(within(banner).queryByRole('button', { name: 'Open the menu' })).not.toBeInTheDocument()
+  // The banner has no room for them at this width: they would crush the company.
+  expect(within(banner).queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument()
+  expect(within(banner).queryByRole('radiogroup', { name: 'Appearance' })).not.toBeInTheDocument()
+
+  // They are on the page once, after the navigation in the order of the Tab key, in a landmark of their own: all
+  // content of a page belongs to one.
+  const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
+  const preferences = screen.getByRole('region', { name: 'Language and appearance' })
+  const language = within(preferences).getByRole('combobox', { name: 'Language' })
+  const appearance = within(preferences).getByRole('radiogroup', { name: 'Appearance' })
+  expect(screen.getAllByRole('combobox', { name: 'Language' })).toHaveLength(1)
+  expect(screen.getAllByRole('radiogroup', { name: 'Appearance' })).toHaveLength(1)
+  expect(navigation.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(language.compareDocumentPosition(appearance) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(language.compareDocumentPosition(screen.getByRole('main')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('from 1024 px the switches are in the banner and nowhere else', () => {
+  renderShell({ width: 1024 })
+  const banner = screen.getByRole('banner')
+  expect(within(banner).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+  expect(within(banner).getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
+  expect(screen.getAllByRole('combobox', { name: 'Language' })).toHaveLength(1)
+  expect(screen.getAllByRole('radiogroup', { name: 'Appearance' })).toHaveLength(1)
+  expect(screen.queryByRole('region', { name: 'Language and appearance' })).not.toBeInTheDocument()
+})
+
 test('the navigation is a named landmark that marks the current page', () => {
   renderShell({ at: '/settings' })
   const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
@@ -156,14 +189,18 @@ test('a drawer that was open when the screen became wide does not come back when
   expect(screen.getByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('the shell passes the accessibility rules, wide, narrow and with the drawer open', async () => {
+test('the shell passes the accessibility rules, wide, in between, narrow and with the drawer open', async () => {
+  // The shell is a whole page: all that it shows has to be in a landmark.
   const wide = renderShell()
-  expect(await axeViolations(wide.container)).toEqual([])
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
   wide.unmount()
+  const between = renderShell({ width: 768 })
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  between.unmount()
 
   const user = userEvent.setup()
   renderShell({ width: 390 })
-  expect(await axeViolations(document.body)).toEqual([])
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
   await user.click(screen.getByRole('button', { name: 'Open the menu' }))
-  expect(await axeViolations(document.body)).toEqual([])
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
