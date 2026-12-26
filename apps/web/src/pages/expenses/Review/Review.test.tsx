@@ -557,6 +557,33 @@ test('what was changed by hand shows both values beside its field, and can be ma
   expect(screen.getByText('Checked by you')).toBeInTheDocument()
 })
 
+test('a trip whose distance was changed says both distances in kilometres, in its line and in its details', async () => {
+  const finding = { level: 'warn', rule: null, otherExpenseId: null, explanation: null }
+  const fields = [{ field: 'distance', read: '97000', sent: '120500' }]
+  const way = (from: string, to: string, metres: number) => ({
+    ...{ kind: 'mileage', merchant: null, trip: { from, to, metres }, taxes: [] },
+    lines: [lineOf(5700, 0, { vatRate: 0 })],
+  })
+  const drives = [
+    expenseOf('e-drive', '', ZURICH, 5700, {
+      ...way('Zurich', 'Winterthur', 120_500),
+      findings: [{ ...finding, kind: 'distance-changed', detail: { fields } }],
+    }),
+    expenseOf('e-other', '', ZURICH, 5700, {
+      ...way('Bern', 'Thun', 30_000),
+      findings: [{ ...finding, kind: 'distance-not-measured' }],
+    }),
+  ]
+  const { user } = await open(() => pageOf(drives))
+  await grid()
+  expect(button('To check 2')).toBeInTheDocument()
+  expect(button(/^Distance changed: Distance 120\.5.km instead of 97.km$/)).toBeInTheDocument()
+  expect(button(/^Distance not measured$/)).toBeInTheDocument()
+  await user.click(button('Mileage, Zurich – Winterthur'))
+  const dialog = within(screen.getByRole('dialog', { name: 'Mileage, Zurich – Winterthur' }))
+  expect(dialog.getByText('Distance').parentElement).toHaveTextContent(/120\.5.km.*Distance changed.*Measured: 97.km$/)
+})
+
 test('both values of a changed field are read in the line, at a press and by the keyboard', async () => {
   const { user } = await open(all)
   await grid()

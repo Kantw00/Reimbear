@@ -8,6 +8,8 @@
   margin-bottom: var(--rb-space-2);
   font-weight: 500;
   line-height: 1.3;
+  /* A label can name an address, whose words are longer than a narrow column. */
+  overflow-wrap: break-word;
 }
 
 .hiddenLabel {

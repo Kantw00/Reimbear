@@ -402,6 +402,9 @@
         "published": "Apparence publiée",
         "reset": "Apparence de Reimbear rétablie"
       },
+      "maps": {
+        "refused": "Clé Geoapify refusée par le fournisseur"
+      },
       "member": {
         "emergency-access-changed": "Accès d’urgence changé",
         "provisioned": "Membre ajouté à sa première connexion",

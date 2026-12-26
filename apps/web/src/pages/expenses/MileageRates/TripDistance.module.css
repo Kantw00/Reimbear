@@ -1,0 +1,39 @@
+.intro {
+  max-width: 44rem;
+  color: var(--rb-text-muted);
+}
+
+.steps h3 {
+  font-size: var(--rb-font-size-body);
+  letter-spacing: 0;
+}
+
+.steps ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-1);
+  margin: var(--rb-space-2) 0 0;
+  padding-inline-start: 1.5em;
+}
+
+.steps p {
+  max-width: 44rem;
+  margin: var(--rb-space-2) 0 0;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  max-width: 44rem;
+  margin: 0;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--rb-text-muted);
+}

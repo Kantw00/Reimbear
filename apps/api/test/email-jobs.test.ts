@@ -72,6 +72,8 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await superDb.execute(sql`delete from auth.outbox`)
+  // A job that the test before left to be tried again would take the place of the one of this test.
+  await superDb.execute(sql`delete from pgboss.job`)
   log.error.mockClear()
 })
 

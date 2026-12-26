@@ -23,6 +23,28 @@ export type EmailTemplate =
   | NoticeKind
   | OtherEmail
 
+/** The emails about an account: somebody waits for them, or has to know at once. The type leaves none out. */
+const ACCOUNT_EMAILS: Record<Exclude<EmailTemplate, NoticeKind | OtherEmail>, true> = {
+  invitation: true,
+  'verify-email': true,
+  'reset-password': true,
+  'password-changed': true,
+  'second-factor-changed': true,
+  'sso-linked': true,
+  'sso-stopped': true,
+  'use-company-sign-in': true,
+  'alert-admin-added': true,
+  'alert-admin-removed': true,
+  'alert-sso-changed': true,
+  'alert-emergency-access': true,
+  'alert-repeated-failures': true,
+}
+
+/** Whether an email leaves before the notices, however many of those wait. */
+export function isUrgent({ template }: Pick<EmailMessage, 'template'>): boolean {
+  return Object.hasOwn(ACCOUNT_EMAILS, template)
+}
+
 export type EmailMessage = {
   to: string
   locale: Locale

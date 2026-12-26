@@ -339,8 +339,8 @@ BEGIN
   UPDATE app.mileage_trip AS m SET from_place = '-', to_place = '-'
   WHERE m.company_id = company AND m.expense_id = ANY (expense_ids);
   UPDATE app.expense AS e
-  SET merchant = NULL, merchant_latin = NULL, note = NULL, date_printed = NULL, attendees = '{}', receipt_id = NULL,
-    reading_id = NULL
+  SET merchant = NULL, merchant_latin = NULL, merchant_sha256 = NULL, note = NULL, date_printed = NULL,
+    attendees = '{}', receipt_id = NULL, reading_id = NULL
   WHERE e.company_id = company AND e.id = ANY (expense_ids);
   UPDATE app.expense_change AS c SET before = '{}', after = '{}'
   WHERE c.company_id = company AND c.expense_id = ANY (expense_ids);

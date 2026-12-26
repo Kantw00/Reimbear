@@ -16,6 +16,8 @@ export type Installation = {
   superuserUrl: string
   /** What stands in for the provider that reads receipts. */
   readingUrl: string
+  /** What stands in for the provider that finds addresses and measures ways. */
+  mapsUrl: string
 }
 
 /** What the global setup started, for the servers and for the tests, which run in processes of their own. */

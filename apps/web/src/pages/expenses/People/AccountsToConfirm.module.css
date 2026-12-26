@@ -13,13 +13,13 @@
 }
 
 .words p,
+.quiet {
+  color: var(--rb-text-muted);
+}
+
 .email {
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-.quiet {
-  color: var(--rb-text-muted);
 }
 
 .show {

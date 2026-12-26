@@ -113,9 +113,10 @@ function withValue(body: unknown, [name, ...rest]: Path, value: unknown): unknow
 
 let requests = 0
 
-/** Sends a request from a client of its own: a limit counts the attempts of each. */
+/** Sends a request from a client of its own, because a limit counts the attempts of each. Those of a person start again. */
 async function send({ method, url, access }: Route, options: { url?: string; body?: unknown }) {
   requests += 1
+  if (requests % 20 === 0) await superDb.execute('delete from auth.rate_limit')
   const ip = `10.0.${requests >> 8}.${requests & 255}`
   const cookie = access === 'session:pending' ? cookies.pending : cookies.full
   const target = options.url ?? url.replaceAll(/:\w+/g, () => randomUUID())

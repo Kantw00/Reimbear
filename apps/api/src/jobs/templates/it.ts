@@ -215,6 +215,24 @@ La Sua nota spese «{{title}}» di {{amount}} è stata contrassegnata come rimbo
 {{link}}`,
   },
   ...itSingle,
+  'expenses-submitted': {
+    subject: '{{count}} spese attendono la Sua approvazione',
+    text: `Buongiorno,
+
+{{actorName}} ha inviato {{count}} spese. Attendono la Sua approvazione.
+
+{{link}}`,
+  },
+  'nobody-can-approve-expenses': {
+    subject: 'Nessuno può approvare {{count}} spese',
+    text: `Buongiorno,
+
+{{actorName}} ha inviato {{count}} spese che nessuno nella Sua azienda può approvare. Restano in attesa finché qualcuno non potrà farlo.
+
+Assegni il diritto di approvare le spese a una persona diversa da {{actorName}}:
+
+{{link}}`,
+  },
   'reports-reimbursed': {
     subject: 'Le Sue spese sono state rimborsate',
     text: `Buongiorno,
@@ -382,6 +400,26 @@ Può modificare il budget nelle impostazioni:
     text: `Buongiorno,
 
 Il fornitore che legge i giustificativi della Sua azienda rifiuta la chiave, oppure il credito è esaurito. Finché il problema non è risolto, ognuno inserisce le proprie spese a mano.
+
+Controlli la chiave nelle impostazioni:
+
+{{link}}`,
+  },
+  'maps-key-changed': {
+    subject: 'La chiave per misurare le distanze è stata modificata',
+    text: `Buongiorno,
+
+{{actorName}} ha impostato o sostituito la chiave che Reimbear usa per misurare la distanza dei viaggi. Gli indirizzi dei viaggi vengono cercati con l’account a cui appartiene questa chiave.
+
+Se la modifica era prevista, non deve fare nulla. In caso contrario, controlli subito la chiave:
+
+{{link}}`,
+  },
+  'maps-stopped': {
+    subject: 'Le distanze non vengono più misurate',
+    text: `Buongiorno,
+
+Il fornitore che trova gli indirizzi e misura la distanza dei viaggi della Sua azienda rifiuta la chiave. Finché il problema non è risolto, ognuno inserisce la distanza dei propri viaggi a mano.
 
 Controlli la chiave nelle impostazioni:
 

@@ -2,10 +2,11 @@ import { isDeepStrictEqual } from 'node:util'
 import { isCountryCode, isCurrencyCode, minorDigits, todayIn, vatOf } from '@reimbear/core'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
-import { category, type ExpenseRow, project, receipt } from '../db/expense-schema.ts'
+import { category, type ExpenseRow, type expense, project, receipt } from '../db/expense-schema.ts'
 import { ApiError } from '../errors.ts'
 import { nameWithin, noteOf } from '../mileage/texts.ts'
 import type { AccountingSettings, FullExpense } from '../reports/shapes.ts'
+import { merchantSha256 } from './duplicates.ts'
 import { type Converted, convertPaid, type OwnRate } from './money.ts'
 import { readingsOf } from './view.ts'
 
@@ -58,13 +59,15 @@ type Columns = Pick<
   | 'confirmedFields'
   | 'attendees'
 >
+/** `merchantSha256` is written with the merchant, and never read. */
+type WrittenColumns = Columns & Partial<Pick<typeof expense.$inferInsert, 'merchantSha256'>>
 
 /**
  * What went without being asked for. A change of country takes away lines with their VAT, or the taxes of another
  * country. A new amount or currency takes away what the card was charged, or the typed rate.
  */
 export type Dropped = { lines: Line[]; taxes: Tax[]; chargedAmount: number | null; typedRate: string | null }
-export type Content = { columns: Columns; lines: Line[]; taxes: Tax[]; dropped: Dropped | null }
+export type Content = { columns: WrittenColumns; lines: Line[]; taxes: Tax[]; dropped: Dropped | null }
 
 const MERCHANT_LENGTH = 200
 const ATTENDEE_LENGTH = 100
@@ -130,7 +133,8 @@ export async function purchaseWith(
     confirmedFields: input.confirmedFields ?? before.confirmedFields,
   }
   const { lines, taxes, droppedLines, droppedTaxes } = splitWith(settings, input, stored, columns)
-  return { columns, lines, taxes, dropped: droppedOf(droppedLines, droppedTaxes, droppedRate) }
+  const written = { ...columns, merchantSha256: merchantSha256(columns.merchant) }
+  return { columns: written, lines, taxes, dropped: droppedOf(droppedLines, droppedTaxes, droppedRate) }
 }
 
 /** The same for a trip. What its route calculates is refused here: its day, its amount and all that comes from them. */

@@ -8,7 +8,7 @@ import { PUBLISHED_SOURCE } from './version.ts'
 
 /**
  * The configuration of the server. The secrets (the database URLs, the secret key, the setup token, the SMTP URL and
- * the key for reading receipts) are read by name like any other value, but they are left out wherever the object is
+ * the keys for reading receipts and measuring trips) are read by name like any other value, but they are left out wherever the object is
  * listed or printed, so that logging a configuration cannot leak them. A copy made by spreading therefore has no
  * secrets either.
  */
@@ -22,6 +22,8 @@ export type Config = {
   readonly smtpUrl: string
   /** The key of the operator for reading receipts, for every company. Null: each company gives its own. */
   readonly readingApiKey: string | null
+  /** The key of the operator for finding addresses and measuring trips. Null: each company gives its own. */
+  readonly mapsApiKey: string | null
   mailFrom: string
   signups: 'closed' | 'open'
   host: string
@@ -41,6 +43,8 @@ export type Config = {
   readingTokensPerCompany: number
   /** Where the people who use the server find the source code of the version that runs. */
   sourceUrl: string
+  /** How often a company may ask for addresses and distances in a day with the key of the installation. */
+  mapsRequestsPerCompany: number
   /** The folder of the built web app, or undefined when the server has the API only. */
   webRoot: string | undefined
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'
@@ -127,6 +131,7 @@ const PORT_MESSAGE = 'must be a whole number from 1 to 65535'
 
 const STORAGE_FORMAT = /^[1-9]\d{0,5}$/
 const TOKENS_FORMAT = /^[1-9]\d{0,11}$/
+const REQUESTS_FORMAT = /^[1-9]\d{0,8}$/
 const BYTES_PER_GIGABYTE = 1_000_000_000
 
 /** Where files go when FILES_DIR is not set, from the folder that the server was started in. For development. */
@@ -141,6 +146,13 @@ const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'
 function entriesOf(list: string): string[] {
   return list.split(',').map((entry) => entry.trim())
 }
+
+/** A key that is sent in a header. */
+const headerKey = z
+  .string()
+  .regex(/^[\x21-\x7e]+$/, 'must be printable ASCII characters without a space')
+  .nullish()
+  .transform((value) => value ?? null)
 
 const environment = z.object({
   PUBLIC_URL: required
@@ -192,12 +204,8 @@ const environment = z.object({
     .string()
     .nullish()
     .transform((path) => path ?? null),
-  READING_API_KEY: z
-    .string()
-    // It is sent in a header.
-    .regex(/^[\x21-\x7e]+$/, 'must be printable ASCII characters without a space')
-    .nullish()
-    .transform((value) => value ?? null),
+  READING_API_KEY: headerKey,
+  MAPS_API_KEY: headerKey,
   RATES: z.enum(['on', 'off'], 'must be on or off').default('on'),
   STORAGE_PER_COMPANY: z
     .string()
@@ -210,6 +218,11 @@ const environment = z.object({
     .default('10000000')
     .transform(Number),
   SOURCE_URL: sourceUrl.default(PUBLISHED_SOURCE),
+  MAPS_REQUESTS_PER_COMPANY: z
+    .string()
+    .regex(REQUESTS_FORMAT, 'must be a whole number from 1 to 999999999')
+    .default('2500')
+    .transform(Number),
   WEB_ROOT: z
     .string()
     .optional()
@@ -263,6 +276,7 @@ const FILE_BACKED: ReadonlySet<string> = new Set([
   'SETUP_TOKEN',
   'SMTP_URL',
   'READING_API_KEY',
+  'MAPS_API_KEY',
 ] satisfies (keyof typeof environment.shape | keyof typeof migrationEnvironment.shape)[])
 
 type Reading = { value: string | undefined } | { problem: string }
@@ -376,6 +390,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       storagePerCompany: variables.STORAGE_PER_COMPANY,
       readingTokensPerCompany: variables.READING_TOKENS_PER_COMPANY,
       sourceUrl: variables.SOURCE_URL,
+      mapsRequestsPerCompany: variables.MAPS_REQUESTS_PER_COMPANY,
       webRoot: variables.WEB_ROOT,
       logLevel: variables.LOG_LEVEL,
     },
@@ -387,6 +402,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       setupToken: variables.SETUP_TOKEN,
       smtpUrl: variables.SMTP_URL,
       readingApiKey: variables.READING_API_KEY,
+      mapsApiKey: variables.MAPS_API_KEY,
     },
   )
 }

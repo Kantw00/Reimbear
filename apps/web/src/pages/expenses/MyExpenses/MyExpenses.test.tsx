@@ -106,7 +106,7 @@ test('a purchase opens in its form, and a trip in that of the trips', async () =
   const trip = expenseOf({
     kind: 'mileage',
     merchant: null,
-    trip: { vehicleId: ACCOUNT.id, from: 'Zurich', to: 'Winterthur', metres: 48_000 },
+    trip: { vehicleId: ACCOUNT.id, from: 'Zurich', to: 'Winterthur', metres: 48_000, measured: null },
   })
   open({ loose: [lunch, trip] })
   const linkOf = async (name: string) => within(await line(UNSENT, name)).getByRole('link', { name })

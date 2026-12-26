@@ -1,13 +1,15 @@
 [
-  "DELETE /api/mileage/rates/:id | mileage-rate.manage | -",
+  "DELETE /api/mileage/rates/:id | mileage-rate.manage | - | 60/3600 person:told-to-others",
   "GET /api/mileage/options | expense.create | -",
   "GET /api/mileage/rates | mileage-rate.manage | -",
   "GET /api/mileage/years/:year | report.review | -",
   "GET /api/vehicles | expense.create | -",
   "PATCH /api/mileage/:expenseId | expense.create | -",
-  "PATCH /api/vehicles/:id | expense.create | -",
+  "PATCH /api/vehicles/:id | expense.create | - | 60/3600 person:vehicles",
   "POST /api/mileage | expense.create | -",
   "POST /api/mileage/estimate | expense.create | -",
-  "POST /api/vehicles | expense.create | -",
-  "PUT /api/mileage/rates | mileage-rate.manage | -"
+  "POST /api/mileage/places | expense.create | -",
+  "POST /api/mileage/ways | expense.create | -",
+  "POST /api/vehicles | expense.create | - | 60/3600 person:vehicles",
+  "PUT /api/mileage/rates | mileage-rate.manage | - | 60/3600 person:told-to-others"
 ]

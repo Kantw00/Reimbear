@@ -2,6 +2,7 @@ import { type Country, can, TIME_ZONES } from '@reimbear/core'
 import { retentionYears, rulesOf } from '@reimbear/countries'
 import { and, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { TOLD_TO_OTHERS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
 import { accountingSettings, expense, memberView, receipt, report } from '../db/expense-schema.ts'
@@ -100,7 +101,7 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
   app.patch<{ Body: Body }>(
     '/api/accounting-settings',
     {
-      config: { access: 'member' },
+      config: { access: 'member', personLimit: TOLD_TO_OTHERS },
       schema: {
         summary: 'Changes the approval and the retention, as an administrator, or the accounting, as an accountant',
         body,

@@ -6856,6 +6856,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
+                        "LIMIT_REACHED",
                         "ID_ALREADY_USED",
                         "NAME_TAKEN"
                       ]
@@ -9926,6 +9927,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
+                        "LIMIT_REACHED",
                         "ID_ALREADY_USED",
                         "NAME_TAKEN"
                       ]
@@ -10350,6 +10352,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
+                        "LIMIT_REACHED",
                         "ID_ALREADY_USED",
                         "NAME_TAKEN"
                       ]
@@ -11478,7 +11481,8 @@
                 "manager",
                 "substitute",
                 "reading",
-                "bank-account"
+                "bank-account",
+                "maps"
               ]
             },
             "in": "query",
@@ -11554,7 +11558,8 @@
                               "manager",
                               "substitute",
                               "reading",
-                              "bank-account"
+                              "bank-account",
+                              "maps"
                             ]
                           },
                           "targetId": {
@@ -12336,7 +12341,9 @@
                               "mileage-rate-changed",
                               "reading-key-changed",
                               "reading-budget",
-                              "reading-stopped"
+                              "reading-stopped",
+                              "maps-key-changed",
+                              "maps-stopped"
                             ]
                           },
                           "reportId": {
@@ -12538,7 +12545,9 @@
                               "mileage-rate-changed",
                               "reading-key-changed",
                               "reading-budget",
-                              "reading-stopped"
+                              "reading-stopped",
+                              "maps-key-changed",
+                              "maps-stopped"
                             ]
                           },
                           "email": {
@@ -12594,7 +12603,9 @@
                       "mileage-rate-changed",
                       "reading-key-changed",
                       "reading-budget",
-                      "reading-stopped"
+                      "reading-stopped",
+                      "maps-key-changed",
+                      "maps-stopped"
                     ]
                   },
                   "email": {
@@ -12643,7 +12654,9 @@
                         "mileage-rate-changed",
                         "reading-key-changed",
                         "reading-budget",
-                        "reading-stopped"
+                        "reading-stopped",
+                        "maps-key-changed",
+                        "maps-stopped"
                       ]
                     },
                     "email": {
@@ -13783,6 +13796,31 @@
               }
             }
           },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "retryAfter"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "retryAfter": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "503": {
             "description": "Default Response",
             "content": {
@@ -13817,7 +13855,8 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "STORAGE_FULL"
+                        "STORAGE_FULL",
+                        "COMPANY_STORAGE_FULL"
                       ]
                     }
                   }
@@ -14128,7 +14167,8 @@
                               "vehicleId",
                               "from",
                               "to",
-                              "metres"
+                              "metres",
+                              "measured"
                             ],
                             "properties": {
                               "vehicleId": {
@@ -14144,6 +14184,40 @@
                               },
                               "metres": {
                                 "type": "integer"
+                              },
+                              "measured": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "wayId",
+                                  "bothWays",
+                                  "metres",
+                                  "provider",
+                                  "measuredAt"
+                                ],
+                                "properties": {
+                                  "wayId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "maxLength": 36
+                                  },
+                                  "bothWays": {
+                                    "type": "boolean"
+                                  },
+                                  "metres": {
+                                    "type": "integer",
+                                    "description": "What was measured, there and back when it counts twice"
+                                  },
+                                  "provider": {
+                                    "type": "string"
+                                  },
+                                  "measuredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
                               }
                             }
                           },
@@ -14789,7 +14863,8 @@
                         "vehicleId",
                         "from",
                         "to",
-                        "metres"
+                        "metres",
+                        "measured"
                       ],
                       "properties": {
                         "vehicleId": {
@@ -14805,6 +14880,40 @@
                         },
                         "metres": {
                           "type": "integer"
+                        },
+                        "measured": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "wayId",
+                            "bothWays",
+                            "metres",
+                            "provider",
+                            "measuredAt"
+                          ],
+                          "properties": {
+                            "wayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "maxLength": 36
+                            },
+                            "bothWays": {
+                              "type": "boolean"
+                            },
+                            "metres": {
+                              "type": "integer",
+                              "description": "What was measured, there and back when it counts twice"
+                            },
+                            "provider": {
+                              "type": "string"
+                            },
+                            "measuredAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
                         }
                       }
                     },
@@ -15140,7 +15249,8 @@
                         "vehicleId",
                         "from",
                         "to",
-                        "metres"
+                        "metres",
+                        "measured"
                       ],
                       "properties": {
                         "vehicleId": {
@@ -15156,6 +15266,40 @@
                         },
                         "metres": {
                           "type": "integer"
+                        },
+                        "measured": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "wayId",
+                            "bothWays",
+                            "metres",
+                            "provider",
+                            "measuredAt"
+                          ],
+                          "properties": {
+                            "wayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "maxLength": 36
+                            },
+                            "bothWays": {
+                              "type": "boolean"
+                            },
+                            "metres": {
+                              "type": "integer",
+                              "description": "What was measured, there and back when it counts twice"
+                            },
+                            "provider": {
+                              "type": "string"
+                            },
+                            "measuredAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
                         }
                       }
                     },
@@ -15260,7 +15404,8 @@
                       "enum": [
                         "ID_ALREADY_USED",
                         "REPORT_NOT_DRAFT",
-                        "REPORT_IS_SINGLE"
+                        "REPORT_IS_SINGLE",
+                        "TOO_MANY_UNSENT_EXPENSES"
                       ]
                     }
                   }
@@ -15293,6 +15438,31 @@
                         "UNKNOWN_REPORT",
                         "REPORT_FULL"
                       ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "retryAfter"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "TOO_MANY_NEW_EXPENSES"
+                      ]
+                    },
+                    "retryAfter": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -15564,7 +15734,8 @@
                         "vehicleId",
                         "from",
                         "to",
-                        "metres"
+                        "metres",
+                        "measured"
                       ],
                       "properties": {
                         "vehicleId": {
@@ -15580,6 +15751,40 @@
                         },
                         "metres": {
                           "type": "integer"
+                        },
+                        "measured": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "wayId",
+                            "bothWays",
+                            "metres",
+                            "provider",
+                            "measuredAt"
+                          ],
+                          "properties": {
+                            "wayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "maxLength": 36
+                            },
+                            "bothWays": {
+                              "type": "boolean"
+                            },
+                            "metres": {
+                              "type": "integer",
+                              "description": "What was measured, there and back when it counts twice"
+                            },
+                            "provider": {
+                              "type": "string"
+                            },
+                            "measuredAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
                         }
                       }
                     },
@@ -16174,7 +16379,8 @@
                         "vehicleId",
                         "from",
                         "to",
-                        "metres"
+                        "metres",
+                        "measured"
                       ],
                       "properties": {
                         "vehicleId": {
@@ -16190,6 +16396,40 @@
                         },
                         "metres": {
                           "type": "integer"
+                        },
+                        "measured": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "wayId",
+                            "bothWays",
+                            "metres",
+                            "provider",
+                            "measuredAt"
+                          ],
+                          "properties": {
+                            "wayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "maxLength": 36
+                            },
+                            "bothWays": {
+                              "type": "boolean"
+                            },
+                            "metres": {
+                              "type": "integer",
+                              "description": "What was measured, there and back when it counts twice"
+                            },
+                            "provider": {
+                              "type": "string"
+                            },
+                            "measuredAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
                         }
                       }
                     },
@@ -16739,6 +16979,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
+                        "LIMIT_REACHED",
                         "ID_ALREADY_USED"
                       ]
                     }
@@ -17442,6 +17683,29 @@
                   "roundTrip": {
                     "type": "boolean"
                   },
+                  "measured": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "wayId",
+                      "bothWays"
+                    ],
+                    "properties": {
+                      "wayId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "maxLength": 36
+                      },
+                      "bothWays": {
+                        "type": "boolean",
+                        "description": "Whether the way counts twice, there and back"
+                      }
+                    },
+                    "description": "The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes"
+                  },
                   "note": {
                     "type": [
                       "string",
@@ -17496,6 +17760,7 @@
                     "from",
                     "to",
                     "metres",
+                    "measured",
                     "note",
                     "categoryId",
                     "projectId",
@@ -17550,6 +17815,40 @@
                     },
                     "metres": {
                       "type": "integer"
+                    },
+                    "measured": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "wayId",
+                        "bothWays",
+                        "metres",
+                        "provider",
+                        "measuredAt"
+                      ],
+                      "properties": {
+                        "wayId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "maxLength": 36
+                        },
+                        "bothWays": {
+                          "type": "boolean"
+                        },
+                        "metres": {
+                          "type": "integer",
+                          "description": "What was measured, there and back when it counts twice"
+                        },
+                        "provider": {
+                          "type": "string"
+                        },
+                        "measuredAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
                     },
                     "note": {
                       "type": [
@@ -17677,6 +17976,7 @@
                     "from",
                     "to",
                     "metres",
+                    "measured",
                     "note",
                     "categoryId",
                     "projectId",
@@ -17731,6 +18031,40 @@
                     },
                     "metres": {
                       "type": "integer"
+                    },
+                    "measured": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "wayId",
+                        "bothWays",
+                        "metres",
+                        "provider",
+                        "measuredAt"
+                      ],
+                      "properties": {
+                        "wayId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "maxLength": 36
+                        },
+                        "bothWays": {
+                          "type": "boolean"
+                        },
+                        "metres": {
+                          "type": "integer",
+                          "description": "What was measured, there and back when it counts twice"
+                        },
+                        "provider": {
+                          "type": "string"
+                        },
+                        "measuredAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
                     },
                     "note": {
                       "type": [
@@ -17857,7 +18191,8 @@
                       "enum": [
                         "ID_ALREADY_USED",
                         "REPORT_NOT_DRAFT",
-                        "REPORT_IS_SINGLE"
+                        "REPORT_IS_SINGLE",
+                        "TOO_MANY_UNSENT_EXPENSES"
                       ]
                     }
                   }
@@ -17879,6 +18214,7 @@
                       "type": "string",
                       "enum": [
                         "UNKNOWN_VEHICLE",
+                        "UNKNOWN_WAY",
                         "MILEAGE_RATE_MISSING",
                         "DATE_IN_FUTURE",
                         "UNKNOWN_CATEGORY",
@@ -17886,6 +18222,31 @@
                         "UNKNOWN_REPORT",
                         "REPORT_FULL"
                       ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "retryAfter"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "TOO_MANY_NEW_EXPENSES"
+                      ]
+                    },
+                    "retryAfter": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -17940,6 +18301,29 @@
                   },
                   "roundTrip": {
                     "type": "boolean"
+                  },
+                  "measured": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "wayId",
+                      "bothWays"
+                    ],
+                    "properties": {
+                      "wayId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "maxLength": 36
+                      },
+                      "bothWays": {
+                        "type": "boolean",
+                        "description": "Whether the way counts twice, there and back"
+                      }
+                    },
+                    "description": "The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes"
                   },
                   "note": {
                     "type": [
@@ -18007,6 +18391,7 @@
                     "from",
                     "to",
                     "metres",
+                    "measured",
                     "note",
                     "categoryId",
                     "projectId",
@@ -18061,6 +18446,40 @@
                     },
                     "metres": {
                       "type": "integer"
+                    },
+                    "measured": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "wayId",
+                        "bothWays",
+                        "metres",
+                        "provider",
+                        "measuredAt"
+                      ],
+                      "properties": {
+                        "wayId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "maxLength": 36
+                        },
+                        "bothWays": {
+                          "type": "boolean"
+                        },
+                        "metres": {
+                          "type": "integer",
+                          "description": "What was measured, there and back when it counts twice"
+                        },
+                        "provider": {
+                          "type": "string"
+                        },
+                        "measuredAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
                     },
                     "note": {
                       "type": [
@@ -18230,6 +18649,7 @@
                       "type": "string",
                       "enum": [
                         "UNKNOWN_VEHICLE",
+                        "UNKNOWN_WAY",
                         "MILEAGE_RATE_MISSING",
                         "DATE_IN_FUTURE",
                         "UNKNOWN_CATEGORY",
@@ -18910,6 +19330,764 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maps": {
+      "get": {
+        "summary": "Tells whether the distance of trips is measured, and by whom",
+        "description": "The settings and the use are for administrators and accountants.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "on",
+                    "provider"
+                  ],
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "type": "string",
+                      "description": "Who finds the addresses and measures the way"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "untested",
+                        "working",
+                        "refused"
+                      ]
+                    },
+                    "keyOf": {
+                      "type": "string",
+                      "enum": [
+                        "company",
+                        "installation"
+                      ],
+                      "description": "Who gives the key. A company neither sees nor changes the one of the installation"
+                    },
+                    "keyEnd": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The last characters of the key"
+                    },
+                    "requestsToday": {
+                      "type": "integer",
+                      "description": "What the company asked the provider since midnight, in its country"
+                    },
+                    "dailyRequests": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "How much a company may ask in a day with the key of the installation. Null with a key of its own"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maps/key": {
+      "put": {
+        "summary": "Gives the key that addresses are found and distances measured with",
+        "description": "With `MAPS_DOWN` the key is kept, and is used once a test of it succeeds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 200,
+                    "pattern": "^[!-~]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "untested",
+                        "working",
+                        "refused"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_KEY_OF_INSTALLATION"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_KEY_REFUSED",
+                        "MAPS_DOWN",
+                        "MAPS_LIMIT"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Removes the key: distances are typed by hand again",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "untested",
+                        "working",
+                        "refused"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_KEY_OF_INSTALLATION"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maps/test": {
+      "post": {
+        "summary": "Tests the key again, which starts the measuring when it works",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "untested",
+                        "working",
+                        "refused"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_KEY_MISSING",
+                        "MAPS_KEY_OF_INSTALLATION",
+                        "CHANGED_MEANWHILE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_KEY_REFUSED",
+                        "MAPS_DOWN",
+                        "MAPS_LIMIT"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mileage/places": {
+      "post": {
+        "summary": "Proposes the places that a text can mean, the best first",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "language"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "What was typed. Without it, or below three characters, the places of the last trips of the person"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "fr",
+                      "de",
+                      "it"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "places"
+                  ],
+                  "properties": {
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "place",
+                          "text",
+                          "name",
+                          "detail"
+                        ],
+                        "properties": {
+                          "place": {
+                            "type": "string",
+                            "description": "Stands for the place when a way is measured. It is good for a day"
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "What to write in the field, such as `Bundesplatz 3, 3011 Bern`"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Its first line, such as `Bundesplatz 3`"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "Its second line, such as `3011 Bern, Switzerland`. It can be empty"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_OFF"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_LIMIT"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_DOWN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mileage/ways": {
+      "post": {
+        "summary": "Measures the usual way between two places that were proposed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to",
+                  "vehicleKind"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "vehicleKind": {
+                    "type": "string",
+                    "enum": [
+                      "car",
+                      "motorcycle",
+                      "moped",
+                      "bicycle"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "metres",
+                    "minutes",
+                    "from",
+                    "to",
+                    "hasFerry",
+                    "hasToll"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Given with the trip, as `measured.wayId`"
+                    },
+                    "metres": {
+                      "type": "integer",
+                      "description": "One way, in whole hundreds of metres, by the usual road"
+                    },
+                    "minutes": {
+                      "type": "integer"
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "hasFerry": {
+                      "type": "boolean"
+                    },
+                    "hasToll": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_OFF"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNKNOWN_PLACE",
+                        "NO_WAY",
+                        "MAPS_LIMIT"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MAPS_DOWN"
+                      ]
                     }
                   }
                 }
@@ -20208,7 +21386,8 @@
                               "vehicleId",
                               "from",
                               "to",
-                              "metres"
+                              "metres",
+                              "measured"
                             ],
                             "properties": {
                               "vehicleId": {
@@ -20224,6 +21403,40 @@
                               },
                               "metres": {
                                 "type": "integer"
+                              },
+                              "measured": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "wayId",
+                                  "bothWays",
+                                  "metres",
+                                  "provider",
+                                  "measuredAt"
+                                ],
+                                "properties": {
+                                  "wayId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "maxLength": 36
+                                  },
+                                  "bothWays": {
+                                    "type": "boolean"
+                                  },
+                                  "metres": {
+                                    "type": "integer",
+                                    "description": "What was measured, there and back when it counts twice"
+                                  },
+                                  "provider": {
+                                    "type": "string"
+                                  },
+                                  "measuredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
                               }
                             }
                           },
@@ -20262,7 +21475,9 @@
                                     "mileage-limit",
                                     "rate-set-by-driver",
                                     "typed-by-hand",
-                                    "mileage-year-set-right"
+                                    "mileage-year-set-right",
+                                    "distance-changed",
+                                    "distance-not-measured"
                                   ]
                                 },
                                 "level": {
@@ -21158,7 +22373,9 @@
                             "mileage-limit",
                             "rate-set-by-driver",
                             "typed-by-hand",
-                            "mileage-year-set-right"
+                            "mileage-year-set-right",
+                            "distance-changed",
+                            "distance-not-measured"
                           ]
                         },
                         "text": {
@@ -21364,7 +22581,9 @@
                               "mileage-limit",
                               "rate-set-by-driver",
                               "typed-by-hand",
-                              "mileage-year-set-right"
+                              "mileage-year-set-right",
+                              "distance-changed",
+                              "distance-not-measured"
                             ]
                           },
                           "level": {
@@ -21467,6 +22686,31 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "retryAfter": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "retryAfter"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -21564,6 +22808,31 @@
                       ]
                     }
                   }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "retryAfter": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "retryAfter"
+                  ]
                 }
               }
             }
@@ -21756,6 +23025,7 @@
                       "type": "string",
                       "enum": [
                         "COMMENTS_CLOSED",
+                        "COMMENTS_FULL",
                         "ID_ALREADY_USED"
                       ]
                     }
@@ -21879,7 +23149,9 @@
                             "mileage-limit",
                             "rate-set-by-driver",
                             "typed-by-hand",
-                            "mileage-year-set-right"
+                            "mileage-year-set-right",
+                            "distance-changed",
+                            "distance-not-measured"
                           ]
                         },
                         "text": {
@@ -21983,7 +23255,9 @@
                                     "mileage-limit",
                                     "rate-set-by-driver",
                                     "typed-by-hand",
-                                    "mileage-year-set-right"
+                                    "mileage-year-set-right",
+                                    "distance-changed",
+                                    "distance-not-measured"
                                   ]
                                 },
                                 "level": {
@@ -22093,6 +23367,31 @@
                   "required": [
                     "results"
                   ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "retryAfter"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "retryAfter": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -22224,7 +23523,9 @@
                                     "mileage-limit",
                                     "rate-set-by-driver",
                                     "typed-by-hand",
-                                    "mileage-year-set-right"
+                                    "mileage-year-set-right",
+                                    "distance-changed",
+                                    "distance-not-measured"
                                   ]
                                 },
                                 "level": {
@@ -23264,7 +24565,9 @@
                                     "mileage-limit",
                                     "rate-set-by-driver",
                                     "typed-by-hand",
-                                    "mileage-year-set-right"
+                                    "mileage-year-set-right",
+                                    "distance-changed",
+                                    "distance-not-measured"
                                   ]
                                 },
                                 "level": {
@@ -24111,7 +25414,9 @@
                               "mileage-limit",
                               "rate-set-by-driver",
                               "typed-by-hand",
-                              "mileage-year-set-right"
+                              "mileage-year-set-right",
+                              "distance-changed",
+                              "distance-not-measured"
                             ]
                           },
                           "level": {

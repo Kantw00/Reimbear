@@ -218,6 +218,24 @@ Your report “{{title}}” for {{amount}} was marked as reimbursed. Depending o
 {{link}}`,
   },
   ...enSingle,
+  'expenses-submitted': {
+    subject: '{{count}} expenses are waiting for your approval',
+    text: `Hello,
+
+{{actorName}} sent {{count}} expenses. They are waiting for your approval.
+
+{{link}}`,
+  },
+  'nobody-can-approve-expenses': {
+    subject: 'Nobody can approve {{count}} expenses',
+    text: `Hello,
+
+{{actorName}} sent {{count}} expenses, and nobody in your company can approve them. They wait until someone can.
+
+Give someone else than {{actorName}} the right to approve expenses:
+
+{{link}}`,
+  },
   'reports-reimbursed': {
     subject: 'Your expenses were reimbursed',
     text: `Hello,
@@ -385,6 +403,26 @@ You can change the budget in the settings:
     text: `Hello,
 
 The provider that reads your company’s receipts refuses the key, or the credit is used up. Until this is solved, everyone enters their expenses by hand.
+
+Check the key in the settings:
+
+{{link}}`,
+  },
+  'maps-key-changed': {
+    subject: 'The key for measuring distances was changed',
+    text: `Hello,
+
+{{actorName}} set or replaced the key that Reimbear uses to measure the distance of trips. The addresses of the trips are looked up with the account that this key belongs to.
+
+If this change was planned, there is nothing to do. If it was not, check the key right away:
+
+{{link}}`,
+  },
+  'maps-stopped': {
+    subject: 'Distances are no longer measured',
+    text: `Hello,
+
+The provider that finds addresses and measures the distance of your company’s trips refuses the key. Until this is solved, everyone enters the distance of their trips by hand.
 
 Check the key in the settings:
 

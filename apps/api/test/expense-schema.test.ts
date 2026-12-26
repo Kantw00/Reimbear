@@ -24,6 +24,7 @@ import {
 } from './support/app-catalog.ts'
 import {
   type ExpenseInput,
+  putOnWay,
   type SeededReport,
   seedApproval,
   seedCategory,
@@ -32,6 +33,7 @@ import {
   seedReport,
   seedSubmission,
   seedVehicle,
+  seedWay,
 } from './support/expenses.ts'
 import { rightsOf } from './support/identity-catalog.ts'
 import { insertCompany, insertMember, insertPerson, insertTwoCompanies } from './support/identity-rows.ts'
@@ -218,6 +220,10 @@ async function fillCompany() {
   await superDb
     .insert(expenseSchema.noticePreference)
     .values({ companyId: A, userId: ada.id, kind: 'report-approved', email: false })
+  await superDb.insert(expenseSchema.mapsSettings).values({ companyId: A, setBy: ada.id })
+  await superDb.insert(expenseSchema.mapsUse).values({ companyId: A, day: '2026-12-26', requests: 1 })
+  const measured = await seedExpense(superDb, A, ada.id, { tripMetres: 60_000 })
+  await putOnWay(superDb, measured, await seedWay(superDb, A, ada.id))
 }
 
 /** Rows that nothing refers to, of a person in a company, by the name of their table. */
@@ -232,6 +238,7 @@ async function seedLooseRows(companyId: string, ownerId: string): Promise<Record
     'app.expense': await seedExpense(superDb, companyId, ownerId, { lines: [] }),
     'app.receipt': await seedReceipt(companyId, ownerId),
     'app.vehicle': await seedVehicle(superDb, companyId, ownerId),
+    'app.mileage_way': await seedWay(superDb, companyId, ownerId),
     'app.category': await seedCategory(superDb, companyId),
     'app.project': projectId,
     'app.team': teamId,
@@ -365,9 +372,12 @@ test('each role has exactly its rights', async () => {
       "app.expense_rule: DELETE, INSERT, SELECT, UPDATE",
       "app.expense_tax: DELETE, INSERT, SELECT, UPDATE",
       "app.file_removal: DELETE, INSERT, SELECT",
+      "app.maps_settings: INSERT, SELECT, UPDATE",
+      "app.maps_use: INSERT, SELECT, UPDATE (requests)",
       "app.member: SELECT",
       "app.mileage_rate: DELETE, INSERT, SELECT, UPDATE",
       "app.mileage_trip: DELETE, INSERT, SELECT, UPDATE",
+      "app.mileage_way: DELETE, INSERT, SELECT",
       "app.notice: DELETE, INSERT, SELECT, UPDATE",
       "app.notice_preference: DELETE, INSERT, SELECT, UPDATE",
       "app.person_settings: INSERT, SELECT, UPDATE",

@@ -6,7 +6,7 @@
   "UNSUPPORTED_MEDIA_TYPE": "Il server non accetta questo tipo di contenuto. Ricarichi la pagina e riprovi.",
   "NOT_FOUND": "Questo elemento non esiste più, oppure non ha il permesso di vederlo. Ricarichi la pagina.",
   "CROSS_SITE_REQUEST": "La richiesta non proviene dall’indirizzo di Reimbear. Apra Reimbear al suo indirizzo abituale e riprovi.",
-  "RATE_LIMITED": "Ci sono stati troppi tentativi. Attenda qualche minuto e riprovi.",
+  "RATE_LIMITED": "Ci sono stati troppi tentativi. Attenda qualche minuto e riprovi. Dopo moltissimi, può volerci fino a un’ora.",
   "UNAUTHENTICATED": "La Sua sessione è terminata. Acceda di nuovo.",
   "SESSION_CHANGED": "In questo browser ha ora effettuato l’accesso un’altra persona, quindi questa pagina è stata interrotta. Verifichi chi ha effettuato l’accesso, poi riprovi.",
   "PASSWORD_NOT_NEEDED": "Con questo account può già accedere. Acceda, poi apra di nuovo l’invito.",

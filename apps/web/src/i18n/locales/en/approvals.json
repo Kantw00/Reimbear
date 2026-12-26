@@ -109,6 +109,7 @@
     },
     "distance": "{{km}} km",
     "read": "Read on the receipt: {{value}}",
+    "measured": "Measured: {{value}}",
     "nothingRead": "Nothing was read here",
     "notRead": "The receipt was not read, so every field was typed by hand.",
     "rules": {
@@ -145,6 +146,8 @@
     "vehicle-changed": "Vehicle changed",
     "mileage-limit": "Above the distance limit",
     "rate-set-by-driver": "Own mileage rate",
-    "mileage-year-set-right": "Sets the year right"
+    "mileage-year-set-right": "Sets the year right",
+    "distance-changed": "Distance changed",
+    "distance-not-measured": "Distance not measured"
   }
 }

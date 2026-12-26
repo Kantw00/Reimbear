@@ -447,6 +447,33 @@
       "reportsFailed": "Vos notes de frais n’ont pas pu être chargées. Vous pouvez tout de même envoyer cette dépense seule.",
       "noReport": "Aucune note de frais, l’envoyer seule"
     },
+    "places": {
+      "sent": "Ce que vous saisissez dans « De » et « À » est envoyé à {{provider}}, qui trouve l’adresse et mesure la distance. Votre nom n’est pas envoyé.",
+      "found": "Adresses",
+      "last": "Lieux de vos derniers trajets",
+      "count_one": "{{count}} adresse. Choisissez-la avec les flèches du clavier.",
+      "count_other": "{{count}} adresses. Choisissez-en une avec les flèches du clavier.",
+      "none": "Aucune adresse trouvée. Votre saisie est conservée."
+    },
+    "measured": {
+      "asking": "Mesure de la distance en cours.",
+      "way": "Distance mesurée : {{distance}} par la route habituelle.",
+      "wayBack": "Distance mesurée : {{distance}} par la route habituelle, aller et retour.",
+      "ferry": "Le trajet prend un ferry : la traversée peut être comptée dans la distance, que vous pouvez corriger.",
+      "toll": "La route est à péage.",
+      "ferryAndToll": "La route est à péage et le trajet prend un ferry : la traversée peut être comptée dans la distance, que vous pouvez corriger.",
+      "yours": "Vous avez saisi {{distance}}. La personne qui approuve voit les deux.",
+      "take": "Reprendre la distance mesurée",
+      "reason": "Vous avez saisi une autre distance que celle mesurée. Un motif est utile, par exemple un détour.",
+      "notFound": "La distance n’est pas mesurée, car une adresse n’a pas été trouvée. Saisissez la distance vous-même.",
+      "notChosen": "Pour que la distance soit mesurée, choisissez les deux adresses dans la liste. Vous pouvez aussi la saisir vous-même.",
+      "setUp": {
+        "off": "Reimbear peut mesurer la distance à partir des deux adresses.",
+        "offLink": "Mettre cela en place",
+        "stopped": "Les distances ne sont pas mesurées en ce moment.",
+        "stoppedLink": "Vérifier la clé"
+      }
+    },
     "needed": {
       "from": "Saisissez le départ du trajet.",
       "to": "Saisissez l’arrivée du trajet.",

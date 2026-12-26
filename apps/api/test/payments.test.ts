@@ -139,6 +139,8 @@ describe('a batch', () => {
     const { owes, bodyOf, send, close, stored } = await acme()
     const reports = [await owes('ada', 4650), await owes('ben', 1200)]
     for (let round = 1; round <= 40; round += 1) {
+      // Nobody prepares and cancels this many in an hour.
+      if (round % 20 === 0) await superDb.execute('delete from auth.rate_limit')
       const bodies = [bodyOf(reports), bodyOf([...reports].reverse())] as const
       const answers = await Promise.all([
         send('nora', 'POST', '/api/payments', bodies[0]),

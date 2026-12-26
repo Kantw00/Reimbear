@@ -109,6 +109,7 @@
     },
     "distance": "{{km}} km",
     "read": "Letto sul giustificativo: {{value}}",
+    "measured": "Distanza misurata: {{value}}",
     "nothingRead": "Qui non è stato letto nulla",
     "notRead": "Il giustificativo non è stato letto: tutti i campi sono stati inseriti a mano.",
     "rules": {
@@ -145,6 +146,8 @@
     "vehicle-changed": "Veicolo modificato",
     "mileage-limit": "Oltre il limite di distanza",
     "rate-set-by-driver": "Indennità fissata da sé",
-    "mileage-year-set-right": "Pareggia l’anno"
+    "mileage-year-set-right": "Pareggia l’anno",
+    "distance-changed": "Distanza modificata",
+    "distance-not-measured": "Distanza non misurata"
   }
 }

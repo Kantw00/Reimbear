@@ -6,11 +6,14 @@ import type { Tx } from '../db/client.ts'
 import { lockExpenses, lockReports } from '../db/locks.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
-import { ApiError } from '../errors.ts'
+import { errorCode } from '../error-code.ts'
+import { ApiError, limitReached } from '../errors.ts'
 import { ownExpense } from '../expenses/view.ts'
 import { uuid } from '../id-schema.ts'
+import { type HeldEmail, sendHeld } from '../notices/notify.ts'
 import { answer, closed, listOf, nullable, text } from '../settings/schemas.ts'
 import { insertDraft, moveExpenses } from './drafts.ts'
+import { countSending } from './limits.ts'
 import { blocking, explanations, version } from './schemas.ts'
 import type { Finding } from './shapes.ts'
 import { checkNamed, type Explained, type Explanation, explainedBy, prepare, send, titleOf } from './submit.ts'
@@ -70,6 +73,7 @@ export async function singleRoute(app: FastifyInstance, deps: Deps): Promise<voi
               ),
             ),
           }),
+          429: limitReached(),
         },
       },
     },
@@ -79,7 +83,8 @@ export async function singleRoute(app: FastifyInstance, deps: Deps): Promise<voi
 
 /**
  * Sends expenses on their own, each in its own transaction: one that is refused holds up no other. Reimbear makes a
- * report of each, which goes the way of any other. One that is sent already answers as the first time.
+ * report of each, which goes the way of any other. One that is sent already answers as the first time. Whoever has to
+ * know of several gets one email.
  */
 async function sendAlone(
   deps: Deps,
@@ -91,16 +96,35 @@ async function sendAlone(
     explanations,
     expenses.map(({ id }) => id),
   )
+  await countSending(deps, member.userId)
   const results: SingleResult[] = []
-  for (const seen of expenses) {
-    try {
-      results.push({ id: seen.id, reportId: await sendOne(deps, member, seen, explained), code: null })
-    } catch (error) {
-      results.push(refusedResult(seen.id, error))
+  const held: HeldEmail[] = []
+  try {
+    for (const seen of expenses) {
+      try {
+        const { reportId, emails } = await sendOne(deps, member, seen, explained)
+        held.push(...emails)
+        results.push({ id: seen.id, reportId, code: null })
+      } catch (error) {
+        results.push(refusedResult(seen.id, error))
+      }
     }
+  } finally {
+    // Also when one failed: those before it are sent.
+    await tellOfAll(deps, member, held)
   }
-  deps.outbox.dispatchSoon()
   return results
+}
+
+/** The expenses are sent by now, and each has its notice in the app. A failure here must not say that they are not. */
+async function tellOfAll(deps: Deps, { companyId, userId }: Member, held: readonly HeldEmail[]): Promise<void> {
+  if (held.length === 0) return
+  try {
+    await withCompany(deps.db, companyId, (tx) => sendHeld(tx, deps, { companyId, actorId: userId }, held))
+    deps.outbox.dispatchSoon()
+  } catch (error) {
+    deps.log.error({ company: companyId, code: errorCode(error) }, 'The emails about expenses could not be written')
+  }
 }
 
 function refusedResult(id: string, error: unknown): SingleResult {
@@ -122,22 +146,25 @@ function refusedResult(id: string, error: unknown): SingleResult {
   }
 }
 
-async function sendOne(deps: Deps, member: Member, seen: SeenExpense, explained: Explained): Promise<string> {
+/** The report of an expense that is sent, and the emails about it that are still to be written. */
+type SentAlone = { reportId: string; emails: HeldEmail[] }
+
+async function sendOne(deps: Deps, member: Member, seen: SeenExpense, explained: Explained): Promise<SentAlone> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    const reportId = await withCompany(deps.db, member.companyId, (tx) => trySend(tx, deps, member, seen, explained))
-    if (reportId !== null) return reportId
+    const sent = await withCompany(deps.db, member.companyId, (tx) => trySend(tx, deps, member, seen, explained))
+    if (sent !== null) return sent
   }
   throw new ApiError(409, 'CHANGED_MEANWHILE')
 }
 
-/** Returns the report of the expense, or null when the expense moved before it was locked: nothing is written then. */
+/** Returns what was sent, or null when the expense moved before it was locked: nothing is written then. */
 async function trySend(
   tx: Tx,
   deps: Deps,
   member: Member,
   { id, version }: SeenExpense,
   explained: Explained,
-): Promise<string | null> {
+): Promise<SentAlone | null> {
   const { companyId, userId: ownerId } = member
   const seen = await ownExpense(tx, member, id)
   if (!seen) throw new ApiError(422, 'UNKNOWN_EXPENSE')
@@ -146,7 +173,7 @@ async function trySend(
   if (!row || row.withdrawnAt !== null) throw new ApiError(422, 'UNKNOWN_EXPENSE')
   if (row.reportId !== seen.reportId) return null
   if (held && !held.single) throw new ApiError(409, 'EXPENSE_IN_REPORT')
-  if (held && held.state !== 'draft') return held.id
+  if (held && held.state !== 'draft') return { reportId: held.id, emails: [] }
   versionGuard(version, row.version)
 
   const prepared = await prepare(tx, deps, member, [row], explained)
@@ -158,6 +185,7 @@ async function trySend(
     draft = await insertDraft(tx, { id: randomUUID(), companyId, ownerId, title, currency, single: true })
     await moveExpenses(tx, companyId, [row], draft.id)
   }
-  await send(tx, deps, member, draft, prepared)
-  return draft.id
+  const emails: HeldEmail[] = []
+  await send(tx, deps, member, draft, prepared, emails)
+  return { reportId: draft.id, emails }
 }

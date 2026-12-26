@@ -8,6 +8,8 @@ CREATE TABLE auth.outbox (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   kind text NOT NULL CHECK (kind IN ('email', 'account-event', 'password-forgot')),
   payload_encrypted text NOT NULL,
+  -- The highest leaves first: what somebody waits for does not queue behind the notices that others caused.
+  priority smallint NOT NULL DEFAULT 0,
   attempts integer NOT NULL DEFAULT 0,
   next_attempt_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),

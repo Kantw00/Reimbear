@@ -15,7 +15,7 @@ import {
 import { lockReports } from '../db/locks.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
-import { type NoticeKind, notify } from '../notices/notify.ts'
+import { type HeldEmail, type NoticeKind, notify } from '../notices/notify.ts'
 import { accountingOf } from '../settings/service.ts'
 import { approversFor, mayKnowOf } from './access.ts'
 import type { Actor, ReportTotals } from './shapes.ts'
@@ -30,6 +30,8 @@ type Move = {
   reason?: string
   /** Required to submit. Whether a second approval is needed is decided here. */
   totals?: ReportTotals
+  /** Takes the emails instead of the outbox, for whoever moves several reports at once. See `notify`. */
+  hold?: HeldEmail[] | undefined
 }
 
 /** In what capacity each action is done, and what it answers to a report whose state does not allow it. */
@@ -125,7 +127,7 @@ export async function moveReport(tx: Tx, deps: Deps, input: Move): Promise<Repor
     at: sql`clock_timestamp()`,
   })
 
-  await tell(tx, deps, action, by, before, after)
+  await tell(tx, deps, input, before, after)
   await deps.audit.recordEvent(tx, {
     companyId,
     actorId: by.userId,
@@ -221,8 +223,7 @@ async function fixedTotals(
 async function tell(
   tx: Tx,
   deps: Deps,
-  action: ReportAction,
-  by: Actor,
+  { action, by, hold }: Move,
   before: ReportRow,
   after: ReportRow,
 ): Promise<void> {
@@ -231,17 +232,31 @@ async function tell(
   const send = (
     kind: NoticeKind,
     to: readonly string[],
-    more: { includeActor?: boolean; data?: Record<string, string> } = {},
-  ) => notify(tx, deps, { companyId, kind, to, actorId: by.userId, reportId, ...more, data: { ...data, ...more.data } })
+    more: { includeActor?: boolean; isRepeated?: boolean; data?: Record<string, string> } = {},
+  ) =>
+    notify(tx, deps, {
+      companyId,
+      kind,
+      to,
+      actorId: by.userId,
+      reportId,
+      hold,
+      ...more,
+      data: { ...data, ...more.data },
+    })
 
   if (after.state === 'submitted') {
     const { approvers } = await approversFor(tx, deps, after)
+    const isRepeated = action === 'submit' && (await wasJustWithdrawn(tx, before))
     if (approvers.length > 0) {
       const to = approvers.map(({ userId }) => userId)
-      await send('report-submitted', to)
+      await send('report-submitted', to, { isRepeated })
     } else {
       // Also the one who submits it: no one else may be there to give somebody the role.
-      await send('nobody-can-approve', await peopleWho(tx, companyId, 'member.manage'), { includeActor: true })
+      await send('nobody-can-approve', await peopleWho(tx, companyId, 'member.manage'), {
+        includeActor: true,
+        isRepeated,
+      })
     }
   } else if (after.state === 'approved') {
     await send('report-approved', [ownerId])
@@ -253,6 +268,18 @@ async function tell(
   } else if (action === 'refuse' || action === 'ask-correction') {
     await send('report-returned', [ownerId])
   }
+}
+
+/** Whether its owner took the report back within the last hour, which ended the round before this one. */
+async function wasJustWithdrawn(tx: Tx, { companyId, id, round }: ReportRow): Promise<boolean> {
+  const withdrawn = and(
+    eq(reportStep.companyId, companyId),
+    eq(reportStep.reportId, id),
+    eq(reportStep.round, round - 1),
+    eq(reportStep.action, 'withdraw'),
+    sql`${reportStep.at} > clock_timestamp() - interval '1 hour'`,
+  )
+  return (await tx.$count(reportStep, withdrawn)) > 0
 }
 
 async function peopleWho(tx: Tx, companyId: string, permission: Permission): Promise<string[]> {

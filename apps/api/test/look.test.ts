@@ -3,9 +3,10 @@ import { companyTheme, type Look, reimbearTheme } from '@reimbear/theme'
 import { and, eq, sql } from 'drizzle-orm'
 import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
-import { companyLook } from '../src/db/accounting-schema.ts'
+import { companyLook, lookAsset } from '../src/db/accounting-schema.ts'
 import { membership } from '../src/db/auth-schema.ts'
 import { createDb, type Db } from '../src/db/client.ts'
+import { receipt } from '../src/db/expense-schema.ts'
 import { StorageFull } from '../src/files/store.ts'
 import { publishedLook } from '../src/look/service.ts'
 import { HTML, HTML_AS_PNG, pdf, photoWithPlace, plainPng } from './support/hostile-files.ts'
@@ -345,11 +346,109 @@ describe('an image', () => {
   })
 })
 
-async function filesOf(company: string): Promise<string[]> {
+describe('the images of a look', () => {
+  /** As many images that no look has, a minute apart, from the oldest, `hours` ago. Returns their ids. */
+  async function unusedImages(company: string, count: number, hours: number): Promise<string[]> {
+    const rows = Array.from({ length: count }, (_, index) => ({
+      ...{ id: randomUUID(), companyId: company, kind: 'icon' as const, objectKey: randomUUID() },
+      ...{ width: 1, height: 1, sha256: Buffer.alloc(32), byteSize: 1_000 },
+      createdAt: new Date(Date.now() - hours * 3_600_000 + index * 60_000),
+    }))
+    await superDb.insert(lookAsset).values(rows)
+    return rows.map(({ id }) => id)
+  }
+  const imagesOf = async (company: string) =>
+    (await rawRows(superDb, 'app.look_asset')).filter((row) => row.company_id === company)
+
+  test('take room in the storage of the company, also while they wait to be removed', async () => {
+    const small = await startTestServer(database, { env: { STORAGE_PER_COMPANY: '1' } })
+    onTestFinished(small.stop)
+    const { id, upload } = await openCompany('Small')
+    const { cookie, company } = await administratorOf(id)
+    const picture = await plain('#abcdef')
+    const send = async () => {
+      const answer = await small.call('POST', '/api/look/assets?kind=icon', {
+        ...{ cookie, company, body: picture },
+        headers: { 'content-type': 'image/png' },
+      })
+      return [answer.statusCode, answer.json().code]
+    }
+    await upload('icon', picture)
+    const [stored] = await imagesOf(id)
+    const size = Number(stored?.byte_size)
+    expect(size).toBeGreaterThan(50)
+
+    // Room for one more, and not for two at the same moment.
+    const person = { ownerId: (await administratorOf(id)).userId, companyId: id }
+    const file = { originalName: 'a.jpg', mediaType: 'image/jpeg' as const, sha256: Buffer.alloc(32) }
+    const filled = { ...person, ...file, byteSize: 1_000_000_000 - Math.round(size * 2.5) }
+    await superDb.insert(receipt).values({ ...filled, objectKey: randomUUID() })
+    expect((await Promise.all([send(), send()])).sort()).toEqual([
+      [201, undefined],
+      [507, 'COMPANY_STORAGE_FULL'],
+    ])
+    expect(await filesIn(small, id)).toHaveLength(1)
+
+    // An image that goes takes its room along for the days that its file stays.
+    await superDb.execute(
+      sql`update app.look_asset set created_at = now() - interval '25 hours' where company_id = ${id}`,
+    )
+    await superDb
+      .update(receipt)
+      .set({ byteSize: filled.byteSize - size })
+      .where(eq(receipt.companyId, id))
+    expect(await send()).toEqual([201, undefined])
+    const removed = (await rawRows(superDb, 'app.file_removal')).filter((row) => row.company_id === id)
+    expect(removed.map((row) => Number(row.byte_size))).toEqual([size, size])
+    expect(await send()).toEqual([507, 'COMPANY_STORAGE_FULL'])
+  })
+
+  test('that no look has are ten at most, and the oldest go first', async () => {
+    const { id, upload, publish, save } = await openCompany('Collector')
+    const [published = '', drafted = ''] = await unusedImages(id, 2, 5)
+    await publish({ assets: { ...NO_ASSETS, icon: published } })
+    await save({ assets: { ...NO_ASSETS, icon: drafted } })
+    const others = await unusedImages(id, 10, 1)
+    const last = await upload('icon', await plain('#123456'))
+    const kept = (await imagesOf(id)).map((row) => row.id).sort()
+    expect(kept).toEqual([published, drafted, ...others.slice(1), last].sort())
+    // One that leaves the look is one of them from then on.
+    await save({ assets: { ...NO_ASSETS, icon: last } })
+    await save({})
+    expect((await imagesOf(id)).map((row) => row.id).sort()).toEqual([published, ...others.slice(1), last].sort())
+  })
+
+  test('are sixty an hour at most', async () => {
+    const { id, call } = await openCompany('Busy')
+    const { call: ofOther } = await openCompany('Calm')
+    // What is refused as no image counts too, and is quick.
+    const send = async (as = call) =>
+      (await as('POST', '/assets?kind=icon', Buffer.from('no image'), 'image/png')).json()
+    for (let time = 0; time < 60; time++) expect(await send()).toEqual({ code: 'UNSUPPORTED_MEDIA_TYPE' })
+    expect(await send()).toEqual({ code: 'RATE_LIMITED', retryAfter: expect.any(Number) })
+    // Another administrator does not start again from nothing.
+    const { cookie } = await administratorOf(id)
+    const body = Buffer.from('no image')
+    const headers = { 'content-type': 'image/png' }
+    const again = await server.call('POST', '/api/look/assets?kind=icon', { cookie, company: id, body, headers })
+    expect(again.statusCode).toBe(429)
+    expect(await send(ofOther)).toEqual({ code: 'UNSUPPORTED_MEDIA_TYPE' })
+  })
+})
+
+/** One more administrator of a company. */
+async function administratorOf(company: string) {
+  const { id: userId } = await seedPerson(superDb, { email: `admin-${randomUUID()}@acme.test`, secondFactor: true })
+  await seedMember(superDb, company, userId, ['admin'])
+  return { userId, company, ...(await seedSession(superDb, userId, 'password+totp')) }
+}
+
+async function filesIn({ deps }: typeof server, company: string): Promise<string[]> {
   const keys: string[] = []
-  for await (const { objectKey } of server.deps.files.list(company)) keys.push(objectKey)
+  for await (const { objectKey } of deps.files.list(company)) keys.push(objectKey)
   return keys
 }
+const filesOf = (company: string) => filesIn(server, company)
 
 describe('publishing', () => {
   test('shows the look to everyone, with colours that can be read', async () => {

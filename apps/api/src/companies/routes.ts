@@ -2,6 +2,7 @@ import { COUNTRY_CODES, type Country, CURRENCIES, type Role } from '@reimbear/co
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { sessionCookieName, setSessionCookie } from '../auth/cookies.ts'
 import type { Member } from '../auth/guard.ts'
+import { SETTINGS } from '../auth/person-limits.ts'
 import type { SessionInfo } from '../auth/sessions.ts'
 import type { Deps } from '../deps.ts'
 import { refusal } from '../errors.ts'
@@ -166,7 +167,7 @@ function addCompanies(app: FastifyInstance, deps: Deps): void {
   app.patch<{ Body: { name?: string; ssoRequired?: boolean } }>(
     '/api/companies/current',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Renames the company, or changes whether it requires single sign-on',
         body: object({ name: text, ssoRequired: flag }, ['name', 'ssoRequired']),
@@ -182,7 +183,7 @@ function addCompanies(app: FastifyInstance, deps: Deps): void {
   app.patch<{ Body: { locale: Locale } }>(
     '/api/companies/current/settings',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Changes the language of the company',
         body: object({ locale }),
@@ -230,7 +231,7 @@ function addMembers(app: FastifyInstance, deps: Deps): void {
   app.patch<{ Params: ById; Body: { roles?: Role[]; expectedRoles?: Role[]; emergencyAccess?: boolean } }>(
     '/api/members/:id',
     {
-      config: { access: 'member.manage' },
+      config: { access: 'member.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Changes the roles or the emergency access of a member, if the roles are still the expected ones',
         params,
@@ -256,7 +257,7 @@ function addMembers(app: FastifyInstance, deps: Deps): void {
   app.delete<{ Params: ById }>(
     '/api/members/:id',
     {
-      config: { access: 'member.manage' },
+      config: { access: 'member.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Removes a member from the company',
         params,

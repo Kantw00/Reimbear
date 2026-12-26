@@ -9,8 +9,8 @@
 # always both there or both gone. On the way, it checks what the scripts must refuse: secret files that are not plain
 # files or that disagree, a backup written through a link, a changed backup, a backup without its MAC, and the files of
 # another backup. It also checks that the containers can read secret files that a copy had closed, that a database
-# without its owner is never reported as healthy, and that the installer finishes an installation whose first start
-# failed.
+# without its owner is never reported as healthy, that the installer finishes an installation whose first start failed,
+# that clients on IPv6 are told apart, and that an update brings a new configuration of the proxy.
 #
 # Usage: infra/smoke.sh
 #
@@ -31,7 +31,7 @@ url=https://localhost:18443
 
 # Nothing comes from the environment of the caller or from a local .env file.
 unset COMPOSE_FILE COMPOSE_PROFILES MAIL_FROM SIGNUPS LOG_LEVEL TRUSTED_PROXIES APP_MEMORY DB_MEMORY
-unset BACKUP_RECIPIENT BACKUP_IDENTITY_FILE SITE_ADDRESS PUBLIC_URL HTTP_PORT HTTPS_PORT SOURCE_URL
+unset BACKUP_RECIPIENT BACKUP_IDENTITY_FILE SITE_ADDRESS PUBLIC_URL HTTP_PORT HTTPS_PORT SOURCE_URL EDGE_IPV6
 export COMPOSE_PROJECT_NAME=reimbear-infra-test
 export COMPOSE_ENV_FILES=$scratch/compose.env
 export SECRETS_DIR=$scratch/secrets
@@ -438,6 +438,48 @@ step 'Wait for the application behind the proxy, over HTTPS'
 wait_for_health || fail "no healthy answer from $url/api/health"
 echo "$url/api/health answers through the proxy, with a certificate that verifies"
 
+step 'Check that the application tells two clients on IPv6 apart'
+# Makes a network on the Docker host, and prints the IPv6 address that the host has in it. The application counts the
+# attempts of a client for its first 64 bits, and each network has others. With "masquerade", Docker would replace the
+# address by another one of the host on the way to the proxy.
+address_in_new_network() {
+  docker network create --ipv6 --opt com.docker.network.bridge.enable_ip_masquerade=false \
+    --label "com.docker.compose.project=$COMPOSE_PROJECT_NAME" "$COMPOSE_PROJECT_NAME-client-$1" >/dev/null &&
+    docker network inspect --format '{{range .IPAM.Config}}{{println .Gateway}}{{end}}' \
+      "$COMPOSE_PROJECT_NAME-client-$1" | grep --fixed-strings :
+}
+
+# Signs in from an address of the Docker host as people who do not exist, until the application has enough of this client
+# or the given number of attempts is reached. Prints the last answer. The certificate is checked elsewhere.
+sign_in_from() {
+  docker run --rm --network host --label "com.docker.compose.project=$COMPOSE_PROJECT_NAME" --entrypoint node \
+    "$REIMBEAR_IMAGE" --input-type=module --eval "
+      import { request } from 'node:https'
+      const [address, attempts] = process.argv.slice(1)
+      const headers = { host: 'localhost:18443', origin: '$url', 'content-type': 'application/json' }
+      const connection = { host: address, localAddress: address, port: 18443, servername: 'localhost' }
+      const options = { ...connection, method: 'POST', path: '/api/session/password', headers, rejectUnauthorized: false }
+      const signIn = (email) => new Promise((resolve, reject) => {
+        const sent = request(options, (answer) => resolve(answer.resume().statusCode))
+        sent.on('error', reject).end(JSON.stringify({ email, password: 'not the password' }))
+      })
+      let status
+      for (let i = 0; i < Number(attempts) && status !== 429; i++) {
+        status = await signIn(address.replaceAll(':', '-') + i + '@reimbear.example')
+      }
+      console.log(status)" "$1" "$2"
+}
+if grep --quiet --line-regexp 'EDGE_IPV6=false' "$COMPOSE_ENV_FILES"; then
+  echo 'Not checked: the installer found that Docker cannot use IPv6 on this machine'
+else
+  first=$(address_in_new_network first) || fail 'no network with IPv6 can be made for the first client'
+  second=$(address_in_new_network second) || fail 'no network with IPv6 can be made for the second client'
+  [ "$(sign_in_from "$first" 100)" = 429 ] || fail 'a client on IPv6 can try passwords without end, so this step proves nothing'
+  answer=$(sign_in_from "$second" 1)
+  [ "$answer" = 401 ] || fail "a client on IPv6 is answered $answer for the attempts of another one"
+  echo 'One client on IPv6 used up its attempts, and another one can still sign in'
+fi
+
 step 'Check that the application serves the web app, with the headers that protect it'
 page=$(curl --silent --fail --max-time 5 --include --cacert "$scratch/root.crt" "$url/sign-in") ||
   fail "no page from $url/sign-in"
@@ -445,6 +487,14 @@ for text in 'content-security-policy: ' 'strict-transport-security: ' '<div id="
   grep --quiet --ignore-case --fixed-strings "$text" <<<"$page" || fail "the page of the web app comes without $text"
 done
 echo 'The page of the web app comes through the proxy, with its headers'
+script=$(sed -n -E 's/.*<script [^>]*src="([^"]+)".*/\1/p' <<<"$page" | head -n 1)
+[ -n "$script" ] || fail "the page of the web app names no script: $page"
+curl --silent --fail --max-time 5 --cacert "$scratch/root.crt" --header 'Accept-Encoding: gzip' \
+  --dump-header "$scratch/headers" --output "$scratch/script.gz" "$url$script" || fail "no script from $url$script"
+grep --quiet --ignore-case '^content-encoding: gzip' "$scratch/headers" ||
+  fail "the script $script does not come compressed: $(cat "$scratch/headers")"
+gzip -t <"$scratch/script.gz" || fail "the script $script says that it is compressed, and is not"
+echo 'A script of the web app comes compressed'
 
 step 'Check that the application stores files, and that the preview service opens them'
 picture=iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAE0lEQVQImWP4z8DwnwGM/zMwAAAf7gP9qS/A4gAAAABJRU5ErkJggg==
@@ -495,6 +545,38 @@ step 'Check that the settings reach the application'
   fail 'SSO_PRIVATE_ORIGINS does not reach the application'
 echo 'RATES and SSO_PRIVATE_ORIGINS reach the application'
 
+step 'Change the configuration of the proxy, as an update does, and go back'
+# The proxy is made from a copy of its files, so that a test that is cut off leaves the code as it is.
+updated=$root/$scratch/updated
+mkdir -p "$updated/infra"
+cp compose.yaml "$updated/"
+cp infra/Caddyfile "$updated/infra/"
+# The command of the guide, for the proxy alone.
+update_proxy() {
+  SECRETS_DIR=$root/$SECRETS_DIR docker compose --project-directory "$updated" --file "$updated/compose.yaml" \
+    up --detach --build --wait --wait-timeout 60 --no-deps proxy && wait_for_health
+}
+has_new_header() {
+  local answer
+  answer=$(curl --silent --fail --max-time 5 --include --cacert "$scratch/root.crt" "$url/api/health") ||
+    fail 'the proxy no longer answers'
+  grep --quiet --ignore-case '^x-smoke-test: updated' <<<"$answer"
+}
+update_proxy || fail 'the proxy does not start from a copy of its files'
+if has_new_header; then fail 'the new header is there before the update, so this step proves nothing'; fi
+# As Git does, a new file takes the place of the old one.
+awk '{ print } /Strict-Transport-Security/ { print "\theader X-Smoke-Test updated" }' infra/Caddyfile >"$updated/Caddyfile"
+mv "$updated/Caddyfile" "$updated/infra/Caddyfile"
+update_proxy || fail 'the proxy does not start with a new configuration'
+has_new_header || fail 'the proxy still has its old configuration after an update'
+cp infra/Caddyfile "$updated/Caddyfile"
+mv "$updated/Caddyfile" "$updated/infra/Caddyfile"
+update_proxy || fail 'the proxy does not start with the configuration of before'
+if has_new_header; then fail 'the proxy keeps the new configuration after the way back'; fi
+start_stack proxy
+wait_for_health || fail "no healthy answer from $url/api/health"
+echo 'An update brings the new configuration of the proxy, and the way back brings the old one'
+
 step 'Create the first company, with the setup token'
 random_hex() { od -A n -t x1 -N 16 /dev/urandom | tr -d ' \n'; }
 company=''
@@ -538,7 +620,11 @@ echo 'An employee, a manager and an accountant accepted their invitations'
 step 'Pay somebody back: the accounts'
 address='{ "street": "Bahnhofstrasse", "buildingNumber": "1", "postCode": "8001", "town": "Zürich", "country": "CH" }'
 as accountant
-api GET /api/categories >/dev/null || fail 'the accountant cannot read the categories'
+# An answer long enough to be compressed, if that were not turned off for the API.
+answer=$(api GET /api/categories --header 'Accept-Encoding: gzip' --dump-header "$scratch/headers") ||
+  fail 'the accountant cannot read the categories'
+if grep --quiet --ignore-case '^content-encoding:' "$scratch/headers"; then fail 'an answer of the API comes compressed'; fi
+[ "${#answer}" -gt 1000 ] || fail "the categories are too short for this check to prove anything: $answer"
 category=$(sql "select id from app.category where company_id = '$company' and kind = 'meal'")
 [ -n "$category" ] || fail 'a new company has no category for meals'
 send PATCH "/api/categories/$category" >/dev/null <<JSON || fail 'the category does not take its accounts'
@@ -667,8 +753,23 @@ tar -tf "$scratch/files.tar" | grep --quiet --fixed-strings "${receipt#*/}" || f
 if LC_ALL=C grep --text --quiet --fixed-strings '%PDF' "$scratch/files.tar"; then fail 'the archive holds a receipt in clear'; fi
 echo 'Whoever opens the archive of the files finds the receipt, still encrypted'
 
-step 'Check the hardening of the stack and of its backup'
-infra/hardening.sh "$scratch/backup.age" | tee "$scratch/said"
+step 'Check the hardening of the stack and of its backup, with the commands of a small server'
+# These commands know short options only, as those of BusyBox do.
+mkdir "$scratch/short"
+for name in awk find grep gzip head mktemp od sed sort tar tr wc; do
+  cat >"$scratch/short/$name" <<SCRIPT
+#!/bin/sh
+for option; do
+  case \$option in
+    --) break ;;
+    --*) echo "$name: unrecognized option: \$option" >&2; exit 2 ;;
+  esac
+done
+exec "$(command -v "$name")" "\$@"
+SCRIPT
+  chmod 755 "$scratch/short/$name"
+done
+PATH=$root/$scratch/short:$PATH infra/hardening.sh "$scratch/backup.age" | tee "$scratch/said"
 grep --quiet --fixed-strings 'ok    a backup is encrypted, and holds no readable company name' "$scratch/said" ||
   fail 'hardening.sh did not look into the backup'
 cp "$scratch/plain.sql" "$scratch/plain.age"
@@ -677,6 +778,19 @@ if infra/hardening.sh "$scratch/plain.age" >"$scratch/said" 2>&1; then fail 'har
 grep --quiet --line-regexp 'Hardening check failed: 1 problem(s).' "$scratch/said" ||
   fail "hardening.sh refused the backup in clear for another reason: $(cat "$scratch/said")"
 echo 'hardening.sh refuses a backup in clear'
+# A command that fails finds no secret. Some machines have Docker give the image unpacked: gzip then has nothing to do.
+for name in od gzip; do
+  mkdir "$scratch/no-$name"
+  printf '#!/bin/sh\n: >"%s"\nexit 2\n' "$root/$scratch/no-$name/called" >"$scratch/no-$name/$name"
+  chmod 755 "$scratch/no-$name/$name"
+  status=0
+  PATH=$root/$scratch/no-$name:$PATH infra/hardening.sh >"$scratch/said" 2>&1 || status=$?
+  if [ ! -e "$scratch/no-$name/called" ]; then continue; fi
+  [ "$status" -ne 0 ] || fail "hardening.sh says that all is well although $name fails"
+  grep --quiet --fixed-strings 'FAIL  app: the image holds no secret: this could not be checked' "$scratch/said" ||
+    fail "hardening.sh does not say what it could not check without $name: $(cat "$scratch/said")"
+done
+echo 'hardening.sh fails, and says so, when it cannot look for the secrets'
 
 step 'Back up a second time, with an index that takes minutes to build'
 # It is fast until its row is there, so that only a restore has to wait.

@@ -37,6 +37,8 @@ export const NOTICE_KINDS = {
   'reading-key-changed': { email: 'always', page: '/settings/reading' },
   'reading-budget': { email: 'on', page: '/settings/reading' },
   'reading-stopped': { email: 'always', page: '/settings/reading' },
+  'maps-key-changed': { email: 'always', page: '/settings/mileage' },
+  'maps-stopped': { email: 'always', page: '/settings/mileage' },
 } as const satisfies Record<string, { email: EmailRule; page: Page }>
 
 export type NoticeKind = keyof typeof NOTICE_KINDS
@@ -64,6 +66,8 @@ export type SingleEmail = `${AboutReport}-single`
 /** The emails of a notice, beside the one that has the name of its kind. */
 export type OtherEmail =
   | SingleEmail
+  | 'expenses-submitted'
+  | 'nobody-can-approve-expenses'
   | 'approved-report-returned'
   | 'comment-added-on-expense'
   | 'reports-reimbursed'
@@ -75,9 +79,13 @@ export type OtherEmail =
  * The email of a notice. Whoever approved what is returned has nothing to correct. An expense that was sent on its own is
  * not called a report. A comment about one expense of a report says so. So does a payment for several reports, and one
  * that comes to zero promises no money. An older bank account that is used again is no new one, and the account of the
- * company is not that of whoever entered it.
+ * company is not that of whoever entered it. One for several expenses that were sent together has their `count`.
  */
 export function emailOf(kind: NoticeKind, data: Record<string, string>): NoticeKind | OtherEmail {
+  if (data.count !== undefined) {
+    if (kind === 'report-submitted') return 'expenses-submitted'
+    if (kind === 'nobody-can-approve') return 'nobody-can-approve-expenses'
+  }
   if (kind === 'report-returned' && data.approved !== undefined) return 'approved-report-returned'
   const aboutReport = ABOUT_REPORTS.find((each) => each === kind)
   if (aboutReport && data.single === 'true') return `${aboutReport}-single`
@@ -99,6 +107,7 @@ export function emailOf(kind: NoticeKind, data: Record<string, string>): NoticeK
 export function pageOf(kind: NoticeKind, data: Record<string, string>, roles: readonly Role[]): Page {
   // Several reports have no page of their own.
   if (data.numbers !== undefined) return '/'
+  if (data.count !== undefined && kind === 'report-submitted') return '/approvals'
   const page = pageOfKind(kind, data, roles)
   if (page !== '/payments' || can(roles, 'payment.prepare')) return page
   if (kind === 'bank-account-to-confirm') return '/settings/people#accounts'

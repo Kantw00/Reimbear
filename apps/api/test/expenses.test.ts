@@ -153,6 +153,24 @@ describe('a purchase', () => {
     expect(await printed(4651)).toEqual(refused(400, 'INVALID_REQUEST'))
   })
 
+  test('takes the VAT of an amount with a tip as right with the tip or without it', async () => {
+    // 53.00 × 8.1 / 108.1 = 3.9713, and 58.00 × 8.1 / 108.1 = 4.3460.
+    const paid = async (vat: number, tip: number | null = 500) =>
+      kindsOf(await ada.buy({ ...lunch, amount: 5800, tip, lines: [{ vatRate: 810, gross: 5800, vat }] }))
+    expect([await paid(397), await paid(435), await paid(300), await paid(397, null)]).toEqual([
+      [],
+      [],
+      ['vat-differs'],
+      ['vat-differs'],
+    ])
+    // One line holds the tip, not each of them.
+    const lines = [
+      { vatRate: 810, gross: 2900, vat: 180 },
+      { vatRate: 260, gross: 2900, vat: 61 },
+    ]
+    expect(kindsOf(await ada.buy({ ...lunch, amount: 5800, tip: 500, lines }))).toEqual(['vat-differs'])
+  })
+
   test.each([
     { companyAmount: 1 },
     { readingId: randomUUID() },

@@ -447,6 +447,33 @@
       "reportsFailed": "Ihre Spesenabrechnungen konnten nicht geladen werden. Sie können diese Ausgabe trotzdem einzeln senden.",
       "noReport": "Keine Spesenabrechnung, einzeln senden"
     },
+    "places": {
+      "sent": "Was Sie bei «Von» und «Nach» eingeben, geht an {{provider}}: Dort wird die Adresse gefunden und die Strecke gemessen. Ihr Name wird nicht gesendet.",
+      "found": "Adressen",
+      "last": "Orte Ihrer letzten Fahrten",
+      "count_one": "{{count}} Adresse. Wählen Sie sie mit den Pfeiltasten.",
+      "count_other": "{{count}} Adressen. Wählen Sie eine mit den Pfeiltasten.",
+      "none": "Keine Adresse gefunden. Ihre Eingabe bleibt stehen."
+    },
+    "measured": {
+      "asking": "Die Strecke wird gemessen.",
+      "way": "Gemessen: {{distance}} auf dem üblichen Weg.",
+      "wayBack": "Gemessen: {{distance}} auf dem üblichen Weg, hin und zurück.",
+      "ferry": "Er führt über eine Fähre: Die Überfahrt kann in der Strecke mitgezählt sein, die Sie korrigieren können.",
+      "toll": "Er ist mautpflichtig.",
+      "ferryAndToll": "Er ist mautpflichtig und führt über eine Fähre: Die Überfahrt kann in der Strecke mitgezählt sein, die Sie korrigieren können.",
+      "yours": "Sie haben {{distance}} eingegeben. Wer genehmigt, sieht beides.",
+      "take": "Gemessene Strecke übernehmen",
+      "reason": "Sie haben eine andere Strecke eingegeben als die gemessene. Ein Grund hilft, zum Beispiel ein Umweg.",
+      "notFound": "Die Strecke ist nicht gemessen, weil eine Adresse nicht gefunden wurde. Geben Sie die Strecke selbst ein.",
+      "notChosen": "Damit die Strecke gemessen wird, wählen Sie beide Adressen aus der Liste. Sie können sie auch selbst eingeben.",
+      "setUp": {
+        "off": "Reimbear kann die Strecke anhand der beiden Adressen messen.",
+        "offLink": "Jetzt einrichten",
+        "stopped": "Strecken werden im Moment nicht gemessen.",
+        "stoppedLink": "Schlüssel prüfen"
+      }
+    },
     "needed": {
       "from": "Geben Sie ein, wo die Fahrt begann.",
       "to": "Geben Sie ein, wo die Fahrt endete.",

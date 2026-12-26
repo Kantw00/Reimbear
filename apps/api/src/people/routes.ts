@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { Member } from '../auth/guard.ts'
+import { SETTINGS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import { requireFreshProof } from '../business/proof.ts'
 import { withCompany } from '../db/with-company.ts'
@@ -149,7 +150,7 @@ function managerRoutes(app: FastifyInstance, deps: Deps): void {
   app.patch<{ Params: { userId: string }; Body: { managerId?: string | null; teamId?: string | null } }>(
     '/api/people/:userId',
     {
-      config: { access: 'member.manage' },
+      config: { access: 'member.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Gives a member another team or a manager of their own, or takes them away',
         params: object({ userId: uuid }),
@@ -174,7 +175,7 @@ function managerRoutes(app: FastifyInstance, deps: Deps): void {
   app.put<{ Body: Substitute | null | undefined }>(
     '/api/people/me/substitute',
     {
-      config: { access: 'report.approve' },
+      config: { access: 'report.approve', personLimit: SETTINGS },
       schema: {
         summary: 'Names who approves for the caller during an absence, or nobody',
         body: orNull(object(absence)),
@@ -191,7 +192,7 @@ function managerRoutes(app: FastifyInstance, deps: Deps): void {
 }
 
 function teamRoutes(app: FastifyInstance, deps: Deps): void {
-  const config = { access: 'member.manage' } as const
+  const config = { access: 'member.manage', personLimit: SETTINGS } as const
   const params = object({ id: uuid })
   const flag = { type: 'boolean' }
 
@@ -221,7 +222,7 @@ function teamRoutes(app: FastifyInstance, deps: Deps): void {
           200: team,
           201: team,
           403: refusal('FORBIDDEN'),
-          409: refusal('ID_ALREADY_USED', 'NAME_TAKEN'),
+          409: refusal('LIMIT_REACHED', 'ID_ALREADY_USED', 'NAME_TAKEN'),
           422: refusal('MANAGER_NOT_ALLOWED'),
         },
       },

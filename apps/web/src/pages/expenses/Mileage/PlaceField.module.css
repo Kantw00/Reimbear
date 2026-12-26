@@ -1,0 +1,57 @@
+.place {
+  position: relative;
+}
+
+.input {
+  composes: input from "../../../components/TextField/TextField.module.css";
+}
+
+/* The list has a line in the colour of the text around it, as menus have. */
+.popup {
+  position: absolute;
+  inset-block-start: calc(100% + var(--rb-space-2));
+  inset-inline: 0;
+  z-index: 20;
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  padding: var(--rb-space-2);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-background);
+}
+
+.popup p {
+  padding: var(--rb-space-2) var(--rb-space-3);
+  color: var(--rb-text-muted);
+}
+
+.popup [role="option"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--rb-target-size);
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border-radius: var(--rb-radius-small);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.popup [role="option"]:hover,
+.popup [role="option"][aria-selected="true"] {
+  background: var(--rb-highlight);
+}
+
+.popup [role="option"][aria-selected="true"] {
+  outline: var(--rb-line-width) solid var(--rb-link);
+  outline-offset: -2px;
+}
+
+.popup strong {
+  font-weight: 500;
+}
+
+.popup span {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}

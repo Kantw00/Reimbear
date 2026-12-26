@@ -105,6 +105,8 @@
     "mileage-limit": "Distance limite dépassée",
     "rate-set-by-driver": "Indemnité fixée soi-même",
     "mileage-year-set-right": "Remet l’année à niveau",
+    "distance-changed": "Distance modifiée",
+    "distance-not-measured": "Distance non mesurée",
     "other": "À vérifier"
   },
   "missing": {
@@ -146,6 +148,7 @@
       "typed": "saisi à la main"
     },
     "wasRead": "Lu sur le justificatif : {{value}}",
+    "measured": "Distance mesurée : {{value}}",
     "notRead": "Non lu sur le justificatif",
     "corrected": "{{name}}, à la comptabilité, a modifié cet élément le {{day}}. Avant : {{value}}"
   },

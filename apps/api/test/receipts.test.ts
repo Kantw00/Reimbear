@@ -787,7 +787,7 @@ describe('the daily clean-up', () => {
     const crashed = (await listed(person)).find((key) => !known.includes(key)) ?? ''
     for (const key of [...known, crashed]) age(key ?? '', 25)
     const look = await strayFile(person, 25)
-    const image = { kind: 'icon' as const, width: 1, height: 1, sha256: Buffer.alloc(32) }
+    const image = { kind: 'icon' as const, width: 1, height: 1, sha256: Buffer.alloc(32), byteSize: 1 }
     await superDb.insert(lookAsset).values({ companyId: person.company, objectKey: look, ...image })
     const recent = await strayFile(person, 23)
 
@@ -813,7 +813,7 @@ describe('the daily clean-up', () => {
     await prepare(person, id)
     const [page] = await superDb.select().from(receiptPage).where(eq(receiptPage.receiptId, id))
     const [look, stray] = [await strayFile(person, 1), await strayFile(person, 1)]
-    const image = { kind: 'icon' as const, width: 1, height: 1, sha256: Buffer.alloc(32) }
+    const image = { kind: 'icon' as const, width: 1, height: 1, sha256: Buffer.alloc(32), byteSize: 1 }
     await superDb.insert(lookAsset).values({ companyId: person.company, objectKey: look, ...image })
     await superDb.update(receipt).set({ lockedAt: new Date(), retainUntil: '2036-12-31' }).where(eq(receipt.id, id))
     const owned = [(await stored(id))?.objectKey ?? '', page?.objectKey ?? '', look]

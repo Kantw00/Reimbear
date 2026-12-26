@@ -39,6 +39,16 @@ export async function addReadingKey({ page }: Person): Promise<void> {
   await checkPage(page, 'Receipt reading')
 }
 
+export async function addDistanceKey({ page }: Person): Promise<void> {
+  await openFromMenu(page, 'Mileage rates')
+  const part = regionOf(page, 'Distance of trips')
+  await part.getByLabel('Key from Geoapify').fill('a-key-made-up-for-the-browser-tests')
+  await part.getByRole('button', { name: 'Add the key' }).click()
+  await confirmed(page, 'The key works. Distances are measured from now on.')
+  await expect(part.getByText('In use')).toBeVisible()
+  await checkPage(page, 'Mileage rates')
+}
+
 /** Sets the most that one expense of a category may cost, in euros. */
 export async function limitCategory({ page }: Person, category: string, amount: string): Promise<void> {
   await openFromMenu(page, 'Categories')
@@ -266,4 +276,19 @@ export async function enterTrip({ page }: Person, trip: { from: string; to: stri
   await dialog.getByLabel('Registration number').fill('AB-123-CD')
   await dialog.getByRole('button', { name: 'Save the vehicle' }).click()
   await expect(dialog).toHaveCount(0)
+}
+
+/** Types a part of an address in a field of a trip, and chooses the one that is proposed, with the keyboard. */
+export async function chooseAddress(
+  { page }: Person,
+  field: 'From' | 'To',
+  typed: string,
+  name: string,
+): Promise<void> {
+  const input = page.getByRole('combobox', { name: field, exact: true })
+  await input.fill(typed)
+  await expect(page.getByRole('listbox', { name: 'Addresses' }).getByRole('option')).toContainText([name])
+  await input.press('ArrowDown')
+  await input.press('Enter')
+  await expect(input).toHaveValue(new RegExp(name))
 }

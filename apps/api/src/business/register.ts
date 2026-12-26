@@ -5,6 +5,8 @@ import type { Deps } from '../deps.ts'
 import { expenseRoutes } from '../expenses/routes.ts'
 import { exportRoutes } from '../exports/routes.ts'
 import { lookRoutes } from '../look/routes.ts'
+import { mapsRoutes } from '../maps/routes.ts'
+import { wayTasks } from '../maps/ways.ts'
 import { mileageRoutes } from '../mileage/routes.ts'
 import { reminderTasks } from '../notices/reminders.ts'
 import { noticeRoutes } from '../notices/routes.ts'
@@ -31,6 +33,7 @@ const AREAS = [
   lookRoutes,
   expenseRoutes,
   mileageRoutes,
+  mapsRoutes,
   readingRoutes,
   reportRoutes,
   reportPdfRoutes,
@@ -51,5 +54,5 @@ export async function registerBusiness(app: FastifyInstance, deps: Deps): Promis
 
 /** What the business code does again and again while the server runs. */
 export function businessTasks(deps: Deps): PeriodicTask[] {
-  return [...cleanupTasks(deps), ...fetchTasks(deps), ...reminderTasks(deps)]
+  return [...cleanupTasks(deps), ...fetchTasks(deps), ...reminderTasks(deps), ...wayTasks(deps)]
 }

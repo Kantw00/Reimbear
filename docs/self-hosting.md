@@ -12,12 +12,12 @@ This guide installs Reimbear on your own server with Docker Compose: a proxy, th
 ## What you need
 
 - A Linux server, x86-64 or arm64, with 2 GB of memory and about 5 GB of free disk space for the images and the build, plus room for your data.
-- Docker Engine 27.1 or later with its Compose plugin, and a user who may run `docker`.
+- Docker Engine 28.0 or later with its Compose plugin, and a user who may run `docker`. `docker version` shows the version of the engine, under "Server". An older one cannot make the closed network of the database.
 - Git and Bash.
 - A name for the installation, for example `expenses.example.com`, that points to the server. Ports 80 and 443 must be reachable from the internet if the bundled proxy is to get its certificate by itself.
 - A mail server (SMTP) that Reimbear may send through. Invitations and new passwords go by email.
 
-The server needs access to the internet to build the image. Afterwards it connects to your mail server, to the European Central Bank and the European Commission for the exchange rates, to Let's Encrypt for the certificate, and to your identity provider if you use one with OpenID Connect. For a company that has its receipts read by AI, it connects to Anthropic too: see [Receipt reading](#receipt-reading). It sends nothing to the Reimbear project.
+The server needs access to the internet to build the image. Afterwards it connects to your mail server, to the European Central Bank and the European Commission for the exchange rates, to Let's Encrypt for the certificate, and to your identity provider if you use one with OpenID Connect. For a company that has its receipts read by AI, it connects to Anthropic too: see [Receipt reading](#receipt-reading). For a company that has the distance of its trips measured, it connects to Geoapify: see [The distance of trips](#the-distance-of-trips). It sends nothing to the Reimbear project.
 
 The stack is tested with Docker Engine 29.5 and Compose 5.8. It has not been tried yet on a server with SELinux, nor with rootless Docker.
 
@@ -82,7 +82,7 @@ These steps do the same as the installer, for those who want to know or decide e
    cd reimbear
    ```
 
-   With `umask 022`, every user of the server can read the code. The containers need that: they read the files under `infra` as users of their own. Some servers are set up to keep new files private, which would stop the first start.
+   With `umask 022`, every user of the server can read the code. The containers need that: they read the code as users of their own. Some servers are set up to keep new files private, which would stop the first start.
 
    The next commands are run from this folder.
 
@@ -135,7 +135,7 @@ The database is prepared once, the first time `db` starts. If that fails, for ex
 2. Fix the cause. If the log says `Permission denied` for `10-owner.sh`, make the code readable again:
 
    ```sh
-   chmod go+r infra/Caddyfile infra/db-init/10-owner.sh
+   chmod go+r infra/db-init/10-owner.sh
    git ls-tree -r -t -z --name-only HEAD apps packages package.json pnpm-lock.yaml pnpm-workspace.yaml \
      tsconfig.base.json LICENSE | xargs -0 chmod go+rX
    ```
@@ -200,6 +200,23 @@ An administrator enters the key on the page **Receipt reading**, where Reimbear 
 **Who decides.** The person checks the fields and can change each one. When the AI cannot be reached, nothing is blocked: the receipt is kept, and the fields can be typed.
 
 The key is stored encrypted and never shown again. To give one key to every company of the installation, see [Several companies](#several-companies).
+
+## The distance of trips
+
+Reimbear can propose addresses while a person types where a trip started and ended, and measure the usual road between them. Geoapify, a provider of maps, finds the addresses and measures the road, with the data of OpenStreetMap. It needs a key of your company. Reimbear works without one too: people then type the distance, and no address leaves your server.
+
+1. Create an account at [Geoapify](https://www.geoapify.com/), and a project in it. The project shows its API key.
+2. An administrator enters the key in the settings, where Reimbear tests it at once.
+
+**What it costs.** Nothing for most companies. The free plan of Geoapify has 3,000 credits a day, as read in December 2026, is open to companies and asks for no card. Each time that addresses are proposed takes one credit, and so does a road of up to 500 km. When the credits of the day are used up, people type the distance until the next day. One free account is for one company.
+
+**What leaves your server.** To propose addresses: the text that the person typed, their language, and the country of the company, where addresses are looked for first. To measure a road: two points on the map and the kind of vehicle. Nothing else goes with it: no name, no day, no company and no reason for the trip. As with any request, Geoapify also sees the address of your server and whose key it is. An address can be somebody's home, and nothing in the request says so. Reimbear asks the servers of Geoapify that stay in the European Union.
+
+**Who decides.** The person can change the distance that was measured. Whoever approves the trip then sees both, and also sees when a distance was typed although it could have been measured. When Geoapify cannot be reached, nothing is blocked: the distance can be typed.
+
+**What a measure does not say.** It is the length of the usual road between two addresses, and no proof that the trip took place. When the road takes a ferry, the crossing can be counted in the kilometres.
+
+The key is stored encrypted and never shown again. When Geoapify refuses it, the administrators get an email. If you host several companies, read [Several companies](#several-companies) before you give them one key. What is kept of an address, and how long, is in [Personal data](personal-data.md).
 
 ## Teams and people
 
@@ -286,11 +303,23 @@ Reimbear is served over HTTPS only. There are two ways to get there.
 
 ### With the bundled proxy
 
-This is what the installation above does. The proxy is Caddy. For a public name, it gets a certificate from Let's Encrypt by itself and renews it. For that, the name must point to the server, and ports 80 and 443 of the server must be reachable from the internet.
+This is what the installation above does. The proxy is Caddy. For a public name, it gets a certificate from Let's Encrypt by itself and renews it. For that, the name must point to the server, and ports 80 and 443 of the server must be reachable from the internet. When it gets none, it tries again, less and less often. After you have corrected the name or opened the ports, make it try at once:
+
+```sh
+docker compose restart proxy
+```
 
 The proxy redirects HTTP to HTTPS, tells browsers to use HTTPS only for a year (HSTS), refuses request bodies over 25 MB, and passes the address of the client to the application.
 
 The bundled proxy does not cover a name that is only known inside your network, or an IP address: Let's Encrypt cannot check those. Use your own proxy and your own certificate for them.
+
+### IPv6
+
+People can reach the bundled proxy over IPv6 too. The network between the proxy and the application has IPv6 for that reason: without it, Docker passes these connections on itself, everybody who uses IPv6 has the same address for Reimbear, and they share the limits on wrong passwords.
+
+On a server whose kernel has IPv6 turned off, for example with `ipv6.disable=1`, Docker cannot make such a network, and says `Cannot read IPv6 setup for bridge`. The installer finds that out and sets `EDGE_IPV6=false` in `.env`. If you install by hand, or if an update stops with this message, do it yourself. When the server has IPv6 again, set it back to `true`, then run `docker compose up --detach --wait`.
+
+If Docker is told to leave the firewall for IPv6 alone, with `"ip6tables": false` in `/etc/docker/daemon.json`, it passes the connections on itself in any case. Remove that line, or let the proxy listen on IPv4 only, with `HTTP_PORT=0.0.0.0:80` and `HTTPS_PORT=0.0.0.0:443` in `.env`. The name must then have no AAAA record.
 
 ### With your own proxy
 
@@ -365,6 +394,12 @@ Reimbear sends its emails through your mail server and through nothing else. If 
    docker compose up --detach --force-recreate --wait app
    ```
 
+Reimbear says nothing in the browser when the mail server cannot be reached: it tries again by itself, for two days. The reason is in the log of the application:
+
+```sh
+docker compose logs app
+```
+
 ## Other settings
 
 These are in `.env`, where each one is explained. After a change, run `docker compose up --detach --wait`.
@@ -372,7 +407,7 @@ These are in `.env`, where each one is explained. After a change, run `docker co
 | Setting | What it does |
 |---|---|
 | `RATES` | `on`: Reimbear fetches the official exchange rates every day, from the European Central Bank and the European Commission. `off`: it fetches nothing, for a server without access to the internet. People then type what an expense in another currency cost them. |
-| `STORAGE_PER_COMPANY` | How many gigabytes of files each company may keep, 20 by default. When it is full, new receipts are refused, and nothing is deleted. Check that the disk has room for it, and for the backups. |
+| `STORAGE_PER_COMPANY` | How many gigabytes of files each company may keep, 20 by default. The images of its look count too. When it is full, new files are refused, and nothing is deleted. Check that the disk has room for it, and for the backups. |
 | `LOG_LEVEL` | How much the application logs. |
 | `SOURCE_URL` | Where people find the source code of what runs on your server. Set it if you changed the code: see below. |
 | `APP_MEMORY`, `DB_MEMORY` | The memory limits of the application and of the database. |
@@ -430,6 +465,10 @@ Whoever hosts several companies can give one AI key for all of them, and pay for
    docker compose up --detach --force-recreate --wait app
    ```
 
+For [the distance of trips](#the-distance-of-trips), one free account of Geoapify is for one company. If you host several companies, give each its own key: its administrator enters it in the settings. To share one key between them, ask Geoapify first.
+
+A shared key is given in the same way as that of the AI, in a file named `maps_api_key` that the setting `MAPS_API_KEY_FILE` names. Do the three steps with these two names in place of `reading_api_key` and `READING_API_KEY_FILE`. The companies neither see nor change the key, and each may ask Geoapify `MAPS_REQUESTS_PER_COMPANY` times a day, which is 2,500 if `.env` does not say otherwise. All of them share the credits of the key, so choose a number that fits what you agreed with Geoapify.
+
 ## Updates
 
 Make a [backup](#back-up) first, and write down the version that works today. This command shows it:
@@ -447,7 +486,7 @@ docker compose up --detach --build --wait
 
 The container `migrate` brings the database to the new version before the new application starts. Each migration is applied as a whole or not at all.
 
-The versions of the proxy, of the database and of the application's dependencies are fixed in the repository, so they change only when you run these commands.
+The versions of the proxy, of the database and of the application's dependencies are fixed in the repository, so they change only when you run these commands. The configuration of the proxy, `infra/Caddyfile`, comes with them too: it is built into the image of the proxy. If you change that file yourself, run the second command again.
 
 An update can bring new settings. They are explained in `.env.example`: compare it with your `.env`. If it brings a new secret, `infra/init-secrets.sh` creates it and changes no other.
 
@@ -514,7 +553,11 @@ mkdir -p "$HOME/reimbear-backups"
 infra/backup.sh "$HOME/reimbear-backups/reimbear-$(date +%F).age"
 ```
 
-The script writes the four files. It never writes over an existing file, nor through a link.
+The script writes the four files. It never writes over an existing file, nor through a link. For another backup on the same day, such as the one before an update, put the time in the name too:
+
+```sh
+infra/backup.sh "$HOME/reimbear-backups/reimbear-$(date +%F-%H%M).age"
+```
 
 Run it on a schedule. This line, added with `crontab -e`, makes a backup every night at 2:30. In a crontab, each `%` needs a `\` in front of it: without it, the command ends there.
 
@@ -718,7 +761,7 @@ Reimbear cannot replace the key of an installation that holds data. So find out 
 
 To replace the other secrets:
 
-1. Create a new password at your mail server, and a new AI key at Anthropic if `reading_api_key` is there. Revoke the old ones, then write the new ones in their files.
+1. Create a new password at your mail server, a new AI key at Anthropic if `reading_api_key` is there, and a new key at Geoapify if `maps_api_key` is there. Revoke the old ones, then write the new ones in their files.
 2. Remove the addresses of the three roles, and let the script make new ones. `migrate` gives the new passwords to the database.
 
    ```sh
@@ -779,8 +822,9 @@ The secrets are files in the `secrets` folder, beside `compose.yaml`. Each conta
 | `jobs_database_url` | The same for `reimbear_jobs`, the role that runs the queue of background jobs. |
 | `smtp_url` | The address of your mail server, with its password. You write it yourself, or the installer does. |
 | `reading_api_key` | The key that receipts are read with, for every company of the installation. It is there only if you [gave one](#several-companies), and you write it yourself. |
+| `maps_api_key` | The same for the key that addresses are found and distances measured with. |
 
-When a file is missing, the stack does not start. If the containers do not exist yet, the message names the file and the command that creates it, `infra/init-secrets.sh`. If they exist, or if the file is `reading_api_key`, only an error of Docker appears, with the path of the file in it: the file is what is missing, and the table below says what to do.
+When a file is missing, the stack does not start. If the containers do not exist yet, the message names the file and the command that creates it, `infra/init-secrets.sh`. If they exist, or if the file is `reading_api_key` or `maps_api_key`, only an error of Docker appears, with the path of the file in it: the file is what is missing, and the table below says what to do.
 
 **Before you run `infra/init-secrets.sh`, bring back `secret_key`, `owner_database_url` and `postgres_password` if one of them is missing.** The script creates each of them that is not there, and a new one in their place is of no use: it hides that the right one is still to be found.
 
@@ -792,7 +836,7 @@ When a file is missing, the stack does not start. If the containers do not exist
 | `database_url`, `auth_database_url`, `jobs_database_url` | Run `infra/init-secrets.sh`, which makes a new password. `migrate` gives it to the database at the next start. |
 | `setup_token` | Run `infra/init-secrets.sh`. It is of no use once the first company exists. |
 | `smtp_url` | Run `infra/init-secrets.sh`, then write the address of your mail server in it again, as in [Email](#email). |
-| `reading_api_key` | Write the key in it again, as in [Several companies](#several-companies). The script does not create it. |
+| `reading_api_key`, `maps_api_key` | Write the key in it again, as in [Several companies](#several-companies). The script does not create it. |
 
 After that, start everything again, so that each container reads its files:
 

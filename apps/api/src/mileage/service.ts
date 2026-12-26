@@ -9,6 +9,10 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { findingsOf, missingOf } from '../expenses/checks.ts'
+import { merchantSha256 } from '../expenses/duplicates.ts'
+import { requirePlaceForExpense, withinHourlyLimit } from '../expenses/limits.ts'
+import { mapsSettingsOf, mapsStateOf } from '../maps/settings.ts'
+import { wayFor } from '../maps/ways.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
 import { type Owed, owedFor } from './owed.ts'
 import { type FoundRule, type PayRule, payerOf, ruleFor, type VehicleRow, yearOf } from './rules.ts'
@@ -28,6 +32,7 @@ export type TripChanges = {
   to?: string
   metres?: number
   roundTrip?: boolean
+  measured?: { wayId: string; bothWays: boolean } | null
   note?: string | null
   categoryId?: string | null
   projectId?: string | null
@@ -35,6 +40,8 @@ export type TripChanges = {
 }
 export type TripInput = TripChanges &
   Required<Pick<TripChanges, 'spentOn' | 'vehicleId' | 'from' | 'to' | 'metres'>> & { id: string }
+
+type MeasuredInput = NonNullable<TripChanges['measured']>
 
 export type StoredTrip = FullExpense & { trip: MileageTripRow; missing: string[] }
 
@@ -72,6 +79,14 @@ export async function estimateTrip(
 /** Creates a trip as an expense, in a draft or in no report. */
 export async function createTrip(
   deps: Deps,
+  member: Member,
+  input: TripInput,
+): Promise<{ created: Created; trip: StoredTrip }> {
+  return withinHourlyLimit(deps, member, () => create(deps, member, input))
+}
+
+async function create(
+  deps: Deps,
   { companyId, userId: ownerId }: Member,
   input: TripInput,
 ): Promise<{ created: Created; trip: StoredTrip }> {
@@ -81,12 +96,17 @@ export async function createTrip(
   const metres = wholeWay(input.metres, input.roundTrip)
   return withCompany(deps.db, companyId, async (tx) => {
     const created = await createOnce(tx, { table: expense, id, ownerId }, async (tx) => {
+      await requirePlaceForExpense(tx, companyId, ownerId)
       if (reportId !== null) await lockDrafts(tx, ownerId, { from: null, to: reportId })
       await checkChoices(tx, { categoryId, projectId })
       const vehicle = await usableVehicle(tx, ownerId, input.vehicleId)
       const priced = await priceTrip(tx, companyId, { vehicle, spentOn, metres, same: null })
       const { owed, currency, country, found } = priced
       const { amount } = owed
+      const driven = { ownerId, from: fromPlace, to: toPlace, vehicleKind: vehicle.kind }
+      const measured = input.measured
+        ? await measuredBy(tx, driven, input.measured)
+        : await notMeasured(tx, deps, companyId)
       await tx.insert(expense).values({
         id,
         companyId,
@@ -104,13 +124,14 @@ export async function createTrip(
         companyAmount: amount,
         rate: '1',
         rateSource: 'same',
+        merchantSha256: merchantSha256(null, { fromPlace, toPlace }),
       })
       await writeLine(tx, companyId, id, amount)
       const rule = { ruleSource: found.source, ruleFrom: found.from }
       const places = { fromPlace, toPlace, metres, year: yearOf(spentOn) }
       await tx
         .insert(mileageTrip)
-        .values({ companyId, expenseId: id, ownerId, vehicleId: vehicle.id, ...places, ...rule })
+        .values({ companyId, expenseId: id, ownerId, vehicleId: vehicle.id, ...places, ...rule, ...measured })
     })
     const trip = await readTrip(tx, deps, companyId, ownerId, id)
     // The person used the id for a purchase, or withdrew the trip.
@@ -156,6 +177,10 @@ export async function changeTrip(
     const same = { expenseId: row.id, createdAt: row.createdAt }
     const { owed, found } = await priceTrip(tx, companyId, { vehicle, spentOn, metres, same }, place)
     const { amount } = owed
+    const fromPlace = changes.from === undefined ? trip.fromPlace : nameWithin(changes.from, PLACE_LENGTH)
+    const toPlace = changes.to === undefined ? trip.toPlace : nameWithin(changes.to, PLACE_LENGTH)
+    const now = { ownerId, from: fromPlace, to: toPlace, vehicleKind: vehicle.kind, metres }
+    const measured = await measuredAfter(tx, deps, trip, now, changes.measured)
 
     await tx
       .update(expense)
@@ -167,6 +192,7 @@ export async function changeTrip(
         reportId,
         amount,
         companyAmount: amount,
+        merchantSha256: merchantSha256(null, { fromPlace, toPlace }),
         version: sql`${expense.version} + 1`,
         updatedAt: new Date(),
       })
@@ -176,9 +202,10 @@ export async function changeTrip(
       .update(mileageTrip)
       .set({
         vehicleId: vehicle.id,
-        fromPlace: changes.from === undefined ? trip.fromPlace : nameWithin(changes.from, PLACE_LENGTH),
-        toPlace: changes.to === undefined ? trip.toPlace : nameWithin(changes.to, PLACE_LENGTH),
+        fromPlace,
+        toPlace,
         metres,
+        ...measured,
         year: yearOf(spentOn),
         metresBefore: place,
         // What the vehicle was when the trip was last submitted: the next submission tells whether it changed.
@@ -191,6 +218,46 @@ export async function changeTrip(
     if (!changed) throw new Error('The trip was not found after its change')
     return changed
   })
+}
+
+/** Where a trip goes, and what has to be so for a way to be its own. */
+type Driving = { ownerId: string; from: string; to: string; vehicleKind: VehicleRow['kind'] }
+type MeasuredColumns = Pick<MileageTripRow, 'wayId' | 'measured' | 'measurable'>
+
+/** What a trip keeps of the way that its distance comes from, which has its places and its kind of vehicle. */
+async function measuredBy(tx: Tx, driving: Driving, { wayId, bothWays }: MeasuredInput): Promise<MeasuredColumns> {
+  const way = await wayFor(tx, { ...driving, id: wayId })
+  if (!way) throw new ApiError(422, 'UNKNOWN_WAY')
+  const { id, provider, measuredAt } = way
+  const measured = { bothWays, metres: wholeWay(way.metres, bothWays), provider, measuredAt: measuredAt.toISOString() }
+  return { wayId: id, measured, measurable: false }
+}
+
+/** A distance that somebody typed, and whether a service could have measured it at that moment. */
+async function notMeasured(tx: Tx, deps: Deps, companyId: string): Promise<MeasuredColumns> {
+  const measurable = mapsStateOf(deps, await mapsSettingsOf(tx, companyId)) === 'working'
+  return { wayId: null, measured: null, measurable }
+}
+
+/**
+ * The same after a change. What the change does not say of the way stays while the way still fits. Without a way, only
+ * another place or another distance was typed now.
+ */
+async function measuredAfter(
+  tx: Tx,
+  deps: Deps,
+  trip: MileageTripRow,
+  now: Driving & { metres: number },
+  input: TripChanges['measured'],
+): Promise<MeasuredColumns> {
+  if (input) return measuredBy(tx, now, input)
+  const { wayId, measured, measurable } = trip
+  if (wayId === null) {
+    const isAsBefore = now.from === trip.fromPlace && now.to === trip.toPlace && now.metres === trip.metres
+    return isAsBefore ? { wayId, measured, measurable } : notMeasured(tx, deps, trip.companyId)
+  }
+  const fits = input === undefined && (await wayFor(tx, { ...now, id: wayId })) !== undefined
+  return fits ? { wayId, measured, measurable } : notMeasured(tx, deps, trip.companyId)
 }
 
 /** Writes the one line of a trip, at 0% VAT. The account that an accountant chose for it stays. */

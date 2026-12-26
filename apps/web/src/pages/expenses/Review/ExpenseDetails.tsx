@@ -8,6 +8,7 @@ import { Findings, ReceiptView } from '../../../expenses/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
+import { writeDistance } from '../Report/changedFields.ts'
 import styles from './ExpenseDetails.module.css'
 import { type Expense, isFlagged, type Mark, marksOf } from './reviewData.ts'
 import { writeRead } from './writeRead.ts'
@@ -110,6 +111,12 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
     { field: 'merchant', label: t('accounting.review.fields.merchant'), value: merchant },
     { field: 'merchantLatin', label: t('accounting.review.fields.merchantLatin'), value: merchantLatin },
     { field: 'trip', label: t('accounting.review.fields.trip'), value: trip && `${trip.from} – ${trip.to}` },
+    // Shown only when it has something to say, as the currency is.
+    {
+      field: 'distance',
+      label: t('accounting.review.fields.distance'),
+      value: marks.has('distance') && trip && writeDistance(trip.metres, locale),
+    },
     {
       field: 'spentOn',
       label: t('accounting.review.fields.spentOn'),
@@ -142,6 +149,9 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
 
   const quiet = (field: string, { kind, read }: Mark) => {
     if (kind === 'doubted' || kind === 'confirmed') return null
+    if (kind === 'distance' && read !== null) {
+      return t('accounting.review.measured', { value: writeRead(field, read, locale) })
+    }
     return read === null
       ? t('accounting.review.nothingRead')
       : t('accounting.review.wasRead', {

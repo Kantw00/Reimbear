@@ -1,4 +1,5 @@
 import { uuid } from '../id-schema.ts'
+import { measured } from '../mileage/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
 
 // The JSON schemas of the routes of expenses. Those of bodies and queries are closed.
@@ -113,7 +114,7 @@ const stored = {
   taxes,
   /** Of an expense of kind `mileage`, which its own route changes. */
   trip: {
-    ...answer({ vehicleId: uuid, from: text, to: text, metres: integer }),
+    ...answer({ vehicleId: uuid, from: text, to: text, metres: integer, measured }),
     type: ['object', 'null'],
   },
   wasSent: { type: 'boolean', description: 'Whether it was ever submitted. Deleting it then keeps what was sent' },

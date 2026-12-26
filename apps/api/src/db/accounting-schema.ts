@@ -176,6 +176,7 @@ export const lookAsset = app.table(
     width: integer('width').notNull(),
     height: integer('height').notNull(),
     sha256: bytea('sha256').notNull(),
+    byteSize: integer('byte_size').notNull(),
     createdAt: createdAt(),
   },
   (table) => [primaryKey({ columns: [table.companyId, table.id] })],

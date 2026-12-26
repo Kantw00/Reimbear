@@ -5,6 +5,7 @@
   "NEWER_ACCOUNT_WAITS": "Inzwischen wurde ein neueres Konto erfasst, und zuerst wird über dieses entschieden. Laden Sie die Seite neu und bestätigen Sie das neuere Konto oder lehnen Sie es ab.",
   "REASON_REQUIRED": "Es fehlt ein Grund. Schreiben Sie, was nicht stimmt, damit die Person weiss, was sie korrigieren soll.",
   "NAME_TAKEN": "Ihr Unternehmen verwendet diesen Namen bereits. Wählen Sie einen anderen.",
+  "LIMIT_REACHED": "Davon gibt es so viele wie möglich, archivierte eingeschlossen. Ändern Sie etwas, das nicht mehr gebraucht wird, statt noch mehr hinzuzufügen.",
   "MANAGER_NOT_ALLOWED": "Diese Person kann hier nicht vorgesetzt sein. Wählen Sie eine andere, die aktiv ist und genehmigen darf.",
   "SUBSTITUTE_NOT_ALLOWED": "Diese Person kann Sie bei Genehmigungen nicht vertreten. Wählen Sie jemanden, der aktiv ist und genehmigen darf.",
   "APPROVER_NOT_ALLOWED": "Diese Person kann die zweite Genehmigung nicht erteilen. Wählen Sie jemanden, der aktiv ist und genehmigen darf.",
@@ -23,6 +24,8 @@
   "HEIC_NOT_SUPPORTED": "Reimbear kann Fotos im Format HEIC nicht öffnen. Speichern Sie das Foto als JPEG und fügen Sie es erneut hinzu.",
   "FILE_EMPTY": "Diese Datei ist leer. Prüfen Sie, ob sie sich auf Ihrem Gerät öffnen lässt, und wählen Sie sie erneut aus.",
   "TOO_MANY_LOOSE_RECEIPTS": "Zu viele Ihrer Belege gehören zu keiner Ausgabe. Verwenden oder löschen Sie einige davon und fügen Sie dann diesen hinzu.",
+  "TOO_MANY_UNSENT_EXPENSES": "Sie haben 2000 Ausgaben, die nie gesendet wurden, und mehr sind nicht möglich. Senden Sie einige oder löschen Sie, was Sie nicht brauchen, und fügen Sie dann diese hinzu.",
+  "TOO_MANY_NEW_EXPENSES": "Sie haben innerhalb einer Stunde 300 Ausgaben hinzugefügt, und mehr sind nicht möglich. Warten Sie bis zur nächsten Stunde und fügen Sie dann die anderen hinzu.",
   "STORAGE_FULL": "Auf dem Server ist kein Platz mehr, die Datei wurde nicht gespeichert. Behalten Sie sie und informieren Sie die Person, die Reimbear betreibt.",
   "COMPANY_STORAGE_FULL": "Ihr Unternehmen hat seinen Speicherplatz für Dateien aufgebraucht, diese wurde nicht gespeichert. Behalten Sie sie und informieren Sie die Administration Ihres Unternehmens.",
   "RECEIPT_LOCKED": "Dieser Beleg wurde bereits gesendet und muss aufbewahrt werden. Falls es der falsche ist, nehmen Sie ihn aus der Ausgabe und fügen Sie den richtigen hinzu.",
@@ -41,11 +44,21 @@
   "UNKNOWN_VEHICLE": "Dieses Fahrzeug gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie ein anderes oder fügen Sie es hinzu.",
   "MILEAGE_OPTION_UNKNOWN": "Ihr Land kennt diese Klasse für diese Art von Fahrzeug nicht. Wählen Sie eine aus der Liste.",
   "MILEAGE_RATE_MISSING": "Für dieses Fahrzeug gibt es an diesem Tag keinen Kilometersatz. Prüfen Sie Fahrzeug und Datum oder bitten Sie Ihre vorgesetzte Person, einen Satz für Ihr Unternehmen festzulegen.",
+  "UNKNOWN_PLACE": "Diese Adressen wurden vor zu langer Zeit gewählt, um gemessen zu werden. Wählen Sie beide erneut aus der Liste oder geben Sie die Strecke selbst ein.",
+  "UNKNOWN_WAY": "Die gemessene Strecke ist nicht mehr bekannt. Wählen Sie beide Adressen erneut aus der Liste oder geben Sie die Strecke selbst ein.",
+  "NO_WAY": "Zwischen diesen beiden Adressen gibt es für dieses Fahrzeug keinen Weg. Prüfen Sie sie oder geben Sie die Strecke selbst ein.",
+  "MAPS_OFF": "In Ihrem Unternehmen werden Strecken im Moment nicht gemessen. Geben Sie die Strecke selbst ein.",
+  "MAPS_DOWN": "Der Anbieter antwortet nicht, der Schlüssel konnte nicht getestet werden. Testen Sie ihn in einigen Minuten erneut.",
+  "MAPS_LIMIT": "Dieser Schlüssel hat seine Anfragen für heute aufgebraucht. Testen Sie ihn morgen erneut.",
+  "MAPS_KEY_REFUSED": "Der Anbieter lehnt diesen Schlüssel ab. Kopieren Sie ihn vollständig aus Ihrem Projekt beim Anbieter oder erstellen Sie dort einen neuen.",
+  "MAPS_KEY_MISSING": "Es gibt keinen Schlüssel mehr. Laden Sie die Seite neu und fügen Sie einen hinzu.",
+  "MAPS_KEY_OF_INSTALLATION": "Der Schlüssel stammt von der Person, die diese Installation betreibt. Wenden Sie sich an sie, wenn er geändert werden muss.",
   "EXPENSE_IN_REPORT": "Eine dieser Ausgaben ist bereits in einer Spesenabrechnung. Laden Sie die Seite neu, um zu sehen, welche noch frei sind.",
   "REPORT_FULL": "Eine Spesenabrechnung enthält höchstens 500 Ausgaben. Legen Sie die übrigen in eine zweite Spesenabrechnung.",
   "REPORT_NOT_DRAFT": "Das wurde bereits gesendet und lässt sich nicht mehr ändern. Ziehen Sie es zurück, solange niemand entschieden hat, oder bitten Sie darum, dass es an Sie zurückgegeben wird.",
   "REPORT_WAS_SUBMITTED": "Diese Spesenabrechnung wurde schon einmal gesendet, sie wird aufbewahrt und kann nicht gelöscht werden. Nehmen Sie stattdessen die Ausgaben heraus.",
   "COMMENTS_CLOSED": "Diese Spesen sind erstattet, die Kommentare sind deshalb geschlossen. Schreiben Sie der Person direkt.",
+  "COMMENTS_FULL": "Hier stehen 500 Kommentare, und mehr sind nicht möglich. Schreiben Sie der Person direkt.",
   "REPORT_IS_SINGLE": "Diese Ausgabe wurde einzeln gesendet, deshalb kann keine andere dazukommen. Legen Sie stattdessen alle in eine neue Spesenabrechnung.",
   "REPORT_EMPTY": "Diese Spesenabrechnung enthält noch keine Ausgabe. Fügen Sie mindestens eine hinzu und senden Sie sie dann.",
   "EXPENSES_INCOMPLETE": "Es fehlen noch Angaben. Ergänzen Sie, was markiert ist, und senden Sie erneut.",
@@ -143,7 +156,9 @@
     "vehicle-changed": "Die Angaben zu diesem Fahrzeug haben sich seit einer früheren Fahrt geändert und damit auch der Satz. Prüfen Sie das Fahrzeug und sein Kennzeichen.",
     "mileage-limit": "Mit dieser Fahrt überschreitet die Strecke die Grenze, die das Land pro Monat oder Jahr festlegt. Prüfen Sie die Strecke und ob der Satz noch gilt.",
     "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Kilometersatz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt.",
-    "mileage-year-set-right": "Eine Fahrt mit diesem Fahrzeug wurde storniert oder geändert, nachdem andere bezahlt waren. Diese Fahrt erhält deshalb, was die Skala für das ganze Jahr ergibt, abzüglich dessen, was für die anderen bezahlt wurde: weit von ihrem eigenen Wert entfernt oder sogar weniger als null. Prüfen Sie, ob sie zu diesem Fahrzeug und diesem Jahr gehört."
+    "mileage-year-set-right": "Eine Fahrt mit diesem Fahrzeug wurde storniert oder geändert, nachdem andere bezahlt waren. Diese Fahrt erhält deshalb, was die Skala für das ganze Jahr ergibt, abzüglich dessen, was für die anderen bezahlt wurde: weit von ihrem eigenen Wert entfernt oder sogar weniger als null. Prüfen Sie, ob sie zu diesem Fahrzeug und diesem Jahr gehört.",
+    "distance-changed": "Die Strecke ist nicht die, die zwischen den beiden Adressen gemessen wurde. Vergleichen Sie beide und achten Sie auf einen Grund, zum Beispiel einen Umweg.",
+    "distance-not-measured": "Diese Strecke wurde von Hand eingegeben und nicht gemessen. Prüfen Sie, ob sie zu den beiden Orten passt."
   },
   "places": {
     "proof": {
@@ -171,6 +186,11 @@
       "UNKNOWN_EXPENSE": "Diese Ausgabe gibt es nicht mehr. Sie wurde gelöscht oder zurückgezogen, vielleicht in einem anderen Fenster.",
       "EXPENSE_IN_REPORT": "Diese Ausgabe ist bereits in einer Spesenabrechnung. Sie wird zusammen mit dieser gesendet.",
       "COMMENTS_CLOSED": "Diese Ausgabe ist erstattet, die Kommentare sind deshalb geschlossen. Schreiben Sie der Person direkt."
+    },
+    "trip": {
+      "MAPS_DOWN": "Der Dienst, der Strecken misst, antwortet nicht. Geben Sie die Strecke selbst ein.",
+      "MAPS_LIMIT": "Ihr Unternehmen hat die Tagesgrenze für Adressen und Strecken erreicht. Geben Sie die Strecke selbst ein.",
+      "RATE_LIMITED": "In kurzer Zeit wurden zu viele Adressen abgefragt. Warten Sie einige Minuten oder geben Sie die Strecke selbst ein."
     },
     "payment": {
       "TOO_MANY": "Das ist zu viel für eine Zahlung: Sie fasst höchstens {{reports}} Spesenabrechnungen. Wählen Sie weniger Personen aus und machen Sie eine zweite Zahlung."

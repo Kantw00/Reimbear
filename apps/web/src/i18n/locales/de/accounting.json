@@ -151,18 +151,21 @@
     "nothing": "nichts",
     "atRate": "zum Kurs {{rate}}",
     "wasRead": "Auf dem Beleg gelesen: {{value}}",
+    "measured": "Gemessen: {{value}}",
     "nothingRead": "Hier wurde nichts gelesen.",
     "changedFrom": "{{field}} {{sent}} statt {{read}}",
     "marks": {
       "changed": "Von Hand geändert",
       "typed": "Von Hand eingegeben",
       "confirmed": "Schwer lesbar, bestätigt",
-      "doubted": "Schwer lesbar"
+      "doubted": "Schwer lesbar",
+      "distance": "Strecke geändert"
     },
     "fields": {
       "merchant": "Händler",
       "merchantLatin": "In lateinischer Schrift",
       "trip": "Fahrt",
+      "distance": "Strecke",
       "spentOn": "Datum",
       "country": "Land",
       "amount": "Total",
@@ -192,6 +195,8 @@
       "mileage-limit": "Über der Streckengrenze",
       "rate-set-by-driver": "Eigener Kilometersatz",
       "mileage-year-set-right": "Gleicht das Jahr aus",
+      "distance-changed": "Strecke geändert",
+      "distance-not-measured": "Strecke nicht gemessen",
       "unsure": "Schwer lesbar",
       "other": "Etwas Ungewöhnliches"
     },

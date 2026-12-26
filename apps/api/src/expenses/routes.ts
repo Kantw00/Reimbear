@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
-import { refusal } from '../errors.ts'
+import { limitReached, refusal } from '../errors.ts'
+import { measuredOf } from '../mileage/measured.ts'
 import type { ExpenseInput } from './content.ts'
 import * as schemas from './schemas.ts'
 import { changeExpense, createExpense, deleteExpense, listExpenses, readExpense } from './service.ts'
@@ -54,8 +55,9 @@ export async function expenseRoutes(app: FastifyInstance, deps: Deps): Promise<v
         response: {
           200: schemas.expense,
           201: schemas.expense,
-          409: refusal('ID_ALREADY_USED', 'REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE'),
+          409: refusal('ID_ALREADY_USED', 'REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE', 'TOO_MANY_UNSENT_EXPENSES'),
           422: CONTENT_REFUSALS,
+          429: limitReached('TOO_MANY_NEW_EXPENSES'),
         },
       },
     },
@@ -123,6 +125,12 @@ export async function expenseRoutes(app: FastifyInstance, deps: Deps): Promise<v
 
 /** The schema of the answer leaves out the columns that it does not name. */
 function answerOf({ row, lines, taxes, trip, missing, findings }: ExpenseView) {
-  const way = trip && { vehicleId: trip.vehicleId, from: trip.fromPlace, to: trip.toPlace, metres: trip.metres }
+  const way = trip && {
+    vehicleId: trip.vehicleId,
+    from: trip.fromPlace,
+    to: trip.toPlace,
+    metres: trip.metres,
+    measured: measuredOf(trip),
+  }
   return { ...row, lines, taxes, trip: way, wasSent: row.lockedAt !== null, missing, findings }
 }

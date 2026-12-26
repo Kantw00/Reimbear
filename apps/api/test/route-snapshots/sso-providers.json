@@ -1,11 +1,11 @@
 [
   "GET /api/sso/providers | settings.manage | -",
-  "POST /api/sso/providers | settings.manage | -",
-  "PATCH /api/sso/providers/:id | settings.manage | -",
-  "DELETE /api/sso/providers/:id | settings.manage | -",
-  "POST /api/sso/providers/:id/certificates | settings.manage | -",
-  "DELETE /api/sso/providers/:id/certificates/:certificateId | settings.manage | -",
-  "POST /api/sso/providers/:id/domains | settings.manage | -",
-  "DELETE /api/sso/providers/:id/domains/:domainId | settings.manage | -",
-  "POST /api/sso/providers/:id/verify-domain | settings.manage | 30/600 all"
+  "POST /api/sso/providers | settings.manage | - | 300/3600 person:settings",
+  "PATCH /api/sso/providers/:id | settings.manage | - | 300/3600 person:settings",
+  "DELETE /api/sso/providers/:id | settings.manage | - | 300/3600 person:settings",
+  "POST /api/sso/providers/:id/certificates | settings.manage | - | 300/3600 person:settings",
+  "DELETE /api/sso/providers/:id/certificates/:certificateId | settings.manage | - | 300/3600 person:settings",
+  "POST /api/sso/providers/:id/domains | settings.manage | - | 300/3600 person:settings",
+  "DELETE /api/sso/providers/:id/domains/:domainId | settings.manage | - | 300/3600 person:settings",
+  "POST /api/sso/providers/:id/verify-domain | settings.manage | 30/600 all | 300/3600 person:settings"
 ]

@@ -38,6 +38,29 @@
       "unconfirmed": "non dà un valore certo"
     }
   },
+  "key": {
+    "hint": "Ne crei una solo per Reimbear, così potrà sostituirla in qualsiasi momento. Viene provata quando la salva.",
+    "leaves": "Che cosa lascia il Suo server quando la chiave è in uso",
+    "replace": "Sostituire la chiave",
+    "test": "Provare la chiave",
+    "stored": "Termina con {{end}}. È salvata cifrata e non viene più mostrata, nemmeno a Lei.",
+    "replaceTitle": "Sostituire la chiave",
+    "replaceText": "La nuova chiave viene provata quando la salva. Se {{provider}} la rifiuta, resta quella vecchia.",
+    "state": {
+      "untested": "Non ancora provata",
+      "working": "In uso",
+      "refused": "Rifiutata",
+      "no-credit": "Credito esaurito"
+    },
+    "refused": "{{provider}} rifiuta questa chiave",
+    "untested": "{{provider}} non ha risposto",
+    "toast": {
+      "added": "La configurazione è terminata",
+      "replaced": "Chiave sostituita",
+      "replacedText": "La nuova chiave funziona.",
+      "works": "La chiave funziona"
+    }
+  },
   "categories": {
     "intro": "Per che cosa si può spendere, e per quali progetti. Ciò che è già inviato resta com’è.",
     "introAccountant": "Dia a ogni categoria il suo conto. I nomi, i limiti e i progetti spettano a un amministratore.",
@@ -487,43 +510,18 @@
     "retry": "Riprovare",
     "key": {
       "title": "Chiave IA",
-      "state": {
-        "off": "Configurazione non terminata",
-        "untested": "Non ancora provata",
-        "working": "In uso",
-        "refused": "Rifiutata",
-        "no-credit": "Credito esaurito"
-      },
+      "off": "Configurazione non terminata",
       "label": "Chiave IA di {{provider}}",
-      "hint": "Ne crei una solo per Reimbear, così potrà sostituirla in qualsiasi momento. Viene provata quando la salva.",
-      "leaves": "Che cosa lascia il Suo server quando la chiave è in uso",
       "add": "Aggiungere la chiave IA",
-      "replace": "Sostituire la chiave",
-      "test": "Provare la chiave",
-      "stored": "Termina con {{end}}. È salvata cifrata e non viene più mostrata, nemmeno a Lei.",
       "administrators": "I giustificativi vengono salvati ma non letti. Gli amministratori aggiungono, provano e sostituiscono la chiave in questa pagina.",
-      "replaceTitle": "Sostituire la chiave",
-      "replaceText": "La nuova chiave viene provata quando la salva. Se {{provider}} la rifiuta, resta quella vecchia.",
-      "refused": {
-        "title": "{{provider}} rifiuta questa chiave",
-        "text": "I giustificativi vengono salvati ma non letti. Controlli la chiave nel Suo conto {{provider}} e poi la provi, oppure la sostituisca qui. I giustificativi successivi saranno letti."
-      },
+      "refused": "I giustificativi vengono salvati ma non letti. Controlli la chiave nel Suo conto {{provider}} e poi la provi, oppure la sostituisca qui. I giustificativi successivi saranno letti.",
       "no-credit": {
         "title": "Il conto presso {{provider}} non ha più credito",
         "text": "I giustificativi vengono salvati ma non letti. Aggiunga credito o aumenti il limite del conto, poi provi la chiave. I giustificativi successivi saranno letti."
       },
-      "untested": {
-        "title": "{{provider}} non ha risposto",
-        "text": "La chiave è salvata, ma non è stato possibile provarla. I giustificativi saranno letti quando avrà superato la prova. Riprovi tra qualche minuto."
-      },
-      "toast": {
-        "added": "La configurazione è terminata",
-        "addedText": "La chiave funziona. Da adesso i giustificativi vengono letti.",
-        "replaced": "Chiave sostituita",
-        "replacedText": "La nuova chiave funziona.",
-        "works": "La chiave funziona",
-        "worksText": "I giustificativi vengono letti."
-      }
+      "untested": "La chiave è salvata, ma non è stato possibile provarla. I giustificativi saranno letti quando avrà superato la prova. Riprovi tra qualche minuto.",
+      "added": "La chiave funziona. Da adesso i giustificativi vengono letti.",
+      "works": "I giustificativi vengono letti."
     },
     "facts": {
       "about": "Buono a sapersi",
@@ -568,6 +566,51 @@
       "tokens": "Token",
       "cost": "Costo stimato",
       "note": "Una stima, ai prezzi del {{day}}. Fa fede la fattura di {{provider}}."
+    }
+  },
+  "maps": {
+    "intro": "Reimbear trova gli indirizzi di un viaggio e misura la distanza tra loro per la strada abituale. Se ne occupa {{provider}}, con una chiave della Sua azienda.",
+    "installation": {
+      "on": "Reimbear misura la distanza dei viaggi con {{provider}}. Funziona, e qui non c’è nulla da fare.",
+      "off": "Al momento la distanza dei viaggi non viene misurata. Chi gestisce questa installazione può verificare perché."
+    },
+    "key": {
+      "title": "Distanza dei viaggi",
+      "off": "Non configurata",
+      "label": "Chiave di {{provider}}",
+      "add": "Aggiungere la chiave",
+      "refused": "Ognuno inserisce la distanza dei propri viaggi. Controlli la chiave nel Suo conto {{provider}} e poi la provi, oppure la sostituisca qui.",
+      "untested": "La chiave è salvata, ma non è stato possibile provarla. Le distanze saranno misurate quando avrà superato la prova. Riprovi tra qualche minuto.",
+      "added": "La chiave funziona. Da adesso le distanze vengono misurate.",
+      "works": "Le distanze vengono misurate."
+    },
+    "steps": {
+      "title": "Come ottenere una chiave",
+      "account": "Crei un account:",
+      "project": "Vi crei un progetto. Il nome non ha importanza.",
+      "copy": "Copi la chiave del progetto.",
+      "paste": "La incolli qui sotto e prema «Aggiungere la chiave»."
+    },
+    "protect": {
+      "title": "Proteggere la chiave",
+      "text": "Quando la chiave funziona, autorizzi per essa presso {{provider}} solo l’indirizzo IP pubblico del Suo server, così nessun altro può esaurirla. Poi prema «Provare la chiave» su questa pagina per verificare che funzioni ancora."
+    },
+    "cost": {
+      "title": "Quanto costa",
+      "text": "Nulla fino a {{requests}} richieste al giorno, cioè circa {{trips}} viaggi. {{provider}} non chiede alcuna carta."
+    },
+    "sent": {
+      "title": "Che cosa viene inviato",
+      "text": "Ciò che si scrive in «Da» e «A», e i due indirizzi di ogni viaggio. Mai chi viaggia, né perché."
+    },
+    "today_one": "Oggi: {{count}} richiesta.",
+    "today_other": "Oggi: {{count}} richieste.",
+    "remove": {
+      "button": "Rimuovere la chiave",
+      "title": "Rimuovere la chiave?",
+      "text": "Ognuno inserirà allora da sé la distanza dei propri viaggi. I viaggi già misurati mantengono la loro distanza.",
+      "done": "Chiave rimossa",
+      "doneText": "Da adesso le distanze si inseriscono a mano."
     }
   },
   "look": {

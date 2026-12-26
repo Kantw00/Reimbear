@@ -123,7 +123,7 @@ async function expensesOf(tx: Tx, { companyId, id, round }: ReportRow): Promise<
   )
   const findingsOf = Map.groupBy(findings, ({ expenseId }) => expenseId)
   return expenses.map(({ row, trip, fields }) => ({
-    row,
+    row: shownColumns(row),
     lines: linesOf.get(row.id) ?? [],
     taxes: taxesOf.get(row.id) ?? [],
     trip,
@@ -198,7 +198,8 @@ export function sentContent(
 ): SentContent {
   return {
     title,
-    expenses: expenses.map(({ row, ...rest }) => {
+    expenses: expenses.map(({ row: stored, ...rest }) => {
+      const row = shownColumns(stored)
       const sha256 = row.receiptId === null ? null : receipts.get(row.receiptId)
       if (sha256 === undefined) throw new Error('The receipt of an expense was not found')
       return {
@@ -214,6 +215,15 @@ export function sentContent(
       }
     }),
   }
+}
+
+/**
+ * A row without what only finds duplicates, which a query of the whole table brings along. A hash of the merchant would
+ * outlast the name when that is erased.
+ */
+function shownColumns(stored: ExpenseRow): ExpenseRow {
+  const { merchantSha256: _1, receiptSha256: _2, purchaseSha256: _3, ...row } = stored as typeof expense.$inferSelect
+  return row
 }
 
 /** The report as it was sent in a round and until it was sent back, and nothing of what was changed or said since. */

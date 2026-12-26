@@ -78,7 +78,7 @@ export const trip = (change: Partial<ReportExpense> = {}) =>
     companyAmount: 3600,
     receiptId: null,
     lines: [],
-    trip: { vehicleId: id('1103'), from: 'Zurich', to: 'Winterthur', metres: 48_000 },
+    trip: { vehicleId: id('1103'), from: 'Zurich', to: 'Winterthur', metres: 48_000, measured: null },
     ...change,
   })
 

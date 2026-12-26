@@ -120,3 +120,14 @@ Each file has a server and an empty database of its own, on the ports 43117 and 
 A test that fails says at which address and under which heading each open page was. A test also fails when a page had an error that nothing caught, when the browser refused something that the page asked for, or when an answer came without its Content-Security-Policy. `e2e/test-results` then holds a trace of every step: open it with `pnpm --filter @reimbear/e2e exec playwright show-trace <file>`.
 
 To stop a run, press Ctrl+C or send SIGTERM to `pnpm e2e`. It takes a few seconds, because the servers, the containers and the files are removed first. SIGKILL gives it no time for that.
+
+## The pictures of the README
+
+They are taken from the real app, on the server and the database of the browser tests. The company, its people, the shops and the amounts are invented. Take them again after a change to a page that they show, then look at each before you commit it:
+
+```sh
+pnpm build
+pnpm --filter @reimbear/e2e pictures
+```
+
+The command writes the files in `docs/images`, and refuses one of 300 kB or more. It uses the port 43118, so it does not run beside `pnpm e2e`. The days on the pictures are those before today. What happens in the company is in `e2e/pictures.spec.ts`, and its receipts are in `e2e/support/shown-receipts.ts`.

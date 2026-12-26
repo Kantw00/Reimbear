@@ -56,6 +56,8 @@ export const KINDS: Record<Kind, { icon: ComponentType<IconProps>; page: Page }>
   'reading-key-changed': { icon: PhotoIcon, page: 'reading' },
   'reading-budget': { icon: PhotoIcon, page: 'reading' },
   'reading-stopped': { icon: OfflineIcon, page: 'reading' },
+  'maps-key-changed': { icon: MileageIcon, page: 'mileageRates' },
+  'maps-stopped': { icon: OfflineIcon, page: 'mileageRates' },
 }
 
 /** Those that say whether they are about a report, or about an expense that was sent on its own. */
@@ -115,6 +117,7 @@ export function textsOf({ kind, data }: Pick<Notice, 'kind' | 'data'>): { title:
     case 'expense-waiting':
     case 'batch-cancelled':
     case 'reading-stopped':
+    case 'maps-stopped':
       return { title: kind, about: `${kind}-about` }
     case 'comment-added':
       return { title: data.expenseId === undefined ? kind : 'comment-added-on-expense' }

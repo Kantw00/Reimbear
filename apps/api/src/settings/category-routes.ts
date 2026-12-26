@@ -1,7 +1,9 @@
 import { EXPENSE_KINDS, type ExpenseKind } from '@reimbear/reading'
 import { and, asc, eq, isNull, max, ne, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { SETTINGS } from '../auth/person-limits.ts'
 import { memberOf, notFound } from '../business/ids.ts'
+import { requirePlace } from '../business/limits.ts'
 import type { Tx } from '../db/client.ts'
 import { category } from '../db/expense-schema.ts'
 import { recordSettingChange } from '../db/setting-changes.ts'
@@ -25,6 +27,8 @@ import {
 } from './schemas.ts'
 import { accountingOf } from './service.ts'
 
+/** Archived ones included. */
+const MOST_CATEGORIES = 500
 const NAME_LENGTH = 100
 const ACCOUNT_LENGTH = 50
 
@@ -105,7 +109,7 @@ export function categoryRoutes(app: FastifyInstance, deps: Deps): void {
   app.post<{ Body: Body & { id: string; name: string } }>(
     '/api/categories',
     {
-      config: { access: 'settings.manage' },
+      config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
         summary: 'Adds a category',
         body: closed({ id: uuid, ...fieldsSchema }, ['id', 'name']),
@@ -113,7 +117,7 @@ export function categoryRoutes(app: FastifyInstance, deps: Deps): void {
           200: answer({ id: text }),
           201: answer({ id: text }),
           403: refusal('FORBIDDEN'),
-          409: refusal('ID_ALREADY_USED', 'NAME_TAKEN'),
+          409: refusal('LIMIT_REACHED', 'ID_ALREADY_USED', 'NAME_TAKEN'),
         },
       },
     },
@@ -130,6 +134,7 @@ export function categoryRoutes(app: FastifyInstance, deps: Deps): void {
           const isThere = (await rowOf(tx, companyId, id)) !== undefined
           if (await wasMadeBy(tx, member, { area: 'category', id, isThere })) return false
           const name = lineOf(request.body.name, NAME_LENGTH)
+          await requirePlace(tx, category, eq(category.companyId, companyId), { of: companyId, most: MOST_CATEGORIES })
           await requireFreeName(tx, companyId, name, id)
           const fields: Fields = {
             name,
@@ -155,7 +160,7 @@ export function categoryRoutes(app: FastifyInstance, deps: Deps): void {
   app.patch<IdParams & { Body: Body & { archived?: boolean } }>(
     '/api/categories/:id',
     {
-      config: { access: 'member' },
+      config: { access: 'member', personLimit: SETTINGS },
       schema: {
         summary: 'Changes a category, as an administrator, or its accounts and VAT, as an accountant',
         params: idParams,

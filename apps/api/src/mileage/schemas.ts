@@ -119,6 +119,26 @@ export const estimate = answer({
   },
 })
 
+/** What a trip says of the way that its distance comes from. */
+const measuredInput = {
+  ...closed({ wayId: uuid, bothWays: { ...flag, description: 'Whether the way counts twice, there and back' } }),
+  type: ['object', 'null'],
+  description:
+    'The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from ' +
+    'it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of ' +
+    'a change, it stays until a place or the kind of the vehicle changes',
+}
+export const measured = {
+  ...answer({
+    wayId: uuid,
+    bothWays: flag,
+    metres: { ...integer, description: 'What was measured, there and back when it counts twice' },
+    provider: text,
+    measuredAt: { type: 'string', format: 'date-time' },
+  }),
+  type: ['object', 'null'],
+}
+
 const tripFields = {
   spentOn: day,
   vehicleId: uuid,
@@ -126,6 +146,7 @@ const tripFields = {
   to: name(200),
   metres,
   roundTrip: flag,
+  measured: measuredInput,
   note: orNull(name(500)),
   categoryId: nullableUuid,
   projectId: nullableUuid,
@@ -144,6 +165,7 @@ export const trip = answer({
   to: text,
   /** The whole way, there and back for a round trip. */
   metres: integer,
+  measured,
   note: orNull(text),
   categoryId: nullableUuid,
   projectId: nullableUuid,

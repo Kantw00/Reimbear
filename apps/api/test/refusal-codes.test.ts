@@ -11,12 +11,13 @@ const EXPENSE = [
   ...['UNKNOWN_CURRENCY', 'UNKNOWN_CATEGORY', 'UNKNOWN_PROJECT', 'UNKNOWN_RECEIPT', 'UNKNOWN_REPORT'],
 ]
 const UNSENT = ['EXPENSES_INCOMPLETE', 'UNCONFIRMED_FIELDS', 'RULE_BLOCKS']
+const MAPS_KEY = ['MAPS_KEY_REFUSED', 'MAPS_DOWN', 'MAPS_LIMIT', 'MAPS_KEY_OF_INSTALLATION']
 const KEY = ['KEY_REFUSED', 'NO_CREDIT', 'PROVIDER_DOWN']
 
 /** The refusals that belong to each route, beside those of the guard. */
 const REFUSALS: Record<string, readonly string[]> = {
   'PATCH /people/{userId}': ['MANAGER_NOT_ALLOWED', 'UNKNOWN_TEAM'],
-  'POST /teams': ['NAME_TAKEN', 'MANAGER_NOT_ALLOWED'],
+  'POST /teams': ['NAME_TAKEN', 'MANAGER_NOT_ALLOWED', 'LIMIT_REACHED'],
   'PATCH /teams/{id}': ['NAME_TAKEN', 'TEAM_NOT_EMPTY', 'MANAGER_NOT_ALLOWED'],
   'PUT /teams/{id}/members': ['UNKNOWN_PERSON'],
   'PUT /people/me/substitute': ['SUBSTITUTE_NOT_ALLOWED'],
@@ -27,9 +28,9 @@ const REFUSALS: Record<string, readonly string[]> = {
   ],
   'POST /bank-accounts/{id}/refuse': ['FORBIDDEN', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
   'PATCH /accounting-settings': ['APPROVER_NOT_ALLOWED', 'RETENTION_TOO_SHORT'],
-  'POST /categories': ['NAME_TAKEN'],
+  'POST /categories': ['NAME_TAKEN', 'LIMIT_REACHED'],
   'PATCH /categories/{id}': ['NAME_TAKEN'],
-  'POST /projects': ['NAME_TAKEN'],
+  'POST /projects': ['NAME_TAKEN', 'LIMIT_REACHED'],
   'PATCH /projects/{id}': ['NAME_TAKEN'],
   'POST /rules': ['RULE_EXISTS'],
   'POST /vat-rates': ['RATE_EXISTS'],
@@ -38,15 +39,15 @@ const REFUSALS: Record<string, readonly string[]> = {
     ...['TOO_MANY_LOOSE_RECEIPTS', 'RATE_LIMITED', 'STORAGE_FULL', 'COMPANY_STORAGE_FULL'],
   ],
   'DELETE /receipts/{id}': ['RECEIPT_LOCKED'],
-  'POST /expenses': EXPENSE,
+  'POST /expenses': [...EXPENSE, 'TOO_MANY_UNSENT_EXPENSES', 'TOO_MANY_NEW_EXPENSES'],
   'PATCH /expenses/{id}': ['REPORT_NOT_DRAFT', 'CHANGED_MEANWHILE', ...EXPENSE],
   'DELETE /expenses/{id}': ['REPORT_NOT_DRAFT'],
   'GET /exchange-rates': ['RATE_UNKNOWN'],
-  'POST /vehicles': ['MILEAGE_OPTION_UNKNOWN'],
+  'POST /vehicles': ['MILEAGE_OPTION_UNKNOWN', 'LIMIT_REACHED'],
   'PATCH /vehicles/{id}': ['MILEAGE_OPTION_UNKNOWN'],
   'POST /mileage/estimate': ['MILEAGE_RATE_MISSING'],
-  'POST /mileage': ['UNKNOWN_VEHICLE'],
-  'PATCH /mileage/{expenseId}': ['UNKNOWN_VEHICLE'],
+  'POST /mileage': ['UNKNOWN_VEHICLE', 'UNKNOWN_WAY', 'TOO_MANY_UNSENT_EXPENSES', 'TOO_MANY_NEW_EXPENSES'],
+  'PATCH /mileage/{expenseId}': ['UNKNOWN_VEHICLE', 'UNKNOWN_WAY'],
   'PUT /mileage/rates': ['RATE_IN_THE_PAST', 'MILEAGE_RATE_MISSING', 'CHANGED_MEANWHILE'],
   'DELETE /mileage/rates/{id}': ['RATE_IN_THE_PAST', 'CHANGED_MEANWHILE'],
   'PATCH /rules/{id}': ['CHANGED_MEANWHILE'],
@@ -54,10 +55,10 @@ const REFUSALS: Record<string, readonly string[]> = {
   'POST /reports': ['EXPENSE_IN_REPORT', 'UNKNOWN_EXPENSE', 'REPORT_FULL'],
   'PATCH /reports/{id}': ['REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE', 'UNKNOWN_EXPENSE', 'REPORT_FULL'],
   'DELETE /reports/{id}': ['REPORT_NOT_DRAFT', 'REPORT_WAS_SUBMITTED', 'REPORT_IS_SINGLE'],
-  'POST /reports/{id}/submit': ['REPORT_NOT_DRAFT', 'REPORT_EMPTY', ...UNSENT],
-  'POST /expenses/submit': ['EXPENSE_IN_REPORT', 'CHANGED_MEANWHILE', 'UNKNOWN_EXPENSE', ...UNSENT],
-  'POST /reports/{id}/withdraw': ['ALREADY_DECIDED'],
-  'POST /reports/{id}/comments': ['COMMENTS_CLOSED', 'ID_ALREADY_USED', 'RATE_LIMITED'],
+  'POST /reports/{id}/submit': ['REPORT_NOT_DRAFT', 'REPORT_EMPTY', 'RATE_LIMITED', ...UNSENT],
+  'POST /expenses/submit': ['EXPENSE_IN_REPORT', 'CHANGED_MEANWHILE', 'UNKNOWN_EXPENSE', 'RATE_LIMITED', ...UNSENT],
+  'POST /reports/{id}/withdraw': ['ALREADY_DECIDED', 'RATE_LIMITED'],
+  'POST /reports/{id}/comments': ['COMMENTS_CLOSED', 'COMMENTS_FULL', 'ID_ALREADY_USED', 'RATE_LIMITED'],
   'POST /approvals/approve': ['NOT_YOURS_TO_APPROVE', 'CHANGED_MEANWHILE', 'ALREADY_DECIDED', 'OPEN_IT_FIRST'],
   'POST /approvals/{id}/approve': ['ALREADY_DECIDED', 'CHANGED_MEANWHILE'],
   'POST /approvals/{id}/refuse': ['ALREADY_DECIDED', 'CHANGED_MEANWHILE', 'REASON_REQUIRED'],
@@ -78,9 +79,15 @@ const REFUSALS: Record<string, readonly string[]> = {
   'POST /payments/{id}/reimbursed': ['BATCH_CLOSED'],
   'POST /payments/{id}/cancel': ['BATCH_CLOSED', 'FILE_WAS_DOWNLOADED'],
   'PATCH /notice-preferences': ['NOTICE_NOT_OPTIONAL'],
-  'POST /look/assets': ['UNSUPPORTED_MEDIA_TYPE', 'IMAGE_REFUSED', 'PREVIEW_UNAVAILABLE'],
+  'POST /look/assets': [
+    ...['UNSUPPORTED_MEDIA_TYPE', 'IMAGE_REFUSED', 'PREVIEW_UNAVAILABLE', 'COMPANY_STORAGE_FULL', 'RATE_LIMITED'],
+  ],
   'PUT /reading/key': KEY,
   'POST /reading/test': KEY,
+  'PUT /maps/key': MAPS_KEY,
+  'POST /maps/test': ['MAPS_KEY_MISSING', ...MAPS_KEY],
+  'POST /mileage/places': ['MAPS_OFF', 'MAPS_LIMIT', 'MAPS_DOWN', 'RATE_LIMITED'],
+  'POST /mileage/ways': ['MAPS_OFF', 'MAPS_LIMIT', 'MAPS_DOWN', 'RATE_LIMITED', 'UNKNOWN_PLACE', 'NO_WAY'],
 }
 
 /** Every value that a property named `code` can have in this part of the document. */

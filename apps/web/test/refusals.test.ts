@@ -18,6 +18,7 @@ const REFUSALS = [
   ...['UNKNOWN_RECEIPT', 'UNKNOWN_REPORT', 'UNKNOWN_EXPENSE', 'UNKNOWN_VEHICLE', 'UNKNOWN_IMAGE'],
   ...['PERSON_STILL_ACTIVE'],
   ...['BODY_TOO_LARGE', 'HEIC_NOT_SUPPORTED', 'UNSUPPORTED_MEDIA_TYPE', 'FILE_EMPTY', 'TOO_MANY_LOOSE_RECEIPTS'],
+  ...['TOO_MANY_UNSENT_EXPENSES', 'TOO_MANY_NEW_EXPENSES', 'LIMIT_REACHED', 'COMMENTS_FULL'],
   ...['RATE_LIMITED', 'STORAGE_FULL', 'COMPANY_STORAGE_FULL', 'RECEIPT_LOCKED'],
   ...['LINES_DO_NOT_ADD_UP', 'TAXES_TOO_HIGH', 'TAXES_IN_WRONG_PLACE', 'DATE_IN_FUTURE', 'RATE_UNKNOWN'],
   ...['MILEAGE_OPTION_UNKNOWN', 'MILEAGE_RATE_MISSING', 'RATE_IN_THE_PAST'],
@@ -39,6 +40,8 @@ const REFUSALS = [
     'NO_CREDIT',
     'PROVIDER_DOWN',
   ],
+  ...['MAPS_OFF', 'MAPS_DOWN', 'MAPS_LIMIT', 'MAPS_KEY_REFUSED', 'MAPS_KEY_MISSING', 'MAPS_KEY_OF_INSTALLATION'],
+  ...['UNKNOWN_PLACE', 'UNKNOWN_WAY', 'NO_WAY'],
   ...['FORBIDDEN', 'NOT_FOUND', 'INVALID_REQUEST'],
 ]
 
@@ -90,6 +93,7 @@ const FLAGS = [
   ...['charged-far-from-rate', 'rate-not-verified', 'vat-differs', 'unusual-rate', 'rates-unknown'],
   ...['differs-from-reading', 'doubted-by-reading', 'typed-by-hand', 'invoice-needs-company-name'],
   ...['new-vehicle', 'vehicle-changed', 'mileage-limit', 'rate-set-by-driver', 'mileage-year-set-right'],
+  ...['distance-changed', 'distance-not-measured'],
 ]
 
 function group(language: Language, name: string): Catalogue {

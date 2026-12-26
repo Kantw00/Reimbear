@@ -193,6 +193,8 @@ CREATE TABLE app.look_asset (
   width integer NOT NULL CHECK (width > 0),
   height integer NOT NULL CHECK (height > 0),
   sha256 bytea NOT NULL CHECK (octet_length(sha256) = 32),
+  -- It counts in the storage of the company.
+  byte_size integer NOT NULL CHECK (byte_size > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (company_id, id),
   UNIQUE (company_id, object_key)

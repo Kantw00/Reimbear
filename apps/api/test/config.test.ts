@@ -62,6 +62,8 @@ function load(env: NodeJS.ProcessEnv): Config {
     readingTokensPerCompany: config.readingTokensPerCompany,
     readingApiKey: config.readingApiKey,
     sourceUrl: config.sourceUrl,
+    mapsRequestsPerCompany: config.mapsRequestsPerCompany,
+    mapsApiKey: config.mapsApiKey,
     webRoot: config.webRoot,
   }
 }
@@ -98,6 +100,8 @@ test('reads every variable', () => {
     READING_TOKENS_PER_COMPANY: '25000000',
     READING_API_KEY: 'the-key-of-the-installation',
     SOURCE_URL: 'https://code.example.com/reimbear',
+    MAPS_REQUESTS_PER_COMPANY: '800',
+    MAPS_API_KEY: 'the-maps-key-of-the-installation',
     WEB_ROOT: '/srv/web',
   }
   expect(load(env)).toEqual({
@@ -122,6 +126,8 @@ test('reads every variable', () => {
     readingTokensPerCompany: 25_000_000,
     readingApiKey: 'the-key-of-the-installation',
     sourceUrl: 'https://code.example.com/reimbear',
+    mapsRequestsPerCompany: 800,
+    mapsApiKey: 'the-maps-key-of-the-installation',
     webRoot: '/srv/web',
   })
 })
@@ -150,6 +156,21 @@ test('leaves the key for reading receipts to each company, unless the operator g
   expect(inspect(config, { showHidden: true }) + JSON.stringify(config)).not.toContain('the-key-of-the-installation')
   expect(errorMessage({ ...valid, READING_API_KEY: 'two words' })).toBe(
     'READING_API_KEY must be printable ASCII characters without a space',
+  )
+})
+
+test('leaves the key for the distance of trips to each company, and lets each ask 2,500 times a day', () => {
+  expect(loadConfig(valid)).toMatchObject({ mapsRequestsPerCompany: 2_500 })
+  expect(loadConfig(valid).mapsApiKey).toBeNull()
+  const file = writeSecretFile('maps_api_key', 'the-maps-key-of-the-installation\n')
+  const config = loadConfig({ ...valid, MAPS_API_KEY_FILE: file })
+  expect(config.mapsApiKey).toBe('the-maps-key-of-the-installation')
+  expect(inspect(config, { showHidden: true }) + JSON.stringify(config)).not.toContain('the-maps-key')
+  expect(errorMessage({ ...valid, MAPS_API_KEY: 'two words' })).toBe(
+    'MAPS_API_KEY must be printable ASCII characters without a space',
+  )
+  expect(errorMessage({ ...valid, MAPS_REQUESTS_PER_COMPANY: '0' })).toBe(
+    'MAPS_REQUESTS_PER_COMPANY must be a whole number from 1 to 999999999',
   )
 })
 

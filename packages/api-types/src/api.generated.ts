@@ -4175,7 +4175,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "ID_ALREADY_USED" | "NAME_TAKEN";
+                            code: "LIMIT_REACHED" | "ID_ALREADY_USED" | "NAME_TAKEN";
                         };
                     };
                 };
@@ -5461,7 +5461,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "ID_ALREADY_USED" | "NAME_TAKEN";
+                            code: "LIMIT_REACHED" | "ID_ALREADY_USED" | "NAME_TAKEN";
                         };
                     };
                 };
@@ -5673,7 +5673,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "ID_ALREADY_USED" | "NAME_TAKEN";
+                            code: "LIMIT_REACHED" | "ID_ALREADY_USED" | "NAME_TAKEN";
                         };
                     };
                 };
@@ -6281,7 +6281,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    area?: "approval" | "retention" | "accounts" | "category" | "project" | "rule" | "vat-rate" | "mileage-rate" | "team" | "manager" | "substitute" | "reading" | "bank-account";
+                    area?: "approval" | "retention" | "accounts" | "category" | "project" | "rule" | "vat-rate" | "mileage-rate" | "team" | "manager" | "substitute" | "reading" | "bank-account" | "maps";
                     before?: string;
                     limit?: number;
                 };
@@ -6306,7 +6306,7 @@ export interface paths {
                                 };
                                 at: string;
                                 /** @enum {string} */
-                                area: "approval" | "retention" | "accounts" | "category" | "project" | "rule" | "vat-rate" | "mileage-rate" | "team" | "manager" | "substitute" | "reading" | "bank-account";
+                                area: "approval" | "retention" | "accounts" | "category" | "project" | "rule" | "vat-rate" | "mileage-rate" | "team" | "manager" | "substitute" | "reading" | "bank-account" | "maps";
                                 targetId: string | null;
                                 before: unknown;
                                 after: unknown;
@@ -6783,7 +6783,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                                kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped" | "maps-key-changed" | "maps-stopped";
                                 /** Format: uuid */
                                 reportId: string | null;
                                 /** @description Of the report, or the merchant or the trip of an expense that was sent on its own: `data` has `single` */
@@ -6904,7 +6904,7 @@ export interface paths {
                         "application/json": {
                             preferences: {
                                 /** @enum {string} */
-                                kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                                kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped" | "maps-key-changed" | "maps-stopped";
                                 email: boolean;
                                 always: boolean;
                             }[];
@@ -6930,7 +6930,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                        kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped" | "maps-key-changed" | "maps-stopped";
                         email: boolean;
                     };
                 };
@@ -6944,7 +6944,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped";
+                            kind: "report-submitted" | "approval-waiting" | "nobody-can-approve" | "report-approved" | "report-returned" | "report-to-review" | "report-corrected" | "report-reversed" | "report-reimbursed" | "comment-added" | "expense-waiting" | "bank-account-to-confirm" | "bank-account-entered" | "bank-account-changed" | "bank-account-refused" | "batch-cancelled" | "approval-rules-changed" | "mileage-rate-changed" | "reading-key-changed" | "reading-budget" | "reading-stopped" | "maps-key-changed" | "maps-stopped";
                             email: boolean;
                             always: boolean;
                         };
@@ -7526,6 +7526,19 @@ export interface paths {
                     };
                 };
                 /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -7545,7 +7558,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "STORAGE_FULL";
+                            code: "STORAGE_FULL" | "COMPANY_STORAGE_FULL";
                         };
                     };
                 };
@@ -7637,6 +7650,16 @@ export interface paths {
                                     from: string;
                                     to: string;
                                     metres: number;
+                                    measured: {
+                                        /** Format: uuid */
+                                        wayId: string;
+                                        bothWays: boolean;
+                                        /** @description What was measured, there and back when it counts twice */
+                                        metres: number;
+                                        provider: string;
+                                        /** Format: date-time */
+                                        measuredAt: string;
+                                    } | null;
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
@@ -7784,6 +7807,16 @@ export interface paths {
                                 from: string;
                                 to: string;
                                 metres: number;
+                                measured: {
+                                    /** Format: uuid */
+                                    wayId: string;
+                                    bothWays: boolean;
+                                    /** @description What was measured, there and back when it counts twice */
+                                    metres: number;
+                                    provider: string;
+                                    /** Format: date-time */
+                                    measuredAt: string;
+                                } | null;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -7859,6 +7892,16 @@ export interface paths {
                                 from: string;
                                 to: string;
                                 metres: number;
+                                measured: {
+                                    /** Format: uuid */
+                                    wayId: string;
+                                    bothWays: boolean;
+                                    /** @description What was measured, there and back when it counts twice */
+                                    metres: number;
+                                    provider: string;
+                                    /** Format: date-time */
+                                    measuredAt: string;
+                                } | null;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -7889,7 +7932,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "ID_ALREADY_USED" | "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE";
+                            code: "ID_ALREADY_USED" | "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE" | "TOO_MANY_UNSENT_EXPENSES";
                         };
                     };
                 };
@@ -7902,6 +7945,19 @@ export interface paths {
                         "application/json": {
                             /** @enum {string} */
                             code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "TOO_MANY_NEW_EXPENSES";
+                            retryAfter: number;
                         };
                     };
                 };
@@ -7985,6 +8041,16 @@ export interface paths {
                                 from: string;
                                 to: string;
                                 metres: number;
+                                measured: {
+                                    /** Format: uuid */
+                                    wayId: string;
+                                    bothWays: boolean;
+                                    /** @description What was measured, there and back when it counts twice */
+                                    metres: number;
+                                    provider: string;
+                                    /** Format: date-time */
+                                    measuredAt: string;
+                                } | null;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -8172,6 +8238,16 @@ export interface paths {
                                 from: string;
                                 to: string;
                                 metres: number;
+                                measured: {
+                                    /** Format: uuid */
+                                    wayId: string;
+                                    bothWays: boolean;
+                                    /** @description What was measured, there and back when it counts twice */
+                                    metres: number;
+                                    provider: string;
+                                    /** Format: date-time */
+                                    measuredAt: string;
+                                } | null;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -8358,7 +8434,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "ID_ALREADY_USED";
+                            code: "LIMIT_REACHED" | "ID_ALREADY_USED";
                         };
                     };
                 };
@@ -8677,6 +8753,13 @@ export interface paths {
                         to: string;
                         metres: number;
                         roundTrip?: boolean;
+                        /** @description The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes */
+                        measured?: {
+                            /** Format: uuid */
+                            wayId: string;
+                            /** @description Whether the way counts twice, there and back */
+                            bothWays: boolean;
+                        } | null;
                         note?: string | null;
                         /** Format: uuid */
                         categoryId?: string | null;
@@ -8708,6 +8791,16 @@ export interface paths {
                             from: string;
                             to: string;
                             metres: number;
+                            measured: {
+                                /** Format: uuid */
+                                wayId: string;
+                                bothWays: boolean;
+                                /** @description What was measured, there and back when it counts twice */
+                                metres: number;
+                                provider: string;
+                                /** Format: date-time */
+                                measuredAt: string;
+                            } | null;
                             note: string | null;
                             /** Format: uuid */
                             categoryId: string | null;
@@ -8754,6 +8847,16 @@ export interface paths {
                             from: string;
                             to: string;
                             metres: number;
+                            measured: {
+                                /** Format: uuid */
+                                wayId: string;
+                                bothWays: boolean;
+                                /** @description What was measured, there and back when it counts twice */
+                                metres: number;
+                                provider: string;
+                                /** Format: date-time */
+                                measuredAt: string;
+                            } | null;
                             note: string | null;
                             /** Format: uuid */
                             categoryId: string | null;
@@ -8788,7 +8891,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "ID_ALREADY_USED" | "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE";
+                            code: "ID_ALREADY_USED" | "REPORT_NOT_DRAFT" | "REPORT_IS_SINGLE" | "TOO_MANY_UNSENT_EXPENSES";
                         };
                     };
                 };
@@ -8800,7 +8903,20 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "UNKNOWN_VEHICLE" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                            code: "UNKNOWN_VEHICLE" | "UNKNOWN_WAY" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "TOO_MANY_NEW_EXPENSES";
+                            retryAfter: number;
                         };
                     };
                 };
@@ -8847,6 +8963,13 @@ export interface paths {
                         to?: string;
                         metres?: number;
                         roundTrip?: boolean;
+                        /** @description The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes */
+                        measured?: {
+                            /** Format: uuid */
+                            wayId: string;
+                            /** @description Whether the way counts twice, there and back */
+                            bothWays: boolean;
+                        } | null;
                         note?: string | null;
                         /** Format: uuid */
                         categoryId?: string | null;
@@ -8878,6 +9001,16 @@ export interface paths {
                             from: string;
                             to: string;
                             metres: number;
+                            measured: {
+                                /** Format: uuid */
+                                wayId: string;
+                                bothWays: boolean;
+                                /** @description What was measured, there and back when it counts twice */
+                                metres: number;
+                                provider: string;
+                                /** Format: date-time */
+                                measuredAt: string;
+                            } | null;
                             note: string | null;
                             /** Format: uuid */
                             categoryId: string | null;
@@ -8936,7 +9069,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "UNKNOWN_VEHICLE" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                            code: "UNKNOWN_VEHICLE" | "UNKNOWN_WAY" | "MILEAGE_RATE_MISSING" | "DATE_IN_FUTURE" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_REPORT" | "REPORT_FULL";
                         };
                     };
                 };
@@ -9236,6 +9369,514 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells whether the distance of trips is measured, and by whom
+         * @description The settings and the use are for administrators and accountants.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            on: boolean;
+                            /** @description Who finds the addresses and measures the way */
+                            provider: string;
+                            /** @enum {string} */
+                            state?: "off" | "untested" | "working" | "refused";
+                            /**
+                             * @description Who gives the key. A company neither sees nor changes the one of the installation
+                             * @enum {string}
+                             */
+                            keyOf?: "company" | "installation";
+                            /** @description The last characters of the key */
+                            keyEnd?: string | null;
+                            /** @description What the company asked the provider since midnight, in its country */
+                            requestsToday?: number;
+                            /** @description How much a company may ask in a day with the key of the installation. Null with a key of its own */
+                            dailyRequests?: number | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/maps/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Gives the key that addresses are found and distances measured with
+         * @description With `MAPS_DOWN` the key is kept, and is used once a test of it succeeds.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        key: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_KEY_OF_INSTALLATION";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_KEY_REFUSED" | "MAPS_DOWN" | "MAPS_LIMIT";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Removes the key: distances are typed by hand again */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_KEY_OF_INSTALLATION";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/maps/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tests the key again, which starts the measuring when it works */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            state: "off" | "untested" | "working" | "refused";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_KEY_MISSING" | "MAPS_KEY_OF_INSTALLATION" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_KEY_REFUSED" | "MAPS_DOWN" | "MAPS_LIMIT";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Proposes the places that a text can mean, the best first */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description What was typed. Without it, or below three characters, the places of the last trips of the person */
+                        text?: string;
+                        /** @enum {string} */
+                        language: "en" | "fr" | "de" | "it";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            places: {
+                                /** @description Stands for the place when a way is measured. It is good for a day */
+                                place: string;
+                                /** @description What to write in the field, such as `Bundesplatz 3, 3011 Bern` */
+                                text: string;
+                                /** @description Its first line, such as `Bundesplatz 3` */
+                                name: string;
+                                /** @description Its second line, such as `3011 Bern, Switzerland`. It can be empty */
+                                detail: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_OFF";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_LIMIT";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_DOWN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mileage/ways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Measures the usual way between two places that were proposed */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        from: string;
+                        to: string;
+                        /** @enum {string} */
+                        vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * Format: uuid
+                             * @description Given with the trip, as `measured.wayId`
+                             */
+                            id: string;
+                            /** @description One way, in whole hundreds of metres, by the usual road */
+                            metres: number;
+                            minutes: number;
+                            from: string;
+                            to: string;
+                            hasFerry: boolean;
+                            hasToll: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_OFF";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_PLACE" | "NO_WAY" | "MAPS_LIMIT";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "MAPS_DOWN";
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -9906,13 +10547,23 @@ export interface paths {
                                     from: string;
                                     to: string;
                                     metres: number;
+                                    measured: {
+                                        /** Format: uuid */
+                                        wayId: string;
+                                        bothWays: boolean;
+                                        /** @description What was measured, there and back when it counts twice */
+                                        metres: number;
+                                        provider: string;
+                                        /** Format: date-time */
+                                        measuredAt: string;
+                                    } | null;
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
                                 missing: string[];
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     /** @description The rule as it was when the report was sent. Null for a flag */
@@ -10205,7 +10856,7 @@ export interface paths {
                             /** Format: uuid */
                             expenseId: string;
                             /** @enum {string} */
-                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                             text: string;
                         }[];
                     };
@@ -10273,7 +10924,7 @@ export interface paths {
                             findings?: {
                                 expenseId: string;
                                 /** @enum {string} */
-                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                                 /** @enum {string} */
                                 level: "warn" | "block";
                                 /** @description The rule as it was when the report was sent. Null for a flag */
@@ -10297,6 +10948,19 @@ export interface paths {
                                     }[];
                                 };
                             }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
                         };
                     };
                 };
@@ -10367,6 +11031,19 @@ export interface paths {
                         "application/json": {
                             /** @enum {string} */
                             code: "ALREADY_DECIDED" | "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
                         };
                     };
                 };
@@ -10470,7 +11147,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "COMMENTS_CLOSED" | "ID_ALREADY_USED";
+                            code: "COMMENTS_CLOSED" | "COMMENTS_FULL" | "ID_ALREADY_USED";
                         };
                     };
                 };
@@ -10537,7 +11214,7 @@ export interface paths {
                             /** Format: uuid */
                             expenseId: string;
                             /** @enum {string} */
-                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                             text: string;
                         }[];
                     };
@@ -10561,7 +11238,7 @@ export interface paths {
                                 findings?: {
                                     expenseId: string;
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     /** @description The rule as it was when the report was sent. Null for a flag */
@@ -10586,6 +11263,19 @@ export interface paths {
                                     };
                                 }[];
                             }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            retryAfter: number;
                         };
                     };
                 };
@@ -10646,7 +11336,7 @@ export interface paths {
                                 count: number;
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     count: number;
@@ -11105,7 +11795,7 @@ export interface paths {
                                 }[];
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     rule: {
@@ -11362,7 +12052,7 @@ export interface paths {
                             }[];
                             findings: {
                                 /** @enum {string} */
-                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right";
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
                                 /** @enum {string} */
                                 level: "warn" | "block";
                                 rule: {

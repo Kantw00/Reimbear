@@ -24,6 +24,7 @@ type AddedComment = Pick<ReportCommentRow, 'id' | 'body' | 'expenseId' | 'create
 
 /** Each one can send emails. */
 const PER_PERSON: RateLimitRule = { name: 'report-comment', max: 60, windowSeconds: 3600 }
+const MOST_ON_ONE_REPORT = 500
 
 /**
  * Adds a comment on a report that the member may read as it is now, or on one of its expenses. One whose `id` was made
@@ -52,6 +53,9 @@ export async function addComment(
     }
     // On one whose texts were erased, a new text would be left behind.
     if (row.state === 'reimbursed' || row.erasedAt !== null) throw new ApiError(409, 'COMMENTS_CLOSED')
+    // Whoever opens the report is given them all. The lock on it lets no other in between.
+    const ofReport = and(eq(reportComment.companyId, companyId), eq(reportComment.reportId, row.id))
+    if ((await tx.$count(reportComment, ofReport)) >= MOST_ON_ONE_REPORT) throw new ApiError(409, 'COMMENTS_FULL')
     const about = await expenseIn(tx, row, expenseId)
     const [comment] = await tx
       .insert(reportComment)

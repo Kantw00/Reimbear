@@ -1,6 +1,7 @@
 import { ALL_PERMISSIONS, type Permission } from '@reimbear/core'
 import type { FastifyInstance, FastifySchema } from 'fastify'
 import type { Member } from './guard.ts'
+import type { RateLimitRule } from './rate-limit.ts'
 import type { SessionInfo } from './sessions.ts'
 
 const RULES_WITHOUT_PERMISSION = [
@@ -47,6 +48,7 @@ type DeclaredRoute = {
   access: Access
   crossSite: boolean
   rateLimit: RouteRateLimit | undefined
+  personLimit: RateLimitRule | undefined
 }
 
 declare module 'fastify' {
@@ -57,6 +59,11 @@ declare module 'fastify' {
     crossSite?: boolean
     /** Required of a public route that changes something, and of a route that takes a password. */
     rateLimit?: RouteRateLimit
+    /**
+     * For a route of a company: how many requests one person sends there. Routes whose rules have one name count
+     * together, and a request that only reads does not count.
+     */
+    personLimit?: RateLimitRule
   }
 
   interface FastifyRequest {
@@ -87,16 +94,19 @@ export function changesState(method: string): boolean {
 export function registerAccessRules(app: FastifyInstance): void {
   app.decorate(DECLARED_ROUTES, [])
   app.addHook('onRoute', ({ method: methods, url, config = {}, schema = {} }) => {
-    const { crossSite = false, rateLimit } = config
+    const { crossSite = false, rateLimit, personLimit } = config
     const access = isAccess(config.access) ? config.access : undefined
     for (const method of [methods].flat()) {
-      app[DECLARED_ROUTES].push({ method, url, access, crossSite, rateLimit })
+      app[DECLARED_ROUTES].push({ method, url, access, crossSite, rateLimit, personLimit })
       const refuse = (problem: string) => {
         throw new Error(`Route ${method} ${url} ${problem}`)
       }
       if (config.access === undefined) refuse('does not declare its access')
       if (access === undefined) refuse('declares an access that does not exist')
       if (access === 'public' && changesState(method) && !rateLimit) refuse('is public and has no rate limit')
+      if (personLimit && (access === 'public' || access?.startsWith('session'))) {
+        refuse('counts per person and does not know the person in a company')
+      }
       if (!rateLimit && takesPassword(schema.body)) refuse('takes a password and has no rate limit')
       // Fastify checks only the types that such a map lists, and lets a body of any other type through unchecked.
       if (isRecord(schema.body) && 'content' in schema.body) refuse('declares its body per content type')

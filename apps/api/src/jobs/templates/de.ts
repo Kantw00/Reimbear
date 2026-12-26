@@ -217,6 +217,24 @@ Ihre Spesenabrechnung „{{title}}“ über {{amount}} wurde als erstattet marki
 {{link}}`,
   },
   ...deSingle,
+  'expenses-submitted': {
+    subject: '{{count}} Ausgaben warten auf Ihre Genehmigung',
+    text: `Guten Tag,
+
+{{actorName}} hat {{count}} Ausgaben gesendet. Sie warten auf Ihre Genehmigung.
+
+{{link}}`,
+  },
+  'nobody-can-approve-expenses': {
+    subject: 'Niemand kann {{count}} Ausgaben genehmigen',
+    text: `Guten Tag,
+
+{{actorName}} hat {{count}} Ausgaben gesendet, die in Ihrem Unternehmen niemand genehmigen kann. Sie warten, bis jemand dazu berechtigt ist.
+
+Geben Sie einer anderen Person als {{actorName}} das Recht, Ausgaben zu genehmigen:
+
+{{link}}`,
+  },
   'reports-reimbursed': {
     subject: 'Ihre Spesen wurden erstattet',
     text: `Guten Tag,
@@ -384,6 +402,26 @@ Das Budget können Sie in den Einstellungen ändern:
     text: `Guten Tag,
 
 Der Anbieter, der die Belege Ihres Unternehmens liest, lehnt den Schlüssel ab, oder das Guthaben ist aufgebraucht. Bis das behoben ist, erfassen alle ihre Ausgaben von Hand.
+
+Prüfen Sie den Schlüssel in den Einstellungen:
+
+{{link}}`,
+  },
+  'maps-key-changed': {
+    subject: 'Der Schlüssel zum Messen der Strecken wurde geändert',
+    text: `Guten Tag,
+
+{{actorName}} hat den Schlüssel festgelegt oder ersetzt, mit dem Reimbear die Strecke von Fahrten misst. Die Adressen der Fahrten werden über das Konto gesucht, zu dem dieser Schlüssel gehört.
+
+Wenn diese Änderung geplant war, müssen Sie nichts tun. Andernfalls prüfen Sie bitte sofort den Schlüssel:
+
+{{link}}`,
+  },
+  'maps-stopped': {
+    subject: 'Strecken werden nicht mehr gemessen',
+    text: `Guten Tag,
+
+Der Anbieter, der Adressen findet und die Strecke der Fahrten Ihres Unternehmens misst, lehnt den Schlüssel ab. Bis das behoben ist, erfassen alle die Strecke ihrer Fahrten von Hand.
 
 Prüfen Sie den Schlüssel in den Einstellungen:
 

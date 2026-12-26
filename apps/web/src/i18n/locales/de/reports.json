@@ -105,6 +105,8 @@
     "mileage-limit": "Über der Streckengrenze",
     "rate-set-by-driver": "Eigener Kilometersatz",
     "mileage-year-set-right": "Gleicht das Jahr aus",
+    "distance-changed": "Strecke geändert",
+    "distance-not-measured": "Strecke nicht gemessen",
     "other": "Zu prüfen"
   },
   "missing": {
@@ -146,6 +148,7 @@
       "typed": "von Hand eingegeben"
     },
     "wasRead": "Auf dem Beleg gelesen: {{value}}",
+    "measured": "Gemessen: {{value}}",
     "notRead": "Nicht auf dem Beleg gelesen",
     "corrected": "{{name}} von der Buchhaltung hat das am {{day}} geändert. Vorher: {{value}}"
   },

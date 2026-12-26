@@ -1,0 +1,6 @@
+[
+  "DELETE /api/maps/key | settings.manage | 10/600 all",
+  "GET /api/maps | member | -",
+  "POST /api/maps/test | settings.manage | 10/600 all",
+  "PUT /api/maps/key | settings.manage | 10/600 all"
+]

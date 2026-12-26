@@ -23,6 +23,15 @@ export function refusal(...codes: string[]): object {
   return { type: 'object', required: ['code'], properties: { code: { type: 'string', enum: codes } } }
 }
 
+/** That of an answer 429, which says in how many seconds the next request is taken. */
+export function limitReached(code = 'RATE_LIMITED'): object {
+  return {
+    type: 'object',
+    required: ['code', 'retryAfter'],
+    properties: { code: { type: 'string', enum: [code] }, retryAfter: { type: 'integer' } },
+  }
+}
+
 /** How many causes of an error are followed, so that a cause that leads back to its error cannot loop. */
 const MAX_CAUSES = 5
 

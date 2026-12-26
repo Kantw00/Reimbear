@@ -316,6 +316,8 @@ const TOLD: Record<Notice['kind'], [roles: Role[], data?: Notice['data']][]> = {
   'reading-key-changed': [[['admin']]],
   'reading-budget': [[['admin']]],
   'reading-stopped': [[['admin']]],
+  'maps-key-changed': [[['admin']]],
+  'maps-stopped': [[['admin']]],
 }
 
 /** Whether someone with the role can open the page, as the routes of the app decide it. */

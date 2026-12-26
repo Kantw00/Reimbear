@@ -1,0 +1,37 @@
+.quiet {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+/* Under the distance, on a line of its own: the date is beside the distance where there is room, and else after this. */
+.below {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+/* It stays on the page for screen readers, and takes no room. */
+.empty {
+  margin-top: calc(var(--rb-space-4) * -1);
+}
+
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  margin-top: var(--rb-space-1);
+}
+
+/* One can stand above the other on a phone: each is high enough for a finger to tell them apart. */
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+}
+
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  align-items: center;
+  margin-top: var(--rb-space-2);
+}

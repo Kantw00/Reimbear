@@ -301,6 +301,21 @@ const TABLE: {
     page: () => '/settings/reading',
     with: () => ({ actorId: null }),
   },
+  {
+    kind: 'maps-key-changed',
+    email: 'always',
+    subject: 'The key for measuring distances was changed',
+    holds: ['Ada'],
+    page: () => '/settings/mileage',
+  },
+  {
+    kind: 'maps-stopped',
+    email: 'always',
+    subject: 'Distances are no longer measured',
+    holds: [],
+    page: () => '/settings/mileage',
+    with: () => ({ actorId: null }),
+  },
 ]
 
 test('the table names every kind, and each has its texts in four languages', () => {
@@ -338,6 +353,8 @@ const RECEIVERS: Record<NoticeKind, { roles: Role[]; data?: Record<string, strin
   'reading-key-changed': [{ roles: ['admin'] }],
   'reading-budget': [{ roles: ['admin'] }],
   'reading-stopped': [{ roles: ['admin'] }],
+  'maps-key-changed': [{ roles: ['admin'] }],
+  'maps-stopped': [{ roles: ['admin'] }],
 }
 
 test.each(Object.entries(RECEIVERS) as [NoticeKind, (typeof RECEIVERS)[NoticeKind]][])(

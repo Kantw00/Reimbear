@@ -67,7 +67,21 @@ Choose "Enter it without a receipt". If the company asks for one, ask the shop f
 
 ### A trip by car
 
-Open "Mileage". Enter where you went and the distance in kilometres: Reimbear does not measure it for you. For a return trip, tick "There and back" and enter the whole way. The first time, press "Add a vehicle". The amount appears with the rate that it comes from. A trip needs no receipt.
+Open "Mileage". The first time, press "Add a vehicle". The amount appears with the rate that it comes from. A trip needs no receipt.
+
+**If your company has the distance measured,** the page says above "From" and "To" who receives what you type there. Your name is not sent.
+
+1. Type an address and choose it from the list. An empty field proposes the places of your last trips.
+2. Once both are chosen, the distance fills itself in, by the usual road. For a return trip, tick "There and back", and it doubles.
+3. You drove another way? Type your distance over it. The page shows both, and so does whoever approves: give the reason, such as a detour, in "Reason for the trip". "Use the measured distance" takes the measured one back.
+
+If the way takes a ferry, the page says so: the crossing can be counted in the distance, which you can correct.
+
+A distance that you typed stays until you press "Use the measured distance", also when you choose other places. When you change the text of an address that you chose, the distance stays too, but it no longer counts as measured until you choose from the list again.
+
+You can also type a place that is not in the list. The distance is then not measured, and neither is it when there is no road or the service does not answer. The page says why: enter the distance yourself and go on.
+
+**If it does not,** enter where you went and the distance in kilometres. For a return trip, tick "There and back" and enter the whole way.
 
 Some countries pay by a yearly scale. When an earlier trip was taken back or changed, the next one makes up the difference, and the page says so beside the amount.
 
@@ -150,6 +164,8 @@ A mark is a question, not an accusation.
 | "New vehicle" | It is the second vehicle of its kind this year, so its kilometres are counted from zero |
 | "Vehicle changed" | The details of the vehicle are not those of an earlier trip, and the rate depends on them |
 | "Above the distance limit" | The country sets a limit for a month or a year, and this trip passes it |
+| "Distance changed" | The distance is not the one that was measured between the two addresses. You see both |
+| "Distance not measured" | Your company has distances measured, and this one was typed by hand: check that it fits the two places |
 | "Own mileage rate" | The driver also set the rate that pays the trip |
 | "Sets the year right" | Another trip of the vehicle was taken back or changed, so this one makes up the difference to the yearly scale. It can be worth far more or less than alone, or less than nothing |
 
@@ -267,7 +283,7 @@ It is part of the cost, and never on your VAT account. Some countries give it ba
 
 An administrator manages people and settings. The role alone neither approves expenses nor reviews them. In a small company one person can have several roles, but you need at least two people, because nobody approves their own expenses.
 
-### The first hour, in eleven steps
+### The first hour, in twelve steps
 
 1. **Create the company.** The page "Set up Reimbear" asks for the setup token, which is on your server, and says how to read it. The country sets the currency and the rules, and cannot be changed later. Set up your second factor and keep the recovery codes.
 2. **Invite those who decide.** Open "Members" and press "Invite". Start with your managers and your accountant, and give each the roles that they need. Two managers are better than one: a single one has nobody to approve their own expenses. Wait until they have accepted.
@@ -276,10 +292,11 @@ An administrator manages people and settings. The role alone neither approves ex
 5. **Go through the categories.** Open "Categories". The usual ones are there. Rename them, archive what you do not need, set a limit for one expense, and tick "Ask who was there" for meals with guests. Add your projects if you have any. The accounts are for your accountant, who can start now with [their own set-up](#set-it-up-once).
 6. **Set the rules.** Open "Rules". For a missing receipt, a late expense and a probable duplicate, choose "Off", "Warns" or "Blocks". To begin with, all three warn. Press "Save rules" at the end. Look at "How long receipts are kept" too. If your country has no official mileage rate, set one under "Mileage rates".
 7. **Add the AI key.** Open "Receipt reading". See [below](#the-ai-key) what it costs and what leaves your server. Without a key everything works, but people type each receipt.
-8. **Give it your look.** Open "Look": name, logo and colours, on the sign-in page and in the app. Press "Publish", and everybody sees it.
-9. **Connect single sign-on,** if your people have accounts at work. Open "Single sign-on", press "Add a provider", and copy the values between Reimbear and your identity provider. Add your domain, prove that it is yours with a DNS record, and press "Test". Only then turn on "Require single sign-on". Whoever created the company has emergency access, which "Members" shows. Leave it to at least one administrator: if your provider stops working, that person can still sign in with their password and their code.
-10. **Try it.** Enter an expense, send it, and let your manager approve it.
-11. **Invite everybody else,** and send them the [first part](#everybody) of this guide.
+8. **Have distances measured,** if your people drive. Open "Mileage rates" and find "Distance of trips". See [below](#the-distance-of-trips) how to get the key. Without it, people type the distance.
+9. **Give it your look.** Open "Look": name, logo and colours, on the sign-in page and in the app. Press "Publish", and everybody sees it.
+10. **Connect single sign-on,** if your people have accounts at work. Open "Single sign-on", press "Add a provider", and copy the values between Reimbear and your identity provider. Add your domain, prove that it is yours with a DNS record, and press "Test". Only then turn on "Require single sign-on". Whoever created the company has emergency access, which "Members" shows. Leave it to at least one administrator: if your provider stops working, that person can still sign in with their password and their code.
+11. **Try it.** Enter an expense, send it, and let your manager approve it.
+12. **Invite everybody else,** and send them the [first part](#everybody) of this guide.
 
 ### The AI key
 
@@ -289,6 +306,23 @@ The key comes from Anthropic, the company whose AI reads the receipts. Create on
 - **What leaves your server:** the image of the receipt, up to its first five pages, with everything printed on it. That can include a name, an address or the last digits of a card. Reimbear adds nothing that was typed: no report, no guests, no comments, no IBAN.
 - **What stays:** the key is stored encrypted and never shown again, except for its last four characters.
 - **If the key stops working,** the administrators get an email. People can still type their expenses.
+
+If the person who runs your server has set a key for the whole installation, there is nothing to enter.
+
+### The distance of trips
+
+Reimbear can find the addresses of a trip and measure the distance between them. Geoapify does that, with a key of your company. On the page "Mileage rates", the part "Distance of trips" is for administrators.
+
+1. Create an account at <https://myprojects.geoapify.com>.
+2. Create a project there. Any name will do.
+3. Copy the key of the project.
+4. Paste it in Reimbear and press "Add the key". It is tested at once.
+
+**Then protect the key,** so that nobody else can use it up: at Geoapify, open the key and enter the public IP address of your own server under *Allowed IP addresses*. Then press "Test key" in Reimbear to check that it still works.
+
+- **What it costs:** nothing up to 3,000 requests a day, which is about 230 trips. Geoapify asks for no card. The page says how much was asked today. When the limit of the day is reached, people type the distance until the next day.
+- **What leaves your server:** what people type in "From" and "To", and the two addresses of each trip. Never who travels, nor why.
+- **To stop it,** press "Remove key". People then type the distance again, and trips that were measured keep theirs.
 
 If the person who runs your server has set a key for the whole installation, there is nothing to enter.
 

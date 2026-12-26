@@ -5,7 +5,6 @@ import {
   isCurrencyCode,
   linesOfTaxes,
   type RegionalLocale,
-  vatOf,
 } from '@reimbear/core'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
 import {
@@ -15,6 +14,7 @@ import {
   LABEL_LENGTH,
   type LineDraft,
   linesOf,
+  proposedVat,
   type ReadField,
   rateText,
   textOf,
@@ -152,13 +152,17 @@ function taxesFrom(read: ReadingFields, form: Form, { home, locale }: FillContex
   if (form.amount === null || form.amount !== read.total.value) return null
   const lines = linesOfTaxes(form.amount, taxes)
   if (lines === null || lines.length === 0 || lines.length > MOST_ROWS) return null
+  const proposed = proposedVat(
+    lines.map(({ vatRate: rate, gross }) => ({ rate, gross })),
+    form.tip ?? read.tip.value,
+  )
   return {
     lines: lines.map(
       ({ vatRate, gross, vat }, key): LineDraft => ({
         key,
         rate: vatRate,
         gross,
-        vat: vat === vatOf(gross, vatRate).vat ? 'calculated' : vat,
+        vat: vat === proposed[key] ? 'calculated' : vat,
       }),
     ),
   }

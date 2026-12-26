@@ -11,6 +11,7 @@ test('what was read is written as the page writes its own values', () => {
   expect(writeRead('country', 'AT', 'de-CH')).toBe('Österreich')
   expect(plain(writeRead('taxes', '2.6% 0.26, 8.1% 3.48', 'fr-FR'))).toBe('2,6 % 0,26, 8,1 % 3,48')
   expect(writeRead('taxes', '3.48', 'de-DE')).toBe('3,48')
+  expect(plain(writeRead('distance', '120500', 'de-DE'))).toBe('120,5 km')
 })
 
 test('a name, or what does not read as its field should, stays as it came', () => {

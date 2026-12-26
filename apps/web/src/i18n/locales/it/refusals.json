@@ -5,6 +5,7 @@
   "NEWER_ACCOUNT_WAITS": "Nel frattempo è stato inserito un conto più recente, e si decide prima su quello. Ricarichi la pagina, poi confermi o rifiuti il conto più recente.",
   "REASON_REQUIRED": "Manca un motivo. Scriva che cosa non va, così la persona sa che cosa correggere.",
   "NAME_TAKEN": "La Sua azienda usa già questo nome. Ne scelga un altro.",
+  "LIMIT_REACHED": "Ce ne sono già quanti possono essercene, compresi quelli archiviati. Invece di aggiungerne, ne modifichi uno che non serve più.",
   "MANAGER_NOT_ALLOWED": "Questa persona non può essere responsabile qui. Ne scelga un’altra, attiva e autorizzata ad approvare.",
   "SUBSTITUTE_NOT_ALLOWED": "Questa persona non può approvare al Suo posto. Scelga un collega attivo e autorizzato ad approvare.",
   "APPROVER_NOT_ALLOWED": "Questa persona non può dare la seconda approvazione. Ne scelga una attiva e autorizzata ad approvare.",
@@ -23,6 +24,8 @@
   "HEIC_NOT_SUPPORTED": "Reimbear non può aprire le foto in formato HEIC. Salvi la foto in JPEG e la aggiunga di nuovo.",
   "FILE_EMPTY": "Questo file è vuoto. Controlli che si apra sul Suo dispositivo e lo scelga di nuovo.",
   "TOO_MANY_LOOSE_RECEIPTS": "Troppi dei Suoi giustificativi non sono collegati a nessuna spesa. Ne usi o ne elimini alcuni, poi aggiunga questo.",
+  "TOO_MANY_UNSENT_EXPENSES": "Ha 2000 spese che non sono mai state inviate, e non possono essere di più. Ne invii alcune o elimini quelle che non Le servono, poi aggiunga questa.",
+  "TOO_MANY_NEW_EXPENSES": "Ha aggiunto 300 spese in un’ora, e non possono essere di più. Attenda l’ora successiva, poi aggiunga le altre.",
   "STORAGE_FULL": "Il server non ha più spazio, quindi il file non è stato salvato. Lo conservi e avvisi la persona che gestisce Reimbear.",
   "COMPANY_STORAGE_FULL": "La Sua azienda ha esaurito lo spazio per i file, quindi questo non è stato salvato. Lo conservi e avvisi un amministratore della Sua azienda.",
   "RECEIPT_LOCKED": "Questo giustificativo è già stato inviato, quindi deve essere conservato. Se è quello sbagliato, lo tolga dalla spesa e aggiunga quello giusto.",
@@ -41,11 +44,21 @@
   "UNKNOWN_VEHICLE": "Questo veicolo non esiste più. Ricarichi la pagina e ne scelga un altro o lo aggiunga.",
   "MILEAGE_OPTION_UNKNOWN": "Il Suo Paese non prevede questa classe per questo tipo di veicolo. Ne scelga una dall’elenco.",
   "MILEAGE_RATE_MISSING": "Per questo veicolo non c’è un’indennità chilometrica in quel giorno. Controlli il veicolo e la data, oppure chieda al Suo responsabile di definire un’indennità per la Sua azienda.",
+  "UNKNOWN_PLACE": "Questi indirizzi sono stati scelti da troppo tempo per essere misurati. Li scelga di nuovo dall’elenco, oppure inserisca Lei la distanza.",
+  "UNKNOWN_WAY": "La distanza misurata non è più nota. Scelga di nuovo entrambi gli indirizzi dall’elenco, oppure inserisca Lei la distanza.",
+  "NO_WAY": "Tra questi due indirizzi non c’è una strada per questo veicolo. Li controlli, oppure inserisca Lei la distanza.",
+  "MAPS_OFF": "Al momento nella Sua azienda le distanze non vengono misurate. Inserisca Lei la distanza.",
+  "MAPS_DOWN": "Il fornitore non risponde, quindi non è stato possibile provare la chiave. La provi di nuovo tra qualche minuto.",
+  "MAPS_LIMIT": "Questa chiave ha esaurito le richieste di oggi. La provi di nuovo domani.",
+  "MAPS_KEY_REFUSED": "Il fornitore rifiuta questa chiave. La copi per intero dal Suo progetto presso il fornitore, oppure ne crei una nuova.",
+  "MAPS_KEY_MISSING": "Non c’è più alcuna chiave. Ricarichi la pagina e ne aggiunga una.",
+  "MAPS_KEY_OF_INSTALLATION": "La chiave viene da chi gestisce questa installazione. Si rivolga a quella persona se va cambiata.",
   "EXPENSE_IN_REPORT": "Una di queste spese è già in una nota spese. Ricarichi la pagina per vedere quali sono libere.",
   "REPORT_FULL": "Una nota spese contiene al massimo 500 spese. Metta le altre in una seconda nota spese.",
   "REPORT_NOT_DRAFT": "Questo elemento è già stato inviato e non può più essere modificato. Lo ritiri finché nessuno ha deciso, oppure chieda che Le venga restituito.",
   "REPORT_WAS_SUBMITTED": "Questa nota spese è già stata inviata, quindi viene conservata e non può essere eliminata. Ne tolga invece le spese.",
   "COMMENTS_CLOSED": "Queste spese sono rimborsate, quindi i commenti sono chiusi. Scriva direttamente alla persona.",
+  "COMMENTS_FULL": "Qui ci sono 500 commenti, e non possono essere di più. Scriva direttamente alla persona.",
   "REPORT_IS_SINGLE": "Questa spesa è stata inviata da sola, quindi non se ne possono aggiungere altre. Le metta invece tutte in una nuova nota spese.",
   "REPORT_EMPTY": "Questa nota spese non contiene ancora nessuna spesa. Ne aggiunga almeno una, poi la invii.",
   "EXPENSES_INCOMPLETE": "Mancano ancora delle informazioni. Completi ciò che è segnalato e invii di nuovo.",
@@ -143,7 +156,9 @@
     "vehicle-changed": "I dati di questo veicolo sono cambiati da un viaggio precedente, e con essi l’indennità. Controlli il veicolo e la sua targa.",
     "mileage-limit": "Con questo viaggio la distanza supera il limite che il Paese fissa per mese o per anno. Controlli la distanza e se l’indennità si applica ancora.",
     "rate-set-by-driver": "Chi ha fatto questo viaggio ne ha anche scelto l’indennità chilometrica: l’ha definita o ha eliminato quella che valeva. Controlli che l’indennità sia corretta.",
-    "mileage-year-set-right": "Un viaggio di questo veicolo è stato stornato o modificato dopo che altri erano stati pagati. Questo riceve quindi ciò che la tabella dà per tutto l’anno, meno quanto pagato per gli altri: lontano da ciò che vale da solo, o perfino meno di zero. Controlli che riguardi questo veicolo e quest’anno."
+    "mileage-year-set-right": "Un viaggio di questo veicolo è stato stornato o modificato dopo che altri erano stati pagati. Questo riceve quindi ciò che la tabella dà per tutto l’anno, meno quanto pagato per gli altri: lontano da ciò che vale da solo, o perfino meno di zero. Controlli che riguardi questo veicolo e quest’anno.",
+    "distance-changed": "La distanza non è quella misurata tra i due indirizzi. Confronti le due e cerchi un motivo, per esempio una deviazione.",
+    "distance-not-measured": "Questa distanza è stata inserita a mano e non misurata. Controlli che corrisponda ai due luoghi."
   },
   "places": {
     "proof": {
@@ -171,6 +186,11 @@
       "UNKNOWN_EXPENSE": "Questa spesa non esiste più. È stata eliminata o ritirata, forse in un’altra finestra.",
       "EXPENSE_IN_REPORT": "Questa spesa è già in una nota spese. Viene inviata insieme a quella nota spese.",
       "COMMENTS_CLOSED": "Questa spesa è rimborsata, quindi i commenti sono chiusi. Scriva direttamente alla persona."
+    },
+    "trip": {
+      "MAPS_DOWN": "Il servizio che misura le distanze non risponde. Inserisca Lei la distanza.",
+      "MAPS_LIMIT": "La Sua azienda ha raggiunto il limite di oggi per indirizzi e distanze. Inserisca Lei la distanza.",
+      "RATE_LIMITED": "In poco tempo sono stati chiesti troppi indirizzi. Attenda qualche minuto, oppure inserisca Lei la distanza."
     },
     "payment": {
       "TOO_MANY": "È troppo per un solo pagamento: comprende al massimo {{reports}} note spese. Scelga meno persone, poi faccia un secondo pagamento."

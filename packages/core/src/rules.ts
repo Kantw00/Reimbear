@@ -95,8 +95,11 @@ function isDuplicate(expense: CheckedExpense, other: CheckedExpense): boolean {
   )
 }
 
-/** The name of a merchant without case, accents, punctuation or repeated spaces. */
-function plainMerchant(merchant: string): string {
+/**
+ * The name of a merchant without case, accents, punctuation or repeated spaces: two that differ only in these are the
+ * same shop. Its hash may be stored to find duplicates, so whoever changes what it returns writes those again.
+ */
+export function plainMerchant(merchant: string): string {
   return (
     merchant
       .normalize('NFKD')

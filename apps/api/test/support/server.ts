@@ -111,9 +111,12 @@ const SNAPSHOTS = join(import.meta.dirname, '..', 'route-snapshots')
 
 /** One route as the files of `test/route-snapshots` list it. */
 export function snapshotLine(route: ReturnType<typeof declaredRoutes>[number]): string {
-  const { method, url, access, crossSite, rateLimit } = route
+  const { method, url, access, crossSite, rateLimit, personLimit } = route
   const limit = rateLimit ? `${rateLimit.max}/${rateLimit.windowSeconds} ${rateLimit.counts}` : '-'
-  return [`${method} ${url}`, access, limit, ...(crossSite ? ['cross-site'] : [])].join(' | ')
+  // Of a request that only reads, nothing counts.
+  const counted = method === 'GET' || method === 'HEAD' ? undefined : personLimit
+  const ofPerson = counted ? [`${counted.max}/${counted.windowSeconds} ${counted.name}`] : []
+  return [`${method} ${url}`, access, limit, ...(crossSite ? ['cross-site'] : []), ...ofPerson].join(' | ')
 }
 
 /**
