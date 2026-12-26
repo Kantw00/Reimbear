@@ -116,6 +116,7 @@
     clip-path: none;
     color: var(--rb-text-muted);
     font-size: var(--rb-font-size-small);
+    font-weight: 400;
     text-align: start;
   }
 

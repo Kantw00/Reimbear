@@ -18,6 +18,8 @@
 
 .example {
   display: grid;
+  /* One column that never grows past the room there is, whatever it holds. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--rb-space-3);
   justify-items: start;
   min-width: 0;
