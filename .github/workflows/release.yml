@@ -194,6 +194,8 @@ jobs:
             container=$(docker create --platform "linux/$architecture" "$IMAGE")
             docker cp "$container:/app/THIRD-PARTY-NOTICES.txt" "THIRD-PARTY-NOTICES-$architecture.txt"
             docker rm "$container"
+            # The engine keeps a digest for one architecture at a time, and refuses it for the next one.
+            docker image rm "$IMAGE"
           done
       # The release may have been written by hand before, with its tag.
       - name: Attach them to the release
