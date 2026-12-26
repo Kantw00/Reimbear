@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readdirSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { eq, sql } from 'drizzle-orm'
 import pg from 'pg'
@@ -12,6 +13,12 @@ import { createTestDatabase, type TestDatabase, tablesWithoutForcedRls } from '.
 const A = '0193b3a0-7c1e-7000-8000-00000000000a'
 const B = '0193b3a0-7c1e-7000-8000-00000000000b'
 const defaults = { country: 'CH', currency: 'CHF', locale: 'en', ssoRequired: false } as const
+
+/** What `public.schema_migration` holds once every migration file has been applied, read in the order of the names. */
+const EVERY_MIGRATION = readdirSync(new URL('../src/db/migrations/', import.meta.url))
+  .filter((file) => file.endsWith('.sql'))
+  .sort()
+  .map((name) => ({ name }))
 
 let database: TestDatabase
 let ownerUrl: string
@@ -427,7 +434,7 @@ test('first starts at the same time apply each migration once', async () => {
     await Promise.all(databases.flatMap(({ ownerUrl }) => [migrate(ownerUrl, roles), migrate(ownerUrl, roles)]))
     for (const { ownerUrl, appUrl } of databases) {
       const applied = await queryOnce(ownerUrl, 'select name from public.schema_migration order by name')
-      expect(applied).toEqual([{ name: '0001_foundation.sql' }])
+      expect(applied).toEqual(EVERY_MIGRATION)
       expect(await queryOnce(appUrl, 'select * from app.company_settings')).toEqual([])
       await expect(queryOnce(appUrl, 'create temporary table mine (id int)')).rejects.toMatchObject({ code: '42501' })
     }
@@ -457,8 +464,8 @@ test('a start waits for the one that is already migrating', async () => {
       await blocker.query('rollback')
       await starts
     }
-    const applied = await queryOnce(empty.ownerUrl, 'select name from public.schema_migration')
-    expect(applied).toEqual([{ name: '0001_foundation.sql' }])
+    const applied = await queryOnce(empty.ownerUrl, 'select name from public.schema_migration order by name')
+    expect(applied).toEqual(EVERY_MIGRATION)
   } finally {
     await blocker.end()
     await empty.drop()
@@ -493,9 +500,9 @@ test('an owner that is not a superuser but may bypass row-level security can mig
     await Promise.all([migrate(url(owner), roles), migrate(url(owner), roles)])
     await migrate(url(owner), roles)
 
-    expect(await queryOnce(url(owner), 'select name from public.schema_migration')).toEqual([
-      { name: '0001_foundation.sql' },
-    ])
+    expect(await queryOnce(url(owner), 'select name from public.schema_migration order by name')).toEqual(
+      EVERY_MIGRATION,
+    )
     const schemas = await queryOnce(
       url(owner),
       `select nspname, nspowner::regrole::text as owner from pg_namespace
