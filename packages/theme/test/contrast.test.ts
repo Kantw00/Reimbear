@@ -7,6 +7,10 @@ test.each(['light', 'dark'] as const)('%s text and buttons are readable', (mode)
   expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5)
   expect(contrast(c.textMuted, c.panel)).toBeGreaterThanOrEqual(4.5)
   expect(contrast(c.link, c.background)).toBeGreaterThanOrEqual(4.5)
+  // The quiet ground lies under selected rows, the current page of the navigation and neutral marks.
+  for (const k of ['text', 'textMuted', 'link'] as const) {
+    expect(contrast(c[k], c.highlight)).toBeGreaterThanOrEqual(4.5)
+  }
   for (const k of ['success', 'warning', 'danger'] as const) {
     expect(contrast(c[k], c[`${k}Background`])).toBeGreaterThanOrEqual(4.5)
   }
@@ -31,3 +35,8 @@ test.each(['#FFF', '#FFFFFF80', 'FFFFFF', 'white', 'rgb(255, 255, 255)', ''])(
     expect(() => contrast('#000000', colour)).toThrow('contrast takes 6-digit hex colours')
   },
 )
+
+test('the quiet ground is comb in light mode, as on the approved boards', () => {
+  expect(reimbearTheme.colors.light.highlight).toBe('#FFF1C9')
+  expect(reimbearTheme.colors.dark.highlight).toBe('#3A2418')
+})

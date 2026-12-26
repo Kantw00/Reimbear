@@ -7,6 +7,7 @@ export const COLOR_TOKENS = [
   'text',
   'textMuted',
   'border',
+  'highlight',
   'primary',
   'onPrimary',
   'link',

@@ -91,6 +91,7 @@ Text on honey and on comb is bark (contrast 10.8 and 15.2). Text on bilberry is 
 | `text` | `#2A1710` | `#FFF6E0` | Main text |
 | `textMuted` | `#6B5247` | `#CDB9A5` | Secondary text |
 | `border` | `#EADFCB` | `#4A3328` | Lines between rows and areas |
+| `highlight` | `#FFF1C9` | `#3A2418` | Quiet grounds: the selected row, the current page, what the pointer is on, neutral marks |
 | `primary` | `#2A1710` | `#FFC53D` | Main button |
 | `onPrimary` | `#FFFFFF` | `#2A1710` | Text on the main button |
 | `link` | `#4A3AA7` | `#BDB3FA` | Links and focus ring |
@@ -115,6 +116,9 @@ Light theme:
 | Main button | `onPrimary` on `primary` | `#FFFFFF` on `#2A1710` | 17.0 |
 | Links and focus | `link` on `background` | `#4A3AA7` on `#FFFFFF` | 8.5 |
 | Links on a panel | `link` on `panel` | `#4A3AA7` on `#FFF9EA` | 8.1 |
+| Main text on a quiet ground | `text` on `highlight` | `#2A1710` on `#FFF1C9` | 15.2 |
+| Secondary text on a quiet ground | `textMuted` on `highlight` | `#6B5247` on `#FFF1C9` | 6.3 |
+| Links on a quiet ground | `link` on `highlight` | `#4A3AA7` on `#FFF1C9` | 7.6 |
 | Approved | `success` on `successBackground` | `#1E6B45` on `#DDF1E5` | 5.4 |
 | To check | `warning` on `warningBackground` | `#855200` on `#FFEFC2` | 5.7 |
 | Refused or failed | `danger` on `dangerBackground` | `#B3261E` on `#FBE3E0` | 5.3 |
@@ -130,6 +134,9 @@ Dark theme:
 | Main button | `onPrimary` on `primary` | `#2A1710` on `#FFC53D` | 10.8 |
 | Links and focus | `link` on `background` | `#BDB3FA` on `#1B0F0A` | 9.8 |
 | Links on a panel | `link` on `panel` | `#BDB3FA` on `#2A1710` | 8.9 |
+| Main text on a quiet ground | `text` on `highlight` | `#FFF6E0` on `#3A2418` | 13.4 |
+| Secondary text on a quiet ground | `textMuted` on `highlight` | `#CDB9A5` on `#3A2418` | 7.6 |
+| Links on a quiet ground | `link` on `highlight` | `#BDB3FA` on `#3A2418` | 7.6 |
 | Approved | `success` on `successBackground` | `#86D6A9` on `#173B28` | 7.2 |
 | To check | `warning` on `warningBackground` | `#FFD166` on `#47330A` | 8.3 |
 | Refused or failed | `danger` on `dangerBackground` | `#FFA398` on `#4D1A15` | 7.4 |

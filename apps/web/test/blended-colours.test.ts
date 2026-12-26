@@ -11,8 +11,6 @@ type Token = keyof ColorTokens
  * so that its contrast is checked.
  */
 const GROUNDS: Record<string, Token[]> = {
-  // --rb-highlight: hovered and selected grounds, neutral badges, skeletons.
-  'color-mix(in srgb, var(--rb-border) 45%, var(--rb-panel))': ['text', 'textMuted', 'link'],
   // --rb-accent-background: information alerts and accent badges.
   'color-mix(in srgb, var(--rb-link) 14%, var(--rb-background))': ['text', 'link'],
   // The main button under the pointer.
@@ -44,6 +42,20 @@ async function blendsInStyleSheets(): Promise<string[]> {
 
 test('style sheets blend theme colours only in the ways whose contrast is checked', async () => {
   expect(await blendsInStyleSheets()).toEqual(Object.keys(GROUNDS).sort())
+})
+
+test('no style sheet sets a colour that the theme gives', async () => {
+  // The quiet ground, --rb-highlight, was a blend once. It is a colour of the theme, and only the theme sets it.
+  const source = join(import.meta.dirname, '../src')
+  const files = (await readdir(source, { recursive: true })).filter((file) => file.endsWith('.css'))
+  const properties = Object.keys(reimbearTheme.colors.light).map(
+    (name) => `--rb-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
+  )
+  expect(properties).toContain('--rb-highlight')
+  for (const file of files) {
+    const sheet = await readFile(join(source, file), 'utf8')
+    for (const property of properties) expect(sheet, `${property} in ${file}`).not.toContain(`${property}:`)
+  }
 })
 
 test.each(Object.entries(GROUNDS))('%s keeps what is read on it readable', (expression, foregrounds) => {

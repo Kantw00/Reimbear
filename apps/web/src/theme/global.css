@@ -3,8 +3,10 @@
  * ThemeProvider puts on the page. The properties below are built from them and shared by all components.
  */
 :root {
-  /* Grounds made from theme colours. Main text and links keep a contrast above 4.5 on them, in both modes. */
-  --rb-highlight: color-mix(in srgb, var(--rb-border) 45%, var(--rb-panel));
+  /*
+   * The ground of information, made from theme colours. Main text and links keep a contrast above 4.5 on it, in both
+   * modes. The quiet ground of what is selected or pointed at, --rb-highlight, is a colour of the theme itself.
+   */
   --rb-accent-background: color-mix(in srgb, var(--rb-link) 14%, var(--rb-background));
   /* The veil over a page that waits behind a dialog: the darkest colour of the mode on screen. */
   --rb-scrim: var(--rb-text);

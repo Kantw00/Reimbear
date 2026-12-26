@@ -58,6 +58,7 @@ test('every colour becomes a property named in kebab case, in each block', () =>
     'text',
     'text-muted',
     'border',
+    'highlight',
     'primary',
     'on-primary',
     'link',
