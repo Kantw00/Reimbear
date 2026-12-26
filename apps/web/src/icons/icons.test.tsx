@@ -10,6 +10,7 @@ test('the approved set and the icons of the components are there', () => {
       ...['Receipt', 'Photo', 'Train', 'Meal', 'Hotel', 'Mileage', 'Submit', 'Approve', 'Refuse', 'Waiting'],
       ...['Export', 'Bank', 'People', 'Rules', 'Security', 'Search', 'Offline', 'Warning'],
       ...['Info', 'Show', 'Hide', 'ChevronDown', 'System', 'Light', 'Dark'],
+      ...['Close', 'ChevronLeft', 'ChevronRight', 'Menu', 'Account', 'Company', 'Activity', 'SignOut'],
     ]
       .map((name) => `${name}Icon`)
       .sort(),
