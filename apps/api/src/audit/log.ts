@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { asc, desc, eq, gt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm'
 import { deriveKey } from '../crypto/secrets.ts'
 import type { Tx } from '../db/client.ts'
 import { auditEvent } from '../db/schema.ts'
@@ -21,7 +21,7 @@ export type LogCheck = { ok: true } | { ok: false; brokenAt: number }
 /** What the first event of a company has in place of the hash of the event before it. */
 const FIRST_PREV_HASH = '0'.repeat(64)
 
-/** How many events `verifyLog` reads at once. */
+/** How many events `verifyLog` reads at once. At least 2: each read after the first repeats one event. */
 const PAGE_SIZE = 1000
 
 /** The part of a stored event that its hash covers, next to the hash of the event before it. */
@@ -61,6 +61,20 @@ function hashMatches(key: Buffer, prevHash: string, event: typeof auditEvent.$in
   return stored.length === expected.length && timingSafeEqual(stored, expected)
 }
 
+/**
+ * The company that `withCompany` set for the transaction, in the form PostgreSQL returns ids. Throws if there is
+ * none: row-level security then shows `reimbear_app` no event at all, and a role that is not subject to it sees
+ * the events of every company at once.
+ */
+async function companyOf(tx: Tx): Promise<string> {
+  const result = await tx.execute<{ company: string | null }>(
+    sql`select current_setting('app.company_id', true) as company`,
+  )
+  const company = result.rows[0]?.company
+  if (!company) throw new Error('verifyLog needs the transaction of a withCompany call: no company is set')
+  return canonicalUuid(company, 'The company id')
+}
+
 export type AuditLog = {
   /**
    * Adds an event to the log of the company of `tx`, as part of that transaction: the event is kept only if the
@@ -76,9 +90,16 @@ export type AuditLog = {
    */
   recordEvent(tx: Tx, event: AuditEvent): Promise<void>
   /**
-   * Checks the whole log of the company of `tx`, from its first event. `brokenAt` is the sequence number of the
-   * first event that is missing, changed, or not made with this master key. A log whose end was removed is
-   * reported as whole: see the known limit of `createAuditLog`.
+   * Checks the whole log of the company of `tx`, from its first event, and accounts for every stored event of that
+   * company: `ok` means that they are exactly the events 1 to n, each one once, unchanged and linked.
+   *
+   * `brokenAt` is the first sequence number at which the log is not what `recordEvent` wrote. Either that event
+   * is missing, changed or not made with this master key, or an event with no place in the chain is stored there:
+   * a second event with the number before it, or an event without a number, which comes after all the others. A
+   * log whose end was removed is reported as whole: see the known limit of `createAuditLog`.
+   *
+   * Throws if `tx` has no company, which is the case of every transaction not made by `withCompany`: there is
+   * then no log to check, and answering `ok` would pass for a check that was made.
    */
   verifyLog(tx: Tx): Promise<LogCheck>
 }
@@ -93,10 +114,11 @@ export type AuditLog = {
  *   from the middle, add one or move one, and then repair the chain: `verifyLog` reports the first event that
  *   no longer fits.
  *
- * Known limit: removing the most recent events is not detected. What remains is a shorter chain that is whole, and
- * nothing in the database says how long it was. Detecting it needs the latest sequence number and hash kept
- * somewhere the database owner cannot write, which does not exist yet. And whoever holds the master key and can
- * write to the database can rewrite the whole log.
+ * Known limit: removing the most recent events is not detected, however many of them, up to the whole log. What
+ * remains is a shorter chain that is whole, or an empty log, which verifies like the log of a company that has
+ * done nothing yet, and nothing in the database says how long it was. Detecting it needs the latest sequence
+ * number and hash kept somewhere the database owner cannot write, which does not exist yet. And whoever holds the
+ * master key and can write to the database can rewrite the whole log.
  */
 export function createAuditLog(masterKey: Buffer): AuditLog {
   const key = deriveKey(masterKey, 'audit-log')
@@ -130,26 +152,44 @@ export function createAuditLog(masterKey: Buffer): AuditLog {
     },
 
     async verifyLog(tx) {
+      // Named here and not left to row-level security, which shows nothing to a transaction without a company and
+      // everything to a role that is not subject to it.
+      const ofCompany = eq(auditEvent.companyId, await companyOf(tx))
+      /** The number that the next event read must have. */
+      let next = 1
+      /** The hash of the event before it. */
       let prevHash = FIRST_PREV_HASH
-      let verified = 0
       for (;;) {
         const page = await tx
           .select()
           .from(auditEvent)
           // The first read has no lower bound: an event numbered zero or less must not go unseen.
-          .where(verified > 0 ? gt(auditEvent.seq, verified) : undefined)
+          .where(next > 1 ? and(ofCompany, gte(auditEvent.seq, next)) : ofCompany)
           .orderBy(asc(auditEvent.seq))
           .limit(PAGE_SIZE)
         for (const event of page) {
-          const expected = verified + 1
-          if (event.seq !== expected || event.prevHash !== prevHash || !hashMatches(key, prevHash, event)) {
-            return { ok: false, brokenAt: expected }
+          if (event.seq !== next || event.prevHash !== prevHash || !hashMatches(key, prevHash, event)) {
+            return { ok: false, brokenAt: next }
           }
           prevHash = event.hash
-          verified = expected
+          next += 1
         }
-        if (page.length < PAGE_SIZE) return { ok: true }
+        const last = page.at(-1)
+        if (!last || page.length < PAGE_SIZE) break
+        // The next read starts at the last event of this one and checks it again. The table refuses two events
+        // with one number, and the owner can lift that: starting after the last event would leave unread a second
+        // event with its number.
+        next = last.seq
+        prevHash = last.prevHash
       }
+      // The reads after the first compare numbers, so they never return an event that has none. The table refuses
+      // such an event too, and the owner can lift that as well.
+      const [unnumbered] = await tx
+        .select({ hash: auditEvent.hash })
+        .from(auditEvent)
+        .where(and(ofCompany, isNull(auditEvent.seq)))
+        .limit(1)
+      return unnumbered ? { ok: false, brokenAt: next } : { ok: true }
     },
   }
 }

@@ -98,6 +98,36 @@ async function rewriteWithUnkeyedHashes(owner: Db, companyId: string, seq: numbe
   }
 }
 
+const FORGED = 'forged.admin_granted'
+
+/**
+ * Does what the owner of the database could do to add an event without a place in the chain: lifts the rules that
+ * give every event a number of its own, then copies the event numbered `from` under the action `FORGED`, once for
+ * each entry of `as`, with that entry as its number. The copies and the change to the table are undone after
+ * `check`.
+ */
+async function withForgedCopies<T>(
+  companyId: string,
+  from: number,
+  as: readonly (number | null)[],
+  check: () => Promise<T>,
+): Promise<T> {
+  await ownerDb.execute(sql`alter table app.audit_event drop constraint audit_event_pkey;
+    alter table app.audit_event alter column seq drop not null`)
+  try {
+    for (const seq of as) {
+      await ownerDb.execute(sql`insert into app.audit_event
+        select company_id, ${seq}::bigint, occurred_at, actor_id, ${FORGED}, target_id, data, prev_hash, hash
+        from app.audit_event where company_id = ${companyId} and seq = ${from}`)
+    }
+    return await check()
+  } finally {
+    await ownerDb.execute(sql`delete from app.audit_event where action = ${FORGED}`)
+    await ownerDb.execute(sql`alter table app.audit_event alter column seq set not null;
+      alter table app.audit_event add primary key (company_id, seq)`)
+  }
+}
+
 test('the first event starts the chain and each later event continues it', async () => {
   const before = Date.now()
   const company = await record(randomUUID(), 3, { targetId: 'invitation-1', data: { role: 'manager' } })
@@ -278,6 +308,9 @@ test('known limit: removing the most recent events is not detected', async () =>
   const company = await record(randomUUID(), 4)
   await ownerDb.delete(auditEvent).where(and(eq(auditEvent.companyId, company), gte(auditEvent.seq, 3)))
   expect(await verify(company)).toEqual({ ok: true })
+  // Up to all of them: a log emptied by the owner is like the log of a company that has done nothing yet.
+  await ownerDb.delete(auditEvent).where(eq(auditEvent.companyId, company))
+  expect(await verify(company)).toEqual({ ok: true })
 })
 
 test('an event that could not be read back as it was hashed is refused, and nothing is written', async () => {
@@ -322,4 +355,62 @@ test('a log longer than what is read at once is verified to its end', async () =
   expect(await verify(company)).toEqual({ ok: true })
   await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${company} and seq = 1202`)
   expect(await verify(company)).toEqual({ ok: false, brokenAt: 1202 })
+})
+
+test('an event without a number is detected, however long the log', async () => {
+  // 1000 is what `verifyLog` reads at once: the last two logs do not fit in its first read.
+  for (const length of [5, 1000, 1005]) {
+    const company = await record(randomUUID(), length)
+    const check = await withForgedCopies(company, 1, [null], () => verify(company))
+    expect(check).toEqual({ ok: false, brokenAt: length + 1 })
+    expect(await verify(company)).toEqual({ ok: true })
+  }
+})
+
+test('a second event with the number of another is detected, also where one read ends and the next begins', async () => {
+  // `verifyLog` reads 1000 events, then starts each later read at the last event of the read before it: the
+  // first read ends at event 1000 and the second at event 1999.
+  const company = await record(randomUUID(), 2003)
+  const copies = [[2], [1000], [1000, 1000, 1000], [1999], [2003]]
+  for (const numbers of copies) {
+    const [seq] = numbers as [number]
+    const check = await withForgedCopies(company, seq, numbers, () => verify(company))
+    // Which of two events with one number the database returns first is not defined. The log breaks at the forged
+    // one if it comes first, and right after the true one otherwise.
+    expect(check).toEqual({ ok: false, brokenAt: expect.toBeOneOf([seq, seq + 1]) })
+  }
+  expect(await verify(company)).toEqual({ ok: true })
+})
+
+test('a transaction without a company is refused, not reported as a log that verifies', async () => {
+  // Without a company, row-level security shows no event at all, and a broken log would look like an empty one.
+  const company = await record(randomUUID(), 2)
+  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${company} and seq = 1`)
+  expect(await verify(company)).toEqual({ ok: false, brokenAt: 1 })
+  for (const handle of [db, ownerDb]) {
+    await expect(handle.transaction((tx) => audit.verifyLog(tx))).rejects.toThrow(
+      'verifyLog needs the transaction of a withCompany call',
+    )
+  }
+  const notACompany = db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.company_id', 'everyone', true)`)
+    return audit.verifyLog(tx)
+  })
+  await expect(notACompany).rejects.toThrow('The company id must be a UUID')
+})
+
+test('only the log of the company of the transaction is checked, also by a role that sees every company', async () => {
+  const [whole, broken] = [await record(randomUUID(), 3), await record(randomUUID(), 3)]
+  await ownerDb.execute(sql`update app.audit_event set action = 'x' where company_id = ${broken} and seq = 2`)
+  // The owner is not subject to row-level security: it reads the events of every company.
+  const asOwner = (companyId: string) =>
+    ownerDb.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.company_id', ${companyId}, true)`)
+      return audit.verifyLog(tx)
+    })
+  expect(await asOwner(whole)).toEqual({ ok: true })
+  expect(await asOwner(whole.toUpperCase())).toEqual({ ok: true })
+  expect(await asOwner(broken)).toEqual({ ok: false, brokenAt: 2 })
+  // An event without a number in the log of one company says nothing about the log of another.
+  expect(await withForgedCopies(broken, 1, [null], () => asOwner(whole))).toEqual({ ok: true })
 })
