@@ -1,0 +1,186 @@
+# Reimbear with Docker Compose: a proxy, the application and its database.
+#
+# Before the first start, create the secret files:  infra/init-secrets.sh
+# Then start everything:                            docker compose up --detach --build
+#
+# Settings are read from the file .env beside this one: see .env.example. No secret belongs in it.
+
+name: reimbear
+
+# The folder that holds the secret files. infra/init-secrets.sh creates the files and writes this setting to .env.
+x-secrets-folder: '${SECRETS_DIR:?there are no secret files yet. Create them with this command: infra/init-secrets.sh}'
+
+# What every container gets: a root file system that cannot be written, no capability, no way to gain privileges,
+# and logs that cannot fill the disk. Each service adds its own user and its memory and process limits.
+x-hardening: &hardening
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '5'
+
+services:
+  # The only container that publishes ports.
+  proxy:
+    <<: *hardening
+    # Caddy 2.11.9 on Alpine, pinned by digest.
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: '1000:1000'
+    mem_limit: 256m
+    pids_limit: 256
+    # Lets a user that is not root listen on ports 80 and 443, without any capability.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - ${HTTP_PORT:-80}:80
+      - ${HTTPS_PORT:-443}:443
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and their keys. The image makes this folder writable by any user.
+      - proxy_data:/data/caddy
+    networks:
+      edge:
+        ipv4_address: ${EDGE_PREFIX:-10.213.86}.2
+    depends_on:
+      - app
+
+  app:
+    <<: *hardening
+    image: ${REIMBEAR_IMAGE:-reimbear:local}
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    user: '1000:1000'
+    mem_limit: ${APP_MEMORY:-512m}
+    pids_limit: 256
+    tmpfs:
+      - /tmp
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-https://localhost}
+      HOST: 0.0.0.0
+      PORT: 3000
+      # The application believes the client address that the proxy passes, and no one else's.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-${EDGE_PREFIX:-10.213.86}.2}
+      SIGNUPS: ${SIGNUPS:-closed}
+      MAIL_FROM: ${MAIL_FROM:-reimbear@localhost}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Secrets are read from files, so that no value shows in the environment or in "docker inspect".
+      SECRET_KEY_FILE: /run/secrets/secret_key
+      SETUP_TOKEN_FILE: /run/secrets/setup_token
+      DATABASE_URL_FILE: /run/secrets/database_url
+      AUTH_DATABASE_URL_FILE: /run/secrets/auth_database_url
+      OWNER_DATABASE_URL_FILE: /run/secrets/owner_database_url
+      JOBS_DATABASE_URL_FILE: /run/secrets/jobs_database_url
+      SMTP_URL_FILE: /run/secrets/smtp_url
+    secrets:
+      - secret_key
+      - setup_token
+      - database_url
+      - auth_database_url
+      - owner_database_url
+      - jobs_database_url
+      - smtp_url
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --eval
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    networks:
+      - edge
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    <<: *hardening
+    # PostgreSQL 18.7 on Alpine, pinned by digest.
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    # The image starts as root by default, to prepare its folders. With a read-only root and no capability it must
+    # start as the postgres user (70), with these two temporary folders.
+    user: '70:70'
+    tmpfs:
+      - /var/run/postgresql:uid=70,gid=70
+      - /tmp
+    mem_limit: ${DB_MEMORY:-1g}
+    pids_limit: 512
+    shm_size: 256m
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_DB: reimbear
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      # PostgreSQL 18 keeps its data in a folder named after its version, under this one.
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image prepares a new database, the server answers on its socket only.
+      test:
+        - CMD
+        - pg_isready
+        - --host=127.0.0.1
+        - --username=postgres
+        - --dbname=reimbear
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    networks:
+      - data
+
+networks:
+  # The proxy and the application. The proxy has a fixed address, so that the application can trust it by address.
+  # The other containers get theirs from a range that leaves the address of the proxy out.
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_PREFIX:-10.213.86}.0/29
+          gateway: ${EDGE_PREFIX:-10.213.86}.1
+          ip_range: ${EDGE_PREFIX:-10.213.86}.4/30
+  # The application and the database. No route to the internet, and no address on the host: the database can be
+  # reached from the application container only.
+  data:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+
+volumes:
+  proxy_data:
+  db_data:
+
+# Each container is given only the secrets it needs, as read-only files under /run/secrets. The folder is required
+# at the top of this file, which gives the message. The form used here only keeps Compose from adding a warning
+# for each file when the folder is not set.
+secrets:
+  secret_key:
+    file: ${SECRETS_DIR-}/secret_key
+  setup_token:
+    file: ${SECRETS_DIR-}/setup_token
+  postgres_password:
+    file: ${SECRETS_DIR-}/postgres_password
+  database_url:
+    file: ${SECRETS_DIR-}/database_url
+  auth_database_url:
+    file: ${SECRETS_DIR-}/auth_database_url
+  owner_database_url:
+    file: ${SECRETS_DIR-}/owner_database_url
+  jobs_database_url:
+    file: ${SECRETS_DIR-}/jobs_database_url
+  smtp_url:
+    file: ${SECRETS_DIR-}/smtp_url

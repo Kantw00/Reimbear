@@ -1,0 +1,17 @@
+# The build context holds only what the image is built from. Everything else stays out, so that no secret file,
+# local setting or Git history can reach an image layer, whatever the Dockerfile copies.
+**
+
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!LICENSE
+!apps/
+!packages/
+
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*

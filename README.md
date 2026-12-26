@@ -2,7 +2,7 @@
 
 Open source expense management for European companies. Host it yourself, or let us host it for you.
 
-> **Status: specification stage.** There is nothing to install yet.
+> **Status: early development. Not ready for production.** The Docker installation can be tried, but the application only answers a health check so far.
 
 An employee photographs a receipt, a manager approves it, and accounting exports the entries and prepares the reimbursement file for the bank. Reimbear never holds or moves money.
 
@@ -19,6 +19,10 @@ An employee photographs a receipt, a manager approves it, and accounting exports
 Every feature is open source, whether you host Reimbear or we do.
 
 Read the [v1 specification](docs/specs/2026-12-25-reimbear-v1-design.md) for the full scope, architecture and milestones.
+
+## Self-hosting
+
+Reimbear runs on your own server with Docker Compose: a proxy, the application and its database, with encrypted backups. The [self-hosting guide](docs/self-hosting.md) covers installation, HTTPS, email, updates, backup and restore, and what protects the installation.
 
 ## Contributing
 
