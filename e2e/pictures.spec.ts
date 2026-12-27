@@ -95,7 +95,7 @@ test('takes the pictures of the README', async ({ browser }) => {
   await send(tomas)
   await photograph(browser, priya, 'software')
   await send(priya)
-  await drive(priya, { from: 'Hamburg', to: 'Lübeck', km: 136, day: daysAgo(9) })
+  await drive(priya, { from: 'Hamburg', to: 'Lübeck', km: 68, day: daysAgo(9) })
   await approveAll(jonas)
   const review = nadia.page
   await review.goto('/review')

@@ -1,4 +1,4 @@
-// The reports of the approved accounting board, as sample rows. Titles and names are what people typed, so they are
+// Invented reports, as sample rows. Titles and names are what people typed, so they are
 // not translated; amounts are as the server will format them.
 export type SampleReport = {
   id: string

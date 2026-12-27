@@ -28,7 +28,7 @@
 An employee photographs a receipt, a manager approves the expense, and accounting exports the entries and prepares the file that pays the money back. On a server with Docker, two commands [install it](#install-it).
 
 > [!IMPORTANT]
-> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. The rules of each country come from official sources, but no accountant has confirmed them yet.
+> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. The rules of each country come from public sources, not all of them official, and no accountant has confirmed them yet.
 
 ## The way of a receipt
 
@@ -81,7 +81,7 @@ The people, the shops and the amounts on these pictures are invented. The [user 
 - **Four languages:** English, French, German and Italian.
 - **Sign-in** with a password and a second factor, or with [single sign-on](docs/self-hosting.md#single-sign-on) (SAML and OpenID Connect), without a surcharge.
 - **Teams and roles:** employee, manager, accountant and administrator. Someone who is invited into a team with a manager has the right approver from the first day.
-- **Personal data.** Each person downloads what Reimbear knows of them. An administrator erases it [once the legal period is over](docs/personal-data.md).
+- **Personal data.** Each person downloads what Reimbear knows of them. [Once the legal period is over](docs/personal-data.md), an administrator erases the receipts and the texts. Names, email addresses and amounts stay.
 - **An activity log** that detects most changes made from outside. The guide says [what it does not detect](docs/self-hosting.md#the-activity-log).
 - **Your own look:** name, logo and colours, on the sign-in page and in the app.
 
@@ -92,7 +92,9 @@ The people, the shops and the amounts on these pictures are invented. The [user 
 - An app of its own for Android and iOS: on a phone, Reimbear runs in the browser
 - Connectors to accounting software: the entries go there as a file
 - Company cards: Reimbear pays back what people spent themselves
+- Daily allowances for meals and nights: Reimbear pays back what was spent, and kilometres
 - The look of the company in emails
+- Replace the paper: Reimbear keeps the original file, but does not claim that it counts as evidence. Keep the paper receipts
 
 ## Install it
 

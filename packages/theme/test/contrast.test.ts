@@ -36,7 +36,7 @@ test.each(['#FFF', '#FFFFFF80', 'FFFFFF', 'white', 'rgb(255, 255, 255)', ''])(
   },
 )
 
-test('the quiet ground is comb in light mode, as on the approved boards', () => {
+test('the quiet ground is comb in light mode, as the brand guidelines say', () => {
   expect(reimbearTheme.colors.light.highlight).toBe('#FFF1C9')
   expect(reimbearTheme.colors.dark.highlight).toBe('#3A2418')
 })

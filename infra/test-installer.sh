@@ -82,6 +82,7 @@ case "\$*" in
     if [ -e "\$state/docker-error" ]; then /bin/cat "\$state/docker-error" >&2; exit 1; fi
     /bin/cat "\$state/docker-version" ;;
   'compose version'*) [ ! -e "\$state/no-compose" ] ;;
+  'buildx version'*) [ ! -e "\$state/no-buildx" ] ;;
   'network create --ipv6'*) if [ -e "\$state/network-error" ]; then /bin/cat "\$state/network-error" >&2; exit 1; fi ;;
   'network rm'*) ;;
   info*) /bin/cat "\$state/docker-info" ;;
@@ -357,6 +358,14 @@ begin 'The Compose plugin is missing'
 install "${answers[@]}" --yes
 expect_status 1
 expect_said 'Compose plugin'
+expect_untouched
+passed
+
+begin 'The Buildx plugin is missing'
+: >"$state/no-buildx"
+install "${answers[@]}" --yes
+expect_status 1
+expect_said 'Buildx plugin'
 expect_untouched
 passed
 

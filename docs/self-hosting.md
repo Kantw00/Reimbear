@@ -12,7 +12,7 @@ This guide installs Reimbear on your own server with Docker Compose: a proxy, th
 ## What you need
 
 - A Linux server, x86-64 or arm64, with 2 GB of memory and about 5 GB of free disk space for the images and the build, plus room for your data.
-- Docker Engine 28.0 or later with its Compose plugin, and a user who may run `docker`. `docker version` shows the version of the engine, under "Server". An older one cannot make the closed network of the database.
+- Docker Engine 28.0 or later with its Compose and Buildx plugins, and a user who may run `docker`. `docker version` shows the version of the engine, under "Server". An older one cannot make the closed network of the database.
 - Git and Bash.
 - A name for the installation, for example `expenses.example.com`, that points to the server. Ports 80 and 443 must be reachable from the internet if the bundled proxy is to get its certificate by itself.
 - A mail server (SMTP) that Reimbear may send through. Invitations and new passwords go by email.
@@ -425,7 +425,7 @@ The app gives them the link: on the sign-in page behind "About Reimbear", and at
    SOURCE_URL=https://code.example.com/our-reimbear/tree/v1.0.0-ours
    ```
 
-3. Run `docker compose up --detach --wait`, and open the link.
+3. Build your version and start it with `docker compose up --detach --build --wait --force-recreate`, then open the link.
 
 The build reads the commit from the folder `.git` of the clone. If you got the code in another way, for example as an archive, or if you build from a second worktree of Git, it cannot know the commit, and the link leads to the tag of the version, such as `v1.0.0`. If your code is not exactly that of the tag, set `SOURCE_URL` too.
 
@@ -445,7 +445,7 @@ Whoever hosts several companies can give one AI key for all of them, and pay for
    (umask 022 && cat >secrets/reading_api_key)
    ```
 
-2. Create a file named `compose.override.yaml` beside `compose.yaml`, or add this to the one you have:
+2. Create a file named `compose.override.yaml` beside `compose.yaml`. If you have one already, put these lines under the `services:`, `app:`, `environment:` and `secrets:` that are there: each of these names may stand only once in its place.
 
    ```yaml
    services:
@@ -471,6 +471,8 @@ A shared key is given in the same way as that of the AI, in a file named `maps_a
 
 ## Updates
 
+The VAT rates and the mileage rates of the countries are part of the code. A new official rate reaches your server only with an update, so update at least at the start of each year.
+
 Make a [backup](#back-up) first, and write down the version that works today. This command shows it:
 
 ```sh
@@ -484,11 +486,13 @@ Then get the new code, rebuild and restart:
 docker compose up --detach --build --wait --force-recreate
 ```
 
+If `git pull` stops with an error, do not run the second command: it would build the old version again.
+
 `--force-recreate` replaces every container, so Reimbear is away for a moment. Do not leave it out: Docker Compose 2.37.0 to 2.38.2 can otherwise build the new version and keep the old one running, without saying so.
 
 The container `migrate` brings the database to the new version before the new application starts. Each migration is applied as a whole or not at all.
 
-The versions of the proxy, of the database and of the application's dependencies are fixed in the repository, so they change only when you run these commands. The configuration of the proxy, `infra/Caddyfile`, comes with them too: it is built into the image of the proxy. If you change that file yourself, run the second command again.
+The versions of the proxy, of the database and of the application's dependencies are fixed in the repository, so they change only when you run these commands. The configuration of the proxy, `infra/Caddyfile`, comes with them too: it is built into the image of the proxy. If you change that file yourself, run the second command again, and keep a copy of your change elsewhere: no backup holds it, and `git pull` stops when an update changes the same file.
 
 An update can bring new settings. They are explained in `.env.example`: compare it with your `.env`. If it brings a new secret, `infra/init-secrets.sh` creates it and changes no other.
 
@@ -513,7 +517,7 @@ If `migrate` fails, the new application does not start, and the old one has alre
 
    The migration that failed left nothing behind. If others of the same update came before it, the old application may not work with them: then [restore](#restore) the backup that you made before the update, with the old version of the code.
 
-3. Report the line in the [issues](https://github.com/Kantw00/Reimbear/issues), with the version that you came from and the one that you wanted. Once it is corrected, run `git switch main` and update again.
+3. Report the line in the [issues](https://github.com/Kantw00/Reimbear/issues), with the version that you came from and the one that you wanted. Once it is corrected, run `(umask 022 && git switch main)` and update again.
 
 ## Backup and restore
 
@@ -573,7 +577,7 @@ The backup does not hold the `secrets` folder, `.env` or `compose.override.yaml`
 
 ### Restore
 
-A backup is restored into an empty database and an empty volume only. The script refuses a database that already has tables, and a volume that already holds files. On a server where Reimbear runs or ran, first [make room](#when-there-is-something-already), then go on with step 3. If only the database was lost, see [When the files are still there](#when-the-files-are-still-there).
+A backup is restored into an empty database and an empty volume only. The script refuses a database that already has tables, and a volume that already holds files. On a server where Reimbear runs or ran, first bring the private key to it, and the four files of the backup if they are not there, as in step 2. Then [make room](#when-there-is-something-already), and go on with step 3. If the secrets on this server are not those of the backup, put your copy of them back before step 3, as in step 2. If only the database was lost, see [When the files are still there](#when-the-files-are-still-there).
 
 1. On the new server, get the code. Do not run the installer: it would start the application on an empty database.
 
@@ -640,7 +644,7 @@ A changed backup, a wrong key, a damaged file or the files of another backup res
 
 If the script says that the database already has tables, or that the volume already holds files, Reimbear was started on this server before: by mistake, before the restore, or because this is the installation that you want to bring back to an earlier day. Nothing was changed.
 
-What is there has to go first. If anyone has used it, make a [backup](#back-up) of it, under another name. Then remove it. **This command deletes the database, every receipt and the certificates of the installation, for good:**
+What is there has to go first. If anyone has used it, make a [backup](#back-up) of it, under another name. Then check that the private key and the four files of the backup to restore are on this server: without them, nothing brings the data back. Only then remove what is there. **This command deletes the database, every receipt and the certificates of the installation, for good:**
 
 ```sh
 docker compose down --volumes
@@ -792,6 +796,7 @@ With the same name, nothing in `.env` changes, unless the new server differs fro
 | The name | `SITE_ADDRESS` and `PUBLIC_URL`. Then give your identity provider the new addresses that the page "Single sign-on" shows. The links in older emails no longer work. |
 | The ports are taken | `HTTP_PORT`, `HTTPS_PORT`, and the port in `PUBLIC_URL` |
 | `docker compose up` says that a pool overlaps with another one | `EDGE_PREFIX`: another range, such as `10.213.90`. If you wrote `TRUSTED_PROXIES`, change it in the same way |
+| Docker says `Cannot read IPv6 setup for bridge` | `EDGE_IPV6=false`: see [IPv6](#ipv6) |
 | Less or more memory | `APP_MEMORY`, `DB_MEMORY` |
 
 `SECRETS_DIR` is relative to the folder, so it stays as it is unless you moved the secrets.

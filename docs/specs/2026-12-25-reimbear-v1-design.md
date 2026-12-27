@@ -226,10 +226,10 @@ The public website is developed separately, outside this repository.
 
 ## Main sources
 
-- Switzerland, 2026 expenses: <https://www.estv.admin.ch/dam/estv/fr/dokumente/dbst/rundschreiben/dbst-rs-2-215-d-2025-fr.pdf.download.pdf/dbst-rs-2-215-d-2025-fr.pdf>
+- Switzerland, 2026 expenses: <https://www.estv.admin.ch/dam/de/sd-web/afP1GDFr8gE3/dbst-form-lohna-wegleitung-2026-de.pdf>
 - European Union, VAT rates: <https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm>
 - Switzerland, payments: <https://www.six-group.com/en/products-services/banking-services/payment-standardization/swiss-payments.html>
-- Switzerland, retention: <https://www.kmu.admin.ch/kmu/fr/home/actuel/interviews/2022/la-conservation-de-factures-et-pieces-comptables-electroniques-doit-respecter-des-regles-strictes.html>
+- Switzerland, retention: <https://www.kmu.admin.ch/de/elektronische-aufbewahrung-der-geschaeftsbuecher>
 - France, mileage: <https://www.service-public.gouv.fr/particuliers/actualites/A14686?lang=fr>
 - France, VAT: <https://www.legifiscal.fr/tva/tva-regles-declarations/tva-recuperable-frais-restauration.html>
 - France, digital copies (2019 article): <https://www.legisocial.fr/actualites-sociales/3343-pieces-dematerialisees-cas-controle-urssaf.html>
@@ -237,5 +237,4 @@ The public website is developed separately, outside this repository.
 - Pennylane: <https://pennylane.readme.io/docs/supplier-invoicing> and <https://pennylane.readme.io/docs/v2-scopes>
 - Odoo: <https://www.odoo.com/pricing>
 - Cegid Loop: <https://developers.cegid.com/docreference/BusinessUnits/Loop-Api-Management-Docs/EcritureComptableImportPerso.html>
-- Abacus expense module: <https://www.ABACUS.ch/fileadmin/ablage/02_dokumente/01_flyer/fr/flyer_abacus_gestion-des-notes-de-frais_fr.pdf>
 - Claude Haiku 5.5: <https://platform.claude.com/docs/en/models/haiku-5-5/overview>

@@ -369,8 +369,10 @@ closed=$scratch/closed-by-a-copy
 mkdir "$closed"
 restore_secrets() { COMPOSE_ENV_FILES=$closed.env SECRETS_DIR=$closed infra/init-secrets.sh >/dev/null; }
 restore_secrets || fail 'init-secrets.sh failed on an empty folder'
-[ ! -e "$closed/reading_api_key" ] || fail 'init-secrets.sh made a key for the reading of receipts, which only Anthropic can'
-echo 'the key of the operator' >"$closed/reading_api_key"
+for name in reading_api_key maps_api_key; do
+  [ ! -e "$closed/$name" ] || fail "init-secrets.sh made $name, which only the provider can"
+  echo 'the key of the operator' >"$closed/$name"
+done
 chmod 600 "$closed"/*
 restore_secrets || fail 'init-secrets.sh failed on a folder that a copy had closed'
 for file in "$closed"/*; do
@@ -379,8 +381,10 @@ for file in "$closed"/*; do
     *) fail "the containers cannot read ${file##*/} after init-secrets.sh: $(mode_of "$file")" ;;
   esac
 done
-[ "$(cat "$closed/reading_api_key")" = 'the key of the operator' ] || fail 'init-secrets.sh changed reading_api_key'
-echo 'Every secret file can be read again, reading_api_key too, which is never created'
+for name in reading_api_key maps_api_key; do
+  [ "$(cat "$closed/$name")" = 'the key of the operator' ] || fail "init-secrets.sh changed $name"
+done
+echo 'Every secret file can be read again, also the two that are never created'
 
 step 'Install with a first start that fails, and check that a database without its owner is not healthy'
 # The first start fails, the container starts again by itself, and PostgreSQL then runs without the owner.

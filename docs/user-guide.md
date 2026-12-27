@@ -17,6 +17,7 @@ Words between quotation marks are those that you see on the screen. The app also
 - Nothing connects Reimbear to accounting software. Accounting downloads a file and imports it.
 - A report cannot be saved as a PDF.
 - Reimbear pays back what people spent themselves. It does not know company cards.
+- There are no daily allowances for meals or nights. Reimbear pays back what was spent, and kilometres.
 
 ## Everybody
 
@@ -40,7 +41,7 @@ If you change your account later, nothing is paid to you until the new one is co
 
 ### Add an expense with its receipt
 
-1. On "My expenses", press "Add an expense", then "Take a photo" or "Choose a file". A photo, a PDF or a screenshot is fine, up to 20 MB, in any language. "New expense" in the menu opens the same page.
+1. On "My expenses", press "Add an expense", then "Take a photo" or "Choose a file". A photo, a PDF or a screenshot is fine, up to 20 MB, in any language. If Reimbear refuses a photo in the HEIC format, save it as JPEG first. "New expense" in the menu opens the same page.
 2. If your company has an AI key, Reimbear reads the receipt and fills in the fields. Without one, or if the receipt cannot be read, you type them.
 3. Compare the fields with the receipt. What was hard to read is marked, and waits until you confirm or correct it. You decide: you can change every field. Whoever approves sees what was read and what you changed.
 4. Choose a category. Some categories ask who was there.
@@ -50,6 +51,8 @@ What you type is saved as you go. To finish another day, press "Save for later".
 
 - under "Waiting for you" if something is still missing. The line says what, or how many fields. Press "Finish" to go on;
 - under "Not sent yet" if every field that it needs is filled in.
+
+**Keep the paper receipt.** The photo does not replace it. Ask accounting where it goes.
 
 **Something bought on the internet.** Add the invoice of the shop as a PDF, or a screenshot of the order or of the email that confirms it. A long page can be one long screenshot: Reimbear cuts it into pages, so that it can be read. If the shop gives you an invoice, prefer it, because accounting may need it to recover the VAT.
 
@@ -127,7 +130,7 @@ If you approve for others, choose a substitute: see [Going away](#going-away). I
 
 ### Your own data
 
-Open "Account" and press "Download your data": the file holds all that Reimbear knows of you in this company, receipts included. Do it before you leave the company, because you cannot sign in to it afterwards. [Personal data](personal-data.md) says what is in it.
+Open "Account" and press "Download your data": the file holds what Reimbear knows of you in this company, receipts included. Do it before you leave the company, because you cannot sign in to it afterwards. [Personal data](personal-data.md) says what is in it, and the few things that are not.
 
 ## Whoever approves
 
@@ -197,7 +200,7 @@ When you stand in for someone, what is theirs is in your queue with their name.
 
 ### Mileage rates
 
-You can change what a kilometre pays, for the whole company: open "Mileage rates". Where a country has an official rate, Reimbear uses it. "Use our own rate" replaces it from a day on, today at the earliest, and "Back to the official rate" ends that. Trips that are not sent yet are calculated again. Trips already sent keep their amount.
+You can change what a kilometre pays, for the whole company: open "Mileage rates". Where a country has an official rate, Reimbear uses it. A new official rate comes with an update of Reimbear. "Use our own rate" replaces it from a day on, today at the earliest, and "Back to the official rate" ends that. Trips that are not sent yet are calculated again. Trips already sent keep their amount.
 
 If the page says "No rate" for a vehicle, trips with it cannot be paid until someone presses "Set a rate".
 
@@ -321,7 +324,7 @@ Reimbear can find the addresses of a trip and measure the distance between them.
 **Then protect the key,** so that nobody else can use it up: at Geoapify, open the key and enter the public IP address of your own server under *Allowed IP addresses*. Then press "Test key" in Reimbear to check that it still works.
 
 - **What it costs:** nothing up to 3,000 requests a day, which is about 230 trips. Geoapify asks for no card. The page says how much was asked today. When the limit of the day is reached, people type the distance until the next day.
-- **What leaves your server:** what people type in "From" and "To", and the two addresses of each trip. Never who travels, nor why.
+- **What leaves your server:** what people type in "From" and "To", with their language and the country of the company, then where the two addresses are on the map and the kind of vehicle. Never who travels, nor why.
 - **To stop it,** press "Remove key". People then type the distance again, and trips that were measured keep theirs.
 
 If the person who runs your server has set a key for the whole installation, there is nothing to enter.
@@ -353,11 +356,11 @@ What they sent goes on: it can be approved, reviewed and paid. Do not send it ba
 | "Employee" | Yes | No | Only the end of their own | No | No |
 | "Manager" | Yes | What waits for them, and what they decided on | Only the end of their own | Mileage rates | No |
 | "Accountant" | Yes | Everything that was sent | All, to confirm and pay them | Accounts, VAT, the export file and mileage rates. Categories and rules to read | Yes |
-| "Administrator" | Yes | No | Only those that no accountant can confirm | Members, teams, rules and the rest | Yes |
+| "Administrator" | Yes | Only in the file of somebody who has left | Only those that no accountant can confirm | Members, teams, rules and the rest | Yes |
 
-Whoever has several roles sees what each of them allows. Nobody sees the drafts of someone else.
+Whoever has several roles sees what each of them allows. Nobody sees the drafts of someone else, except in that file.
 
-"Activity" lists who changed what and when. "Check the log" tells whether anyone altered it from outside.
+"Activity" lists who changed what and when. "Check the log" finds most changes made from outside.
 
 ### Old data and the legal period
 

@@ -75,10 +75,11 @@ access_of_others() {
   ls -ldL "$1" | cut -c5-10 | tr ST -
 }
 
-# The secret files, in the order in which they are created. The last one is never created: it holds the key that receipts
-# are read with, and is there only when the operator gives one key to the whole installation.
+# The secret files, in the order in which they are created. The last two are never created: they hold the keys that
+# receipts are read with and distances measured with, and are there only when the operator gives one key to the whole
+# installation.
 names=(secret_key setup_token postgres_password owner_password owner_database_url database_url auth_database_url
-  jobs_database_url smtp_url reading_api_key)
+  jobs_database_url smtp_url reading_api_key maps_api_key)
 
 # The named entry is a regular file of the current user, with no other name on the disk. A symbolic link is refused
 # whatever it leads to.
@@ -176,8 +177,10 @@ secret database_url database_url reimbear_app "$(random_hex 24)"
 secret auth_database_url database_url reimbear_auth "$(random_hex 24)"
 secret jobs_database_url database_url reimbear_jobs "$(random_hex 24)"
 
-# The key that receipts are read with comes from Anthropic, so there is nothing to create.
+# The keys that receipts are read with and distances measured with come from Anthropic and Geoapify, so there is nothing
+# to create.
 if [ -e "$path/reading_api_key" ]; then keep reading_api_key; fi
+if [ -e "$path/maps_api_key" ]; then keep maps_api_key; fi
 
 # The mail server cannot be made up: this file is edited by hand, so its owner may write to it.
 email_is_set_up=true

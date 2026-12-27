@@ -361,6 +361,9 @@ check_docker() {
   fi
   docker compose version >/dev/null 2>&1 ||
     die 'The Compose plugin of Docker is missing: install it as https://docs.docker.com/compose/install says.'
+  # Compose builds the images with it.
+  docker buildx version >/dev/null 2>&1 ||
+    die 'The Buildx plugin of Docker is missing: install it as https://docs.docker.com/engine/install says.'
 }
 
 # The containers of this project, one on each line: service, state, status and folder of the installation.
