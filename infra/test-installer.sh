@@ -90,6 +90,13 @@ case "\$*" in
   'volume ls'*) if [ -e "\$state/volumes" ]; then /bin/cat "\$state/volumes"; fi ;;
   'volume rm'*) rm "\$state/volumes" ;;
   'compose exec'*psql*) /bin/cat "\$state/database" ;;
+  'create --pull never'*)
+    if [ -e "\$state/unseen-folder" ]; then
+      echo 'Error response from daemon: invalid mount config for type "bind": bind source path does not exist: /somewhere' >&2
+    else
+      echo 'Error response from daemon: No such image: reimbear/no-such-image:latest' >&2
+    fi
+    exit 1 ;;
   'compose rm'*) ;;
   'compose up'*)
     if [ -e "\$state/interrupt" ]; then kill -INT "\$PPID"; exit 130; fi
@@ -366,6 +373,15 @@ begin 'The Buildx plugin is missing'
 install "${answers[@]}" --yes
 expect_status 1
 expect_said 'Buildx plugin'
+expect_untouched
+passed
+
+begin 'Docker does not see the folder'
+: >"$state/unseen-folder"
+install "${answers[@]}" --yes
+expect_status 1
+expect_said 'Docker cannot see the folder'
+expect_said '#on-your-own-computer'
 expect_untouched
 passed
 
@@ -949,6 +965,7 @@ says 'Sender: ' 'reimbear'
 says 'Sender: ' 'reimbear@example.com'
 says 'Host' 'localhost'
 says 'Host' 'smtp.example.com'
+says 'only the example' 'mail.example.net'
 says 'Port' 'mail'
 says 'Port' '70000'
 says 'Port' ''
@@ -962,8 +979,8 @@ expect_status 0
 expect_started
 expect_setting SITE_ADDRESS expenses.example.com
 expect_setting MAIL_FROM reimbear@example.com
-expect_mail_server "smtps://reimbear%40example.com:$encoded@smtp.example.com:465"
-expect_said 'Mail server  smtp.example.com:465, user reimbear@example.com'
+expect_mail_server "smtps://reimbear%40example.com:$encoded@mail.example.net:465"
+expect_said 'Mail server  mail.example.net:465, user reimbear@example.com'
 expect_nowhere "$password"
 expect_nowhere "$encoded"
 expect_not_said 'short'
@@ -973,29 +990,29 @@ begin 'After a no, it asks again and keeps the earlier answers at hand'
 new_conversation
 says 'Address: ' 'wrong.example.com'
 says 'Sender: ' 'reimbear@example.com'
-says 'Host' 'smtp.example.com'
+says 'Host' 'mail.example.net'
 says 'Port' '587'
 says 'User' 'reimbear'
 says 'Password' "$password"
 says 'Is this right?' 'no'
 says 'Address [wrong.example.com]: ' 'expenses.example.com'
 says 'Sender [reimbear@example.com]: ' ''
-says 'Press Enter to keep smtp.example.com:587' ''
-says 'Mail server  smtp.example.com:587, user reimbear' ''
+says 'Press Enter to keep mail.example.net:587' ''
+says 'Mail server  mail.example.net:587, user reimbear' ''
 says 'Is this right?' 'y'
 install_at_terminal
 expect_status 0
 expect_setting SITE_ADDRESS expenses.example.com
 expect_setting PUBLIC_URL https://expenses.example.com:28843
 expect_setting MAIL_FROM reimbear@example.com
-expect_mail_server "smtp://reimbear:$encoded@smtp.example.com:587"
+expect_mail_server "smtp://reimbear:$encoded@mail.example.net:587"
 expect_nowhere "$password"
 expect_nowhere "$encoded"
 passed
 
 begin 'After a no, another mail server takes the place of the first'
 new_conversation
-says 'Host' 'smtp.example.com'
+says 'Host' 'mail.example.net'
 says 'Port' '587'
 says 'User' ''
 says 'Is this right?' 'no'
@@ -1012,11 +1029,11 @@ passed
 
 begin 'The summary shows the user of the mail server as it is written, and never a character that cannot be seen'
 for user in 'a%40b=a@b' 'back%5Cslash=back\slash' 'esc%1B%5B2J=esc%1B%5B2J'; do
-  echo "smtps://${user%%=*}:long-password@smtp.example.com:465" >"$work/smtp"
+  echo "smtps://${user%%=*}:long-password@mail.example.net:465" >"$work/smtp"
   rm -rf "$copy/secrets"
   install "${answers[@]}" --smtp-url-file "$work/smtp" --yes
   expect_status 0
-  expect_said "Mail server  smtp.example.com:465, user ${user#*=}"
+  expect_said "Mail server  mail.example.net:465, user ${user#*=}"
   expect_not_said 'long-password'
 done
 passed
@@ -1095,7 +1112,7 @@ for key in '^C' '^D'; do
   new_conversation
   says 'Address: ' 'expenses.example.com'
   says 'Sender: ' 'reimbear@example.com'
-  says 'Host' 'smtp.example.com'
+  says 'Host' 'mail.example.net'
   says 'Port' ''
   says 'User' 'reimbear'
   says 'Password' "$key"

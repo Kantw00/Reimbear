@@ -161,6 +161,7 @@ mail_host_problem() {
   local LC_ALL=C
   case $1 in
     '') ;;
+    smtp.example.com) echo 'This is only the example: give the name of your own mail server, or press Enter.' ;;
     localhost | 127.*) echo 'In a container, this name is the container itself: give the name of the mail server.' ;;
     *) is_host_name "$1" || echo 'Write the name of the server alone, in small letters, for example smtp.example.com.' ;;
   esac
@@ -366,6 +367,20 @@ check_docker() {
     die 'The Buildx plugin of Docker is missing: install it as https://docs.docker.com/engine/install says.'
 }
 
+# The containers read files of this folder. On a Mac or on Windows, Docker runs in a virtual machine that sees only the
+# folders that are shared with it, and some Linux packages keep it out of others. The engine is asked for a container of an
+# image that does not exist: it looks at the file first, and makes nothing in any case.
+check_folder_is_seen() {
+  local answer
+  answer=$(docker create --pull never --mount "type=bind,source=$root/compose.yaml,target=/compose.yaml,readonly" \
+    reimbear/no-such-image 2>&1 || true)
+  case $answer in
+    *'bind source path does not exist'* | *'ounts denied'*)
+      die "Docker cannot see the folder $root: share it with Docker, or put it into a folder that is shared, then run this again. See $guide#on-your-own-computer."
+      ;;
+  esac
+}
+
 # The containers of this project, one on each line: service, state, status and folder of the installation.
 containers=''
 find_containers() {
@@ -449,6 +464,7 @@ check_ports() {
 
 echo 'Checking this machine'
 check_docker
+check_folder_is_seen
 find_containers
 check_other_installation
 if works; then

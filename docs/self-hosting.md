@@ -154,6 +154,8 @@ If you used the installer, fix the cause and run it again instead of steps 3 and
 
 ### On your own computer
 
+On a Mac and on Windows, Docker runs in a virtual machine, which sees only the folders that are shared with it. The installer stops at once if the folder of Reimbear is not one of them. Colima shares your home folder, unless `mounts` in `colima start --edit` names others. In Docker Desktop, the list is under Settings, Resources, File sharing.
+
 With `SITE_ADDRESS=localhost`, the proxy signs its certificate with an authority of its own, which no browser and no tool trusts. To check the answer, give that authority to `curl`:
 
 ```sh
