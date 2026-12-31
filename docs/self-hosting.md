@@ -803,6 +803,18 @@ With the same name, nothing in `.env` changes, unless the new server differs fro
 
 `SECRETS_DIR` is relative to the folder, so it stays as it is unless you moved the secrets.
 
+## Remove Reimbear
+
+If people have used it, first [back up](#back-up), and keep the backup with its private key and your [copy of the secrets](#copy-the-secrets-folder), each in its own place. The law asks for receipts for years, and nothing else brings them back.
+
+In the folder `reimbear`, this command removes the containers, their networks and the images that were built. **It deletes the database, every receipt, the settings and the secrets, for good:**
+
+```sh
+docker compose down --volumes --rmi local && cd .. && rm -rf reimbear
+```
+
+Then remove the line of the backup from your crontab, with `crontab -e`, if you added one.
+
 ## The activity log
 
 Reimbear records who did what, and when: repeated failed sign-ins, members, roles, settings, bank accounts, decisions on expenses, exports and payments. Administrators and accountants read it under **Activity**, where **Check the log** looks for events that were changed, added, moved, or removed from the middle. Each event is tied to the one before it with a key derived from `secret_key`.
