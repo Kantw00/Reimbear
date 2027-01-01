@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Badge, Checkbox, VisuallyHidden } from '../../../components/index.ts'
 import { ITEM } from '../../../expenses/lastList.ts'
+import { type FoundByPolicy, useFlagWithAmount } from '../../../expenses/policy/useFound.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import refusals from '../../../i18n/locales/en/refusals.json' with { type: 'json' }
 import type { Names } from './ExpenseFacts.tsx'
@@ -19,7 +20,7 @@ export function Lines({ label, children }: { label: string; children: ReactNode 
 
 type ExpenseLineProps = {
   expense: Omit<LooseExpense, 'findings'> & {
-    findings: readonly { kind: string; level: 'warn' | 'block' }[]
+    findings: readonly (Omit<FoundByPolicy, 'rule'> & { level: 'warn' | 'block' })[]
     /** What accounting changed, if it did. */
     corrected?: object
   }
@@ -72,7 +73,7 @@ export function ExpenseLine({
             {day && <span className={styles.day}>{day}</span>}
             {category && <span className={styles.category}>{day ? `, ${category}` : category}</span>}
           </span>
-          <Marks expense={expense} />
+          <Marks expense={expense} currency={currency} />
         </span>
         {amount !== null && paidIn !== null && paidIn !== currency && (
           <small className={styles.foreign}>
@@ -94,17 +95,22 @@ const isMissing = (field: string): field is keyof typeof MISSING => Object.hasOw
 const isFlag = (kind: string): kind is keyof typeof FLAGS => Object.hasOwn(FLAGS, kind)
 
 /** The first thing to do or to look at, in two or three words, and how many more there are. */
-function Marks({ expense: { missing, findings, corrected } }: Pick<ExpenseLineProps, 'expense'>) {
+function Marks({
+  expense: { missing, findings, corrected },
+  currency,
+}: Pick<ExpenseLineProps, 'expense' | 'currency'>) {
   const { t } = useTranslation()
-  const flag = (kind: string) => t(isFlag(kind) ? `reports.flags.${kind}` : 'reports.flags.other')
+  const withAmount = useFlagWithAmount()
+  const flag = (finding: (typeof findings)[number]) =>
+    withAmount(t(isFlag(finding.kind) ? `reports.flags.${finding.kind}` : 'reports.flags.other'), finding, currency)
   const blocking = findings.filter(({ level }) => level === 'block')
   const held = [
     ...missing.map((field) => t(isMissing(field) ? `reports.missing.${field}` : 'reports.missing.other')),
-    ...blocking.map(({ kind }) => flag(kind)),
+    ...blocking.map(flag),
   ]
   const odd = [
     ...(corrected ? [t('reports.list.corrected')] : []),
-    ...findings.filter(({ level }) => level === 'warn').map(({ kind }) => flag(kind)),
+    ...findings.filter(({ level }) => level === 'warn').map(flag),
   ]
   const [first, ...others] = new Set([...held, ...odd])
   if (first === undefined) return null

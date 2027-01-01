@@ -15,6 +15,8 @@
     "drop": {
       "one": "Trascini qui un giustificativo",
       "several": "Trascini qui i giustificativi",
+      "addOne": "Aggiungere un giustificativo",
+      "addSeveral": "Aggiungere giustificativi",
       "help": "Una foto, un PDF o uno screenshot, fino a 20 MB, in qualsiasi lingua.",
       "choose": "Scegliere un file",
       "photograph": "Scattare una foto",
@@ -70,7 +72,7 @@
     "add": "Aggiungere una spesa",
     "first": {
       "title": "Ancora nessuna spesa",
-      "text": "Fotografi il Suo primo giustificativo e l’orso si sveglierà. Può anche trascinare un file o aggiungere un viaggio in auto."
+      "text": "Fotografi il Suo primo giustificativo e l’orso si sveglierà. Può anche scegliere un file o aggiungere un viaggio in auto."
     },
     "setUp": {
       "title": "Completi la configurazione: aggiunga la chiave IA",
@@ -151,13 +153,19 @@
       "amount": "Manca l’importo",
       "companyAmount": "Manca il cambio",
       "lines": "Manca l’IVA",
-      "attendees": "Mancano i partecipanti"
+      "attendees": "Mancano i partecipanti",
+      "city": "Quale città?",
+      "nights": "Quante notti?",
+      "meal": "Quale pasto?",
+      "people": "Chi c’era?"
     },
     "rules": {
       "limit": "Oltre il limite",
       "receipt-required": "Giustificativo mancante",
       "max-delay": "In ritardo",
-      "duplicate": "Forse doppia"
+      "duplicate": "Forse doppia",
+      "policy-amount": "Oltre il limite",
+      "policy-booking": "Prenotato tardi"
     },
     "owed": {
       "title": "Le viene rimborsato",
@@ -363,7 +371,9 @@
       "nameTooLong": "Questo nome è troppo lungo. Lo abbrevi.",
       "yearUnclear": "Questo anno non può essere giusto. Inserisca tutte e quattro le cifre, come 2026.",
       "amountTooHigh": "Questo importo è troppo alto. Lo confronti con il giustificativo.",
-      "rateTooHigh": "Nessuna aliquota IVA supera il {{most}}. La confronti con il giustificativo."
+      "rateTooHigh": "Nessuna aliquota IVA supera il {{most}}. La confronti con il giustificativo.",
+      "nightsUnclear": "Inserisca il numero di notti come numero intero, da 1 a 366.",
+      "bookedInFuture": "Questo giorno è nel futuro. Inserisca il giorno della prenotazione."
     },
     "receipt": {
       "region": "Giustificativo",

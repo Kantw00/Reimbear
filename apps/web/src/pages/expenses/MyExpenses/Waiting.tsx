@@ -231,6 +231,7 @@ function WhatIsLeft({ own: { expense, reading } }: { own: OwnExpense }) {
 const NAMED = [
   ...(['spentOn', 'merchant', 'categoryId', 'country', 'currency'] as const),
   ...(['amount', 'companyAmount', 'lines', 'attendees'] as const),
+  ...(['city', 'nights', 'meal', 'people'] as const),
 ]
 /** The server can be newer than the page that is open. */
 const isNamed = (field: string | undefined): field is (typeof NAMED)[number] =>

@@ -12,6 +12,7 @@
     "readyHelp": "Alle nötigen Belege sind da, und alle Beträge entsprechen den Regeln. Öffnen Sie eine Zeile, um sie anzusehen, oder markieren Sie mehrere und genehmigen Sie sie zusammen.",
     "flagged": "Vor dem Genehmigen ansehen",
     "flaggedHelp": "Hier ist etwas aufgefallen. Öffnen Sie jede Zeile, um zu entscheiden.",
+    "uncheckedHelp": "Hier ist etwas aufgefallen, oder eine Limite liess sich nicht prüfen. Öffnen Sie jede Zeile, um zu entscheiden.",
     "flaggedBelow": "Vor dem Genehmigen ansehen: {{what}}",
     "all": "Alle auswählen",
     "select": "{{name}} auswählen",
@@ -64,7 +65,10 @@
     "writeWhole": "Zur ganzen Spesenabrechnung schreiben",
     "left_one": "{{count}} auffällige Ausgabe noch nicht angesehen.",
     "left_other": "{{count}} auffällige Ausgaben noch nicht angesehen.",
-    "look": "Auffälliges zeigen"
+    "look": "Auffälliges zeigen",
+    "leftUnchecked_one": "{{count}} Ausgabe wurde nicht mit der Richtlinie verglichen. Sehen Sie sie zuerst an.",
+    "leftUnchecked_other": "{{count}} Ausgaben wurden nicht mit der Richtlinie verglichen. Sehen Sie sie zuerst an.",
+    "lookUnchecked": "Nicht Geprüftes zeigen"
   },
   "decision": {
     "correct": "Korrektur verlangen",
@@ -105,7 +109,13 @@
       "project": "Projekt",
       "attendees": "Teilnehmende",
       "distance": "Strecke",
-      "note": "Bemerkung"
+      "note": "Bemerkung",
+      "city": "Stadt",
+      "nights": "Nächte",
+      "meal": "Mahlzeit",
+      "journey": "Reise",
+      "booked": "Gebucht am",
+      "departure": "Abreise"
     },
     "read": "Auf dem Beleg gelesen: {{value}}",
     "measured": "Gemessen: {{value}}",

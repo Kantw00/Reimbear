@@ -150,7 +150,11 @@
     "amount": "The amount is missing. Type the total, with taxes.",
     "companyAmount": "The amount in the currency of your company is missing, because no exchange rate gives it. Type what your card was charged, or the rate.",
     "lines": "The VAT is missing. Choose the rate printed on the receipt, or {{none}} if there is none.",
-    "attendees": "The names of those who took part are missing, and this category asks for them. Add at least one person."
+    "attendees": "The names of those who took part are missing, and this category asks for them. Add at least one person.",
+    "city": "Which city? Your company checks this before the expense can be sent.",
+    "nights": "How many nights? Your company checks this before the expense can be sent.",
+    "meal": "Which meal was it? Your company checks this before the expense can be sent.",
+    "people": "Who was there? Your company checks this before the expense can be sent."
   },
   "findings": {
     "limit": "The amount is above the limit of the company for this category. Check the amount, the category and the reason given.",

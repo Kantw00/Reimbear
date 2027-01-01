@@ -14,8 +14,8 @@
   grid-column: 1 / -1;
   gap: var(--rb-space-3);
   align-items: center;
-  min-height: 4rem;
-  padding: var(--rb-space-2) var(--rb-space-3);
+  min-height: calc(4rem + var(--rb-edge-top));
+  padding: calc(var(--rb-space-2) + var(--rb-edge-top)) var(--rb-space-3) var(--rb-space-2);
   border-bottom: 1px solid var(--rb-border);
   background: var(--rb-background);
 }
@@ -185,7 +185,9 @@
   gap: var(--rb-space-5);
   width: min(100% - 3rem, 21rem);
   /* Messages float over the drawer at the lower edge of the screen: what the drawer holds ends above them. */
-  padding: var(--rb-space-3) var(--rb-space-3) calc(var(--rb-space-5) + var(--rb-covered-bottom, 0px));
+  padding: calc(var(--rb-space-3) + var(--rb-edge-top)) var(--rb-space-3)
+    calc(var(--rb-space-5) + max(var(--rb-covered-bottom, 0px), var(--rb-edge-bottom)))
+    calc(var(--rb-space-3) + var(--rb-edge-left));
   overflow-y: auto;
   scroll-padding-block-end: var(--rb-covered-bottom, 0px);
   border-inline-end: 1px solid var(--rb-border);
@@ -231,7 +233,7 @@
 
   .header {
     gap: var(--rb-space-4);
-    min-height: 4.5rem;
+    min-height: calc(4.5rem + var(--rb-edge-top));
     padding-inline: var(--rb-space-4) var(--rb-space-5);
   }
 
@@ -244,7 +246,7 @@
     gap: var(--rb-space-5);
     align-self: start;
     height: calc(100dvh - var(--rb-covered-top, 4.5rem));
-    padding: var(--rb-space-5) var(--rb-space-4);
+    padding: var(--rb-space-5) var(--rb-space-4) calc(var(--rb-space-5) + var(--rb-edge-bottom));
     overflow-y: auto;
     border-inline-end: 1px solid var(--rb-border);
   }

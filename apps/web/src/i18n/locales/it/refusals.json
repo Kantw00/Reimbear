@@ -150,7 +150,11 @@
     "amount": "Manca l’importo. Inserisca il totale, imposte comprese.",
     "companyAmount": "Manca l’importo nella valuta della Sua azienda, perché nessun cambio permette di calcolarlo. Inserisca l’importo addebitato sulla Sua carta o il cambio.",
     "lines": "Manca l’IVA. Scelga l’aliquota stampata sul giustificativo, oppure {{none}} se non è indicata.",
-    "attendees": "Mancano i nomi dei partecipanti, e questa categoria li richiede. Aggiunga almeno una persona."
+    "attendees": "Mancano i nomi dei partecipanti, e questa categoria li richiede. Aggiunga almeno una persona.",
+    "city": "Quale città? La Sua azienda lo verifica prima che la spesa possa essere inviata.",
+    "nights": "Quante notti? La Sua azienda lo verifica prima che la spesa possa essere inviata.",
+    "meal": "Quale pasto era? La Sua azienda lo verifica prima che la spesa possa essere inviata.",
+    "people": "Chi c’era? La Sua azienda lo verifica prima che la spesa possa essere inviata."
   },
   "findings": {
     "limit": "L’importo supera il limite dell’azienda per questa categoria. Controlli l’importo, la categoria e il motivo indicato.",

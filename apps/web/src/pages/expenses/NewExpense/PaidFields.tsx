@@ -1,9 +1,10 @@
 import { currencyOf } from '@reimbear/core'
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { Select, TextField } from '../../../components/index.ts'
 import { AmountField, DateField } from '../../../expenses/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { useMinWidth } from '../../../layouts/AppShell/useIsWide.ts'
 import { Converted } from './Converted.tsx'
 import { Dropped } from './Dropped.tsx'
 import { type FormContext, isOtherScript, MERCHANT_LENGTH, problemsOf } from './form.ts'
@@ -22,10 +23,16 @@ type PaidFieldsProps = {
   reading: ReadFields
   recent: FormLists['recent']
   error: ErrorOf
+  /** With a policy, the amount and its currency stand side by side on a phone too: what it says follows at once. */
+  hasPolicy: boolean
+  /** What the policy asks, before the amount. */
+  facts: ReactNode
+  /** What the policy says of the amount, right under it. */
+  answer: ReactNode
 }
 
 /** Where, when and how much: what every receipt says. */
-export function PaidFields({ draft, context, reading, recent, error }: PaidFieldsProps) {
+export function PaidFields({ draft, context, reading, recent, error, hasPolicy, facts, answer }: PaidFieldsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const { form, expense, change } = draft
@@ -37,6 +44,8 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
   const [isDateLeft, setDateLeft] = useState(false)
   const isYearUnclear = isDateLeft && problemsOf(form, context).spentOn === 'yearUnclear'
   const currency = form.currency ?? companyCurrency
+  // Side by side on a phone, there is room for the code of the currency, and not for its name.
+  const isShort = !useMinWidth('30rem') && hasPolicy
   const nameIn = (list: typeof countries, code: string) => list.find((one) => one.code === code)?.name ?? code
 
   /** The currency follows the country, unless the person has chosen another one. */
@@ -124,42 +133,50 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
         />
       </div>
       <Dropped dropped={draft.dropped} companyCurrency={companyCurrency} />
-      <div data-field="amount">
-        <AmountField
-          label={t('expenses.form.amount')}
-          currency={currency}
-          value={form.amount}
-          onChange={(amount) => edit('total', () => ({ amount }))}
-          onAsk={(isAsking) => reading.ask('amount', 'total', isAsking)}
-          error={error('amount')}
-        />
-        <ReadMark
-          name="total"
-          reading={reading}
-          value={read && read.total.value !== null ? amountRead(read, read.total.value, locale) : null}
-        />
-      </div>
-      <div data-field="currency">
-        <Select
-          label={t('expenses.form.currency')}
-          value={form.currency ?? ''}
-          onChange={({ target }) => edit('currency', () => ({ currency: target.value || null }))}
-          error={error('currency')}
-        >
-          {form.currency === null && <option value="">{t('expenses.form.chooseCurrency')}</option>}
-          <Recent
-            codes={[companyCurrency, ...recent.map(({ currency }) => currency)]}
-            name={(code) => nameIn(currencies, code)}
+      {facts}
+      <div className={styles.paid} data-beside={hasPolicy || undefined}>
+        <div data-field="amount">
+          <AmountField
+            label={t('expenses.form.amount')}
+            currency={currency}
+            value={form.amount}
+            onChange={(amount) => edit('total', () => ({ amount }))}
+            onAsk={(isAsking) => reading.ask('amount', 'total', isAsking)}
+            error={error('amount')}
           />
-          <optgroup label={t('expenses.form.allCurrencies')}>
-            {currencies.map(({ code, name }) => (
-              <option key={code} value={code}>
-                {name}
+          <ReadMark
+            name="total"
+            reading={reading}
+            value={read && read.total.value !== null ? amountRead(read, read.total.value, locale) : null}
+          />
+        </div>
+        <div data-field="currency">
+          <Select
+            label={t('expenses.form.currency')}
+            value={form.currency ?? ''}
+            onChange={({ target }) => edit('currency', () => ({ currency: target.value || null }))}
+            error={error('currency')}
+          >
+            {form.currency === null && <option value="">{t('expenses.form.chooseCurrency')}</option>}
+            {form.currency !== null && isShort && (
+              <option value={form.currency} hidden>
+                {form.currency}
               </option>
-            ))}
-          </optgroup>
-        </Select>
-        <ReadMark name="currency" reading={reading} value={read?.currency.value ?? null} />
+            )}
+            <Recent
+              codes={[companyCurrency, ...recent.map(({ currency }) => currency)]}
+              name={(code) => nameIn(currencies, code)}
+            />
+            <optgroup label={t('expenses.form.allCurrencies')}>
+              {currencies.map(({ code, name }) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+          </Select>
+          <ReadMark name="currency" reading={reading} value={read?.currency.value ?? null} />
+        </div>
       </div>
       {form.currency !== null && form.currency !== companyCurrency && (
         <Converted
@@ -171,6 +188,7 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
           error={error('companyAmount')}
         />
       )}
+      {answer}
     </>
   )
 }

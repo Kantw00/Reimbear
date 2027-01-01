@@ -3,6 +3,7 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100dvh;
+  padding-block: var(--rb-edge-top) var(--rb-edge-bottom);
 }
 
 .layout[data-alone] {

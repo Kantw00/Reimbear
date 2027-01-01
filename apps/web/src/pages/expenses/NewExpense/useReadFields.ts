@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { Reading, ReadingFields } from '../../../expenses/reading/useReading.ts'
-import { EVERY_FACT, factsAsked, isBlank, isFactField } from './facts.ts'
+import { isBlank, isFactField } from './facts.ts'
 import { fieldAt } from './fieldAt.ts'
 import { asking, type Form, type FormContext, type Question, type ReadField } from './form.ts'
+import { EVERY_FACT, factsAsked } from './policyUse.ts'
 import {
   type Comparison,
   compare,

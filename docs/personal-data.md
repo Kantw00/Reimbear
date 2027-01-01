@@ -39,7 +39,7 @@ Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how 
 | Receipts, their pages and what was read on them | The SHA-256 of each receipt |
 | Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects, and the taxes with their names |
 | The places of a trip, and the way that was measured between them | Its distance, in kilometres or in miles as it was sent |
-| The cities of an expense: that of a hotel, and those between which somebody travelled | The meal, how many people and nights, the days of the booking and of the departure, and the distance |
+| The cities of an expense: that of a hotel, and those between which somebody travelled | The meal, how many people and nights, whether it was a flight or a train, the days of the booking and of the departure, and the distance |
 | What the policy said of an expense, and what was compared with a limit | The rule that it was above, without a city |
 | Comments, explanations, and the reasons of decisions | Who decided, what and when |
 | The same texts in each version that was sent, and in the corrections of the accountant | The SHA-256 of each version |
@@ -94,12 +94,13 @@ Where a company has the distance of its trips measured, a service finds the addr
 
 ## What an expense says for the expense policy
 
-Where a company has an expense policy, an expense can say more than its receipt: which meal it was and for how many people, the city of a hotel and the number of nights, and for a journey the two cities, the distance between them, and the days of the booking and of the departure. Each can be left empty, except one that a rule which blocks needs: it is asked for before the expense can be sent. A trip by car has none of them. Where receipts are read by AI, what the receipt says of these is proposed and kept with the rest of what was read on it, also in a company without a policy. The instructions of the AI forbid it to write down the name of a traveller or a guest, a number of a ticket, a booking, a loyalty card, a passport, a seat or a room, the class, and a meal that was ordered on board. The picture of the receipt can still show them.
+Where a company has an expense policy, an expense can say more than its receipt: which meal it was and for how many people, the city of a hotel and the number of nights, and for a journey whether it was a flight or a train, the two cities, the distance between them, and the days of the booking and of the departure. Each can be left empty, except one that a rule which blocks needs: it is asked for before the expense can be sent. A trip by car has none of them. Where receipts are read by AI, what the receipt says of these is proposed and kept with the rest of what was read on it, also in a company without a policy. The instructions of the AI forbid it to write down the name of a traveller or a guest, a number of a ticket, a booking, a loyalty card, a passport, a seat or a room, the class, and a meal that was ordered on board. The picture of the receipt can still show them.
 
 - Whoever sees the expense sees them, as its merchant and its day.
 - What the policy says is kept with an expense when it is sent: the limits that applied, the sums, and what could not be checked because nobody said it. Of a sum over a day, a month or a year, whoever approves and accounting see what it comes to and how many other expenses are in it. Only its owner sees which ones.
 - A rule that only informs leaves nothing at all.
 - The cities, and the numbers that stand for them, are erased with the merchant, in each version that was sent too. What the policy said and what was compared go with them.
+- What somebody types on the page "Expense policy", to read what a trip may cost, is not stored.
 - The policy itself names nobody. Who changed it, from what and to what, is in the history of the settings.
 
 ## When someone leaves

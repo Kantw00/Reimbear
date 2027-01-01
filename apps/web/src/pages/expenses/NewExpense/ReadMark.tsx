@@ -25,7 +25,7 @@ export function ReadMark({ name, reading, value, lang = null }: ReadMarkProps) {
   return (
     <>
       {isDoubted && (
-        <div className={styles.question}>
+        <div className={styles.question} data-mark>
           <p>
             <WarningIcon size={18} />
             {t('expenses.form.read.doubt')}
@@ -36,7 +36,7 @@ export function ReadMark({ name, reading, value, lang = null }: ReadMarkProps) {
         </div>
       )}
       {reading.isConfirmed(name) && field === 'same' && (
-        <p className={styles.under}>
+        <p className={styles.under} data-mark>
           <ApproveIcon size={18} /> {t('expenses.form.read.confirmed')}
         </p>
       )}
@@ -58,9 +58,14 @@ type WasReadProps = {
 export function WasRead({ field, value, lang, onUse }: WasReadProps) {
   const { t } = useTranslation()
   if (field === 'same' || (field === 'empty' && value === null)) return null
-  if (value === null) return <p className={styles.under}>{t('expenses.form.read.typed')}</p>
+  if (value === null)
+    return (
+      <p className={styles.under} data-mark>
+        {t('expenses.form.read.typed')}
+      </p>
+    )
   return (
-    <p className={styles.under}>
+    <p className={styles.under} data-mark>
       {t(field === 'other' ? 'expenses.form.read.changed' : 'expenses.form.read.onReceipt')}{' '}
       <span lang={lang ?? undefined}>{value}</span>
       {onUse && (

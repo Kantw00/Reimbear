@@ -72,6 +72,8 @@ STACKED_SIZE, STACKED_GAP = 84 / 210 * SQUARE, 22 / 210 * SQUARE
 
 APP_ICON_SIDE = 1024
 APP_ICON_BEAR = 0.74  # side of the bear's square, as a part of the icon's side
+# A phone can cut a maskable icon down to a circle of 80% of its side: the corners of the torn edge stay inside it.
+APP_ICON_BEAR_MASKABLE = 0.64
 
 
 def num(value):
@@ -216,14 +218,15 @@ def svg_files(wordmark):
                     f'{mark(**colours)}\n<path fill="{colours["fill"]}" d="{path}"/>',
                 )
 
-    scale = APP_ICON_SIDE * APP_ICON_BEAR / SQUARE
-    shift = num((APP_ICON_SIDE - APP_ICON_SIDE * APP_ICON_BEAR) / 2 - 4 * scale)
-    files["app-icon.svg"] = svg(
-        f"0 0 {APP_ICON_SIDE} {APP_ICON_SIDE}",
-        "Reimbear app icon",
-        f'<rect width="{APP_ICON_SIDE}" height="{APP_ICON_SIDE}" fill="{HONEY}"/>\n'
-        f'<g transform="translate({shift} {shift}) scale({scale:.5f})">\n{mark(**VARIANTS["-on-honey"])}\n</g>',
-    )
+    for name, bear in {"app-icon.svg": APP_ICON_BEAR, "app-icon-maskable.svg": APP_ICON_BEAR_MASKABLE}.items():
+        scale = APP_ICON_SIDE * bear / SQUARE
+        shift = num((APP_ICON_SIDE - APP_ICON_SIDE * bear) / 2 - 4 * scale)
+        files[name] = svg(
+            f"0 0 {APP_ICON_SIDE} {APP_ICON_SIDE}",
+            "Reimbear app icon",
+            f'<rect width="{APP_ICON_SIDE}" height="{APP_ICON_SIDE}" fill="{HONEY}"/>\n'
+            f'<g transform="translate({shift} {shift}) scale({scale:.5f})">\n{mark(**VARIANTS["-on-honey"])}\n</g>',
+        )
     # The tab icon follows the browser's colour scheme: bark bear on light tabs, honey bear on dark tabs.
     files["favicon.svg"] = svg(
         SQUARE_BOX,
@@ -247,6 +250,9 @@ def png_files(svgs):
         "mark-512.png": render(square_mark, 512),
         "logo-horizontal-1200.png": render(svgs["logo-horizontal.svg"], 1200),
         "app-icon-1024.png": render(svgs["app-icon.svg"], 1024),
+        "app-icon-512.png": render(svgs["app-icon.svg"], 512),
+        "app-icon-192.png": render(svgs["app-icon.svg"], 192),
+        "app-icon-maskable-512.png": render(svgs["app-icon-maskable.svg"], 512),
         "apple-touch-icon-180.png": render(svgs["app-icon.svg"], 180),
         "favicon-32.png": render(square_small_mark, 32),
         "favicon-48.png": render(square_small_mark, 48),

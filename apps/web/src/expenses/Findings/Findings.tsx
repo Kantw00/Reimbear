@@ -7,6 +7,7 @@ import expenses from '../../i18n/locales/en/expenses.json' with { type: 'json' }
 import refusals from '../../i18n/locales/en/refusals.json' with { type: 'json' }
 import { writePercent } from '../../i18n/percent.ts'
 import { RefuseIcon, WarningIcon } from '../../icons/index.ts'
+import { type FoundByPolicy, useFoundByPolicy } from '../policy/useFound.ts'
 import styles from './Findings.module.css'
 
 type Kind = keyof typeof refusals.findings
@@ -19,8 +20,10 @@ type Finding = {
   level: Level
   /** What the owner of the expense wrote about it. */
   explanation?: string | null
-  /** The official rate that an amount is far from, and who published it. */
-  detail?: { official?: { source: 'ecb' | 'ec-monthly'; day: string } }
+  /** The rule as it was, where the page knows it. */
+  rule?: FoundByPolicy['rule']
+  /** The official rate that an amount is far from, and who published it. Or what the policy compared. */
+  detail?: { official?: { source: 'ecb' | 'ec-monthly'; day: string } } & NonNullable<FoundByPolicy['detail']>
 }
 
 type FindingsProps = { findings: readonly Finding[]; className?: string | undefined }
@@ -39,8 +42,12 @@ export function Findings({ findings, className }: FindingsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const unit = useDistanceUnit()
+  const foundByPolicy = useFoundByPolicy()
   if (findings.length === 0) return null
-  const textOf = ({ kind, detail }: Finding) => {
+  const textOf = (finding: Finding) => {
+    const { kind, detail } = finding
+    const ofPolicy = foundByPolicy(finding)
+    if (ofPolicy !== null) return ofPolicy
     if (unit === 'mile' && isInMiles(kind)) return t(`expenses.parts.findings.inMiles.${kind}`)
     if (!isKnown(kind)) return t('expenses.parts.findings.other')
     const most = writePercent(FAR_FROM_RATE, locale)

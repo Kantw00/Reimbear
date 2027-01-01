@@ -121,7 +121,11 @@
     "companyAmount": "Sans cours de change",
     "lines": "Sans TVA",
     "attendees": "Qui était là ?",
-    "other": "Incomplète"
+    "other": "Incomplète",
+    "city": "Quelle ville ?",
+    "nights": "Combien de nuits ?",
+    "meal": "Quel repas ?",
+    "people": "Qui était là ?"
   },
   "facts": {
     "label": "Justificatif et détails",
@@ -152,7 +156,13 @@
     "wasRead": "Lu sur le justificatif : {{value}}",
     "measured": "Distance mesurée : {{value}}",
     "notRead": "Non lu sur le justificatif",
-    "corrected": "{{name}}, à la comptabilité, a modifié cet élément le {{day}}. Avant : {{value}}"
+    "corrected": "{{name}}, à la comptabilité, a modifié cet élément le {{day}}. Avant : {{value}}",
+    "city": "Ville",
+    "nights": "Nuits",
+    "meal": "Repas",
+    "journey": "Trajet",
+    "booked": "Réservé le",
+    "departure": "Départ"
   },
   "noReceipt": {
     "purchase": "Il n’y a pas de justificatif.",

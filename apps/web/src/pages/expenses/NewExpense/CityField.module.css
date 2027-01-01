@@ -1,0 +1,65 @@
+.place {
+  position: relative;
+}
+
+.input {
+  composes: input from "../../../components/TextField/TextField.module.css";
+}
+
+/* As the list of the addresses of a trip, with room for the name of a region beside a narrow field. */
+.popup {
+  position: absolute;
+  inset-block-start: calc(100% + var(--rb-space-2));
+  inset-inline-start: 0;
+  z-index: 20;
+  width: max(100%, min(18rem, 80vw));
+  max-height: min(20rem, 50vh);
+  overflow-y: auto;
+  padding: var(--rb-space-2);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-background);
+  color: var(--rb-text);
+}
+
+/* The second of two fields side by side opens its list towards the first one. */
+.popup[data-end] {
+  inset-inline: auto 0;
+}
+
+.popup p {
+  padding: var(--rb-space-2) var(--rb-space-3);
+  color: var(--rb-text-muted);
+  line-height: 1.4;
+}
+
+.popup [role="option"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--rb-target-size);
+  padding: var(--rb-space-1) var(--rb-space-3);
+  border-radius: var(--rb-radius-small);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.popup [role="option"]:hover,
+.popup [role="option"][aria-selected="true"] {
+  background: var(--rb-highlight);
+}
+
+.popup [role="option"][aria-selected="true"] {
+  outline: var(--rb-line-width) solid var(--rb-link);
+  outline-offset: -2px;
+}
+
+.popup strong {
+  font-weight: 500;
+}
+
+.popup small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}

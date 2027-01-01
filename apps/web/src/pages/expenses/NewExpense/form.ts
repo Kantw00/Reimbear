@@ -1,6 +1,5 @@
 import type { paths } from '@reimbear/api-types'
 import {
-  type ExpenseFacts,
   formatNumber,
   keepsTaxesAsPrinted,
   linesOfTaxes,
@@ -9,7 +8,7 @@ import {
   vatOf,
 } from '@reimbear/core'
 import { highestRate } from '../../../expenses/highestRate.ts'
-import { CITY_PAIRS, type FormFacts, factsIn, noFacts } from './facts.ts'
+import { CITY_PAIRS, type FormFacts, factsOf, NO_FACTS } from './facts.ts'
 
 export type Expense = paths['/api/expenses/{id}']['get']['responses'][200]['content']['application/json']
 export type Dropped = NonNullable<
@@ -73,19 +72,18 @@ export type FormContext = {
   locale: RegionalLocale
   /** The latest day that the server takes: the one that has begun somewhere on earth, where the person can be. */
   latestDay: string
+  /** The day where the company is. Nothing can have been booked after it. */
+  today: string
   /** The usual VAT rate of the country on that day. */
   standardRate: number | null
   /** The categories that ask who took part. */
   asksWho: ReadonlySet<string>
+  /** Those of them where the policy counts the people at the table. */
+  countsPeople?: ReadonlySet<string> | undefined
 }
 
-/**
- * What the server is sent. A part that is undefined does not belong to the expense as it is now. What an expense says for
- * the policy and no receipt can tell is not asked here, so it is left out and stays as it was.
- */
-export type Content = {
-  [Key in Exclude<keyof Changes, Exclude<keyof ExpenseFacts, keyof FormFacts>>]-?: Changes[Key] | undefined
-}
+/** What the server is sent. A part that is undefined does not belong to the expense as it is now. */
+export type Content = { [Key in keyof Changes]-?: Changes[Key] | undefined }
 
 export type Problem =
   | 'webAddress'
@@ -102,11 +100,27 @@ export type Problem =
   | 'rateUnclear'
   | 'tipTooHigh'
   | 'twoAmounts'
+  | 'nightsUnclear'
+  | 'bookedInFuture'
 
 /** The parts of the form where something can be wrong before the server is asked. */
 export type Problems = Partial<
   Record<
-    'merchant' | 'merchantLatin' | 'spentOn' | 'amount' | 'companyAmount' | 'lines' | 'taxes' | 'tip' | 'attendees',
+    | 'merchant'
+    | 'merchantLatin'
+    | 'spentOn'
+    | 'amount'
+    | 'companyAmount'
+    | 'lines'
+    | 'taxes'
+    | 'tip'
+    | 'attendees'
+    | 'city'
+    | 'nights'
+    | 'fromCity'
+    | 'toCity'
+    | 'bookedOn'
+    | 'departsOn',
     Problem
   >
 >
@@ -116,6 +130,8 @@ export type PartWithProblem = keyof Problems
 export const MERCHANT_LENGTH = 200
 export const LABEL_LENGTH = 100
 export const PERSON_LENGTH = 100
+export const CITY_LENGTH = 100
+const MOST_NIGHTS = 366
 const HIGHEST_AMOUNT = 10_000_000_000_000
 
 export const newLine = (key: number): LineDraft => ({ key, rate: null, gross: null, vat: 'calculated' })
@@ -139,9 +155,9 @@ export function blankForm(home: string, companyCurrency: string): Form {
     projectId: null,
     attendees: [],
     receiptId: null,
+    ...NO_FACTS,
     confirmed: [],
     questions: [],
-    ...noFacts,
   }
 }
 
@@ -184,9 +200,9 @@ export function formOf(expense: Expense, context: Pick<FormContext, 'home' | 'ta
     projectId: expense.projectId,
     attendees: expense.attendees,
     receiptId: expense.receiptId,
+    ...factsOf(expense),
     confirmed: expense.confirmedFields as ReadField[],
     questions: [],
-    ...factsIn(expense),
   }
 }
 
@@ -280,9 +296,17 @@ export const hasLikelyYear = (day: string): boolean => /^2\d{3}-/.test(day)
 const namedPeople = ({ categoryId, attendees }: Form, { asksWho }: FormContext): readonly string[] =>
   categoryId !== null && asksWho.has(categoryId) ? attendees : []
 
+/** Reads a number of nights as a person types it. Null for an empty text. */
+export function parseNights(text: string): Form['nights'] {
+  if (text.trim() === '') return null
+  const nights = /^\d{1,3}$/.test(text.trim()) ? Number(text) : 0
+  return nights >= 1 && nights <= MOST_NIGHTS ? nights : 'unclear'
+}
+
 /** What does not fit together or what the server would refuse, by the part of the form where it is corrected. */
 export function problemsOf(form: Form, context: FormContext): Problems {
-  const { spentOn, amount, tip } = form
+  const { spentOn, amount, tip, bookedOn, departsOn } = form
+  const yearOf = (day: string | null) => (day === null || hasLikelyYear(day) ? null : 'yearUnclear')
   const asks = (part: Question['part']) => (form.questions.some((one) => one.part === part) ? 'twoAmounts' : null)
   const names = {
     merchant: nameProblem(form.merchant, MERCHANT_LENGTH),
@@ -291,14 +315,13 @@ export function problemsOf(form: Form, context: FormContext): Problems {
   }
   const found: Record<PartWithProblem, Problem | null> = {
     ...names,
-    spentOn:
-      spentOn === null
-        ? null
-        : !hasLikelyYear(spentOn)
-          ? 'yearUnclear'
-          : spentOn > context.latestDay
-            ? 'dateInFuture'
-            : null,
+    spentOn: yearOf(spentOn) ?? (spentOn !== null && spentOn > context.latestDay ? 'dateInFuture' : null),
+    city: nameProblem(form.city, CITY_LENGTH),
+    nights: form.nights === 'unclear' ? 'nightsUnclear' : null,
+    fromCity: nameProblem(form.fromCity, CITY_LENGTH),
+    toCity: nameProblem(form.toCity, CITY_LENGTH),
+    bookedOn: yearOf(bookedOn) ?? (bookedOn !== null && bookedOn > context.today ? 'bookedInFuture' : null),
+    departsOn: yearOf(departsOn),
     amount: asks('amount') ?? (amount !== null && amount > HIGHEST_AMOUNT ? 'amountTooHigh' : null),
     companyAmount: asks('companyAmount'),
     tip: asks('tip') ?? (amount !== null && tip !== null && tip > amount ? 'tipTooHigh' : null),
@@ -381,6 +404,15 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
     })
   }
   const heldTip = heldPaid?.tip ?? null
+  /** A city and its number, which means nothing without the name. */
+  const city = <Name extends 'city' | 'fromCity' | 'toCity', Id extends `${Name}Id`>(name: Name, id: Id) => {
+    const typed = problems[name] ? null : textOf(form[name])
+    return { [name]: typed, [id]: typed && form[id] } as Record<Name, string | null> & Record<Id, number | null>
+  }
+  // Nobody is named without knowing it.
+  const attendees = namedPeople(form, context).flatMap((person) =>
+    nameProblem(person, PERSON_LENGTH) ? [] : (textOf(person) ?? []),
+  )
   return {
     merchant: problems.merchant ? (held?.merchant ?? null) : textOf(form.merchant),
     merchantLatin: !isOtherScript(form.merchant)
@@ -403,14 +435,29 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
     taxes: asPrinted ? taxes() : undefined,
     categoryId: form.categoryId,
     projectId: form.projectId,
-    // Nobody is named without knowing it.
-    attendees: namedPeople(form, context).flatMap((person) =>
-      nameProblem(person, PERSON_LENGTH) ? [] : (textOf(person) ?? []),
-    ),
+    attendees,
     receiptId: form.receiptId,
+    people: peopleAt(attendees, form, context, held),
+    meal: form.meal,
+    nights: form.nights === 'unclear' ? (held?.nights ?? null) : form.nights,
+    ...city('city', 'cityId'),
+    travelsBy: form.travelsBy,
+    ...city('fromCity', 'fromCityId'),
+    ...city('toCity', 'toCityId'),
+    bookedOn: problems.bookedOn ? (held?.bookedOn ?? null) : form.bookedOn,
+    departsOn: problems.departsOn ? (held?.departsOn ?? null) : form.departsOn,
     confirmedFields: form.confirmed,
-    ...factsIn(form),
   }
+}
+
+/**
+ * How many were at the table, where the policy counts them: those who are named. A number that the server has from
+ * elsewhere stays for as long as the names beside it do.
+ */
+function peopleAt(names: readonly string[], form: Form, context: FormContext, held: Content | null) {
+  if (form.categoryId === null || !context.countsPeople?.has(form.categoryId)) return undefined
+  const isAsHeld = JSON.stringify(held?.attendees) === JSON.stringify(names)
+  return (isAsHeld ? held?.people : null) ?? (names.length || null)
 }
 
 /** The form once one of its fields begins to ask, or no longer does. */
@@ -427,14 +474,25 @@ export const isOtherScript = (name: string): boolean => /(?!\p{Script=Latin})\p{
 /** Amounts go with their currency: when it changes, the server wants them all again. */
 const AMOUNTS = ['amount', 'tip', 'lines', 'taxes'] as const
 
+/** Before the server has an expense, it has said nothing for the policy, and that is no news. */
+const FACTS: ReadonlySet<keyof Content> = new Set([
+  ...(['meal', 'people', 'nights', 'travelsBy', 'bookedOn', 'departsOn'] as const),
+  ...CITY_PAIRS.flat(),
+])
+
 /** What to send so that the server has `to` instead of `from`. */
 export function changesBetween(from: Content, to: Content): Changes {
   const keys = (Object.keys(to) as (keyof Content)[]).filter(
-    (key) => to[key] !== undefined && JSON.stringify(from[key]) !== JSON.stringify(to[key]),
+    (key) => to[key] !== undefined && JSON.stringify(valueIn(from, key)) !== JSON.stringify(to[key]),
   )
-  const sent = new Set<keyof Content>(keys.includes('currency') ? [...keys, ...AMOUNTS] : keys)
-  for (const pair of CITY_PAIRS) if (pair.some((key) => sent.has(key))) for (const key of pair) sent.add(key)
+  const sent = new Set<keyof Content>([
+    ...keys,
+    ...(keys.includes('currency') ? AMOUNTS : []),
+    ...CITY_PAIRS.filter((pair) => pair.some((key) => keys.includes(key))).flat(),
+  ])
   return Object.fromEntries([...sent].filter((key) => to[key] !== undefined).map((key) => [key, to[key]]))
 }
+
+const valueIn = (content: Content, key: keyof Content) => (FACTS.has(key) ? (content[key] ?? null) : content[key])
 
 export const isSame = (from: Content, to: Content): boolean => Object.keys(changesBetween(from, to)).length === 0

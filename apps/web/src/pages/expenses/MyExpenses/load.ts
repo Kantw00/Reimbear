@@ -2,7 +2,7 @@ import type { paths } from '@reimbear/api-types'
 import type { ReportState, TaxMode } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
-import { EVERY_FACT, factsOfPolicy, type PolicyFacts } from '../NewExpense/facts.ts'
+import { EVERY_FACT, factsOfPolicy, type PolicyFacts } from '../NewExpense/policyUse.ts'
 
 type Answered<Path extends keyof paths> = paths[Path] extends {
   get: { responses: { 200: { content: { 'application/json': infer Body } } } }

@@ -92,7 +92,11 @@ const FILE_PROBLEMS: Record<BatchProblemCode, true> = {
 }
 
 /** What an expense can still need before it is submitted. */
-const MISSING = 'spentOn merchant categoryId country currency amount companyAmount lines attendees'.split(' ')
+const MISSING = [
+  ...'spentOn merchant categoryId country currency amount companyAmount lines attendees'.split(' '),
+  // What a rule of the policy that blocks has to know.
+  ...['city', 'nights', 'meal', 'people'],
+]
 
 const RULES = ['limit', 'receipt-required', 'max-delay', 'duplicate']
 

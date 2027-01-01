@@ -5,20 +5,21 @@
 
 /*
  * Messages float over the dialog at the lower edge of the screen (--rb-covered-bottom says how high they stand, see
- * useCoveredEdge). The dialog keeps clear of them, so that a message never lies on its actions.
+ * useCoveredEdge). The room for the dialog ends above them: even a dialog that is higher than that room scrolls in it,
+ * and never comes under a message with its actions.
  */
 .backdrop {
   --rb-dialog-margin: var(--rb-space-4);
 
   position: fixed;
-  inset: 0;
+  inset-block: var(--rb-edge-top) max(var(--rb-covered-bottom, 0px), var(--rb-edge-bottom));
+  inset-inline: var(--rb-edge-left) var(--rb-edge-right);
   z-index: 100;
   display: grid;
   place-items: center;
   padding: var(--rb-dialog-margin);
-  padding-block-end: calc(var(--rb-dialog-margin) + var(--rb-covered-bottom, 0px));
   overflow-y: auto;
-  transition: padding-block-end var(--rb-duration) var(--rb-ease);
+  transition: inset-block-end var(--rb-duration) var(--rb-ease);
 }
 
 /* The veil over the page. It is a layer of its own, so that its opacity does not reach the dialog. */

@@ -15,6 +15,8 @@
     "drop": {
       "one": "Beleg hier ablegen",
       "several": "Belege hier ablegen",
+      "addOne": "Beleg hinzufügen",
+      "addSeveral": "Belege hinzufügen",
       "help": "Ein Foto, ein PDF oder ein Screenshot, bis 20 MB, in jeder Sprache.",
       "choose": "Datei wählen",
       "photograph": "Foto aufnehmen",
@@ -70,7 +72,7 @@
     "add": "Ausgabe hinzufügen",
     "first": {
       "title": "Noch keine Ausgaben",
-      "text": "Fotografieren Sie Ihren ersten Beleg, und der Bär wacht auf. Sie können auch eine Datei ablegen oder eine Autofahrt erfassen."
+      "text": "Fotografieren Sie Ihren ersten Beleg, und der Bär wacht auf. Sie können auch eine Datei wählen oder eine Autofahrt erfassen."
     },
     "setUp": {
       "title": "Einrichtung abschliessen: KI-Schlüssel hinzufügen",
@@ -151,13 +153,19 @@
       "amount": "Betrag fehlt",
       "companyAmount": "Wechselkurs fehlt",
       "lines": "Mehrwertsteuer fehlt",
-      "attendees": "Teilnehmende fehlen"
+      "attendees": "Teilnehmende fehlen",
+      "city": "Welche Stadt?",
+      "nights": "Wie viele Nächte?",
+      "meal": "Welche Mahlzeit?",
+      "people": "Wer war dabei?"
     },
     "rules": {
       "limit": "Über der Limite",
       "receipt-required": "Beleg fehlt",
       "max-delay": "Verspätet",
-      "duplicate": "Vielleicht doppelt"
+      "duplicate": "Vielleicht doppelt",
+      "policy-amount": "Über der Limite",
+      "policy-booking": "Spät gebucht"
     },
     "owed": {
       "title": "Sie erhalten zurück",
@@ -363,7 +371,9 @@
       "nameTooLong": "Dieser Name ist zu lang. Kürzen Sie ihn.",
       "yearUnclear": "Dieses Jahr kann nicht stimmen. Geben Sie alle vier Ziffern ein, zum Beispiel 2026.",
       "amountTooHigh": "Dieser Betrag ist zu hoch. Vergleichen Sie ihn mit dem Beleg.",
-      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über {{most}}. Vergleichen Sie ihn mit dem Beleg."
+      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über {{most}}. Vergleichen Sie ihn mit dem Beleg.",
+      "nightsUnclear": "Geben Sie die Anzahl der Nächte als ganze Zahl ein, von 1 bis 366.",
+      "bookedInFuture": "Dieser Tag liegt in der Zukunft. Geben Sie den Tag der Buchung ein."
     },
     "receipt": {
       "region": "Beleg",

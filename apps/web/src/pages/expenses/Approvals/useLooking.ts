@@ -1,10 +1,14 @@
 import { type RefObject, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { missingIn } from '../../../expenses/policy/answer.ts'
 import type { SentExpense, WholeReport } from './reports.ts'
 
+/** Whether a limit could not be checked. That is no finding, and it has to be seen all the same. */
+export const isUnchecked = ({ findings, policy }: SentExpense) => findings.length === 0 && missingIn(policy).length > 0
+
 type Looking = {
-  /** The expense that is open: the chosen one, else the first in which something was found. */
+  /** The expense that is open: the chosen one, else the first in which something was found or not checked. */
   expense: SentExpense | undefined
-  /** Those in which something was found and that were not on the screen yet, in the order of the list. */
+  /** Those in which something was found or not checked and that were not on the screen yet, what was found first. */
   left: readonly SentExpense[]
   open: (id: string) => void
   /** Goes on the part of the page that says what was sent and what was found. */
@@ -31,7 +35,7 @@ export function useLooking(report: WholeReport | null): Looking {
   const found = useRef<HTMLDivElement>(null)
 
   const expenses = report?.expenses ?? []
-  const flagged = expenses.filter(({ findings }) => findings.length > 0)
+  const flagged = [...expenses.filter(({ findings }) => findings.length > 0), ...expenses.filter(isUnchecked)]
   const expense = expenses.find(({ id }) => id === chosen?.id) ?? flagged[0] ?? expenses[0]
   const keyOf = (id: string) => `${id} ${report?.version}`
   const shown = expense === undefined ? null : keyOf(expense.id)

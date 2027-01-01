@@ -1,0 +1,45 @@
+.hotel {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--rb-space-4);
+  align-items: start;
+}
+
+/* The city of a meal has no nights beside it. */
+.hotel > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* What is wrong with the nights, or was read of them, is a sentence, which has no room in a third of a phone. */
+.hotel:has([aria-invalid="true"], [data-mark]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.journey {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--rb-space-4);
+  align-items: start;
+}
+
+.journey > :is(.whole, .day) {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 28rem) {
+  .hotel,
+  .hotel:has([aria-invalid="true"], [data-mark]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 32rem) {
+  .journey {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .journey > :not(.whole),
+  .journey > .day {
+    grid-column: span 2;
+  }
+}

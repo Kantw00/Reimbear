@@ -9,7 +9,7 @@ import {
   type TaxMode,
 } from '@reimbear/core'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
-import { compareFact, FACT_FIELDS, type FactField, factsFor, isBlank, type PolicyFacts, patchOf } from './facts.ts'
+import { compareFact, FACT_FIELDS, type FactField, isBlank, patchOf } from './facts.ts'
 import {
   type Form,
   type FormContext,
@@ -22,6 +22,7 @@ import {
   rateText,
   textOf,
 } from './form.ts'
+import { factsFor, type PolicyFacts } from './policyUse.ts'
 
 export const READ_FIELDS = ['merchant', 'country', 'date', 'total', 'currency', 'taxes', 'tip', 'kind'] as const
 

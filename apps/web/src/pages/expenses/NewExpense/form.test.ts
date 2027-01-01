@@ -13,6 +13,7 @@ import {
   isOtherScript,
   leftOut,
   linesOf,
+  parseNights,
   parsePercent,
   problemsOf,
   type Question,
@@ -26,6 +27,7 @@ const SWISS: FormContext = {
   companyCurrency: 'CHF',
   locale: 'de-CH',
   latestDay: '2026-03-10',
+  today: '2026-03-09',
   standardRate: 810,
   asksWho: new Set(['meal']),
 }
@@ -272,7 +274,8 @@ test('names, rates and amounts that the server refuses are problems of their own
 test('what the server holds is told without what a form would propose', () => {
   const unsplit: Expense = { ...STORED, country: 'CH', currency: 'CHF', rateSource: 'same', taxes: [], lines: [] }
   expect(heldOf(unsplit, SWISS)).toMatchObject({ lines: [], taxes: undefined, chargedAmount: undefined })
-  expect(heldOf(STORED, SWISS)).toEqual(contentOf(formOf(STORED, SWISS), SWISS))
+  // Without a policy, the form does not count who was at the table.
+  expect(heldOf(STORED, SWISS)).toEqual({ ...contentOf(formOf(STORED, SWISS), SWISS), people: null })
 })
 
 // Japan, by the rates of the company: https://www.nta.go.jp/english/taxes/consumption_tax/01.htm
@@ -349,12 +352,83 @@ test('the VAT that is asked about is not replaced by the one of the rate', () =>
   expect(contentOf(home, SWISS).lines).toEqual([])
 })
 
-test('a city goes to the server with its number, also when only one of the two is another one', () => {
-  const at = (city: string | null, cityId: number | null) => contentOf(form({ city, cityId }), SWISS)
+const COUNTING: FormContext = { ...SWISS, countsPeople: new Set(['meal']) }
+
+test('a number of nights is whole, from 1 to 366', () => {
+  expect(['1', ' 12 ', '366', '007'].map(parseNights)).toEqual([1, 12, 366, 7])
+  expect(['0', '367', '1.5', '-1', 'two', '1e2'].map(parseNights)).toEqual(Array(6).fill('unclear'))
+  expect(['', ' '].map(parseNights)).toEqual([null, null])
+})
+
+test('what an expense says for the policy comes back as the server has it', () => {
+  const facts: Partial<Expense> = {
+    ...{ meal: 'dinner', people: 2, nights: 3, city: 'Zurich', cityId: 2657896, travelsBy: 'flight' },
+    ...{ fromCity: 'Geneva', fromCityId: 2660646, toCity: 'Springfield', toCityId: null },
+    ...{ bookedOn: '2026-02-01', departsOn: '2026-09-15' },
+  }
+  const stored: Expense = { ...STORED, ...facts }
+  const content = contentOf(formOf(stored, COUNTING), COUNTING, heldOf(stored, COUNTING))
+  expect(content).toMatchObject(facts)
+  expect(changesBetween(heldOf(stored, COUNTING), content)).toEqual({})
+})
+
+test('without a policy nothing of it is sent, neither for a new expense nor for a stored one', () => {
+  const names = ['meal', 'people', 'nights', 'city', 'cityId', 'travelsBy', 'fromCity', 'toCityId', 'departsOn']
+  const sent = changesBetween({} as ReturnType<typeof contentOf>, contentOf(form({ merchant: 'Diner' }), SWISS))
+  expect(Object.keys(sent).filter((name) => names.includes(name))).toEqual([])
+  expect(changesBetween(heldOf(STORED, SWISS), contentOf(formOf(STORED, SWISS), SWISS))).toEqual({})
+})
+
+test('a city goes with its number, also when only one of the two is another one', () => {
+  const stored: Expense = { ...STORED, city: 'Zurich', cityId: 2657896 }
+  const change = (parts: Partial<Form>) =>
+    changesBetween(heldOf(stored, SWISS), contentOf({ ...formOf(stored, SWISS), ...parts }, SWISS))
+  expect(change({ city: 'Genf', cityId: 2660646 })).toEqual({ city: 'Genf', cityId: 2660646 })
+  expect(change({ city: 'Zürich', cityId: 2657896 })).toEqual({ city: 'Zürich', cityId: 2657896 })
+  expect(change({ city: 'Hinterdorf', cityId: null })).toEqual({ city: 'Hinterdorf', cityId: null })
+  expect(change({ city: ' ', cityId: null })).toEqual({ city: null, cityId: null })
+  const at = (city: string, cityId: number | null) => contentOf(form({ city, cityId }), SWISS)
   const geneva = { city: 'Geneva', cityId: 2660646 }
-  expect(changesBetween(at(null, null), at('Geneva', 2660646))).toEqual(geneva)
-  // Without its number, the server would take a new name for a city that was typed.
-  expect(changesBetween(at('Genève', 2660646), at('Geneva', 2660646))).toEqual(geneva)
+  expect(changesBetween(at('', null), at('Geneva', 2660646))).toEqual(geneva)
+  // One that was typed is then chosen from the list.
   expect(changesBetween(at('Geneva', null), at('Geneva', 2660646))).toEqual(geneva)
-  expect(changesBetween(at('Geneva', 2660646), at(null, null))).toEqual({ city: null, cityId: null })
+})
+
+test('the people at the table are those who are named, where the policy counts them', () => {
+  const peopleOf = (attendees: string[], context = COUNTING) =>
+    contentOf(form({ categoryId: 'meal', attendees }), context).people
+  expect(peopleOf(['Ada'])).toBe(1)
+  expect(peopleOf(['Ada', 'Dana Wells', ' '])).toBe(2)
+  // Nobody is named: that is not known, and no meal without anybody.
+  expect(peopleOf([])).toBeNull()
+  expect(peopleOf(['Ada'], SWISS)).toBeUndefined()
+})
+
+test('a number of people from elsewhere stays until the names change', () => {
+  const stored: Expense = { ...STORED, people: 12 }
+  const held = heldOf(stored, COUNTING)
+  const now = formOf(stored, COUNTING)
+  expect(contentOf(now, COUNTING, held).people).toBe(12)
+  expect(contentOf({ ...now, attendees: ['Ada', 'Dana Wells', 'Paul'] }, COUNTING, held).people).toBe(3)
+  // One from before the policy has names and no number.
+  expect(contentOf(now, COUNTING, { ...held, people: null }).people).toBe(2)
+})
+
+test('a fact that cannot be right is said, and what the server has of it stays', () => {
+  const stored: Expense = { ...STORED, nights: 2, departsOn: '2026-04-01', bookedOn: '2026-02-01' }
+  const wrong = {
+    ...formOf(stored, SWISS),
+    nights: 'unclear',
+    departsOn: '0026-04-02',
+    bookedOn: '2026-03-11',
+  } as const
+  expect(problemsOf(wrong, SWISS)).toMatchObject({
+    ...{ nights: 'nightsUnclear', departsOn: 'yearUnclear', bookedOn: 'bookedInFuture' },
+  })
+  expect(leftOut(wrong, SWISS)).toEqual(expect.arrayContaining(['nights', 'departsOn', 'bookedOn']))
+  expect(contentOf(wrong, SWISS, heldOf(stored, SWISS))).toMatchObject({
+    ...{ nights: 2, departsOn: '2026-04-01', bookedOn: '2026-02-01' },
+  })
+  // A departure can be to come.
+  expect(problemsOf(form({ departsOn: '2027-01-02' }), SWISS).departsOn).toBeUndefined()
 })

@@ -2,6 +2,7 @@ import type { Role } from '@reimbear/core'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
+import { ABOVE_IN_ZURICH, ACME_POLICY, judgedBy, policyWith, ZURICH } from '../../../../test/acme-policy.ts'
 import { held, json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { homeAnswers } from '../../../../test/home-answers.ts'
@@ -571,6 +572,136 @@ describe('a report whose sending got no answer', () => {
     expect(await line(SENT, 'Bern')).toBeInTheDocument()
     expect(screen.queryByText(/stays here/)).not.toBeInTheDocument()
   })
+})
+
+test('an expense above a limit of the policy says by how much, and its reason goes along again', async () => {
+  const { rule: _, ...finding } = { ...ABOVE_IN_ZURICH, explanation: 'Trade fair week.' }
+  const hotel = expenseOf({ merchant: 'Hotel Seeblick', findings: [finding] })
+  const flight = expenseOf({ merchant: 'Nordair', findings: [{ ...finding, kind: 'policy-booking' }] })
+  const { calls } = open(
+    { loose: [hotel, flight] },
+    { more: { 'POST /api/expenses/submit': () => json({ results: [] }) } },
+  )
+  expect(await line(UNSENT, 'Hotel Seeblick')).toHaveTextContent(/Above the limit: CHF.38(?!\.)/)
+  expect(await line(UNSENT, 'Nordair')).toHaveTextContent('Booked late')
+  fireEvent.click(screen.getByRole('button', { name: 'Send: Hotel Seeblick' }))
+  const sent = () => calls.find(({ key }) => key === 'POST /api/expenses/submit')?.body
+  await waitFor(() =>
+    expect(sent()).toMatchObject({ explanations: [{ kind: 'policy-amount', text: 'Trade fair week.' }] }),
+  )
+})
+
+describe('above the policy, and nobody asked why yet', () => {
+  const { rule: _, ...found } = ABOVE_IN_ZURICH
+  const night = { spentOn: '2026-03-04', country: 'CH', city: 'Zurich', cityId: ZURICH, nights: 1, categoryId: newId() }
+  const facts = { ...night, companyAmount: 25_800, meal: null, people: null }
+  const journey = { travelsBy: null, fromCity: null, toCity: null, bookedOn: null, departsOn: null }
+  const policy = judgedBy(ACME_POLICY, { ...facts, ...journey, id: newId() }, 'hotel')
+  const hotelOf = (merchant: string) => expenseOf({ merchant, findings: [found], policy })
+  const dialog = () => screen.findByRole('dialog', { name: 'Explain before you send' })
+  const SUBMIT = 'POST /api/expenses/submit'
+
+  test('an expense asks before it leaves its line, and gets the reason', async () => {
+    const hotel = hotelOf('Hotel Seeblick')
+    const home: Home = { loose: [hotel, expenseOf({ merchant: 'Alpenbahn' })] }
+    const { calls } = open(home, { more: sendingFrom(home) })
+    const user = userEvent.setup()
+    const press = await screen.findByRole('button', { name: 'Send: Hotel Seeblick' })
+    await user.click(press)
+    // The list names no rule, and what the policy says of the expense does.
+    expect(await dialog()).toHaveTextContent(
+      /CHF.38\.00 above the limit \(17%\)\. It comes to CHF.258\.00, and the limit is CHF.220\.00 for a night in Zurich\./,
+    )
+    expect(await axeViolations(await dialog())).toEqual([])
+    await user.keyboard('{Escape}')
+    expect(press).toHaveFocus()
+    expect(calls.filter(({ key }) => key === SUBMIT)).toEqual([])
+
+    await user.click(press)
+    await user.type(within(await dialog()).getByLabelText(/^Hotel Seeblick: Above the limit/), ' Trade fair week. ')
+    await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Alpenbahn' })).toHaveFocus())
+    expect(calls.filter(({ key }) => key === SUBMIT).map(({ body }) => body)).toEqual([
+      {
+        expenses: [{ id: hotel.id, version: hotel.version }],
+        explanations: [{ expenseId: hotel.id, kind: 'policy-amount', text: 'Trade fair week.' }],
+      },
+    ])
+  })
+
+  test('two limits that are exceeded by the same amount are each named by their own', async () => {
+    const twoNights = {
+      ...facts,
+      ...journey,
+      id: newId(),
+      city: 'Bern',
+      cityId: null,
+      nights: 2,
+      companyAmount: 43_800,
+    }
+    const limit = { categoryId: night.categoryId, unit: 'expense', amount: 36_000, level: 'warn' } as const
+    const both = policyWith({ hotels: { level: 'warn' }, limits: [limit] }, { nights: ACME_POLICY.nights })
+    // A finding has the city of the expense, also where the amount is the one for everywhere.
+    const same = { city: 'Bern', limit: 36_000, counted: 43_800, excess: 7_800, percent: 22, others: 0 }
+    const findings = [1, 2].map((times) => ({ ...found, detail: { fields: [], policy: { ...same, times } } }))
+    open({ loose: [expenseOf({ merchant: 'Hotel Krone', findings, policy: judgedBy(both, twoNights, 'hotel') })] })
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Send: Hotel Krone' }))
+    expect(await dialog()).toHaveTextContent(/CHF.360\.00 for an expense\..*CHF.360\.00 for 2 nights in Bern\./)
+  })
+
+  test('ticked expenses ask for each of them at once, and leave without an answer too', async () => {
+    const [one, two] = [hotelOf('Hotel Seeblick'), hotelOf('Hotel Krone')]
+    const late = { ...found, kind: 'policy-booking' as const, explanation: 'The customer moved the day.' }
+    const flight = expenseOf({ merchant: 'Nordair', findings: [late] })
+    const home: Home = { loose: [one, two, flight] }
+    const { calls } = open(home, { more: sendingFrom(home) })
+    const user = userEvent.setup()
+    for (const name of ['Hotel Seeblick', 'Hotel Krone', 'Nordair']) {
+      await user.click(await screen.findByRole('checkbox', { name: `Select ${name}` }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    const fields = within(await dialog()).getAllByRole('textbox')
+    // What was said of the flight the last time is not asked again.
+    expect(fields).toHaveLength(2)
+    await user.type(fields[1] as HTMLElement, 'The others were full.')
+    await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(calls.filter(({ key }) => key === SUBMIT)).toHaveLength(1))
+    expect(calls.find(({ key }) => key === SUBMIT)?.body).toMatchObject({
+      expenses: [{ id: one.id }, { id: two.id }, { id: flight.id }],
+      explanations: [
+        { expenseId: flight.id, kind: 'policy-booking', text: 'The customer moved the day.' },
+        { expenseId: two.id, kind: 'policy-amount', text: 'The others were full.' },
+      ],
+    })
+  })
+
+  test('a report asks for what is in it, and keeps what was written when it could not be sent', async () => {
+    const hotel = hotelOf('Hotel Seeblick')
+    const bern = reportOf({ title: 'Bern', version: 2, expenses: [expenseOf(), hotel] })
+    const key = `POST /api/reports/${bern.id}/submit`
+    const { calls } = open({ reports: [bern] }, { more: { [key]: () => json({ code: 'CHANGED_MEANWHILE' }, 409) } })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Send: Bern' }))
+    await user.type(within(await dialog()).getByRole('textbox'), 'Trade fair week.')
+    await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Bern stays here'))
+    expect(calls.find((call) => call.key === key)?.body).toEqual({
+      version: 2,
+      explanations: [{ expenseId: hotel.id, kind: 'policy-amount', text: 'Trade fair week.' }],
+    })
+    await user.click(screen.getByRole('button', { name: 'Send: Bern' }))
+    expect(within(await dialog()).getByRole('textbox')).toHaveValue('Trade fair week.')
+  })
+})
+
+test.each([
+  ['nights', 'How many nights?'],
+  ['city', 'Which city?'],
+  ['meal', 'Which meal?'],
+  ['people', 'Who was there?'],
+])('a fact that a rule of the policy needs is asked for (%s)', async (missing, question) => {
+  open({ loose: [expenseOf({ merchant: 'Hotel Seeblick', missing: [missing] })] })
+  expect(await line('What waits for you', 'Hotel Seeblick')).toHaveTextContent(question)
 })
 
 test('what was said the last time goes along when something is sent again from its line', async () => {

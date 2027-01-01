@@ -2,6 +2,7 @@ import { formatNumber, type TaxMode } from '@reimbear/core'
 import { useEffect, useRef, useState } from 'react'
 import { codeOf } from '../../../api/errors.ts'
 import { highestRate } from '../../../expenses/highestRate.ts'
+import { isOfPolicy } from '../../../expenses/policy/answer.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
 import { type Expense, type Problem, type Problems, textOf } from './form.ts'
@@ -15,6 +16,13 @@ const ORDER = [
   'merchantLatin',
   'spentOn',
   'country',
+  'city',
+  'nights',
+  'meal',
+  'fromCity',
+  'toCity',
+  'departsOn',
+  'bookedOn',
   'amount',
   'currency',
   'companyAmount',
@@ -23,6 +31,7 @@ const ORDER = [
   'tip',
   'categoryId',
   'attendees',
+  'people',
   'receipt-required',
 ] as const
 type Part = (typeof ORDER)[number]
@@ -31,7 +40,14 @@ type Part = (typeof ORDER)[number]
 const FIRST: readonly Part[] = ['merchant', 'spentOn', 'amount', 'categoryId']
 
 /** Each problem that is only one once the person says that they are done. */
-const UNFINISHED: readonly string[] = ['twoAmounts', 'yearUnclear', 'linesUnfinished', 'taxesUnfinished', 'rateUnclear']
+const UNFINISHED: readonly string[] = [
+  'twoAmounts',
+  'yearUnclear',
+  'linesUnfinished',
+  'taxesUnfinished',
+  'rateUnclear',
+  'nightsUnclear',
+]
 
 /** The part where a refusal of the server is put right. */
 const PLACES: Record<string, Part> = {
@@ -40,6 +56,7 @@ const PLACES: Record<string, Part> = {
   UNKNOWN_CURRENCY: 'currency',
   LINES_DO_NOT_ADD_UP: 'lines',
   UNKNOWN_CATEGORY: 'categoryId',
+  UNKNOWN_CITY: 'city',
 }
 
 type SendingOptions = {
@@ -77,18 +94,22 @@ export function useSending(options: SendingOptions) {
 
   const root = useRef<HTMLDivElement>(null)
   /** What gets the focus once the page is drawn. */
-  const [aim, setAim] = useState<{ part: Part | 'status' } | null>(null)
+  const [aim, setAim] = useState<{ part: Part | 'policy' | 'booking' | 'status' } | null>(null)
   useEffect(() => {
     // While the expense is being sent its fields are out of reach.
     if (aim === null || isSending) return
     const placeOf = (part: string) => root.current?.querySelector<HTMLElement>(`[data-field="${part}"]`)
-    const place = placeOf(aim.part) ?? placeOf('status')
+    // Those who were at the table are counted by their names.
+    const place = placeOf(aim.part === 'people' ? 'attendees' : aim.part) ?? placeOf('status')
     const control =
       place?.querySelector<HTMLElement>('[data-asks]') ?? place?.querySelector<HTMLElement>('input, select, textarea')
     ;(control ?? place)?.focus()
   }, [aim, isSending])
 
-  const findings = stopped !== null && stopped.of === expense ? stopped.findings : (expense?.findings ?? [])
+  const all = stopped !== null && stopped.of === expense ? stopped.findings : (expense?.findings ?? [])
+  // What the policy said of another category says nothing of this one, which the server is still to judge.
+  const isJudged = expense?.categoryId === form.categoryId
+  const findings = isJudged ? all : all.filter(({ kind }) => !isOfPolicy(kind))
   const toExplain = target === '' ? explainedOf(findings) : []
   /** What was typed here, or else what was said the last time. */
   const reasonFor = (kind: Explained, found = findings): string => reasons[kind] ?? saidOf(found, kind)
@@ -127,6 +148,10 @@ export function useSending(options: SendingOptions) {
     ) {
       return ask(['receipt-required'])
     }
+    // What was typed just now can be above a limit. Nobody was asked why yet, and the question is asked before it leaves.
+    const isAsked = (found: Expense['findings']) => explainedOf(found).filter(isOfPolicy)
+    const news = isAsked(saved.findings).find((kind) => !isAsked(findings).includes(kind))
+    if (news) return setAim({ part: news === 'policy-booking' ? 'booking' : 'policy' })
     // On its own, it leaves the report that it waits in.
     const alone = heldIn === '' ? saved : await draft.save(null)
     if (alone === null) setAim({ part: 'status' })
@@ -147,7 +172,10 @@ export function useSending(options: SendingOptions) {
     }
     if (result?.code === 'EXPENSES_INCOMPLETE' && result.missing) return askForMissing(result.missing)
     if (result?.code === 'RULE_BLOCKS' && result.findings) {
-      const found = result.findings.map(({ kind, level }) => ({ kind, level, otherExpenseId: null, explanation: null }))
+      const found = result.findings.map(({ kind, level, rule, detail }) => ({
+        ...{ kind, level, rule, otherExpenseId: null, explanation: null },
+        ...(detail && { detail }),
+      }))
       setStopped({ of: sent, findings: found })
     }
     setRefused({ of: sent, code: result ? (result.code ?? 'UNKNOWN') : codeOf(error) })
@@ -170,6 +198,9 @@ export function useSending(options: SendingOptions) {
   const code = draft.state === 'failed' ? draft.code : (refusal ?? (hasNoPlace ? 'TAXES_IN_WRONG_PLACE' : null))
 
   function isEmpty(part: string): boolean {
+    if (part === 'city') return form.city.trim() === ''
+    if (part === 'nights' || part === 'meal') return form[part] === null
+    if (part === 'people') return form.attendees.length === 0
     if (part === 'merchant') return textOf(form.merchant) === null
     if (part === 'companyAmount') return form.charged === null
     if (part === 'attendees') return form.attendees.length === 0
@@ -186,6 +217,10 @@ export function useSending(options: SendingOptions) {
         most: writePercent(highestRate(home), locale),
       })
     if (part === 'merchantLatin' || part === 'taxes' || part === 'tip') return undefined
+    // The booking is never needed to send an expense.
+    if (part === 'fromCity' || part === 'toCity' || part === 'departsOn' || part === 'bookedOn') return undefined
+    if (part === 'city' && asked?.includes(part) && !isEmpty(part) && expense?.missing.includes(part))
+      return form.city === expense.city ? t('policy.form.ask.cityElsewhere', { city: form.city }) : undefined
     // What is missing in the lines is there as soon as they fit, and the server has them.
     if (part === 'lines' && !expense?.missing.includes('lines')) return undefined
     if (!asked?.includes(part) || !isEmpty(part)) return undefined

@@ -12,6 +12,7 @@
     "readyHelp": "Tous les justificatifs nécessaires sont là et tous les montants respectent les règles. Ouvrez une ligne pour la regarder, ou cochez-en plusieurs et approuvez-les ensemble.",
     "flagged": "À regarder avant d’approuver",
     "flaggedHelp": "Un point a été relevé ici. Ouvrez chaque ligne pour décider.",
+    "uncheckedHelp": "Un point a été relevé ici, ou une limite n’a pas pu être vérifiée. Ouvrez chaque ligne pour décider.",
     "flaggedBelow": "À regarder avant d’approuver : {{what}}",
     "all": "Tout sélectionner",
     "select": "Sélectionner {{name}}",
@@ -64,7 +65,10 @@
     "writeWhole": "Écrire sur l’ensemble de la note de frais",
     "left_one": "{{count}} dépense signalée reste à regarder.",
     "left_other": "{{count}} dépenses signalées restent à regarder.",
-    "look": "Voir ce qui est signalé"
+    "look": "Voir ce qui est signalé",
+    "leftUnchecked_one": "{{count}} dépense n’a pas été comparée à la politique. Regardez-la d’abord.",
+    "leftUnchecked_other": "{{count}} dépenses n’ont pas été comparées à la politique. Regardez-les d’abord.",
+    "lookUnchecked": "Voir ce qui n’est pas vérifié"
   },
   "decision": {
     "correct": "Demander une correction",
@@ -105,7 +109,13 @@
       "project": "Projet",
       "attendees": "Participants",
       "distance": "Distance",
-      "note": "Remarque"
+      "note": "Remarque",
+      "city": "Ville",
+      "nights": "Nuits",
+      "meal": "Repas",
+      "journey": "Trajet",
+      "booked": "Réservé le",
+      "departure": "Départ"
     },
     "read": "Lu sur le justificatif : {{value}}",
     "measured": "Distance mesurée : {{value}}",

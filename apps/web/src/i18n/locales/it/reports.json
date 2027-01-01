@@ -121,7 +121,11 @@
     "companyAmount": "Senza cambio",
     "lines": "Senza IVA",
     "attendees": "Chi c’era?",
-    "other": "Incompleta"
+    "other": "Incompleta",
+    "city": "Quale città?",
+    "nights": "Quante notti?",
+    "meal": "Quale pasto?",
+    "people": "Chi c’era?"
   },
   "facts": {
     "label": "Giustificativo e dettagli",
@@ -152,7 +156,13 @@
     "wasRead": "Letto sul giustificativo: {{value}}",
     "measured": "Distanza misurata: {{value}}",
     "notRead": "Non letto sul giustificativo",
-    "corrected": "{{name}} della contabilità ha modificato questo dato il {{day}}. Prima: {{value}}"
+    "corrected": "{{name}} della contabilità ha modificato questo dato il {{day}}. Prima: {{value}}",
+    "city": "Città",
+    "nights": "Notti",
+    "meal": "Pasto",
+    "journey": "Tragitto",
+    "booked": "Prenotato il",
+    "departure": "Partenza"
   },
   "noReceipt": {
     "purchase": "Non c’è nessun giustificativo.",

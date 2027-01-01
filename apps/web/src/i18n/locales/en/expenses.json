@@ -15,6 +15,8 @@
     "drop": {
       "one": "Drop a receipt here",
       "several": "Drop receipts here",
+      "addOne": "Add a receipt",
+      "addSeveral": "Add receipts",
       "help": "A photo, a PDF or a screenshot, up to 20 MB, in any language.",
       "choose": "Choose a file",
       "photograph": "Take a photo",
@@ -70,7 +72,7 @@
     "add": "Add an expense",
     "first": {
       "title": "No expenses yet",
-      "text": "Photograph your first receipt and the bear will wake up. You can also drop a file, or add a trip by car."
+      "text": "Photograph your first receipt and the bear will wake up. You can also choose a file, or add a trip by car."
     },
     "setUp": {
       "title": "Finish the set-up: add the AI key",
@@ -151,13 +153,19 @@
       "amount": "Amount missing",
       "companyAmount": "Exchange rate missing",
       "lines": "VAT missing",
-      "attendees": "Names of those present missing"
+      "attendees": "Names of those present missing",
+      "city": "Which city?",
+      "nights": "How many nights?",
+      "meal": "Which meal?",
+      "people": "Who was there?"
     },
     "rules": {
       "limit": "Above the limit",
       "receipt-required": "Receipt missing",
       "max-delay": "Late",
-      "duplicate": "Maybe twice"
+      "duplicate": "Maybe twice",
+      "policy-amount": "Above the limit",
+      "policy-booking": "Booked late"
     },
     "owed": {
       "title": "You get back",
@@ -363,7 +371,9 @@
       "nameTooLong": "This name is too long. Shorten it.",
       "yearUnclear": "This year cannot be right. Type all four digits, like 2026.",
       "amountTooHigh": "This amount is too high. Compare it with the receipt.",
-      "rateTooHigh": "No VAT rate is above {{most}}. Compare it with the receipt."
+      "rateTooHigh": "No VAT rate is above {{most}}. Compare it with the receipt.",
+      "nightsUnclear": "Type the number of nights as a whole number, from 1 to 366.",
+      "bookedInFuture": "This day is in the future. Enter the day of the booking."
     },
     "receipt": {
       "region": "Receipt",

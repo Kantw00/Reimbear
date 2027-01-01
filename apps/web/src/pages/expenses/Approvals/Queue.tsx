@@ -6,11 +6,11 @@ import { useCoveredEdge } from '../../../components/useCoveredEdge.ts'
 import { Amount } from '../../../expenses/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import styles from './Approvals.module.css'
-import { Flags } from './Flags.tsx'
+import { Flags, NotChecked } from './Flags.tsx'
 import lineStyles from './Line.module.css'
 import { Line, Lines } from './Line.tsx'
 import { focusLine, listKeys } from './listKeys.ts'
-import { approveTogether, isSameVersion, type Version, type Waiting } from './reports.ts'
+import { approveTogether, isSameVersion, needsLook, type Version, type Waiting } from './reports.ts'
 import { useWriting } from './writing.ts'
 
 /** One that was not approved with the others, as it was when that was asked, and the code that says why. */
@@ -38,8 +38,8 @@ export function Queue({ reports, ticked, onTick, failures, onAnswered, onOpen, o
   const toast = useToast()
   const [isSending, setSending] = useState(false)
 
-  const ready = reports.filter(({ flagged }) => !flagged)
-  const flagged = reports.filter((report) => report.flagged)
+  const ready = reports.filter((report) => !needsLook(report))
+  const flagged = reports.filter(needsLook)
   // Decided by someone else in the meantime: the reason has to stay where the person looks for it.
   const gone = failures.filter(({ report }) => !reports.some(({ id }) => id === report.id))
   const isTicked = (report: Waiting) => ticked.some((one) => isSameVersion(one, report))
@@ -79,7 +79,7 @@ export function Queue({ reports, ticked, onTick, failures, onAnswered, onOpen, o
     onApprove: (id, next) => {
       const report = reports.find((one) => one.id === id)
       if (report === undefined || isSending) return
-      if (report.flagged) onOpen(id, false)
+      if (needsLook(report)) onOpen(id, false)
       else {
         if (next !== null) focusLine(next)
         void approve([report]).then((isAnswered) => {
@@ -99,7 +99,7 @@ export function Queue({ reports, ticked, onTick, failures, onAnswered, onOpen, o
       hasChanged={!isTicked(report) && ticked.some(({ id }) => id === report.id)}
       ticked={isTicked(report)}
       onTick={
-        report.flagged || isGone
+        needsLook(report) || isGone
           ? null
           : (isOn) => onTick((now) => [...now.filter(({ id }) => id !== report.id), ...(isOn ? [report] : [])])
       }
@@ -164,7 +164,9 @@ export function Queue({ reports, ticked, onTick, failures, onAnswered, onOpen, o
             <h2 id="flagged" tabIndex={-1}>
               {t('approvals.queue.flagged')}
             </h2>
-            <p className={styles.muted}>{t('approvals.queue.flaggedHelp')}</p>
+            <p className={styles.muted}>
+              {t(`approvals.queue.${flagged.some(({ notChecked }) => notChecked) ? 'uncheckedHelp' : 'flaggedHelp'}`)}
+            </p>
           </div>
           <Lines label={t('approvals.queue.flagged')}>{flagged.map((report) => lineOf(report))}</Lines>
         </section>
@@ -189,9 +191,9 @@ type QueueLineProps = {
 function QueueLine({ report, code, isGone, hasChanged, ticked, onTick }: QueueLineProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
-  const { id, title, findings, actingFor, level } = report
+  const { id, title, findings, actingFor, level, notChecked } = report
   const about = useAbout()
-  const hasMarks = findings.length > 0 || actingFor !== null || level === 2
+  const hasMarks = findings.length > 0 || actingFor !== null || level === 2 || notChecked
   return (
     <Line
       id={id}
@@ -222,6 +224,7 @@ function QueueLine({ report, code, isGone, hasChanged, ticked, onTick }: QueueLi
               </Badge>
             )}
             <Flags found={findings} />
+            {notChecked && <NotChecked />}
           </>
         )
       }

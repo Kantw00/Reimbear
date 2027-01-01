@@ -68,7 +68,7 @@ const POLICY = {
   rules: {
     meals: { level: 'warn', amounts: [{ country: null, breakfast: 2000, lunch: 3000, dinner: 4500, day: 8000 }] },
     guests: { level: null, amount: null },
-    ...{ hotels: { level: 'warn' }, shortFlight: FLIGHT, longFlight: FLIGHT },
+    ...{ hotels: { level: 'warn' }, shortFlight: FLIGHT, longFlight: FLIGHT, limits: [] },
   },
   nights: { elsewhere: 18_000, places: 1 },
 }
@@ -146,9 +146,11 @@ const person = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
 const photo = new File(['a photo'], 'lunch.jpg', { type: 'image/jpeg' })
 
 /** Opens a new expense and adds a receipt, which arrives as the answer to the last upload says. */
-async function addReceipt() {
+const addReceipt = () => addReceiptTo(renderApp('/expenses/new'))
+
+/** The same on a page that is open already. */
+async function addReceiptTo(app: ReturnType<typeof renderApp>) {
   const uploads = mockUploads()
-  const app = renderApp('/expenses/new')
   const user = person()
   await screen.findByRole('heading', { name: 'Drop a receipt here' })
   await screen.findByText(/^Your receipt is read for you/)
@@ -511,11 +513,27 @@ const NOTHING_SAID = { ...{ meal: null, nights: null, city: null, cityId: null, 
 test('the bill of a hotel fills in the city and the number of nights', async () => {
   const { stored } = await savedAfter(stayIn(TWO_NIGHTS))
   expect(field('Category')).toHaveDisplayValue('Hotels')
+  expect([field('City').value, field('Nights').value]).toEqual(['Vienna', '2'])
   expect(stored()).toMatchObject({ ...NOTHING_SAID, city: 'Vienna', cityId: 2761369, nights: 2 })
+})
+
+test('a fact that is changed or emptied afterwards stands beside what was read, and is saved so', async () => {
+  const { stored, user, container } = await savedAfter(stayIn(TWO_NIGHTS))
+  const part = (name: string) => container.querySelector(`[data-field="${name}"]`)
+  await user.clear(field('City'))
+  await user.type(field('City'), 'Linz')
+  expect(part('city')).toHaveTextContent('Changed by hand. On the receipt: Vienna')
+  await user.clear(field('Nights'))
+  expect(part('nights')).toHaveTextContent('On the receipt: 2')
+  await wait(900)
+  await waitFor(() => expect(stored()).toMatchObject({ city: 'Linz', cityId: null, nights: null }))
+  await user.click(within(part('nights') as HTMLElement).getByRole('button', { name: 'Use it' }))
+  expect(field('Nights')).toHaveValue('2')
 })
 
 test('a receipt with a time proposes the meal', async () => {
   const { stored } = await savedAfter({ ...VIENNA, facts: { meal: sure('dinner' as const) } })
+  expect(screen.getByRole('radio', { name: 'Dinner' })).toBeChecked()
   expect(stored()).toMatchObject({ ...NOTHING_SAID, meal: 'dinner' })
 })
 
@@ -526,6 +544,9 @@ test('a flight ticket fills in from where, to where, the departure and the day o
     ...{ bookedOn: sure('2026-02-20'), departsOn: sure('2026-04-02') },
   }
   const { stored } = await savedAfter({ ...VIENNA, kind: sure('flight' as const), categoryId: TRAVEL, facts })
+  expect(screen.getByRole('radio', { name: 'Flight' })).toBeChecked()
+  const shown = ['From', 'To', 'Departure', 'Booked on'].map((label) => field(label).value)
+  expect(shown).toEqual(['Geneva', 'New York', '2026-04-02', '2026-02-20'])
   expect(stored()).toMatchObject({
     ...{ travelsBy: 'flight', fromCity: 'Geneva', fromCityId: 2660646, toCity: 'New York', toCityId: 5128581 },
     ...{ bookedOn: '2026-02-20', departsOn: '2026-04-02' },
@@ -546,7 +567,7 @@ test('a fact that was hard to read is confirmed before the expense can be sent',
   const { stored, user, container } = await savedAfter(stayIn(facts))
   await user.click(button('Confirm the date'))
   expect(button('Send')).toBeDisabled()
-  for (const value of ['Vienna', '2']) expect(screen.getByText(value, { selector: 'p > span' })).toBeInTheDocument()
+  expect([field('City').value, field('Nights').value]).toEqual(['Vienna', '2'])
   expect(await axeViolations(container)).toEqual([])
   await user.click(button('Confirm the city'))
   expect(button('Send')).toBeDisabled()
@@ -556,15 +577,19 @@ test('a fact that was hard to read is confirmed before the expense can be sent',
   await waitFor(() => expect(stored()).toMatchObject({ confirmedFields: ['date', 'city', 'nights'] }))
 })
 
-test('a policy that answers after the reading still has its facts filled in', async () => {
+test('the form waits for a policy that answers late, and the reading then fills in its facts', async () => {
   const late = held(() => json(POLICY))
   const world: World = { status: ON, reading: RUNNING, policy: late.answer }
-  const { stored } = serve(world)
-  const { arrive } = await addReceipt()
+  const { stored, calls } = serve(world)
+  const app = renderApp('/expenses/new')
+  await waitFor(() => expect(calls.map(({ key }) => key)).toContain('GET /api/policy'))
+  await wait(1000)
+  expect(screen.queryByRole('heading', { name: 'Drop a receipt here' })).not.toBeInTheDocument()
+  late.release()
+  const { arrive } = await addReceiptTo(app)
   await arrive()
   world.reading = { ...DONE, fields: stayIn(TWO_NIGHTS) }
   await wait(2100)
-  late.release()
   await waitFor(() => expect(field('Amount')).toHaveValue('62.10'))
   await wait(900)
   await waitFor(() => expect(stored()).toMatchObject({ amount: 6210, city: 'Vienna', cityId: 2761369, nights: 2 }))

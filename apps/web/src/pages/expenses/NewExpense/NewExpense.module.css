@@ -36,6 +36,18 @@
   min-width: 0;
 }
 
+.paid {
+  display: contents;
+}
+
+.paid[data-beside] {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--rb-space-4);
+  align-items: start;
+}
+
 .under {
   margin-top: var(--rb-space-2);
   color: var(--rb-text-muted);

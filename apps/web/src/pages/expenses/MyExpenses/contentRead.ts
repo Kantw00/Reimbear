@@ -1,6 +1,7 @@
 import { keepsTaxesAsPrinted, linesOfTaxes } from '@reimbear/core'
 import type { ReadFacts } from '@reimbear/reading'
-import { type FactField, type FormFacts, factsFor, isBlank, patchOf } from '../NewExpense/facts.ts'
+import { type FactField, type FactPatch, isBlank, patchOf } from '../NewExpense/facts.ts'
+import { factsFor } from '../NewExpense/policyUse.ts'
 import type { OwnExpense } from './items.ts'
 import type { Expense, Home } from './load.ts'
 
@@ -53,7 +54,7 @@ export function contentRead({ expense, reading }: OwnExpense, company: Home) {
   }
 }
 
-const factsRead = (names: readonly FactField[], facts: ReadFacts): Partial<FormFacts> =>
+const factsRead = (names: readonly FactField[], facts: ReadFacts): FactPatch =>
   Object.assign({}, ...names.map((name) => patchOf(name, facts)))
 
 export type ContentRead = NonNullable<ReturnType<typeof contentRead>>

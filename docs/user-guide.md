@@ -15,7 +15,7 @@ Words between quotation marks are those that you see on the screen. The app also
 
 **What does not exist yet**
 
-- There is no app to install on a phone. Open Reimbear in the browser of your phone: it works there, and takes the photo of the receipt.
+- There is no app in the stores for phones. Open Reimbear in the browser of your phone: it works there, and takes the photo of the receipt. You can also add it to your home screen from the menu of the browser: it then has its own icon, and opens without the bars of the browser. It needs a connection.
 - Nothing connects Reimbear to accounting software. Accounting downloads a file and imports it.
 - A report cannot be saved as a PDF.
 - Reimbear pays back what people spent themselves. It does not know company cards.
@@ -43,12 +43,34 @@ The account then says "Waits for confirmation". Someone else confirms it, usuall
 
 If you change your account later, nothing is paid to you until the new one is confirmed, not even to the old one. You get an email about every change. If you did not make it, tell accounting at once.
 
+### Before you buy: the expense policy
+
+Open "Expense policy" in the menu. Under "Where are you going?", type a city or a country, in English, French, German or Italian, and choose it from the list. A slip says what your company has written down for that place:
+
+- what a night in a hotel may cost, and what the meals of a day may cost;
+- in which class to fly or to take the train;
+- how many days before the departure to book. For a long flight, enter the day on which you leave, and it says until which day.
+
+Below stand the rules that are the same for every trip: meals with guests, other limits, when a receipt is needed, how soon to send an expense, and what is never paid back. If your team has amounts of its own, you see those. Taxes and tip are part of every amount, and a hotel breakfast is part of the night.
+
+You ask nobody for permission there, and nobody is told what you looked up. If your company has written no policy yet, the page says so.
+
+**What happens above an amount** is for your company to choose, for each rule. The page says it in a sentence.
+
+| The rule | What it means for you |
+|---|---|
+| Informs | You read that you are above it. You send the expense as it is, and nobody else is told |
+| Warns | You can send the expense. You are asked why, and whoever approves reads your answer |
+| Blocks | You cannot send the expense. Reimbear names whom to talk to: your manager or an administrator. Save it for later meanwhile |
+
+So an amount is not the most that you get back. Unless the rule blocks, you can send what you paid, all of it. No hotel was free for less? Where the rule warns, book it and say why. Where it blocks, talk to your manager or an administrator before you book.
+
 ### Add an expense with its receipt
 
 1. On "My expenses", press "Add an expense", then "Take a photo" or "Choose a file". A photo, a PDF or a screenshot is fine, up to 20 MB, in any language. If Reimbear refuses a photo in the HEIC format, save it as JPEG first. "New expense" in the menu opens the same page.
 2. If your company has an AI key, Reimbear reads the receipt and fills in the fields. Without one, or if the receipt cannot be read, you type them.
 3. Compare the fields with the receipt. What was hard to read is marked, and waits until you confirm or correct it. You decide: you can change every field. Whoever approves sees what was read and what you changed.
-4. Choose a category. Some categories ask who was there.
+4. Choose a category. Some categories ask who was there, and some ask [what the policy needs to know](#what-the-policy-asks-you).
 5. Press "Send".
 
 What you type is saved as you go. To finish another day, press "Save for later". You find the expense in "My expenses":
@@ -69,9 +91,26 @@ What you type is saved as you go. To finish another day, press "Save for later".
 - By rate, for a receipt from the country of your company: choose the rate that is printed. This is so in the European Union and Switzerland, and elsewhere if your company enters taxes by rate.
 - As printed, for a receipt from any other country, and for all receipts if your company keeps its taxes as printed: type the name, the rate and the amount of each tax, or nothing if there is none. Reimbear keeps two decimals of a rate. Write a longer one, such as the 9.975% of the QST in Quebec, in the name of the tax. What counts is the amount.
 
-**A mark that says "To check"** does not stop you. A rule of your company asks for a closer look, for example because the amount is above a limit. Give the reason: whoever approves reads it. It leaves with the expense and is not kept before, so type it when you are ready to send. **A mark that says "To correct"** does stop you, until it is corrected.
+**A mark that says "To check"** does not stop you. A rule of your company asks for a closer look, for example because more days have passed than it allows. Give the reason: whoever approves reads it. It leaves with the expense and is not kept before, so type it when you are ready to send. **A mark that says "To correct"** does stop you, until it is corrected.
 
 **An expense that you no longer want.** Open it and press "Delete", or tick several in "My expenses". It cannot be undone, and its receipt goes too. What you have sent before stays on record.
+
+### What the policy asks you
+
+If your company has an expense policy, the amount that counts stands beside the expense while you enter it. For that, Reimbear needs a few facts. It asks only for those that a rule of your company uses:
+
+- **a hotel:** the city and the number of nights;
+- **a meal:** which meal it was, and who was at the table. You are there already: add the others;
+- **a category with a limit for each person:** who took part;
+- **a flight:** from where to where, and the day of the departure. It asks for the day of the booking only if the day of the expense does not show that you booked early enough. Where trains and flights share a category, say first which one it was.
+
+Choose a city from the list if it is there: it is found in several languages. If your company has an AI key, what the receipt says of these facts is filled in. Compare it like every other field.
+
+**Something is missing?** Then Reimbear asks for it, and never says that you are above a limit. You can send the expense without it. Unless the rule only informs, whoever approves reads that the limit was not checked. Only where a rule blocks do you have to fill it in first.
+
+**You are above a limit?** Reimbear shows by how much, and how the sum is made: for a whole day, month or year, it counts what you have entered before. Write why it cost more. You can also send it without an answer, and whoever approves then reads that you gave none. If you send from "My expenses" or send a report, the question comes under "Explain before you send".
+
+What you have sent keeps the rules of that day. If it comes back to you, the rules of the day on which you send it again count.
 
 ### Without a receipt
 
@@ -149,8 +188,8 @@ You approve for the people of your team. You never approve your own expenses: th
 
 Open "Approvals". What waits for you is in two lists.
 
-- "Nothing flagged": no expense in it has a mark. Every receipt that is needed is there, every amount is within the rules, and what was read on the receipts was read without a doubt and not changed. Trips at the official rate are here too, and so are expenses that need no receipt. Open one to look at it, or tick several and approve them together with "Approve".
-- "Look before you approve": at least one mark was found. Open each of these and decide on it alone. One mark on one expense brings the whole report here.
+- "Nothing flagged": no expense in it has a mark. Every receipt that is needed is there, every amount is within the rules, and what was read on the receipts was read without a doubt and not changed. Trips at the official rate are here too, and so are expenses that need no receipt. No rule of the expense policy that warns or blocks was broken. What a rule only informs about is told to the person alone, and not to you. Open one to look at it, or tick several and approve them together with "Approve".
+- "Look before you approve": at least one mark was found. Open each of these and decide on it alone. One mark on one expense brings the whole report here. So does an expense that could not be checked against the policy, although it has no mark.
 
 If your company has no AI key, every expense was typed by hand, and no mark says so. Compare the amounts with the receipts yourself.
 
@@ -163,7 +202,8 @@ A mark is a question, not an accusation.
 | "Changed by hand" | A field is not what was read on the receipt, or something was read that the policy needs and the person took it out. You see both |
 | "Hard to read" | The reading had a doubt, and the person confirmed the value |
 | "Typed by hand" | Your company has its receipts read, and nothing was read on this one: compare the fields with the receipt |
-| "Above the limit" | The category has a limit for one expense |
+| "Above the limit" | The amount is above a limit of the expense policy, such as that for a night, a meal or a category. You see [by how much](#what-the-policy-says-of-an-expense) |
+| "Booked late" | The flight was booked later than the policy asks for. You see the day of the booking, the last day in time and the departure |
 | "Receipt missing" | The person says how it was lost |
 | "Late" | More days passed than the company allows |
 | "Maybe twice" | The same file, or the same day, amount and merchant, is there already |
@@ -182,6 +222,17 @@ A mark is a question, not an accusation.
 | "Sets the year right" | Another trip of the vehicle was taken back or changed, so this one makes up the difference to the yearly scale. It can be worth far more or less than alone, or less than nothing |
 
 The reason that the person gave stands beside the mark.
+
+### What the policy says of an expense
+
+Open an expense that is above a limit, and the sum is done for you: what was paid, the limit, and the difference in money and in percent. For three nights, the limit is that of three nights. For the meals of a day, or a limit for a month or a year, you read what it all comes to, and not which other expenses are in it.
+
+Below are the words of the person. If they gave no reason, you can ask for it there. Your question sends the expense back to them, or the whole report, as "Ask for a correction" does.
+
+- **The limit is a question, and the decision is yours.** You accept the whole expense or send it back. Reimbear does not cut it down to the limit.
+- **Not checked** means that a fact was missing, such as the number of nights, and the page says which one. This is no mark against the person. You cannot approve such an expense together with others: open it, look at it, and approve it there.
+- **What only informs is told to the person alone.** You read nothing of it, and it leaves no trace.
+- **You see the rules of the day on which it was sent.** A new amount changes nothing that waits for you already.
 
 ### Decide
 
@@ -345,13 +396,56 @@ An administrator manages people and settings. The role alone neither approves ex
 3. **Make a team.** Open "Teams" and press "Make a team". Choose its manager and leave the tick at "Let new people enter this team": whoever joins later then has a manager without any set-up. The page also shows who still has no manager. Choose one for each, then press "Save choices": nothing is kept before.
 4. **Decide on a second approval.** On the same page, under "Second approval". It is off until you turn it on.
 5. **Go through the categories.** Open "Categories". The usual ones are there. Rename them, archive what you do not need, and tick "Ask who was there" for meals with guests. Add your projects if you have any. The accounts are for your accountant, who can start now with [their own set-up](#set-it-up-once).
-6. **Write the policy.** Open "Policy and rules" and press "Start from an example". It is one sheet: what a meal, a night in a hotel and a flight may cost, limits for your categories under "Other limits", and the rules for a missing receipt, a late expense and a probable duplicate. Change the numbers, and choose for each rule whether it is "Off", "Informs", "Warns" or "Blocks". Under "Hotels by place" you can paste a list from a spreadsheet. Nobody else sees any of it before you press "Save the policy". Look at "How long receipts are kept" too: outside the European Union and Switzerland, you enter it yourself. If no official mileage rate counts for your company, set one under "Mileage rates", from [the day of the oldest trip](#mileage-rates).
+6. **Write the policy.** Open "Policy and rules" and press "Start from an example". It is one sheet: change the numbers, turn off what you do not need, and press "Save the policy". Nobody else sees any of it before. [The expense policy](#the-expense-policy) goes through it. Look at "How long receipts are kept" too: outside the European Union and Switzerland, you enter it yourself. If no official mileage rate counts for your company, set one under "Mileage rates", from [the day of the oldest trip](#mileage-rates).
 7. **Add the AI key.** Open "Receipt reading". See [below](#the-ai-key) what it costs and what leaves your server. Without a key everything works, but people type each receipt.
 8. **Have distances measured,** if your people drive. Open "Mileage rates" and find "Distance of trips". See [below](#the-distance-of-trips) how to get the key. Without it, people type the distance.
 9. **Give it your look.** Open "Look": name, logo and colours, on the sign-in page and in the app. Press "Publish", and everybody sees it.
 10. **Connect single sign-on,** if your people have accounts at work. Open "Single sign-on", press "Add a provider", and copy the values between Reimbear and your identity provider. Add your domain, prove that it is yours with a DNS record, and press "Test". Only then turn on "Require single sign-on". Whoever created the company has emergency access, which "Members" shows. Leave it to at least one administrator: if your provider stops working, that person can still sign in with their password and their code.
 11. **Try it.** Enter an expense, send it, and let your manager approve it.
 12. **Invite everybody else,** and send them the [first part](#everybody) of this guide.
+
+### The expense policy
+
+Open "Policy and rules". What you write there is what everybody reads under "Expense policy", and what Reimbear checks when an expense is sent.
+
+**To begin,** press "Start from an example". It has amounts for meals and for a night, rules for flights and trains, and a few limits. They are only examples, in your currency, and the sheet says where those for meals come from. Change them to what things cost where your people go. "Start empty" gives you the same sheet without them.
+
+| On the sheet | What you enter |
+|---|---|
+| "Meals" | Breakfast, lunch, dinner and the whole day, for one person. "Add a country" gives a country amounts of its own |
+| "Meals with guests" | An amount for each person at the table. Such a meal does not count for the day |
+| "Hotels" | What a night may cost, [place by place](#hotels-by-place), and how many days before to book |
+| "Flights and trains" | How many days before the departure to book, and the class. A flight is long above 3,500 km in a straight line, unless you enter another distance, and never within Europe. Press "your city" and choose it: without it, the page cannot tell people whether a flight is long, nor until which day to book |
+| "Other limits" | "Add a limit" for a category: for each expense, person, day, month or year |
+| "Every expense" | From which amount a receipt is needed, after how many days an expense is late, and the probable duplicate |
+| "Never paid back" and "In your own words" | Your own text. People read it, and nothing is checked |
+
+**Choose a level for each rule:**
+
+- "Off": nothing is checked, and nobody reads about it.
+- "Informs": only the employee reads it.
+- "Warns": the expense can be sent. The employee is asked why, and whoever approves reads the answer.
+- "Blocks": the expense cannot be sent. The employee reads whom to ask, by name.
+
+A flight that was booked late never blocks, because the ticket is bought. The class, the train and the days before a hotel are only read: Reimbear does not check them.
+
+**A limit says what is usual, and is no cap on what your company owes.** Above it, people explain. What an employer has to pay back is a matter of the law and of your contracts, and this page does not change it. So block only where you mean it: whoever paid cannot send the expense until somebody finds a way. The page does not replace an expense regulation that an authority has approved either.
+
+**What was sent keeps the rules of its day.** A change counts for everything that is not sent yet. "History" lists who changed what. "See it as an employee" shows the page that your people read.
+
+### Hotels by place
+
+On the sheet, open "Hotels by place". The amount of the city counts, else that of its country, else the one under "Everywhere else". There are three ways to fill the list. Once the policy has been saved for the first time, each counts as soon as you save it there:
+
+- **One by one:** press "Add a place". Choose the city from the list if it is there, so that it is found in every language.
+- **From a spreadsheet:** press "Paste a list" and paste three columns: the city, the country and the amount in your currency. Leave the city empty for a whole country. You see what was understood before anything changes, and correct the rest there.
+- **From the official list:** press "Official list". It has the amounts that the German Finance Ministry publishes for nights abroad: what an employer in Germany may pay without tax. They are in euros, and Reimbear converts them at the official rate of the day and rounds them. **It is a tax allowance of one country, and hotels often cost more.** Germany is not in it. You choose whether it fills in only what has no amount yet, or takes the place of yours too, and press "Take over the list". "Undo" takes it back as long as you stay on the page. Then look at the places where your people go most.
+
+### Exceptions for a team
+
+A team that travels more, or to dearer places, can have an amount or a class of its own. Open "Exceptions for a team" and press "Add an exception". Once the policy has been saved for the first time, it counts as soon as you save it.
+
+It takes the place of that one amount and of no other: another amount for "Everywhere else" leaves that of Zurich as it is. Whether the rule informs, warns or blocks stays as for everybody. It counts for whoever is in the team on the day of sending.
 
 ### What Reimbear brings, and what you enter
 
@@ -428,14 +522,16 @@ What they sent goes on: it can be approved, reviewed and paid. Do not send it ba
 
 ### Who can see what
 
-| | Own expenses | Expenses of others | Bank accounts | Settings | Activity log |
-|---|---|---|---|---|---|
-| "Employee" | Yes | No | Only the end of their own IBAN. An account without one whole, if they entered it | No | No |
-| "Manager" | Yes | What waits for them, and what they decided on | The same | Mileage rates | No |
-| "Accountant" | Yes | Everything that was sent | All, to confirm and pay them | Accounts, VAT, the export file and mileage rates. Categories and rules to read | Yes |
-| "Administrator" | Yes | Only in the file of somebody who has left | Only those that no accountant can confirm | Members, teams, rules and the rest | Yes |
+| | Own expenses | Expenses of others | Bank accounts | Settings | Activity log | Expense policy |
+|---|---|---|---|---|---|---|
+| "Employee" | Yes | No | Only the end of their own IBAN. An account without one whole, if they entered it | No | No | Reads it, with the amounts of their own team |
+| "Manager" | Yes | What waits for them, and what they decided on | The same | Mileage rates | No | The same |
+| "Accountant" | Yes | Everything that was sent | All, to confirm and pay them | Accounts, VAT, the export file and mileage rates. Categories and rules to read | Yes | Reads the sheet, the exceptions of every team and who changed what |
+| "Administrator" | Yes | Only in the file of somebody who has left | Only those that no accountant can confirm | Members, teams, rules and the rest | Yes | Writes it |
 
 Whoever has several roles sees what each of them allows. Nobody sees the drafts of someone else, except in that file.
+
+When meals or other expenses are added up for a limit, only the person who spent the money sees which ones are in the sum. Whoever approves and accounting see what it comes to. That an expense is above a rule which only informs is told to its owner alone, before it is sent.
 
 "Activity" lists who changed what and when. "Check the log" finds most changes made from outside.
 

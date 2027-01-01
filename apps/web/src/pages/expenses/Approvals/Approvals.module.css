@@ -105,6 +105,14 @@
   text-decoration: underline;
 }
 
+/* On a phone the way back stands above the title, so that what was found is on the screen with the answer. */
+@media (max-width: 45rem) {
+  .back {
+    order: -1;
+    margin-block: calc(var(--rb-space-5) * -1) calc(var(--rb-space-6) * -1);
+  }
+}
+
 .open {
   display: grid;
   gap: var(--rb-space-6);
@@ -166,6 +174,10 @@
 
 .found {
   container-type: inline-size;
+}
+
+.unseen {
+  composes: hidden from "../../../components/VisuallyHidden/VisuallyHidden.module.css";
 }
 
 .found h2 {

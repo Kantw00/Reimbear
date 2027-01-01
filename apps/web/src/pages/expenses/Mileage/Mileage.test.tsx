@@ -647,6 +647,26 @@ test('what was said of a trip the last time goes along when it is sent again', a
   ])
 })
 
+test('a trip above a limit of the policy asks why before it is sent, and only then', async () => {
+  const finding = { kind: 'policy-amount', level: 'warn', otherExpenseId: null, explanation: null }
+  const { user, sent } = open('/mileage/new', {
+    'POST /api/mileage': (body) => json(stored(body, { findings: [finding] }), 201),
+  })
+  await fill(user)
+  await user.click(button('Send'))
+  const dialog = () => screen.findByRole('dialog', { name: 'Explain before you send' })
+  await user.click(within(await dialog()).getByRole('button', { name: 'Cancel' }))
+  expect(sent('POST /api/expenses/submit')).toEqual([])
+  await user.click(button('Send'))
+  await user.type(within(await dialog()).getByLabelText(/^Basel – Lucerne: Above the limit/), 'The line was closed.')
+  await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+  await screen.findByRole('heading', { name: 'Expense sent' })
+  expect(sent('POST /api/mileage')).toHaveLength(1)
+  expect(sent('POST /api/expenses/submit')).toMatchObject([
+    { explanations: [{ kind: 'policy-amount', text: 'The line was closed.' }] },
+  ])
+})
+
 test('a trip that was kept opens again as it was, and is sent as it stands', async () => {
   const { user, sent } = open(`/mileage/${TRIP_ID}`, saved({}))
   expect(await screen.findByLabelText('From')).toHaveValue('Zurich')

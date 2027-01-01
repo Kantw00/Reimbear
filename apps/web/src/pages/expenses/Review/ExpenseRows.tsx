@@ -92,7 +92,7 @@ export function ExpenseRows(props: ExpenseRowsProps) {
             <button type="button" data-stop="text" tabIndex={-1} className={styles.name} title={name} onClick={onOpen}>
               {name}
             </button>
-            {isFlagged(expense) && <Finding words={flagWords(expense)} isChecked={isChecked} />}
+            {isFlagged(expense) && <Finding words={flagWords(expense, currency)} isChecked={isChecked} />}
           </th>
         ) : (
           <td className={styles.text} />

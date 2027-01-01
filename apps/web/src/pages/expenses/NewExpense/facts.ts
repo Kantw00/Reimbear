@@ -1,13 +1,41 @@
-import { type ExpenseFacts, MEALS, NO_FACTS, policySubjectOf } from '@reimbear/core'
+import type { ExpenseFacts, Meal, TravelsBy } from '@reimbear/core'
 import type { ReadFacts } from '@reimbear/reading'
-import { MEAL_SUBJECTS, type PolicySheet } from '../Policy/policyRoutes.ts'
 
-// What an expense says for the policy of the company, as far as a receipt can tell it.
+// What an expense says for the policy of the company, by the names that the server has for it.
 
-/** These facts in a form, by the names that the content of an expense has. A city has its number beside it. */
-export type FormFacts = Omit<ExpenseFacts, 'people' | 'distanceKm'>
+/** These facts in the hands of a person. */
+export type FormFacts = {
+  meal: Meal | null
+  /** `unclear` while something is typed that is no number of nights. */
+  nights: number | null | 'unclear'
+  /** A city from the list has its number. One that was typed has none. */
+  city: string
+  cityId: number | null
+  travelsBy: TravelsBy | null
+  fromCity: string
+  fromCityId: number | null
+  toCity: string
+  toCityId: number | null
+  bookedOn: string | null
+  departsOn: string | null
+}
 
-/** The facts as fields of a form: a city and its number are one. */
+/** The facts as long as nobody said them. */
+export const NO_FACTS = {
+  ...{ meal: null, nights: null, city: '', cityId: null, travelsBy: null },
+  ...{ fromCity: '', fromCityId: null, toCity: '', toCityId: null, bookedOn: null, departsOn: null },
+} as const satisfies FormFacts
+
+/** Those of an expense as the server has it. */
+export function factsOf(expense: Omit<ExpenseFacts, 'people' | 'distanceKm'>): FormFacts {
+  const { meal, nights, city, cityId, travelsBy, fromCity, fromCityId, toCity, toCityId, bookedOn, departsOn } = expense
+  return {
+    ...{ meal, nights, city: city ?? '', cityId, travelsBy },
+    ...{ fromCity: fromCity ?? '', fromCityId, toCity: toCity ?? '', toCityId, bookedOn, departsOn },
+  }
+}
+
+/** The facts as fields of a form, in their order there: a city and its number are one. */
 export type FactField = keyof ReadFacts
 export const FACT_FIELDS = [
   'meal',
@@ -23,84 +51,21 @@ export const FACT_FIELDS = [
 export const isFactField = (name: string): name is FactField => (FACT_FIELDS as readonly string[]).includes(name)
 
 const CITIES = ['city', 'fromCity', 'toCity'] as const
-/** The server takes a name without its number for a city that was typed. */
+type CityField = (typeof CITIES)[number]
+const isCityField = (name: FactField): name is CityField => (CITIES as readonly FactField[]).includes(name)
+/** A city goes with its number: the server takes a name without one for a city that was typed. */
 export const CITY_PAIRS = CITIES.map((name) => [name, `${name}Id`] as const)
 
-export function factsIn(source: FormFacts): FormFacts {
-  const { meal, nights, city, cityId, travelsBy, fromCity, fromCityId, toCity, toCityId, bookedOn, departsOn } = source
-  return { meal, nights, city, cityId, travelsBy, fromCity, fromCityId, toCity, toCityId, bookedOn, departsOn }
-}
+/** The values that one field holds. */
+export const keysOf = (name: FactField): readonly (keyof FormFacts)[] =>
+  isCityField(name) ? [name, `${name}Id`] : [name]
 
-export const noFacts: FormFacts = factsIn(NO_FACTS)
-
-/** The facts by which a rule of the policy goes, also one that only informs, for each kind of expense. */
-export type PolicyFacts = Record<'meal' | 'hotel' | 'journey', readonly FactField[]>
-
-const NO_RULE: PolicyFacts = { meal: [], hotel: [], journey: [] }
-
-/**
- * For a policy that could not be asked for. Without the facts, whoever approves would be told that the person took them
- * out, and a fact that no rule uses is told to nobody.
- */
-export const EVERY_FACT: PolicyFacts = {
-  meal: ['meal', 'city'],
-  hotel: ['city', 'nights'],
-  journey: ['travelsBy', 'fromCity', 'toCity', 'bookedOn', 'departsOn'],
-}
-
-/** The server tells whoever approves about the same facts, where a rule warns or blocks. */
-export function factsOfPolicy(policy: Pick<PolicySheet, 'isSet' | 'rules' | 'nights' | 'team'> | null): PolicyFacts {
-  // Without a policy, the old rules can be in force, which ask for none of these.
-  if (policy === null || !policy.isSet) return NO_RULE
-  const { meals, guests, hotels, shortFlight, longFlight } = policy.rules
-  const { elsewhere, places } = policy.nights
-  const ofTeam = (subjects: readonly string[]) =>
-    policy.team?.exceptions.filter(({ subject }) => subjects.includes(subject)) ?? []
-  const hasMeals = ofTeam(MEALS).length > 0 || MEALS.some((meal) => meals.amounts.some((line) => line[meal] !== null))
-  // A meal, a whole day or a guest can have another amount elsewhere.
-  const mealPlaces = [
-    ...(meals.level === null ? [] : [...meals.amounts.filter(hasAmount), ...ofTeam(MEAL_SUBJECTS)]),
-    ...(guests.level === null ? [] : ofTeam(['guests'])),
-  ]
-  const hasNights = elsewhere !== null || places > 0 || ofTeam(['night']).length > 0
-  const isAskedWhenBooked = [shortFlight, longFlight].some(({ level, days }) => level !== null && days !== null)
-  return {
-    meal: [
-      ...(meals.level !== null && hasMeals ? (['meal'] as const) : []),
-      ...(mealPlaces.some(({ country }) => country !== null) ? (['city'] as const) : []),
-    ],
-    hotel: hotels.level !== null && hasNights ? ['city', 'nights'] : [],
-    journey: isAskedWhenBooked ? ['travelsBy', 'fromCity', 'toCity', 'bookedOn', 'departsOn'] : [],
-  }
-}
-
-const hasAmount = (line: PolicySheet['rules']['meals']['amounts'][number]) =>
-  MEAL_SUBJECTS.some((subject) => line[subject] !== null)
-
-/** Those of an expense under a category of this kind, and no others are filled in. One is often for trains and flights. */
-export function factsFor(policy: PolicyFacts, kind: string | null): readonly FactField[] {
-  if (kind === 'train' || kind === 'flight') return policy.journey
-  const subject = policySubjectOf(kind)
-  return subject === null ? [] : policy[subject]
-}
-
-type Asked = Pick<FormFacts, 'travelsBy'> & { kind: string | null; read: ReadFacts | undefined }
-
-/**
- * The facts whose doubt the person has to settle, as on the server: those of the category, and under any other one what
- * is said of a flight.
- */
-export function factsAsked(policy: PolicyFacts, { kind, travelsBy, read }: Asked): readonly FactField[] {
-  const ofFlight = (name: FactField) =>
-    policy.journey.includes(name) &&
-    (travelsBy === 'flight' || (name === 'travelsBy' && read?.travelsBy?.value === 'flight'))
-  const ofCategory = factsFor(policy, kind)
-  return FACT_FIELDS.filter((name) => ofCategory.includes(name) || ofFlight(name))
-}
+/** What a reading puts in the place of a fact, which both the form and the server take. */
+export type FactPatch = { [Name in keyof FormFacts]?: Exclude<FormFacts[Name], 'unclear'> }
 
 /** What a fact that was read puts in the form. */
-export function patchOf(name: FactField, facts: ReadFacts): Partial<FormFacts> | null {
-  if (name !== 'city' && name !== 'fromCity' && name !== 'toCity') {
+export function patchOf(name: FactField, facts: ReadFacts): FactPatch | null {
+  if (!isCityField(name)) {
     const value = facts[name]?.value
     return value === undefined ? null : { [name]: value }
   }
@@ -122,7 +87,7 @@ export function compareFact(
   const read = patchOf(name, facts)
   if (isBlank(now)) return read === null ? 'same' : 'empty'
   if (read === null) return 'other'
-  if (name === 'city' || name === 'fromCity' || name === 'toCity') {
+  if (isCityField(name)) {
     const [id, readId] = [form[`${name}Id`], read[`${name}Id`] ?? null]
     // One city has a name in each language.
     if (id !== null && readId !== null) return id === readId ? 'same' : 'other'

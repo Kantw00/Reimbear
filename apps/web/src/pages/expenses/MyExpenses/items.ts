@@ -1,5 +1,6 @@
 import type { KeptReading } from '@reimbear/reading'
-import { factsAsked, isBlank } from '../NewExpense/facts.ts'
+import { isBlank } from '../NewExpense/facts.ts'
+import { factsAsked } from '../NewExpense/policyUse.ts'
 import { type ContentRead, contentRead } from './contentRead.ts'
 import type { Draft, Expense, Home, ListedReport, Receipt } from './load.ts'
 
@@ -129,10 +130,10 @@ export function expensesOf({ id, count }: ListedReport, recent: readonly Expense
 export function ruleOf({ findings }: Expense) {
   const rules = findings.filter(({ kind }) => isRule(kind))
   const found = rules.find(({ level }) => level === 'block') ?? rules[0]
-  return found && { kind: found.kind as RuleKind, stops: found.level === 'block' }
+  return found && { kind: found.kind as RuleKind, stops: found.level === 'block', finding: found }
 }
 
-const RULES = ['limit', 'receipt-required', 'max-delay', 'duplicate'] as const
+const RULES = ['limit', 'policy-amount', 'policy-booking', 'receipt-required', 'max-delay', 'duplicate'] as const
 export type RuleKind = (typeof RULES)[number]
 const isRule = (kind: string): kind is RuleKind => (RULES as readonly string[]).includes(kind)
 

@@ -1,4 +1,3 @@
-import { factsIn } from './facts.ts'
 import { type Changes, type Content, type Dropped, type Expense, type FormContext, isAsPrinted } from './form.ts'
 
 type Company = Pick<FormContext, 'home' | 'taxMode' | 'companyCurrency'>
@@ -26,8 +25,12 @@ export function heldOf(expense: Expense, company: Company): Content {
     projectId: expense.projectId,
     attendees: expense.attendees,
     receiptId: expense.receiptId,
+    ...{ meal: expense.meal, people: expense.people, nights: expense.nights },
+    ...{ city: expense.city, cityId: expense.cityId, travelsBy: expense.travelsBy },
+    ...{ fromCity: expense.fromCity, fromCityId: expense.fromCityId },
+    ...{ toCity: expense.toCity, toCityId: expense.toCityId },
+    ...{ bookedOn: expense.bookedOn, departsOn: expense.departsOn },
     confirmedFields: expense.confirmedFields as NonNullable<Changes['confirmedFields']>,
-    ...factsIn(expense),
   }
 }
 

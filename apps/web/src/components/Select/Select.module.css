@@ -2,12 +2,16 @@
   position: relative;
 }
 
-/* Room on the right for the arrow, which replaces the one of the browser. */
+/* It has room on the right for the arrow, which replaces the one of the browser. */
 .select {
   composes: input from "../TextField/TextField.module.css";
-  padding-inline-end: calc(var(--rb-space-4) + 1.5rem + var(--rb-space-2));
   text-overflow: ellipsis;
   cursor: pointer;
+}
+
+/* Said of the element too, because nothing decides which of the two style sheets comes last. */
+select.select {
+  padding-inline-end: calc(var(--rb-space-4) + 1.5rem + var(--rb-space-2));
 }
 
 .arrow {

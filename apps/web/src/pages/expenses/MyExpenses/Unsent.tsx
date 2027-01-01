@@ -4,7 +4,10 @@ import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Button } from '../../../components/index.ts'
 import { DeleteExpenses } from '../../../expenses/DeleteExpenses/DeleteExpenses.tsx'
 import { Findings } from '../../../expenses/index.ts'
+import { useFlagWithAmount } from '../../../expenses/policy/useFound.ts'
+import { saidBefore } from '../../../expenses/saidBefore.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { useExplainFirst } from '../Report/useExplainFirst.tsx'
 import { GroupDialog } from './GroupDialog.tsx'
 import { type OwnExpense, type OwnReport, paidIn, ruleOf, stopsSending } from './items.ts'
 import { Flag, Line, LineAction, Lines } from './Lines.tsx'
@@ -38,6 +41,13 @@ export function Unsent(props: UnsentProps) {
   const ticks = useTicks()
   const [asks, setAsks] = useState<'group' | 'delete' | null>(null)
   const chosen = expenses.filter(({ expense }) => ticks.has(expense.id))
+  const { explainFirst, dialog } = useExplainFirst(t('expenses.home.actions.send'))
+
+  function send(those: readonly OwnExpense[]) {
+    // Nothing is asked of what cannot be sent.
+    const leaving = those.map(({ expense }) => expense).filter((expense) => !stopsSending(expense))
+    explainFirst(leaving, saidBefore(leaving), (said) => void sending.sendExpenses(those, said).then(ticks.untick))
+  }
 
   return (
     <section className={styles.section} aria-labelledby="unsent">
@@ -58,7 +68,7 @@ export function Unsent(props: UnsentProps) {
             currency={currency}
             words={words}
             isBusy={turn.isBusy}
-            onSend={() => void sending.sendExpenses([own])}
+            onSend={() => send([own])}
             ticked={ticks.has(own.expense.id)}
             onTick={(on) => ticks.tick(own.expense.id, on)}
           />
@@ -70,7 +80,13 @@ export function Unsent(props: UnsentProps) {
             currency={currency}
             words={words}
             isBusy={turn.isBusy}
-            onSend={() => void sending.sendReport(own.report)}
+            onSend={() =>
+              explainFirst(
+                own.report.expenses,
+                saidBefore(own.report.expenses),
+                (said) => void sending.sendReport(own.report, said),
+              )
+            }
           />
         ))}
       </Lines>
@@ -81,12 +97,7 @@ export function Unsent(props: UnsentProps) {
           currency={currency}
           words={words}
         >
-          <Button
-            variant="secondary"
-            className={styles.small}
-            loading={turn.isBusy}
-            onClick={() => void sending.sendExpenses(chosen).then(ticks.untick)}
-          >
+          <Button variant="secondary" className={styles.small} loading={turn.isBusy} onClick={() => send(chosen)}>
             {t('expenses.home.actions.send')}
           </Button>
           <Button variant="secondary" className={styles.small} onClick={() => setAsks('group')}>
@@ -97,6 +108,7 @@ export function Unsent(props: UnsentProps) {
           </Button>
         </SelectionBar>
       )}
+      {dialog}
       {asks === 'delete' && chosen.length > 0 && (
         <DeleteExpenses
           expenses={chosen.map((own) => ({ ...own.expense, name: words.name(own) }))}
@@ -168,6 +180,7 @@ function Expense({ own, currency, words, isBusy, onSend, ticked, onTick }: Expen
   const { expense } = own
   const name = words.name(own)
   const rule = ruleOf(expense)
+  const withAmount = useFlagWithAmount()
   return (
     <Line
       id={expense.id}
@@ -176,7 +189,13 @@ function Expense({ own, currency, words, isBusy, onSend, ticked, onTick }: Expen
       ticked={ticked}
       onTick={onTick}
       where={words.placeOf(expense)}
-      state={rule && <Flag tone={rule.stops ? 'danger' : 'warning'}>{t(`expenses.home.rules.${rule.kind}`)}</Flag>}
+      state={
+        rule && (
+          <Flag tone={rule.stops ? 'danger' : 'warning'}>
+            {withAmount(t(`expenses.home.rules.${rule.kind}`), rule.finding, currency)}
+          </Flag>
+        )
+      }
       amount={expense.companyAmount}
       currency={currency}
       paid={paidIn([expense], currency)}

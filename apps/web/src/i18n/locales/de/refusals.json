@@ -150,7 +150,11 @@
     "amount": "Der Betrag fehlt. Geben Sie das Total ein, einschliesslich Steuern.",
     "companyAmount": "Der Betrag in der Währung Ihres Unternehmens fehlt, weil er sich mit keinem Wechselkurs berechnen lässt. Geben Sie den Betrag ein, mit dem Ihre Karte belastet wurde, oder den Kurs.",
     "lines": "Die Mehrwertsteuer fehlt. Wählen Sie den Satz, der auf dem Beleg steht, oder {{none}}, falls keiner angegeben ist.",
-    "attendees": "Die Namen der Teilnehmenden fehlen, und diese Kategorie verlangt sie. Fügen Sie mindestens eine Person hinzu."
+    "attendees": "Die Namen der Teilnehmenden fehlen, und diese Kategorie verlangt sie. Fügen Sie mindestens eine Person hinzu.",
+    "city": "Welche Stadt? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann.",
+    "nights": "Wie viele Nächte? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann.",
+    "meal": "Welche Mahlzeit war es? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann.",
+    "people": "Wer war dabei? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann."
   },
   "findings": {
     "limit": "Der Betrag liegt über der Limite des Unternehmens für diese Kategorie. Prüfen Sie den Betrag, die Kategorie und den angegebenen Grund.",

@@ -5,6 +5,9 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useApi, usePolling } from '../../../api/useApi.ts'
 import { Alert, Badge, Button, Dialog, Select, Skeleton } from '../../../components/index.ts'
 import { Findings, ReceiptView } from '../../../expenses/index.ts'
+import { missingIn } from '../../../expenses/policy/answer.ts'
+import { Unchecked } from '../../../expenses/policy/Unchecked.tsx'
+import { useFactWords } from '../../../expenses/policy/useFactWords.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
@@ -39,6 +42,8 @@ export function ExpenseDetails({
 }: ExpenseDetailsProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
+  // It is no finding: accounting reads it here, and nothing on the line asks to check it.
+  const unchecked = missingIn(expense.policy)
   const problems = [...new Set(expense.lines.flatMap((line) => line.problems))]
   return (
     <Dialog
@@ -55,6 +60,7 @@ export function ExpenseDetails({
         </Alert>
       )}
       <Findings findings={expense.findings} />
+      {unchecked.length > 0 && <Unchecked facts={unchecked} />}
       <Facts expense={expense} currency={currency} />
       {projects !== null && (
         <Select
@@ -99,6 +105,7 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
   const { t } = useTranslation()
   const locale = useLocale()
   const marks = marksOf(expense)
+  const words = useFactWords()
   const countries = new Intl.DisplayNames(locale, { type: 'region' })
 
   const { spentOn, merchant, merchantLatin, country, amount, companyAmount, category, note, trip, rate } = expense
@@ -144,6 +151,13 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
     { field: 'tip', label: t('accounting.review.fields.tip'), value: null },
     { field: 'category', label: t('accounting.review.fields.category'), value: category?.name },
     { field: 'note', label: t('accounting.review.fields.note'), value: note },
+    // What is said for the policy is no matter of accounting. Here it only says what was changed of it.
+    ...expense.findings
+      .flatMap(({ detail }) => detail?.fields ?? [])
+      .flatMap(({ field, sent }): Fact[] => {
+        const label = words.nameOf(field)
+        return label === null ? [] : [{ field, label, value: words.write(field, sent) }]
+      }),
   ]
 
   const quiet = (field: string, { kind, read }: Mark) => {
@@ -154,7 +168,8 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
     return read === null
       ? t('accounting.review.nothingRead')
       : t('accounting.review.wasRead', {
-          value: read === '' ? t('accounting.review.nothing') : writeRead(field, read, locale),
+          value:
+            read === '' ? t('accounting.review.nothing') : (words.write(field, read) ?? writeRead(field, read, locale)),
         })
   }
 

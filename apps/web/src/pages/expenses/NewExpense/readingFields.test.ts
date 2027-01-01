@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
-import { isFactField, type PolicyFacts } from './facts.ts'
+import { isFactField } from './facts.ts'
 import { blankForm, type Form, linesOf } from './form.ts'
+import type { PolicyFacts } from './policyUse.ts'
 import { compare, type FillContext, type FormField, proposalFor, proposalOf } from './readingFields.ts'
 
 const sure = <T>(value: T) => ({ value, certain: true })

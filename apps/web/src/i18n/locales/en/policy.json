@@ -164,5 +164,181 @@
     "words": "{{company}}, in its own words",
     "changed": "Last changed on {{day}}."
   },
-  "link": "See what a hotel, a flight or a dinner may cost"
+  "link": "See what a hotel, a flight or a dinner may cost",
+  "sum": {
+    "label": "The limit and this expense",
+    "above": {
+      "one": "{{amount}} above the limit",
+      "day": "{{amount}} above the limit for a day",
+      "month": "{{amount}} above the limit for a month",
+      "year": "{{amount}} above the limit for a year"
+    },
+    "caption": "How it adds up, in {{currency}}",
+    "mealsOn": "Your meals on {{day}}",
+    "paid": {
+      "night_one": "Paid for {{count}} night",
+      "night_other": "Paid for {{count}} nights",
+      "breakfast": "This breakfast",
+      "lunch": "This lunch",
+      "dinner": "This dinner",
+      "meal": "This meal",
+      "expense": "This expense"
+    },
+    "parts": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "meal": "Another meal",
+      "expense": "Another expense",
+      "earlier": "Earlier ones"
+    },
+    "together": {
+      "day": "The whole day",
+      "month": "The whole month",
+      "year": "The whole year"
+    },
+    "limit": "Limit",
+    "per": {
+      "nightIn_one": "for a night in {{city}}",
+      "nightIn_other": "for {{count}} nights in {{city}}",
+      "night_one": "for a night",
+      "night_other": "for {{count}} nights",
+      "breakfast": "for breakfast",
+      "lunch": "for lunch",
+      "dinner": "for dinner",
+      "person_one": "for {{count}} person",
+      "person_other": "for {{count}} people",
+      "expense": "for an expense",
+      "day": "for a day",
+      "month": "for a month",
+      "year": "for a year"
+    },
+    "found": "{{above}}. It comes to {{counted}}, and the limit is {{limit}} {{per}}.",
+    "flag": "{{flag}}: {{amount}}"
+  },
+  "booked": {
+    "label": "The booking and the policy",
+    "title_one": "Booked {{count}} day before departure",
+    "title_other": "Booked {{count}} days before departure",
+    "long_one": "The policy asks for {{count}} day on a long flight.",
+    "long_other": "The policy asks for {{count}} days on a long flight.",
+    "short_one": "The policy asks for {{count}} day on a short flight.",
+    "short_other": "The policy asks for {{count}} days on a short flight.",
+    "enough": "That is early enough for any flight.",
+    "on": "Booked on",
+    "departure": "Departure",
+    "lastDay": "Last day in time",
+    "late": {
+      "long_one": "<strong>Good to know for the next trip.</strong> Book a long flight {{count}} day before you leave.",
+      "long_other": "<strong>Good to know for the next trip.</strong> Book a long flight {{count}} days before you leave.",
+      "short_one": "<strong>Good to know for the next trip.</strong> Book a short flight {{count}} day before you leave.",
+      "short_other": "<strong>Good to know for the next trip.</strong> Book a short flight {{count}} days before you leave.",
+      "was_one": "This one was booked {{count}} day before. You can send it as it is.",
+      "was_other": "This one was booked {{count}} days before. You can send it as it is."
+    },
+    "ask": {
+      "travels-by": "Was it a flight or a train? Then you see what the policy says.",
+      "departure": "When is the departure? Then you see whether it was booked in time.",
+      "cities": "From where to where? Then you see whether it was booked in time.",
+      "citiesUnknown": "One of the two cities is not in the list. Choose both from the list to see whether it was booked in time.",
+      "booking-day": "When was it booked? The receipt only says when it was paid.",
+      "after": "The day of the booking is after the departure. Compare both days."
+    }
+  },
+  "says": {
+    "nightIn": "The policy says up to <strong>{{amount}}</strong> a night in {{city}}.",
+    "night": "The policy says up to <strong>{{amount}}</strong> a night.",
+    "breakfast": "The policy says up to <strong>{{amount}}</strong> for breakfast.",
+    "lunch": "The policy says up to <strong>{{amount}}</strong> for lunch.",
+    "dinner": "The policy says up to <strong>{{amount}}</strong> for dinner.",
+    "meals": "The policy says up to <strong>{{amount}}</strong> for the meals of a day.",
+    "guests": "The policy says up to <strong>{{amount}}</strong> a person with guests.",
+    "person": "The policy says up to <strong>{{amount}}</strong> a person.",
+    "expense": "The policy says up to <strong>{{amount}}</strong> for an expense in this category.",
+    "day": "The policy says up to <strong>{{amount}}</strong> a day in this category.",
+    "month": "The policy says up to <strong>{{amount}}</strong> a month in this category.",
+    "year": "The policy says up to <strong>{{amount}}</strong> a year in this category.",
+    "nights": "That is <strong>{{amount}}</strong> for {{nights}} nights.",
+    "people": "That is <strong>{{amount}}</strong> for the {{people}} of you.",
+    "soFar": "With this expense you are at <strong>{{amount}}</strong>.",
+    "informed": "With this expense you are <strong>{{amount}}</strong> above it. That is good to know for the next time. You can send it as it is."
+  },
+  "form": {
+    "ask": {
+      "city": "Which city? Then you see the limit.",
+      "cityElsewhere": "{{city}} is not in the country of this expense. Choose the city from the list. Then you see the limit.",
+      "nights": "How many nights? Then you see the limit.",
+      "meal": "Which meal was it? Then you see the limit.",
+      "people": "Who was there? Then you see the limit."
+    },
+    "city": "City",
+    "nights": "Nights",
+    "meal": "Meal",
+    "by": {
+      "legend": "Flight or train",
+      "flight": "Flight",
+      "train": "Train"
+    },
+    "from": "From",
+    "to": "To",
+    "departure": "Departure",
+    "booked": "Booked on",
+    "cities": {
+      "list": "Cities",
+      "none": "No city in the list is called so. It stays as you type it.",
+      "count_one": "{{count}} city",
+      "count_other": "{{count}} cities"
+    },
+    "why": {
+      "amount": "Why did it cost more?",
+      "booking": "Why was it booked late?",
+      "read": "{{name}} reads it with the expense.",
+      "readByOne": "Whoever approves it reads it with the expense.",
+      "inReport": "You can say why when you send the report."
+    },
+    "help": {
+      "limit": "It cannot be sent above this limit.",
+      "rule": "It cannot be sent like this.",
+      "ask_one": "If there was no other way, talk to this person.",
+      "ask_other": "If there was no other way, talk to one of them.",
+      "manager": "your manager",
+      "administrator": "administrator",
+      "waits": "Above this limit the expense cannot be sent. Save it for later and it stays in My expenses."
+    },
+    "said": {
+      "why": "{{above}}. You can say why.",
+      "stops": "{{above}}. It cannot be sent."
+    }
+  },
+  "approval": {
+    "within": "Within the policy",
+    "notChecked_one": "Not checked: {{what}} is missing",
+    "notChecked_other": "Not checked: {{what}} are missing",
+    "emptied": "left empty",
+    "uncheckedLine": "Limit not checked",
+    "facts": {
+      "city": "the city",
+      "nights": "the number of nights",
+      "meal": "the kind of meal",
+      "people": "the number of people",
+      "travels-by": "whether it was a flight",
+      "departure": "the day of departure",
+      "cities": "the route",
+      "booking-day": "the day of the booking"
+    },
+    "says": "{{name}} says",
+    "quoted": "“{{text}}”",
+    "about": "{{what}}. {{question}}",
+    "noReason": "{{name}} gave no reason",
+    "ask": "Ask {{name}} why",
+    "question": "Your question to {{name}}",
+    "send": "Send question",
+    "why": {
+      "hotels": "Why did this hotel cost more than the limit?",
+      "meals": "Why did this meal cost more than the limit?",
+      "limit": "Why did this cost more than the limit?",
+      "day": "Why are the meals of this day above the limit?",
+      "booking": "Why was this flight booked late?"
+    }
+  }
 }

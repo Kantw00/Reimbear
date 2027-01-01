@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
+import { ABOVE_IN_ZURICH } from '../../../test/acme-policy.ts'
 import { axeViolations } from '../../../test/axe.ts'
 import { applyLanguage, i18n, LANGUAGES, type Language } from '../../i18n/index.ts'
 import { CompanyDistanceUnit } from '../../i18n/locale.ts'
@@ -27,6 +28,23 @@ test('an explanation is text, whatever it holds', () => {
   const { container } = render(<Findings findings={[{ ...late, explanation: '<img src=x onerror=alert(1)>' }]} />)
   expect(container.querySelector('img')).toBeNull()
   expect(container).toHaveTextContent('<img src=x onerror=alert(1)>')
+})
+
+test('what the policy found is said with its figures', () => {
+  const booked = {
+    ...({ kind: 'policy-booking', level: 'warn' } as const),
+    rule: { flight: 'long', days: 30 },
+    detail: { policy: { days: 12 } },
+  } as const
+  const { rule: _, ...withoutRule } = ABOVE_IN_ZURICH
+  render(<Findings findings={[ABOVE_IN_ZURICH, booked, withoutRule]} />)
+  const texts = screen.getAllByRole('listitem').map(({ textContent }) => textContent?.replaceAll('\u00a0', ' '))
+  expect(texts).toEqual([
+    'To check CHF 38.00 above the limit (17%). It comes to CHF 258.00, and the limit is CHF 220.00 for a night in Zurich.',
+    'To check Booked 12 days before departure. The policy asks for 30 days on a long flight.',
+    // Where the rule is not known, the words are general.
+    expect.stringMatching(/^To check The amount is above the limit of the expense policy\./),
+  ])
 })
 
 test('where nothing was found, nothing is shown', () => {

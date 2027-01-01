@@ -37,8 +37,8 @@
 .panel {
   position: fixed;
   inset-block-start: calc(var(--rb-covered-top, 4rem) + var(--rb-space-2));
-  inset-inline: var(--rb-space-3);
-  max-height: calc(100dvh - var(--rb-covered-top, 4rem) - var(--rb-space-5));
+  inset-inline: calc(var(--rb-space-3) + var(--rb-edge-left)) calc(var(--rb-space-3) + var(--rb-edge-right));
+  max-height: calc(100dvh - var(--rb-covered-top, 4rem) - var(--rb-space-5) - var(--rb-edge-bottom));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -64,7 +64,7 @@
 
 @media (min-width: 45rem) {
   .panel {
-    inset-inline: auto var(--rb-space-5);
+    inset-inline: auto calc(var(--rb-space-5) + var(--rb-edge-right));
     width: 32rem;
   }
 }

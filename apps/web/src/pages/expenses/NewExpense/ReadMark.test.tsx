@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { expect, test } from 'vitest'
 import { axeViolations } from '../../../../test/axe.ts'
 import type { Reading, ReadingFields } from '../../../expenses/reading/useReading.ts'
-import type { PolicyFacts } from './facts.ts'
 import { blankForm, type Form } from './form.ts'
+import type { PolicyFacts } from './policyUse.ts'
 import { ReadMark } from './ReadMark.tsx'
 import { useReadFields } from './useReadFields.ts'
 
@@ -20,8 +20,9 @@ const READ: ReadingFields = {
   },
 }
 const context = {
-  ...{ home: 'CH', companyCurrency: 'CHF', locale: 'en-GB' as const, latestDay: '2027-01-01', standardRate: 810 },
+  ...{ home: 'CH', companyCurrency: 'CHF', locale: 'en-GB' as const, latestDay: '2027-01-01', today: '2027-01-01' },
   ...{
+    standardRate: 810,
     asksWho: new Set<string>(),
     person: 'Ada',
     facts: { meal: [], hotel: ['city', 'nights'], journey: [] } satisfies PolicyFacts,
@@ -82,7 +83,7 @@ test('a doubtful fact that is not in the form asks for nothing until it is used'
 
 test('a fact that was read too late is offered under its field', async () => {
   const result = read({ categoryId: 'hotels' }, false)
-  expect(result.current.form.city).toBeNull()
+  expect(result.current.form.city).toBe('')
   const { container, rerender } = render(<ReadMark name="city" reading={result.current.fields} value="Zurich" />)
   await userEvent.click(screen.getByRole('button', { name: 'Use it' }))
   expect(result.current.form).toMatchObject({ city: 'Zurich', cityId: 2657896, nights: null })

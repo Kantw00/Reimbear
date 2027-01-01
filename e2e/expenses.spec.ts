@@ -1,4 +1,4 @@
-import type { Locator, Response } from '@playwright/test'
+import type { Browser, Locator, Page, Response } from '@playwright/test'
 import { EXPENSE_PATHS } from '../apps/web/src/app/expense-paths.ts'
 import type { Role } from '../packages/core/src/index.ts'
 import { deviations, EURO } from '../packages/payments/test/structure.ts'
@@ -10,6 +10,7 @@ import { addressOf, LEFT_OUT, makeTheRest, objectsOf, REQUESTS, requestsOfApi } 
 import {
   checkedPaths,
   checkPage,
+  confirmed,
   emailFor,
   emailsFor,
   fillInSignIn,
@@ -281,6 +282,7 @@ test('before a trip, somebody reads what it may cost, and when to book', async (
     eve.ask('PUT', '/api/policy', {
       ...{ version, ...rules },
       ...{ meals: { level: 'warn', amounts: [meals] }, hotels: { level: 'warn' } },
+      guests: { level: 'warn', amount: 40_00 },
       shortFlight: { level: 'inform', days: 7, travelClass: 'economy' },
       longFlight: { level: 'inform', days: 30, travelClass: 'economy' },
       city: { country: 'FR', city: 'Lyon', cityId: 2_996_944 },
@@ -309,6 +311,123 @@ test('before a trip, somebody reads what it may cost, and when to book', async (
   await page.getByLabel('When do you leave?').fill(`${year}-10-31`)
   await expect(page.getByText(`Book by 1 October ${year}`)).toBeVisible()
   await checkPage(page, 'Expense policy')
+})
+
+test('a hotel above the limit is explained, asked about and approved', async () => {
+  const hotel = 'Hôtel des Canuts'
+  const { page } = emma
+  await page.goto('/')
+  await openFromMenu(page, 'New expense')
+  await page.getByRole('button', { name: 'Enter it without a receipt' }).click()
+  await page.getByLabel('Merchant').fill(hotel)
+  await page.getByLabel('Date').fill(SPENT_ON)
+  await page.getByLabel('Amount', { exact: true }).fill('150')
+  await page.getByLabel('Category').selectOption({ label: 'Hotel' })
+  await expect(page.getByText('Which city? Then you see the limit.').first()).toBeVisible()
+  await page.getByLabel('City').fill('Lione')
+  await expect(page.getByRole('option', { name: /^Lyon/ }).first()).toBeVisible()
+  await page.getByLabel('City').press('ArrowDown')
+  await page.getByLabel('City').press('Enter')
+  await expect(page.getByLabel('City')).toHaveValue('Lyon')
+  await page.getByLabel('Nights').fill('1')
+  // Everywhere but in Geneva a night may cost 120. What the company allows for one expense of the category is 100.
+  const slips = page.getByRole('region', { name: 'The limit and this expense' })
+  await expect(slips.getByRole('heading', { name: /^EUR.50 above the limit$/ })).toBeVisible()
+  await expect(slips.getByRole('heading', { name: /^EUR.30 above the limit$/ })).toBeVisible()
+  await expect(page.getByLabel('Why did it cost more?')).toHaveCount(1)
+  await checkPage(page, 'New expense')
+  await page.getByLabel('The receipt is lost').check()
+  await page.getByLabel('What happened?').fill('The printer of the hotel was broken.')
+  await steps.sendAlone(emma, 'Max Manager')
+
+  await steps.openFromQueue(max, hotel)
+  await expect(max.page.getByText('Emma gave no reason')).toBeVisible()
+  await checkPage(max.page, hotel)
+  await max.page.getByRole('button', { name: 'Ask Emma why' }).click()
+  await expect(max.page.getByLabel('Your question to Emma')).toBeFocused()
+  await max.page.getByRole('button', { name: 'Send question' }).click()
+  await confirmed(max.page, 'Emma Traveller has your message.')
+
+  await page.goto('/')
+  await page.getByRole('link', { name: hotel, exact: true }).click()
+  await page.getByRole('button', { name: 'Correct the expense' }).click()
+  await expect(page.getByText('Why did this cost more than the limit?')).toBeVisible()
+  await page.getByLabel('Why did it cost more?').fill('Trade fair week. The cheaper hotels were full.')
+  await steps.sendAlone(emma, 'Max Manager')
+
+  await steps.openFromQueue(max, hotel)
+  await expect(max.page.getByRole('figure')).toContainText('“Trade fair week. The cheaper hotels were full.”')
+  // Two slips and the receipt that is missing are higher than the window.
+  await max.page.getByRole('button', { name: 'Show what was flagged' }).click()
+  await max.page.getByRole('button', { name: 'Approve expense' }).click()
+  await confirmed(max.page, 'Expense approved')
+
+  await ana.page.goto('/')
+  await openFromMenu(ana.page, 'Review')
+  await ana.page.getByRole('button', { name: hotel, exact: true }).click()
+  const details = ana.page.getByRole('dialog', { name: hotel })
+  await expect(details).toContainText(/EUR.30\.00 above the limit \(25%\)\..*for a night in Lyon/)
+  await expect(details).toContainText('Trade fair week. The cheaper hotels were full.')
+  await ana.page.keyboard.press('Escape')
+})
+
+test('a dinner for two is explained when it is sent from the list, and a flight that was booked late is not asked about', async () => {
+  const { page } = emma
+  const begin = async (merchant: string, amount: string, category: string) => {
+    await page.goto('/')
+    await openFromMenu(page, 'New expense')
+    await page.getByRole('button', { name: 'Enter it without a receipt' }).click()
+    await page.getByLabel('Merchant').fill(merchant)
+    await page.getByLabel('Date').fill(SPENT_ON)
+    await page.getByLabel('Amount', { exact: true }).fill(amount)
+    await page.getByLabel('Category').selectOption({ label: category })
+  }
+  const choose = async (field: string, typed: string, name: string) => {
+    await page.getByLabel(field, { exact: true }).fill(typed)
+    await expect(page.getByRole('option', { name: new RegExp(`^${name}`) }).first()).toBeVisible()
+    await page.getByLabel(field, { exact: true }).press('ArrowDown')
+    await page.getByLabel(field, { exact: true }).press('Enter')
+    await expect(page.getByLabel(field, { exact: true })).toHaveValue(name)
+  }
+
+  const [dinner, flight] = ['Brasserie Georges', 'Nordair']
+  await begin(dinner, '95', 'Meals')
+  await expect(page.getByText('Which meal was it? Then you see the limit.').first()).toBeVisible()
+  await page.getByRole('radio', { name: 'Dinner' }).check()
+  await page.getByLabel('Add a person').fill('Nina Berg, Nordwind')
+  await page.getByLabel('Add a person').press('Enter')
+  // 40 for each of the two.
+  const slip = page.getByRole('region', { name: 'The limit and this expense' })
+  await expect(slip.getByRole('heading', { name: /^EUR.15 above the limit$/ })).toBeVisible()
+  await expect(slip).toContainText('for 2 people')
+  await checkPage(page, 'New expense')
+  await steps.saveForLater(emma)
+  await page.getByRole('button', { name: new RegExp(`^Send ?: ${dinner}$`) }).click()
+  const dialog = page.getByRole('dialog', { name: 'Explain before you send' })
+  await expect(dialog).toContainText(/EUR.15\.00 above the limit/)
+  await dialog.getByRole('textbox').fill('A customer came along.')
+  await dialog.getByRole('button', { name: 'Send' }).click()
+  await confirmed(page, 'Expense sent')
+
+  await begin(flight, '640', 'Train and flight')
+  await page.getByRole('radio', { name: 'Flight' }).check()
+  await choose('From', 'Lyon', 'Lyon')
+  await choose('To', 'New York', 'New York')
+  const inTenDays = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10)
+  await page.getByLabel('Departure').fill(inTenDays)
+  await page.getByLabel('Booked on').fill(SPENT_ON)
+  await expect(page.getByText('Good to know for the next trip.')).toBeVisible()
+  await expect(page.getByLabel('Why was it booked late?')).toHaveCount(0)
+  await checkPage(page, 'New expense')
+  await page.getByLabel('The receipt is lost').check()
+  await page.getByLabel('What happened?').fill('The ticket is in the old phone.')
+  await steps.sendAlone(emma, 'Max Manager')
+
+  await steps.openFromQueue(max, flight)
+  await expect(max.page.getByRole('main')).toContainText('Lyon – New York')
+  await expect(max.page.getByText('Booked on')).toHaveCount(0)
+  await steps.openFromQueue(max, dinner)
+  await expect(max.page.getByRole('figure')).toContainText('“A customer came along.”')
 })
 
 test('on a small phone, no amount of the policy stands on the name of its line, in any language', async () => {
@@ -623,6 +742,72 @@ test('the answers of a question on the last line of the review are not under the
     await expect(page.getByRole('button', { name: `VAT of Hotel: ${one.replace('KWD ', '')}` })).toBeVisible()
   }
   await page.setViewportSize({ width: 1280, height: 800 })
+})
+
+/** Eve at a phone: the same session on a screen that is touched. */
+async function onPhone(browser: Browser, width: number, height: number): Promise<Page> {
+  const storageState = await eve.page.context().storageState()
+  const context = await browser.newContext({
+    storageState,
+    viewport: { width, height },
+    hasTouch: true,
+    isMobile: true,
+  })
+  return context.newPage()
+}
+
+test('on a phone the camera comes first, and the home screen gets the app with its icon', async ({ browser }) => {
+  const phone = await onPhone(browser, 390, 844)
+  await phone.goto('/expenses/new')
+  await reach(phone, 'New expense')
+  const add = phone.getByRole('region', { name: 'Add a receipt' })
+  await expect(add.getByRole('button')).toHaveText(['Take a photo', 'Choose a file'])
+  await expect(phone.getByText(/\bdrop\b/i)).toHaveCount(0)
+  await checkPage(phone, 'New expense')
+
+  // What the browser itself says of the manifest, which it reads under the policy of the server.
+  const browserItself = await phone.context().newCDPSession(phone)
+  const { url, errors } = await browserItself.send('Page.getAppManifest')
+  expect([new URL(url).pathname, errors]).toEqual(['/manifest.webmanifest', []])
+  for (const icon of await phone.evaluate(async () => {
+    const { icons } = await (await fetch('/manifest.webmanifest')).json()
+    return [...icons.map(({ src }: { src: string }) => src), '/icons/apple-touch-icon-180.png'] as string[]
+  })) {
+    expect((await phone.request.get(icon)).headers()['content-type'], icon).toBe('image/png')
+  }
+  await phone.context().close()
+})
+
+test('on a small phone, no message lies on the buttons of a dialog', async ({ browser }) => {
+  const company = await foundAnother(eve, 'Two cafés', 'FR')
+  for (const merchant of ['Café Un', 'Café Deux']) {
+    const body = { id: newId(), merchant, spentOn: SPENT_ON, country: 'FR', currency: 'EUR', amount: 4_50 }
+    await answerOf(eve.ask('POST', '/api/expenses', body, company))
+  }
+  const phone = await onPhone(browser, 360, 640)
+  await phone.goto(`/?company=${company}`)
+  const dialog = phone.getByRole('dialog')
+  await phone.getByLabel('Select Café Un').check()
+  await phone.getByRole('button', { name: 'Delete', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+  const message = phone.getByRole('region', { name: 'Notifications' }).getByRole('listitem')
+  await expect(message).toContainText('Expense deleted')
+  // A finger that rests on the message keeps it there.
+  await message.dispatchEvent('pointerover')
+
+  // The bar of what is ticked comes up under the message, and the dialog opens over the bar.
+  await phone.getByLabel('Select Café Deux').check()
+  await phone.getByRole('button', { name: 'Delete', exact: true }).click()
+  await settle(phone)
+  await expect(message).toBeVisible()
+  const top = (await message.boundingBox())?.y ?? 0
+  const buttons = await dialog.getByRole('button').all()
+  expect(buttons).toHaveLength(3)
+  for (const button of buttons) {
+    const box = await button.boundingBox()
+    expect(box && box.y + box.height, (await button.textContent()) ?? '').toBeLessThanOrEqual(top)
+  }
+  await phone.context().close()
 })
 
 test('every page of the expenses has been checked', async () => {

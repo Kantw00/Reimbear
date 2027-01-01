@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { ABOVE_IN_ZURICH } from '../../../../test/acme-policy.ts'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
@@ -557,6 +558,34 @@ test('what was changed by hand shows both values beside its field, and can be ma
   expect(screen.getByText('Checked by you')).toBeInTheDocument()
 })
 
+test('above a limit of the policy, accounting reads by how much, and what the person said', async () => {
+  const hotel = expenseOf('e-hotel', 'Hotel Seeblick', DINER, 25_800, {
+    findings: [{ ...ABOVE_IN_ZURICH, explanation: 'Trade fair week.' }],
+  })
+  const unchecked = expenseOf('e-krone', 'Hotel Krone', ZURICH, 20_500, {
+    policy: {
+      currency: 'CHF',
+      amounts: [{ rule: 'hotels', level: 'warn', category: null, missing: ['nights'], allowed: [], above: null }],
+      booking: null,
+    },
+  })
+  const { user } = await open(() => pageOf([hotel, unchecked]))
+  const table = await grid()
+  expect(table).toHaveTextContent(/Above the limit: CHF.38/)
+  await user.click(button('Hotel Seeblick'))
+  const details = screen.getByRole('dialog', { name: 'Hotel Seeblick' })
+  expect(details).toHaveTextContent(/CHF.38\.00 above the limit \(17%\)\. It comes to CHF.258\.00/)
+  expect(details).toHaveTextContent('Trade fair week.')
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  await user.keyboard('{Escape}')
+  // It is no finding: nothing on the line asks to check it.
+  expect(button('To check 1')).toBeInTheDocument()
+  await user.click(button('Hotel Krone'))
+  expect(screen.getByRole('dialog', { name: 'Hotel Krone' })).toHaveTextContent(
+    'Not checked: the number of nights is missing',
+  )
+})
+
 test('a trip whose distance was changed says both distances in kilometres, in its line and in its details', async () => {
   const finding = { level: 'warn', rule: null, otherExpenseId: null, explanation: null }
   const fields = [{ field: 'distance', read: '97000', sent: '120500' }]
@@ -600,6 +629,22 @@ test('a trip that was sent in miles says both distances in miles, in its line an
   expect(dialog.getByText('Distance').parentElement).toHaveTextContent(
     /130.mi.*Distance changed.*Measured: 125\.89.mi$/,
   )
+})
+
+test('a fact for the policy that was changed or taken out is said in words', async () => {
+  const fields = [
+    { field: 'meal', read: 'lunch', sent: 'dinner' },
+    { field: 'city', read: 'Zurich', sent: '' },
+  ]
+  const finding = { kind: 'differs-from-reading', level: 'warn', rule: null, otherExpenseId: null, explanation: null }
+  const meal = expenseOf('e-meal', 'Kantine West', ZURICH, 5700, { findings: [{ ...finding, detail: { fields } }] })
+  const { user } = await open(() => pageOf([meal]))
+  await grid()
+  expect(button('Changed by hand: Meal Dinner instead of Lunch, City left empty instead of Zurich')).toBeInTheDocument()
+  await user.click(button('Kantine West'))
+  const dialog = within(screen.getByRole('dialog', { name: 'Kantine West' }))
+  expect(dialog.getByText('Meal').parentElement).toHaveTextContent(/Dinner.*Read on the receipt: Lunch$/)
+  expect(dialog.getByText('City').parentElement).toHaveTextContent(/left empty.*Read on the receipt: Zurich$/)
 })
 
 test('both values of a changed field are read in the line, at a press and by the keyboard', async () => {

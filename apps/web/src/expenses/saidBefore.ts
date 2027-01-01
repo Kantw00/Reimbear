@@ -4,7 +4,7 @@ type Submission = paths['/api/expenses/submit']['post']['requestBody']['content'
 export type Explanation = Submission['explanations'][number]
 
 /** The rules of a company that let an expense through when its owner gives a reason. */
-const EXPLAINED = ['receipt-required', 'limit', 'max-delay', 'duplicate'] as const
+const EXPLAINED = ['receipt-required', 'limit', 'policy-amount', 'policy-booking', 'max-delay', 'duplicate'] as const
 
 type Found = { id: string; findings: readonly { kind: string; explanation: string | null }[] }
 

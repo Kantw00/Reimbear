@@ -4,6 +4,8 @@ import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog } from '../../../components/index.ts'
 import { Findings } from '../../../expenses/index.ts'
 import { useListOf } from '../../../expenses/lastList.ts'
+import { missingIn } from '../../../expenses/policy/answer.ts'
+import { Unchecked } from '../../../expenses/policy/Unchecked.tsx'
 import { useTranslation } from '../../../i18n/index.ts'
 import { AddExpenses } from './AddExpenses.tsx'
 import { CommentSign, ExpenseComments } from './Comments.tsx'
@@ -18,6 +20,8 @@ import { useWords } from './words.ts'
 
 type ExpenseListProps = {
   report: WholeReport
+  /** Whether its reader is its owner. */
+  isOwn: boolean
   names: Names
   actions: ReportActions
   canWrite: boolean
@@ -29,7 +33,8 @@ type ExpenseListProps = {
 }
 
 /** The expenses of a report, one per line. A press opens the receipt; the sign at the end, the comments. */
-export function ExpenseList({ report, names, actions, canWrite, talking, onTalk, signOf, onSent }: ExpenseListProps) {
+export function ExpenseList(props: ExpenseListProps) {
+  const { report, isOwn, names, actions, canWrite, talking, onTalk, signOf, onSent } = props
   const { t } = useTranslation()
   const { nameOf } = useWords()
   const [openId, setOpenId] = useState<string | null>(null)
@@ -105,6 +110,7 @@ export function ExpenseList({ report, names, actions, canWrite, talking, onTalk,
           expense={open}
           names={names}
           currency={currency}
+          isOwn={isOwn}
           canEdit={canEdit}
           onClose={() => setOpenId(null)}
           onRemove={() => actions.change({ remove: [open.id] })}
@@ -131,6 +137,7 @@ type ExpenseDialogProps = {
   expense: ReportExpense
   names: Names
   currency: string
+  isOwn: boolean
   canEdit: boolean
   onClose: () => void
   /** Takes the expense out of the report. Gives the code of a refusal. */
@@ -138,13 +145,15 @@ type ExpenseDialogProps = {
 }
 
 /** One expense of the report, with its receipt. */
-function ExpenseDialog({ expense, names, currency, canEdit, onClose, onRemove }: ExpenseDialogProps) {
+function ExpenseDialog(props: ExpenseDialogProps) {
+  const { expense, names, currency, isOwn, canEdit, onClose, onRemove } = props
   const { t } = useTranslation()
   const errorText = useErrorText('readAgain')
   const { money, nameOf } = useWords()
   const navigate = useNavigate()
   const [isRemoving, setRemoving] = useState(false)
   const [code, setCode] = useState<string | null>(null)
+  const unchecked = missingIn(expense.policy)
 
   async function remove() {
     setRemoving(true)
@@ -175,10 +184,11 @@ function ExpenseDialog({ expense, names, currency, canEdit, onClose, onRemove }:
     >
       {code !== null && <Alert kind="danger">{errorText(code)}</Alert>}
       <Findings findings={expense.findings} />
+      {unchecked.length > 0 && <Unchecked facts={unchecked} />}
       <div className={styles.inDialog}>
         <Receipt expense={expense} />
       </div>
-      <ExpenseFacts expense={expense} names={names} currency={currency} />
+      <ExpenseFacts expense={expense} names={names} currency={currency} isOwn={isOwn} />
     </Dialog>
   )
 }

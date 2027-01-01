@@ -1,12 +1,12 @@
-import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Button, Skeleton, VisuallyHidden } from '../../../components/index.ts'
 import { limitParts } from '../../../expenses/limits.ts'
 import { type Language, useLocale, useTranslation } from '../../../i18n/index.ts'
 import { PrintedBear } from '../../../illustrations/index.ts'
+import { usePaper } from '../../../theme/paper.ts'
 import { useTheme } from '../../../theme/ThemeProvider.tsx'
-import { lightVariables } from '../Mileage/Paper.tsx'
 import { Above, Rate } from './Above.tsx'
 import { type Destination, destinationOf, keyOf } from './destination.ts'
 import { PlaceSearch } from './PlaceSearch.tsx'
@@ -59,7 +59,7 @@ export function Till({ sheet, own, destination, onDestination }: TillProps) {
     else onDestination(next)
   }
 
-  const paper = useMemo(() => lightVariables(theme.colors.light), [theme])
+  const paper = usePaper()
   // The honey of the brand is the main colour of the dark theme. On a dark screen a field of it would dazzle.
   const { primary, onPrimary } = theme.colors.dark
   const ground = mode === 'light' ? { '--rb-policy-ground': primary, '--rb-policy-ink': onPrimary } : {}

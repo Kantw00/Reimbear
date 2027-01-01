@@ -1,8 +1,8 @@
 /* Above the screen until the Tab key reaches it, then at its top corner, drawn like the main button. */
 .skip {
   position: fixed;
-  inset-block-start: var(--rb-space-3);
-  inset-inline-start: var(--rb-space-3);
+  inset-block-start: calc(var(--rb-space-3) + var(--rb-edge-top));
+  inset-inline-start: calc(var(--rb-space-3) + var(--rb-edge-left));
   z-index: 200;
   display: inline-flex;
   align-items: center;
@@ -13,7 +13,7 @@
   color: var(--rb-on-primary);
   font-weight: 700;
   text-decoration: none;
-  transform: translateY(calc(-100% - var(--rb-space-5)));
+  transform: translateY(calc(-100% - var(--rb-space-5) - var(--rb-edge-top)));
   transition: transform var(--rb-duration) var(--rb-ease);
 }
 

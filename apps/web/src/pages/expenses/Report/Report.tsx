@@ -129,11 +129,12 @@ function OneReport({ report, names, code, read }: OneReportProps) {
           <section className={styles.alone} aria-label={t('reports.facts.label')}>
             <Findings findings={expense.findings} />
             <Receipt expense={expense} />
-            <ExpenseFacts expense={expense} names={names} currency={report.currency} />
+            <ExpenseFacts expense={expense} names={names} currency={report.currency} isOwn={isOwn} />
           </section>
         ) : (
           <ExpenseList
             report={report}
+            isOwn={isOwn}
             names={names}
             actions={actions}
             canWrite={canWrite}

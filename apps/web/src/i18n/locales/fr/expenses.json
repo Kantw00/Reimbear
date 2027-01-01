@@ -15,6 +15,8 @@
     "drop": {
       "one": "Déposez un justificatif ici",
       "several": "Déposez des justificatifs ici",
+      "addOne": "Ajouter un justificatif",
+      "addSeveral": "Ajouter des justificatifs",
       "help": "Une photo, un PDF ou une capture d’écran, jusqu’à 20 Mo, dans n’importe quelle langue.",
       "choose": "Choisir un fichier",
       "photograph": "Prendre une photo",
@@ -70,7 +72,7 @@
     "add": "Ajouter une dépense",
     "first": {
       "title": "Pas encore de dépense",
-      "text": "Photographiez votre premier justificatif et l’ours se réveillera. Vous pouvez aussi déposer un fichier ou ajouter un trajet en voiture."
+      "text": "Photographiez votre premier justificatif et l’ours se réveillera. Vous pouvez aussi choisir un fichier ou ajouter un trajet en voiture."
     },
     "setUp": {
       "title": "Terminez la configuration : ajoutez la clé IA",
@@ -151,13 +153,19 @@
       "amount": "Montant manquant",
       "companyAmount": "Cours manquant",
       "lines": "TVA manquante",
-      "attendees": "Participants manquants"
+      "attendees": "Participants manquants",
+      "city": "Quelle ville ?",
+      "nights": "Combien de nuits ?",
+      "meal": "Quel repas ?",
+      "people": "Qui était là ?"
     },
     "rules": {
       "limit": "Au-dessus de la limite",
       "receipt-required": "Justificatif manquant",
       "max-delay": "En retard",
-      "duplicate": "Peut-être en double"
+      "duplicate": "Peut-être en double",
+      "policy-amount": "Au-dessus de la limite",
+      "policy-booking": "Réservé tard"
     },
     "owed": {
       "title": "On vous rembourse",
@@ -363,7 +371,9 @@
       "nameTooLong": "Ce nom est trop long. Raccourcissez-le.",
       "yearUnclear": "Cette année ne peut pas être juste. Saisissez les quatre chiffres, comme 2026.",
       "amountTooHigh": "Ce montant est trop élevé. Comparez-le avec le justificatif.",
-      "rateTooHigh": "Aucun taux de TVA ne dépasse {{most}}. Comparez-le avec le justificatif."
+      "rateTooHigh": "Aucun taux de TVA ne dépasse {{most}}. Comparez-le avec le justificatif.",
+      "nightsUnclear": "Saisissez le nombre de nuits en entier, de 1 à 366.",
+      "bookedInFuture": "Ce jour est dans le futur. Saisissez le jour de la réservation."
     },
     "receipt": {
       "region": "Justificatif",

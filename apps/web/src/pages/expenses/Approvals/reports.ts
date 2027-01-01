@@ -11,6 +11,12 @@ export type Waiting = Queue['reports'][number]
 export type Version = Pick<Waiting, 'id' | 'version'>
 export const isSameVersion = (one: Version, other: Version) => one.id === other.id && one.version === other.version
 
+/**
+ * Whether it has to be opened before it is decided: something was found, or a limit could not be checked, because a fact
+ * is missing. The second is no mark against anybody, and it is not "within the rules" either.
+ */
+export const needsLook = ({ flagged, notChecked }: Pick<Waiting, 'flagged' | 'notChecked'>) => flagged || notChecked
+
 export type FindingKind = Waiting['findings'][number]['kind']
 
 /** The report as whoever decides reads it. */

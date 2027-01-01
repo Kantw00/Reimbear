@@ -12,6 +12,7 @@
     "readyHelp": "Tutti i giustificativi necessari ci sono e tutti gli importi rispettano le regole. Apra una riga per guardarla, oppure ne selezioni più di una e le approvi insieme.",
     "flagged": "Da guardare prima di approvare",
     "flaggedHelp": "Qui è stato rilevato qualcosa. Apra ogni riga per decidere.",
+    "uncheckedHelp": "Qui è stato rilevato qualcosa, o un limite non si è potuto verificare. Apra ogni riga per decidere.",
     "flaggedBelow": "Da guardare prima di approvare: {{what}}",
     "all": "Selezionare tutto",
     "select": "Selezionare {{name}}",
@@ -64,7 +65,10 @@
     "writeWhole": "Scrivere sull’intera nota spese",
     "left_one": "{{count}} spesa segnalata ancora da guardare.",
     "left_other": "{{count}} spese segnalate ancora da guardare.",
-    "look": "Mostrare le segnalazioni"
+    "look": "Mostrare le segnalazioni",
+    "leftUnchecked_one": "{{count}} spesa non è stata confrontata con la politica. La guardi prima.",
+    "leftUnchecked_other": "{{count}} spese non sono state confrontate con la politica. Le guardi prima.",
+    "lookUnchecked": "Mostrare ciò che non è verificato"
   },
   "decision": {
     "correct": "Chiedere una correzione",
@@ -105,7 +109,13 @@
       "project": "Progetto",
       "attendees": "Partecipanti",
       "distance": "Distanza",
-      "note": "Nota"
+      "note": "Nota",
+      "city": "Città",
+      "nights": "Notti",
+      "meal": "Pasto",
+      "journey": "Tragitto",
+      "booked": "Prenotato il",
+      "departure": "Partenza"
     },
     "read": "Letto sul giustificativo: {{value}}",
     "measured": "Distanza misurata: {{value}}",

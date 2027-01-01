@@ -164,5 +164,181 @@
     "words": "{{company}}, con parole proprie",
     "changed": "Ultima modifica il {{day}}."
   },
-  "link": "Quanto possono costare hotel, voli e cene"
+  "link": "Quanto possono costare hotel, voli e cene",
+  "sum": {
+    "label": "Il limite e questa spesa",
+    "above": {
+      "one": "{{amount}} oltre il limite",
+      "day": "{{amount}} oltre il limite per un giorno",
+      "month": "{{amount}} oltre il limite per un mese",
+      "year": "{{amount}} oltre il limite per un anno"
+    },
+    "caption": "Il calcolo, in {{currency}}",
+    "mealsOn": "I Suoi pasti del {{day}}",
+    "paid": {
+      "night_one": "Pagato per {{count}} notte",
+      "night_other": "Pagato per {{count}} notti",
+      "breakfast": "Questa colazione",
+      "lunch": "Questo pranzo",
+      "dinner": "Questa cena",
+      "meal": "Questo pasto",
+      "expense": "Questa spesa"
+    },
+    "parts": {
+      "breakfast": "Colazione",
+      "lunch": "Pranzo",
+      "dinner": "Cena",
+      "meal": "Un altro pasto",
+      "expense": "Un’altra spesa",
+      "earlier": "Quelle precedenti"
+    },
+    "together": {
+      "day": "Tutta la giornata",
+      "month": "Tutto il mese",
+      "year": "Tutto l’anno"
+    },
+    "limit": "Limite",
+    "per": {
+      "nightIn_one": "per una notte a {{city}}",
+      "nightIn_other": "per {{count}} notti a {{city}}",
+      "night_one": "per una notte",
+      "night_other": "per {{count}} notti",
+      "breakfast": "per la colazione",
+      "lunch": "per il pranzo",
+      "dinner": "per la cena",
+      "person_one": "per {{count}} persona",
+      "person_other": "per {{count}} persone",
+      "expense": "per una spesa",
+      "day": "per un giorno",
+      "month": "per un mese",
+      "year": "per un anno"
+    },
+    "found": "{{above}}. Il totale è {{counted}} e il limite è {{limit}} {{per}}.",
+    "flag": "{{flag}}: {{amount}}"
+  },
+  "booked": {
+    "label": "La prenotazione e la politica di spesa",
+    "title_one": "Prenotato {{count}} giorno prima della partenza",
+    "title_other": "Prenotato {{count}} giorni prima della partenza",
+    "long_one": "La politica chiede {{count}} giorno per un volo lungo.",
+    "long_other": "La politica chiede {{count}} giorni per un volo lungo.",
+    "short_one": "La politica chiede {{count}} giorno per un volo breve.",
+    "short_other": "La politica chiede {{count}} giorni per un volo breve.",
+    "enough": "È abbastanza presto per qualsiasi volo.",
+    "on": "Prenotato il",
+    "departure": "Partenza",
+    "lastDay": "Ultimo giorno utile",
+    "late": {
+      "long_one": "<strong>Utile per il prossimo viaggio.</strong> Prenoti un volo lungo {{count}} giorno prima della partenza.",
+      "long_other": "<strong>Utile per il prossimo viaggio.</strong> Prenoti un volo lungo {{count}} giorni prima della partenza.",
+      "short_one": "<strong>Utile per il prossimo viaggio.</strong> Prenoti un volo breve {{count}} giorno prima della partenza.",
+      "short_other": "<strong>Utile per il prossimo viaggio.</strong> Prenoti un volo breve {{count}} giorni prima della partenza.",
+      "was_one": "Questo è stato prenotato {{count}} giorno prima. Può inviarlo così com’è.",
+      "was_other": "Questo è stato prenotato {{count}} giorni prima. Può inviarlo così com’è."
+    },
+    "ask": {
+      "travels-by": "Era un volo o un treno? Poi vedrà che cosa dice la politica.",
+      "departure": "Quando è la partenza? Poi vedrà se è stato prenotato in tempo.",
+      "cities": "Da dove a dove? Poi vedrà se è stato prenotato in tempo.",
+      "citiesUnknown": "Una delle due città non è nell’elenco. Le scelga entrambe dall’elenco per vedere se è stato prenotato in tempo.",
+      "booking-day": "Quando è stato prenotato? Il giustificativo dice solo quando è stato pagato.",
+      "after": "Il giorno della prenotazione è dopo la partenza. Confronti i due giorni."
+    }
+  },
+  "says": {
+    "nightIn": "La politica prevede fino a <strong>{{amount}}</strong> a notte a {{city}}.",
+    "night": "La politica prevede fino a <strong>{{amount}}</strong> a notte.",
+    "breakfast": "La politica prevede fino a <strong>{{amount}}</strong> per la colazione.",
+    "lunch": "La politica prevede fino a <strong>{{amount}}</strong> per il pranzo.",
+    "dinner": "La politica prevede fino a <strong>{{amount}}</strong> per la cena.",
+    "meals": "La politica prevede fino a <strong>{{amount}}</strong> per i pasti di un giorno.",
+    "guests": "La politica prevede fino a <strong>{{amount}}</strong> a persona con ospiti.",
+    "person": "La politica prevede fino a <strong>{{amount}}</strong> a persona.",
+    "expense": "La politica prevede fino a <strong>{{amount}}</strong> per una spesa di questa categoria.",
+    "day": "La politica prevede fino a <strong>{{amount}}</strong> al giorno in questa categoria.",
+    "month": "La politica prevede fino a <strong>{{amount}}</strong> al mese in questa categoria.",
+    "year": "La politica prevede fino a <strong>{{amount}}</strong> all’anno in questa categoria.",
+    "nights": "Sono <strong>{{amount}}</strong> per {{nights}} notti.",
+    "people": "Sono <strong>{{amount}}</strong> per voi {{people}}.",
+    "soFar": "Con questa spesa è a <strong>{{amount}}</strong>.",
+    "informed": "Con questa spesa è <strong>{{amount}}</strong> oltre. È utile saperlo per la prossima volta. Può inviarla così com’è."
+  },
+  "form": {
+    "ask": {
+      "city": "Quale città? Poi vedrà il limite.",
+      "cityElsewhere": "{{city}} non è nel Paese di questa spesa. Scelga la città dall’elenco. Poi vedrà il limite.",
+      "nights": "Quante notti? Poi vedrà il limite.",
+      "meal": "Quale pasto era? Poi vedrà il limite.",
+      "people": "Chi c’era? Poi vedrà il limite."
+    },
+    "city": "Città",
+    "nights": "Notti",
+    "meal": "Pasto",
+    "by": {
+      "legend": "Volo o treno",
+      "flight": "Volo",
+      "train": "Treno"
+    },
+    "from": "Da",
+    "to": "A",
+    "departure": "Partenza",
+    "booked": "Prenotato il",
+    "cities": {
+      "list": "Città",
+      "none": "Nessuna città dell’elenco si chiama così. Il nome resta come lo scrive.",
+      "count_one": "{{count}} città",
+      "count_other": "{{count}} città"
+    },
+    "why": {
+      "amount": "Perché è costato di più?",
+      "booking": "Perché è stato prenotato tardi?",
+      "read": "{{name}} lo legge con la spesa.",
+      "readByOne": "Chi approva lo legge con la spesa.",
+      "inReport": "Potrà dire il motivo quando invierà la nota spese."
+    },
+    "help": {
+      "limit": "Oltre questo limite non può essere inviata.",
+      "rule": "Così non può essere inviata.",
+      "ask_one": "Se non c’era altra soluzione, si rivolga a questa persona.",
+      "ask_other": "Se non c’era altra soluzione, si rivolga a una di queste persone.",
+      "manager": "Suo responsabile",
+      "administrator": "amministrazione",
+      "waits": "Oltre questo limite la spesa non può essere inviata. La salvi per dopo: resta in Le mie spese."
+    },
+    "said": {
+      "why": "{{above}}. Può dire il motivo.",
+      "stops": "{{above}}. Non può essere inviata."
+    }
+  },
+  "approval": {
+    "within": "Conforme alla politica di spesa",
+    "notChecked_one": "Non verificato: manca {{what}}",
+    "notChecked_other": "Non verificato: mancano {{what}}",
+    "emptied": "lasciato vuoto",
+    "uncheckedLine": "Limite non verificato",
+    "facts": {
+      "city": "la città",
+      "nights": "il numero di notti",
+      "meal": "il tipo di pasto",
+      "people": "il numero di persone",
+      "travels-by": "l’indicazione se era un volo",
+      "departure": "il giorno della partenza",
+      "cities": "il tragitto",
+      "booking-day": "il giorno della prenotazione"
+    },
+    "says": "{{name}} scrive",
+    "quoted": "«{{text}}»",
+    "about": "{{what}}. {{question}}",
+    "noReason": "{{name}} non ha indicato il motivo",
+    "ask": "Chiedere il motivo a {{name}}",
+    "question": "La Sua domanda a {{name}}",
+    "send": "Inviare la domanda",
+    "why": {
+      "hotels": "Perché questo hotel è costato più del limite?",
+      "meals": "Perché questo pasto è costato più del limite?",
+      "limit": "Perché questo è costato più del limite?",
+      "day": "Perché i pasti di questo giorno superano il limite?",
+      "booking": "Perché questo volo è stato prenotato tardi?"
+    }
+  }
 }

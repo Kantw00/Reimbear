@@ -13,7 +13,9 @@ import { DateField, Findings } from '../../../expenses/index.ts'
 import type { AfterDeletion } from '../../../expenses/lastList.ts'
 import type { MapsStatus } from '../../../expenses/maps/mapsRoutes.ts'
 import { isSentBack } from '../../../expenses/SentBack/SentBackBefore.tsx'
+import type { Explanation } from '../../../expenses/saidBefore.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { useExplainFirst } from '../Report/useExplainFirst.tsx'
 import { Calculation } from './Calculation.tsx'
 import { DistanceField } from './DistanceField.tsx'
 import { distanceText, LIMITS } from './distance.ts'
@@ -101,6 +103,7 @@ export function TripForm(props: TripFormProps) {
   const [known, setKnown] = useState(stored)
   const [isDeleting, setDeleting] = useState(false)
   const form = useRef<HTMLFormElement>(null)
+  const { explainFirst, dialog: why } = useExplainFirst(t('expenses.mileage.actions.send'))
 
   const day = spentOn ?? today()
   const options =
@@ -167,7 +170,19 @@ export function TripForm(props: TripFormProps) {
     if (doing === 'keep' || isInDraft) return keep(await placeToKeep())
     if (draft) return onGone({ to: 'report', report: draft })
 
-    const { code, reportId, findings = [] } = await sendTrip(saved, stored?.said)
+    const { findings = [], from, to } = saved
+    const said = stored?.said ?? []
+    const about = { id, merchant: null, merchantLatin: null, trip: { from, to }, findings }
+    explainFirst(
+      [about],
+      said,
+      (more) => void sendNow(saved, [...said, ...more]),
+      () => setBusy(null),
+    )
+  }
+
+  async function sendNow(saved: StoredTrip, explanations: Explanation[]) {
+    const { code, reportId, findings = [] } = await sendTrip(saved, explanations)
     if (code === null && reportId !== null) return onGone({ to: 'approval', reportId, way: way() })
     setRefusal({ at: 'send', code: code ?? 'UNKNOWN', findings })
     setBusy(null)
@@ -372,6 +387,7 @@ export function TripForm(props: TripFormProps) {
         </div>
       </form>
       {/* Beside the form: what is sent in the dialog would send the trip too. */}
+      {why}
       {isDeleting && known && (
         <DeleteExpenses
           expenses={[{ id, receiptId: null, wasSent: stored?.wasSent ?? false }]}

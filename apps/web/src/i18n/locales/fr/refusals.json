@@ -150,7 +150,11 @@
     "amount": "Le montant manque. Saisissez le total, taxes comprises.",
     "companyAmount": "Le montant dans la monnaie de votre entreprise manque, car aucun cours ne permet de le calculer. Saisissez le montant débité de votre carte, ou le cours.",
     "lines": "La TVA manque. Choisissez le taux imprimé sur le justificatif, ou {{none}} s’il n’y en a pas.",
-    "attendees": "Les noms des participants manquent, et cette catégorie les demande. Ajoutez au moins une personne."
+    "attendees": "Les noms des participants manquent, et cette catégorie les demande. Ajoutez au moins une personne.",
+    "city": "Quelle ville ? Votre entreprise le vérifie avant que la dépense puisse être envoyée.",
+    "nights": "Combien de nuits ? Votre entreprise le vérifie avant que la dépense puisse être envoyée.",
+    "meal": "Quel repas était-ce ? Votre entreprise le vérifie avant que la dépense puisse être envoyée.",
+    "people": "Qui était là ? Votre entreprise le vérifie avant que la dépense puisse être envoyée."
   },
   "findings": {
     "limit": "Le montant dépasse la limite de l’entreprise pour cette catégorie. Vérifiez le montant, la catégorie et le motif indiqué.",

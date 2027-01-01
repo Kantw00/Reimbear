@@ -3,8 +3,11 @@ import type { ReportExpense } from './reportData.ts'
 
 const KINDS = ['differs-from-reading', 'doubted-by-reading', 'typed-by-hand', 'distance-changed'] as const
 
-/** A field that a person changed, confirmed or typed, with what was read or measured: null where nothing was. */
-export type HandField = { kind: (typeof KINDS)[number]; read: string | null }
+/**
+ * A field that a person changed, confirmed or typed, with what was read or measured: null where nothing was. `sent` is
+ * empty for a fact that the person took out.
+ */
+export type HandField = { kind: (typeof KINDS)[number]; read: string | null; sent: string }
 
 /** The fields that are not as they were read on the receipt or measured, by name. */
 export function handFields({ findings }: Pick<ReportExpense, 'findings'>): Map<string, HandField> {
@@ -13,7 +16,7 @@ export function handFields({ findings }: Pick<ReportExpense, 'findings'>): Map<s
       findings
         .filter((finding) => finding.kind === kind)
         .flatMap(({ detail }) => detail?.fields ?? [])
-        .map(({ field, read }) => [field, { kind, read }] as const),
+        .map(({ field, read, sent }) => [field, { kind, read, sent }] as const),
     ),
   )
 }

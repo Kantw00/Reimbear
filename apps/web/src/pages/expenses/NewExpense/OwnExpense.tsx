@@ -1,5 +1,5 @@
 import { isCountry } from '@reimbear/core'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
@@ -10,16 +10,20 @@ import { Alert, Button, Select, useToast } from '../../../components/index.ts'
 import { DeleteExpenses } from '../../../expenses/DeleteExpenses/DeleteExpenses.tsx'
 import { deleteExpense } from '../../../expenses/DeleteExpenses/deleteExpense.ts'
 import type { AfterDeletion } from '../../../expenses/lastList.ts'
+import { aboveIn, type PolicyKind } from '../../../expenses/policy/answer.ts'
+import { FACT_NAMES } from '../../../expenses/policy/useFactWords.ts'
 import { ReadingNotice } from '../../../expenses/reading/ReadingNotice.tsx'
 import type { Reader } from '../../../expenses/reading/useReader.ts'
 import { useReading } from '../../../expenses/reading/useReading.ts'
 import { useTranslation } from '../../../i18n/index.ts'
-import { DoubtedFacts } from './DoubtedFacts.tsx'
+import { BookingAnswer } from './BookingAnswer.tsx'
+import { FactFields } from './FactFields.tsx'
 import { FindingsAndReasons } from './FindingsAndReasons.tsx'
 import { ForeignTaxes } from './ForeignTaxes.tsx'
 import { isTypedInDate } from './fieldAt.ts'
 import {
   type Expense,
+  type Form,
   type FormContext,
   hasLikelyYear,
   isAsPrinted,
@@ -32,8 +36,12 @@ import { LostReceipt } from './LostReceipt.tsx'
 import styles from './NewExpense.module.css'
 import { Outcome } from './Outcome.tsx'
 import { PaidFields } from './PaidFields.tsx'
+import { PolicyAnswer } from './PolicyAnswer.tsx'
+import { EVERY_FACT, factsUnder, isMeal, NO_RULE } from './policyUse.ts'
 import { ReadMark } from './ReadMark.tsx'
+import { Reason } from './Reason.tsx'
 import { ReceiptBeside } from './ReceiptBeside.tsx'
+import { kindOf } from './readingFields.ts'
 import type { ReportOfExpense } from './reportRoutes.ts'
 import { SavingState } from './SavingState.tsx'
 import { useDraft } from './useDraft.ts'
@@ -45,6 +53,7 @@ import { type ErrorOf, useSending } from './useSending.ts'
 import { useWayOfTaxes } from './useWayOfTaxes.ts'
 import { VatLines, type VatRates } from './VatLines.tsx'
 import { WhatApproversSee } from './WhatApproversSee.tsx'
+import { WhoCanHelp } from './WhoCanHelp.tsx'
 import { WhoTookPart } from './WhoTookPart.tsx'
 
 /** How the page names each part that can be left out of what is saved. */
@@ -58,6 +67,7 @@ const PART_NAMES = {
   taxes: 'expenses.form.taxes.legend',
   tip: 'expenses.form.tip.label',
   attendees: 'expenses.form.people.tookPart',
+  ...FACT_NAMES,
 } as const satisfies Record<PartWithProblem, string>
 
 type OwnExpenseProps = {
@@ -99,7 +109,7 @@ export function OwnExpense({
   const user = useSession().user
   const waitingId = useId()
 
-  const { rates, context, setDay } = useContextOf(lists)
+  const { rates, context, setDay, countPeople } = useContextOf(lists)
   const draft = useDraft(id, stored, context)
   const { form, expense, change, save } = draft
   setDay(form.spentOn)
@@ -132,7 +142,7 @@ export function OwnExpense({
   const readFields = useReadFields({
     draft,
     reading,
-    context: { ...context, ...lists, facts: formLists.facts, person: user?.name ?? null },
+    context: { ...lists, ...context, facts: formLists.facts, person: user?.name ?? null },
   })
   const problems = problemsOf(form, context)
   const [chosen, setChosen] = useState<string | null>(null)
@@ -170,6 +180,10 @@ export function OwnExpense({
   const leaving = useLeaving({ path, draft, holdsMore: unsaved.length > 0 || isFileAway })
 
   const [isDeleting, setDeleting] = useState(false)
+  /** What was said for the policy under a category that was left since. */
+  const setAside = useRef<Parameters<typeof factsUnder>[2]>({})
+  /** What was there when the page opened. What the policy says of anything else has just come out. */
+  const [openedAs] = useState(expense)
   const isNew = useRef(stored === null)
   /** The first save puts the expense in the address, but not over another page that was asked for. */
   const isKept = useRef(false)
@@ -184,14 +198,41 @@ export function OwnExpense({
     onCreated?.()
   }, [expense, isWaiting, onCreated])
 
+  /** What the policy says stands beside what it is about. Under another category, it has to be asked again. */
+  const isJudged = expense !== null && expense.categoryId === form.categoryId
+  const policy = isJudged ? expense.policy : null
+  const missing = new Set<string>(
+    isJudged ? [...expense.missing, ...(policy?.amounts ?? []).flatMap((one) => one.missing)] : [],
+  )
+  // Most of the time the person was there too. They take themselves out when not.
+  const atTable = ({ attendees }: Form) => (attendees.length === 0 && user ? { attendees: [user.name] } : {})
+  /** The category where the server counts the people, while this page could not read the policy that says so. */
+  const counting = missing.has('people') && !context.countsPeople?.has(form.categoryId ?? '') ? form.categoryId : null
+  const countAtTable = useEffectEvent((categoryId: string) => {
+    countPeople(categoryId)
+    // An expense that was only opened stays as it is, and whoever was asked before has answered.
+    if (categoryId !== openedAs?.categoryId && !context.asksWho.has(categoryId)) change(atTable)
+  })
+  useEffect(() => {
+    if (counting !== null) countAtTable(counting)
+  }, [counting])
+
   if (sending.outcome) return <Outcome {...sending.outcome} companyCurrency={lists.companyCurrency} />
 
   const { failure, findings } = sending
   const error: ErrorOf = (part) => sending.error(part) ?? (failure?.part === part ? errorText(failure.code) : undefined)
   /** That the receipt is missing is said and explained where it would be. In a report, the report asks for it. */
   const asksForReceipt = sending.toExplain.includes('receipt-required')
-  const others = asksForReceipt ? findings.filter(({ kind }) => kind !== 'receipt-required') : findings
   const category = lists.categories.find((one) => one.id === form.categoryId)
+  const kind = category?.kind ?? null
+  const booking = policy?.booking ?? null
+  const isOnSlip = ({ kind, level }: Expense['findings'][number]) =>
+    kind === 'policy-amount'
+      ? aboveIn(policy).some((above) => above.level === level)
+      : kind === 'policy-booking' && booking?.late === true
+  const others = findings.filter(
+    (finding) => !(asksForReceipt && finding.kind === 'receipt-required') && !isOnSlip(finding),
+  )
   const isOnTheWay = receipt.state !== 'none'
   const isChanged = draft.isDirty()
   const isBlocked = target === '' && findings.some(({ level }) => level === 'block')
@@ -200,17 +241,15 @@ export function OwnExpense({
     : readFields.doubted.length > 0
       ? t('expenses.form.waits.fields', { count: readFields.doubted.length })
       : isBlocked
-        ? t('expenses.form.waits.rule')
+        ? t(others.some(({ level }) => level === 'block') ? 'expenses.form.waits.rule' : 'policy.form.help.waits')
         : null
   const sentBack = report?.single ? report.steps.slice(-1).find(({ reason }) => reason !== null) : undefined
 
   function changeCategory(categoryId: string | null) {
-    const asksWho = categoryId !== null && lists.asksWho.has(categoryId)
-    readFields.edit('kind', ({ attendees }) => ({
-      categoryId,
-      // Most of the time the person was there too. They take themselves out when not.
-      ...(asksWho && attendees.length === 0 && user && { attendees: [user.name] }),
-    }))
+    const asksWho = categoryId !== null && context.asksWho.has(categoryId)
+    const under = factsUnder(kindOf(categoryId, lists), form, setAside.current, formLists.facts ?? EVERY_FACT)
+    setAside.current = under.aside
+    readFields.edit('kind', (now) => ({ categoryId, ...under.facts, ...(asksWho && atTable(now)) }))
   }
 
   /** Where an expense that is saved, and not sent, is found again. */
@@ -268,6 +307,20 @@ export function OwnExpense({
     void navigate(EXPENSE_PATHS.home)
   }
 
+  /** Where the person says why, when the expense is sent from here. A report asks when it is sent itself. */
+  const reasonOf = (about: PolicyKind) =>
+    sending.toExplain.includes(about) ? (
+      <Reason
+        kind={about}
+        text={sending.reasonFor(about)}
+        onReason={(text) => sending.explain(about, text)}
+        reader={formLists.manager}
+      />
+    ) : (
+      target !== '' && <p>{t('policy.form.why.inReport')}</p>
+    )
+  const isNews = expense !== openedAs
+
   const fields = (
     <form
       className={styles.form}
@@ -281,7 +334,48 @@ export function OwnExpense({
     >
       <ReadingNotice reading={reading} status={reader.status} onFill={readFields.fill} isFilled={readFields.isFilled} />
       <div className={styles.grid} inert={sending.isSending}>
-        <PaidFields draft={draft} context={context} reading={readFields} recent={formLists.recent} error={error} />
+        <PaidFields
+          draft={draft}
+          context={context}
+          reading={readFields}
+          recent={formLists.recent}
+          error={error}
+          hasPolicy={formLists.hasPolicy}
+          facts={
+            <FactFields
+              form={form}
+              context={context}
+              kind={kind}
+              inPolicy={(formLists.hasPolicy && formLists.facts) || NO_RULE}
+              booking={booking}
+              missing={missing}
+              reading={readFields}
+              error={error}
+            >
+              {expense && booking && (
+                <BookingAnswer
+                  form={form}
+                  expense={expense}
+                  booking={booking}
+                  isNew={isNews}
+                  reason={reasonOf('policy-booking')}
+                />
+              )}
+            </FactFields>
+          }
+          answer={
+            expense &&
+            policy && (
+              <PolicyAnswer
+                form={form}
+                expense={expense}
+                currency={lists.companyCurrency}
+                isNew={isNews}
+                reason={reasonOf('policy-amount')}
+              />
+            )
+          }
+        />
         {isAsPrinted(form.country, context) ? (
           <ForeignTaxes
             form={form}
@@ -317,7 +411,6 @@ export function OwnExpense({
               ))}
           </Select>
           <ReadMark name="kind" reading={readFields} value={null} />
-          <DoubtedFacts reading={readFields} />
         </div>
         <Select
           label={t('expenses.form.project')}
@@ -335,22 +428,25 @@ export function OwnExpense({
               </option>
             ))}
         </Select>
-        {category?.needsAttendees && (
+        {category && context.asksWho.has(category.id) && (
           <WhoTookPart
             people={form.attendees}
-            isMeal={category.kind === 'meal'}
+            isMeal={category.kind === 'meal' || (lists.countsPeople.has(category.id) && isMeal(category.kind))}
             change={change}
-            error={error('attendees')}
+            error={error('attendees') ?? error('people')}
           />
         )}
         {others.length > 0 && (
           <div className={styles.wide}>
             <FindingsAndReasons
               findings={others}
-              asked={sending.toExplain}
+              asked={sending.toExplain.filter((kind) => others.some((finding) => finding.kind === kind))}
               reasonFor={sending.reasonFor}
               onReason={sending.explain}
             />
+            {formLists.hasPolicy && others.some(({ level }) => level === 'block') && (
+              <WhoCanHelp by="rule" ask={expense?.ask ?? null} />
+            )}
           </div>
         )}
         <Select
@@ -496,12 +592,22 @@ function useContextOf(lists: Lists) {
   const day = spentOn !== null && hasLikelyYear(spentOn) ? spentOn : lists.today
   const { data } = useApi(() => api.GET('/api/vat-rates', { params: { query: { day } } }), [day])
   if (data !== null && data !== rates) setRates(data)
+  /** The categories where the server counts the people, although this page could not read the policy that says so. */
+  const [counted, setCounted] = useState<readonly string[]>([])
   const context = useMemo<FormContext>(
-    () => ({ ...lists, standardRate: rates?.country?.standard ?? onlyRate(lists.home, rates) }),
-    [lists, rates],
+    () => ({
+      ...lists,
+      asksWho: new Set([...lists.asksWho, ...counted]),
+      countsPeople: new Set([...lists.countsPeople, ...counted]),
+      standardRate: rates?.country?.standard ?? onlyRate(lists.home, rates),
+    }),
+    [lists, rates, counted],
   )
+  const countPeople = (categoryId: string) => {
+    if (!context.countsPeople?.has(categoryId)) setCounted([...counted, categoryId])
+  }
   const setDay = (next: string | null) => {
     if (next !== spentOn) setSpentOn(next)
   }
-  return { rates, context, setDay }
+  return { rates, context, setDay, countPeople }
 }

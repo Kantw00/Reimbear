@@ -121,7 +121,11 @@
     "companyAmount": "Ohne Wechselkurs",
     "lines": "Ohne MWST",
     "attendees": "Wer war dabei?",
-    "other": "Unvollständig"
+    "other": "Unvollständig",
+    "city": "Welche Stadt?",
+    "nights": "Wie viele Nächte?",
+    "meal": "Welche Mahlzeit?",
+    "people": "Wer war dabei?"
   },
   "facts": {
     "label": "Beleg und Angaben",
@@ -152,7 +156,13 @@
     "wasRead": "Auf dem Beleg gelesen: {{value}}",
     "measured": "Gemessen: {{value}}",
     "notRead": "Nicht auf dem Beleg gelesen",
-    "corrected": "{{name}} von der Buchhaltung hat das am {{day}} geändert. Vorher: {{value}}"
+    "corrected": "{{name}} von der Buchhaltung hat das am {{day}} geändert. Vorher: {{value}}",
+    "city": "Stadt",
+    "nights": "Nächte",
+    "meal": "Mahlzeit",
+    "journey": "Reise",
+    "booked": "Gebucht am",
+    "departure": "Abreise"
   },
   "noReceipt": {
     "purchase": "Es gibt keinen Beleg.",

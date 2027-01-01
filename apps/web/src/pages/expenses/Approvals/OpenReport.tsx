@@ -13,7 +13,7 @@ import styles from './Approvals.module.css'
 import { CommentCount, Comments } from './Comments.tsx'
 import { DecisionDialog } from './DecisionDialog.tsx'
 import { ExpenseDetail, type Names } from './ExpenseDetail.tsx'
-import { Flags } from './Flags.tsx'
+import { Flags, NotChecked } from './Flags.tsx'
 import { Line, Lines } from './Line.tsx'
 import { LinesOnTheirWay } from './LinesOnTheirWay.tsx'
 import { focusLine, listKeys } from './listKeys.ts'
@@ -28,7 +28,7 @@ import {
   type Waiting,
   type WholeReport,
 } from './reports.ts'
-import { useLooking } from './useLooking.ts'
+import { isUnchecked, useLooking } from './useLooking.ts'
 import { nameOf, useWriting } from './writing.ts'
 
 type OpenReportProps = {
@@ -135,11 +135,13 @@ export function OpenReport({ entry, isRefusing, onRefusing, onDecided, onStale }
               if (next !== null) focusLine(next)
             }}
             onRefuse={() => ask('refuse')}
+            onQuestion={report.actions.includes('ask-correction') ? (text) => send('ask-correction', text) : null}
           />
           {report.actions.includes('approve') && (
             <Answer
               report={report}
-              left={left.length}
+              left={left.filter((one) => !isUnchecked(one)).length}
+              unchecked={left.filter(isUnchecked).length}
               sending={asking === null ? sending : null}
               onApprove={approve}
               onAsk={ask}
@@ -194,20 +196,24 @@ type AnswerProps = {
   report: WholeReport
   /** How many expenses with a flag were not looked at yet. */
   left: number
+  /** How many others, of which a limit was not checked. */
+  unchecked: number
   sending: Decision | null
   onApprove: () => void
   onAsk: (action: Exclude<Decision, 'approve'>) => void
 }
 
 /** The answer is always in reach, however long the receipt is. */
-function Answer({ report, left, sending, onApprove, onAsk }: AnswerProps) {
+function Answer({ report, left, unchecked, sending, onApprove, onAsk }: AnswerProps) {
   const { t } = useTranslation()
   const bar = useRef<HTMLDivElement>(null)
   useCoveredEdge('bar', bar)
   return (
     <div ref={bar} className={styles.answer}>
       <p role="status" className={styles.left}>
-        {left > 0 && t('approvals.open.left', { count: left })}
+        {left > 0
+          ? t('approvals.open.left', { count: left })
+          : unchecked > 0 && t('approvals.open.leftUnchecked', { count: unchecked })}
       </p>
       <Button
         loading={sending === 'approve'}
@@ -216,7 +222,11 @@ function Answer({ report, left, sending, onApprove, onAsk }: AnswerProps) {
           if (detail < 2) onApprove()
         }}
       >
-        {left > 0 ? t('approvals.open.look') : t(`approvals.${report.single ? 'expenseAlone' : 'report'}.approve`)}
+        {left > 0
+          ? t('approvals.open.look')
+          : unchecked > 0
+            ? t('approvals.open.lookUnchecked')
+            : t(`approvals.${report.single ? 'expenseAlone' : 'report'}.approve`)}
       </Button>
       <Button variant="secondary" onClick={() => onAsk('ask-correction')}>
         {t('approvals.decision.correct')}
@@ -236,9 +246,11 @@ type ContentProps = {
   onOpen: (id: string) => void
   onApprove: () => void
   onRefuse: () => void
+  /** Sends the report back to its owner with a question, or null where the person cannot. */
+  onQuestion: ((text: string) => Promise<void>) | null
 }
 
-function Content({ report, expense, found, onOpen, onApprove, onRefuse }: ContentProps) {
+function Content({ report, expense, found, onOpen, onApprove, onRefuse, onQuestion }: ContentProps) {
   const { t } = useTranslation()
   const { day, money } = useWriting()
   const { expenses, single, currency, total, totals } = report
@@ -294,7 +306,13 @@ function Content({ report, expense, found, onOpen, onApprove, onRefuse }: Conten
                 current={one.id === expense?.id}
                 onOpen={() => onOpen(one.id)}
                 about={[one.spentOn && day(one.spentOn), names.category(one.categoryId)].filter(Boolean).join(', ')}
-                marks={one.findings.length > 0 && <Flags found={one.findings} shown={1} />}
+                marks={
+                  one.findings.length > 0 ? (
+                    <Flags found={one.findings} shown={1} />
+                  ) : (
+                    isUnchecked(one) && <NotChecked />
+                  )
+                }
                 amount={
                   <Amount
                     amount={one.amount}
@@ -323,7 +341,16 @@ function Content({ report, expense, found, onOpen, onApprove, onRefuse }: Conten
         </section>
       )}
       {expense && (
-        <ExpenseDetail key={expense.id} found={found} expense={expense} currency={currency} names={names}>
+        <ExpenseDetail
+          key={expense.id}
+          found={found}
+          expense={expense}
+          currency={currency}
+          names={names}
+          owner={report.owner.name}
+          isAlone={single}
+          onQuestion={onQuestion}
+        >
           <Comments
             comments={single ? [...aboutWhole, ...commentsOf(expense)] : commentsOf(expense)}
             label={t('approvals.comments.about', { name: nameOf(expense) })}
