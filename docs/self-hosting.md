@@ -443,12 +443,12 @@ The app gives them the link: on the sign-in page behind "About Reimbear", and at
 2. Write its address in `.env`, and change it with each version that you run:
 
    ```
-   SOURCE_URL=https://code.example.com/our-reimbear/tree/v1.0.0-ours
+   SOURCE_URL=https://code.example.com/our-reimbear/tree/v1.1.0-ours
    ```
 
 3. Build your version and start it with `docker compose up --detach --build --wait --force-recreate`, then open the link.
 
-The build reads the commit from the folder `.git` of the clone. If you got the code in another way, for example as an archive, or if you build from a second worktree of Git, it cannot know the commit, and the link leads to the tag of the version, such as `v1.0.0`. If your code is not exactly that of the tag, set `SOURCE_URL` too.
+The build reads the commit from the folder `.git` of the clone. If you got the code in another way, for example as an archive, or if you build from a second worktree of Git, it cannot know the commit, and the link leads to the tag of the version, such as `v1.1.0`. If your code is not exactly that of the tag, set `SOURCE_URL` too.
 
 If you offer your version to others, give it its own name and logo too: see the [trademark policy](../TRADEMARK.md).
 

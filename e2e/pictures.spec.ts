@@ -17,6 +17,7 @@ import {
   send,
   sendBack,
   sendReport,
+  writePolicy,
 } from './support/studio.ts'
 import { expect, test } from './support/test.ts'
 
@@ -38,7 +39,12 @@ const MARGIN = 16
 async function picture(
   page: Page,
   name: string,
-  { size = DESKTOP, last, only }: { size?: { width: number; height: number }; last?: Locator; only?: Locator },
+  {
+    size = DESKTOP,
+    last,
+    margin = MARGIN,
+    only,
+  }: { size?: { width: number; height: number }; last?: Locator; margin?: number; only?: Locator },
 ): Promise<void> {
   await page.setViewportSize(size)
   // A message that confirms something leaves by itself after some seconds.
@@ -53,7 +59,7 @@ async function picture(
   await expect(page.locator('[class*=skeleton],[class*=spinner]')).toHaveCount(0)
 
   const end = await last?.boundingBox()
-  const bottom = end ? end.y + end.height + MARGIN : size.height
+  const bottom = end ? end.y + end.height + margin : size.height
   const part = (await only?.boundingBox()) ?? { x: 0, y: 0, width: size.width }
   // Without the lines around a part.
   const inset = only ? 2 : 0
@@ -145,4 +151,30 @@ test('takes the pictures of the README', async ({ browser }) => {
   await mara.page.getByLabel('Reason for the trip').fill('Opening of the exhibition')
   await expect(mara.page.getByLabel('Distance, in km')).toHaveValue('135.2')
   await picture(mara.page, 'trip', { last: mara.page.getByRole('button', { name: 'Send', exact: true }) })
+
+  // What a trip may cost, read before anything is bought. The policy comes last: no expense above is judged by it.
+  await writePolicy(clara)
+  const policy = mara.page
+  await openFromMenu(policy, 'Expense policy')
+  await policy.getByLabel('Where are you going?').fill('Tokyo')
+  await policy.getByRole('option', { name: /^Tokyo/ }).click()
+  await policy.getByLabel('When do you leave?').fill(daysAgo(-75))
+  const slip = policy.getByRole('article', { name: 'Your slip for Tokyo' })
+  await expect(slip).toContainText('Book by')
+  // The next line begins 8 pixels below.
+  await picture(policy, 'policy', { last: policy.getByText(/^Above these amounts/), margin: 8 })
+
+  // For the manager: three nights above the limit of the city, and why.
+  // His page was opened before there was a policy.
+  await tomas.page.goto('/')
+  await photograph(browser, tomas, 'lighthouse')
+  await tomas.page
+    .getByLabel('Why did it cost more?')
+    .fill('The client moved the workshop into the week of the book fair. This was the cheapest room left.')
+  await send(tomas)
+  await openFromQueue(jonas, 'Hotel Farol Azul')
+  await picture(jonas.page, 'policy-approval', {
+    only: jonas.page.getByRole('main'),
+    last: jonas.page.getByRole('button', { name: 'Refuse' }),
+  })
 })

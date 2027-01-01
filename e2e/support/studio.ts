@@ -96,6 +96,32 @@ async function setUpAccounts(administrator: Person, accountant: Person): Promise
   await done(administrator, 'POST', '/api/rules', limit)
 }
 
+/** What a night may cost, in euros. The numbers of the cities are those of GeoNames. */
+const NIGHTS = [
+  { country: 'FR', city: 'Paris', cityId: 2_988_507, amount: 170_00 },
+  { country: 'GB', city: 'London', cityId: 2_643_743, amount: 210_00 },
+  { country: 'PT', city: 'Lisbon', cityId: 2_267_057, amount: 120_00 },
+  { country: 'JP', city: 'Tokyo', cityId: 1_850_147, amount: 180_00 },
+  { country: 'CH', city: 'Zurich', cityId: 2_657_896, amount: 200_00 },
+  { country: null, city: null, cityId: null, amount: 110_00 },
+]
+
+/** Writes the expense policy of the company. What a night may cost takes the place of the one limit for hotels. */
+export async function writePolicy(administrator: Person): Promise<void> {
+  const { version, rules } = await answerOf<{ version: number; rules: object }>(administrator.ask('GET', '/api/policy'))
+  const everywhere = { country: null, breakfast: 10_00, lunch: 20_00, dinner: 30_00, day: 60_00 }
+  const japan = { country: 'JP', breakfast: 15_00, lunch: 25_00, dinner: 35_00, day: 75_00 }
+  await done(administrator, 'PUT', '/api/policy', {
+    ...{ version, ...rules, limits: [] },
+    ...{ meals: { level: 'warn', amounts: [everywhere, japan] }, hotels: { level: 'warn' } },
+    shortFlight: { level: 'inform', days: 7, travelClass: 'economy' },
+    longFlight: { level: 'inform', days: 30, travelClass: 'premium-economy' },
+    train: { level: 'inform', travelClass: 'second' },
+    city: { country: 'DE', city: 'Hamburg', cityId: 2_911_298 },
+  })
+  await done(administrator, 'PUT', '/api/policy/places', { mode: 'add', places: NIGHTS })
+}
+
 /** Enters the account of the company and that of an employee. Somebody else confirms each. */
 async function setUpPayments(administrator: Person, accountant: Person, employee: Person): Promise<void> {
   const enter = (person: Person, path: string, name: string, iban: string) =>

@@ -86,7 +86,7 @@ Everything goes back to its place each night, so press whatever you like.
 Your whole expense policy is one page that people open before the trip, instead of a PDF that they find after it. They type a city and read what a hotel night and the meals may cost there, in which class to travel, and how early to book.
 
 <p align="center">
-  <img src="docs/images/policy.png" width="830" alt="The page “Expense policy” as an employee sees it. A city is chosen under “Where are you going?”, and a slip says what a night in a hotel and the meals of a day may cost there, in which class to travel, and how many days before to book.">
+  <img src="docs/images/policy.png" width="830" alt="The page “Expense policy” as an employee sees it. Tokyo is chosen under “Where are you going?”, and a slip says what may be spent there: EUR 180 for a night in a hotel and EUR 75 for the meals of a day. The flight is in premium economy and booked 30 days before, and the slip names the last day for it.">
 </p>
 
 You choose how firm each limit on an amount is:
@@ -132,7 +132,7 @@ What has no mark can be ticked and approved together. What needs a look stands a
 Above a limit, whoever approves does no sums. The page says what was paid, what the limit is, the difference in money and in percent, and the reason in the words of the person.
 
 <p align="center">
-  <img src="docs/images/policy-approval.png" width="640" alt="A hotel that waits for approval and is marked “Above the limit”. Beside the receipt stand what was paid, the limit for these nights, the difference in money and in percent, and the reason that the employee gave.">
+  <img src="docs/images/policy-approval.png" width="640" alt="A hotel in Lisbon that waits for approval, beside its receipt. A slip says “EUR 72.00 above the limit (20%)”: EUR 432.00 were paid for 3 nights, and the limit for them is EUR 360.00. Below stands the reason that the employee gave.">
 </p>
 
 Nobody approves their own expenses. A substitute takes over during absences, and above an amount that you set, a second person approves too.
