@@ -13,4 +13,4 @@ These files stay as they are: a later version has to read them too. To make them
 
 1. `git worktree add <folder> v1.0.0`, then `pnpm install` there.
 2. Copy `make.ts` to `apps/api/test/fixtures/v1.0.0/make.test.ts` of that folder.
-3. In its `apps/api`, run `npx vitest run test/fixtures/v1.0.0`, and copy the two JSON files and `files` back.
+3. In its `apps/api`, run `TZ=Europe/Paris npx vitest run test/fixtures/v1.0.0`, and copy the two JSON files and `files` back. The time zone matters: the archive of the receipts writes the time of each file in the zone of the server, and the test that reads these answers sets the same one.

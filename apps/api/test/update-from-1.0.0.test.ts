@@ -15,6 +15,10 @@ import { startTestServer } from './support/server.ts'
 // Three companies as version 1.0.0 left them, in Switzerland, France and Germany, with all that it answered about them.
 // test/fixtures/v1.0.0/SOURCE.md says how both were made. After the update they find every number as it was.
 
+// The archive of the receipts writes the time of each file in the time zone of the server, so the same receipts give
+// another archive elsewhere. The answers that are kept were made in this zone: SOURCE.md says so too.
+process.env.TZ = 'Europe/Paris'
+
 const KEPT = join(import.meta.dirname, 'fixtures', 'v1.0.0')
 const MIGRATIONS = join(import.meta.dirname, '..', 'src', 'db', 'migrations')
 /** The last migration of version 1.0.0. */
