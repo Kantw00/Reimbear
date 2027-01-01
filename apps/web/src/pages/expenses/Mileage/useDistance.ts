@@ -2,7 +2,7 @@ import { type Distance, type DistanceUnit, inUnit, isSameDistance, type Regional
 import { useState } from 'react'
 import { useApi } from '../../../api/useApi.ts'
 import { measureWay, type Way } from '../../../expenses/maps/mapsRoutes.ts'
-import { distanceText, readDistance } from './distance.ts'
+import { distanceText, isTwoDistances, readDistance } from './distance.ts'
 import type { SentDistance, StoredTrip, VehicleKind } from './trip.ts'
 
 /** A place in the form. */
@@ -64,6 +64,8 @@ export function useDistance({ stored, isOn, kind, unit, locale }: Options) {
   const [bothWays, setBothWays] = useState(stored?.measured?.bothWays ?? false)
   /** What the person typed, or null while the distance is the measured one. */
   const [typed, setTyped] = useState(() => typedOf(stored, unit, locale))
+  /** The text in the field is the person's own. In one that this page wrote, a mark is always that of the decimals. */
+  const [isTheirs, setTheirs] = useState(false)
   /** The metres of the last way that was known. They stay in the field without it, until another one is measured. */
   const [lastMetres, setLastMetres] = useState(storedWay?.metres ?? null)
   /** What the last tick made of a typed distance. Taking the tick back gives exactly what was there before. */
@@ -93,7 +95,9 @@ export function useDistance({ stored, isOn, kind, unit, locale }: Options) {
   const text = typed ?? (measured === null ? '' : distanceText(measured, locale))
   // Each is known by its metres. They are what the server counts with, where the rate is by the kilometre.
   const known: Distance[] = [measured, stored && inUnit(unit, stored)].filter((one) => one !== null)
-  const distance = readDistance(text, unit, known)
+  const read = readDistance(text, unit, known)
+  const between = isTwoDistances(read) && isTheirs && typed !== null ? read : null
+  const distance = isTwoDistances(read) ? (between === null ? read.decimals : null) : read
 
   function setPlace(end: End, next: Place) {
     const now = end === 'from' ? from : to
@@ -111,8 +115,15 @@ export function useDistance({ stored, isOn, kind, unit, locale }: Options) {
 
   function typeDistance(text: string) {
     // An empty field waits for a measure that is still to come.
+    setTheirs(true)
     if (text === '' && way === null) forgetDistance()
     else setTyped(text)
+  }
+
+  /** Writes a distance into the field in the place of what was typed. */
+  function writeDistance(chosen: string) {
+    setTheirs(false)
+    setTyped(chosen)
   }
 
   function sayBothWays(isBoth: boolean) {
@@ -125,7 +136,7 @@ export function useDistance({ stored, isOn, kind, unit, locale }: Options) {
           ? null
           : distanceText(times(distance, isBoth ? 2 : 0.5), locale)
     setSwapped(other === null ? null : { from: typed, to: other })
-    if (other !== null) setTyped(other)
+    if (other !== null) writeDistance(other)
   }
 
   /** The distance is the one of the way, taken from it or typed alike. */
@@ -151,6 +162,9 @@ export function useDistance({ stored, isOn, kind, unit, locale }: Options) {
 
   return {
     ...{ from, to, setPlace, text, distance, typeDistance, bothWays, knowsBothWays, sayBothWays },
+    /** What the text can mean while that is asked, and null otherwise. There is no distance meanwhile. */
+    between,
+    answer: (chosen: Distance) => writeDistance(distanceText(chosen, locale)),
     sent: sentOf(),
     measure: measureOf(),
     takeMeasured: () => setTyped(null),

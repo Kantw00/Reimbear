@@ -57,7 +57,7 @@ La spesa «{{title}}» di {{ownerName}}, per un importo di {{amount}}, è stata 
     subject: 'La contabilità ha modificato qualcosa nella Sua spesa',
     text: `Buongiorno,
 
-La contabilità ha modificato il modo in cui è registrata la Sua spesa «{{title}}», per un importo di {{amount}}: la categoria, il progetto o l’IVA. L’importo resta lo stesso.
+La contabilità ha modificato il modo in cui è registrata la Sua spesa «{{title}}», per un importo di {{amount}}: la categoria, il progetto o l’{{tax}}. L’importo resta lo stesso.
 
 Non deve fare nulla. Apra la spesa per vedere che cosa è stato modificato, e da chi:
 

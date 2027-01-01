@@ -1,5 +1,6 @@
 import { isLoopbackHost } from '../loopback.ts'
 import type { EmailMessage, EmailTemplate, Locale } from './email.ts'
+import { taxNameBefore } from './tax-name.ts'
 import { de } from './templates/de.ts'
 import { en, type Templates } from './templates/en.ts'
 import { fr } from './templates/fr.ts'
@@ -83,11 +84,13 @@ export function valuesNeededBy(template: EmailTemplate): string[] {
  */
 export function renderEmail(message: EmailMessage): { subject: string; text: string; html: string } {
   const template = languages[message.locale][message.template]
+  // An email that waited during an update can have been written without the name of the tax.
+  const data: Record<string, string> = { tax: taxNameBefore(message.locale), ...message.data }
 
   // Placeholders are replaced in one pass, so a value that looks like a placeholder stays as it is.
   const fill = (text: string, show: (value: string, name: string) => string) =>
     text.replaceAll(PLACEHOLDER, (_placeholder, name: string) => {
-      const value = message.data[name]
+      const value = data[name]
       if (value === undefined) throw new Error(`The template ${message.template} needs ${name}`)
       if (name !== 'link') return show(plainName(value), name)
       if (!isSafeLink(value)) throw new Error(`The link of the template ${message.template} is not an https address`)

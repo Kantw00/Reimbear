@@ -216,7 +216,7 @@
       "ratePercent": "Aliquota in percento",
       "expenses": "Spese",
       "amount": "Imposta pagata",
-      "atHome": "Il Paese della Sua azienda è qui: {{country}}. Il Suo contabile può dirLe che cosa può recuperare lì.",
+      "atHome": "Paese della Sua azienda: {{country}}. Il Suo contabile può dirLe che cosa vi può recuperare.",
       "inUnion": "Nell’Unione europea, un’azienda di uno Stato membro chiede questo rimborso tramite l’amministrazione fiscale del proprio Paese.",
       "elsewhere": "Per gli altri Paesi, chieda alla loro amministrazione fiscale se rimborsa queste imposte, e come.",
       "onlyElsewhere": "Chieda all’amministrazione fiscale di ogni Paese se rimborsa queste imposte a un’azienda del Suo, e come.",

@@ -190,7 +190,7 @@ La nota spese «{{title}}» di {{ownerName}}, per un importo di {{amount}}, è s
     subject: 'La contabilità ha modificato qualcosa nella Sua nota spese',
     text: `Buongiorno,
 
-La contabilità ha modificato il modo in cui è registrata la Sua nota spese «{{title}}», per un importo di {{amount}}: una categoria, un progetto o l’IVA. L’importo resta lo stesso.
+La contabilità ha modificato il modo in cui è registrata la Sua nota spese «{{title}}», per un importo di {{amount}}: una categoria, un progetto o l’{{tax}}. L’importo resta lo stesso.
 
 Non deve fare nulla. Apra la nota spese per vedere che cosa è stato modificato, e da chi:
 

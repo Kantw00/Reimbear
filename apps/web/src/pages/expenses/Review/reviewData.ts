@@ -74,11 +74,12 @@ export function marksOf({ findings, doubts }: Expense): Map<string, Mark> {
 
 /**
  * Whether 0 for this line means that no rate is known: the purchase was sent while the company kept its taxes as printed,
- * and accounting has entered a rate for none of its other lines since. The exported files say the same.
+ * and accounting has entered a rate for none of its other lines since. The exported files say the same. The reversal of
+ * a purchase answers as its original does. A trip has no tax, and its reversal names the trip too.
  */
-export const isUnasked = ({ kind, report, lines }: Expense, { position }: BookingLine): boolean =>
+export const isUnasked = ({ trip, report, lines }: Expense, { position }: BookingLine): boolean =>
   report.sentAsPrinted === true &&
-  kind === 'purchase' &&
+  trip === null &&
   lines.every((line) => line.position === position || line.vatRate === 0)
 
 export const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)

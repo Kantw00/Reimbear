@@ -81,7 +81,7 @@
         "text": "Reimbear n’a pas de règles pour ce pays ({{country}}) et ne devine rien. Il manque encore :",
         "key": {
           "name": "Clé IA",
-          "text": "En attendant, les justificatifs sont conservés."
+          "text": "En attendant, les champs de chaque justificatif se saisissent à la main."
         },
         "taxes": {
           "name": "Taux de taxe",
@@ -90,7 +90,7 @@
         },
         "mileage": {
           "name": "Indemnité kilométrique",
-          "text": "Les trajets attendent qu’il y en ait une.",
+          "text": "Tant qu’il n’y en a pas, personne ne peut saisir de trajet.",
           "action": "Fixer une indemnité"
         },
         "retention": {
@@ -510,6 +510,10 @@
         "stopped": "Les distances ne sont pas mesurées en ce moment.",
         "stoppedLink": "Vérifier la clé"
       }
+    },
+    "asked": {
+      "which": "De quelle distance s’agit-il ?",
+      "unanswered": "« {{text}} » peut désigner deux distances. Choisissez la bonne."
     },
     "needed": {
       "from": "Saisissez le départ du trajet.",

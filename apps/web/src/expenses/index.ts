@@ -1,6 +1,6 @@
 export { Amount } from './Amount/Amount.tsx'
 export { AmountField } from './AmountField/AmountField.tsx'
-export { AmountQuestion, isAtQuestion } from './AmountField/AmountQuestion.tsx'
+export { AmountQuestion, isAtQuestion, Question } from './AmountField/AmountQuestion.tsx'
 export { type TypedAmount, useReadAmount } from './AmountField/useReadAmount.ts'
 export { DateField } from './DateField/DateField.tsx'
 export { Findings, FindingsMark } from './Findings/Findings.tsx'

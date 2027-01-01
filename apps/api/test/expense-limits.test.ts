@@ -60,7 +60,8 @@ test('a person keeps at most 2,000 expenses that were never sent', async () => {
   expect((await add(ada)).status).toBe(201)
 })
 
-test('a person adds at most 300 expenses in an hour, in each company', async () => {
+// Three hundred requests one after the other: this counts them and does not measure them, so a busy computer gets the time.
+test('a person adds at most 300 expenses in an hour, in each company', { timeout: 90_000 }, async () => {
   const vehicleId = await ada.addVehicle({ optionId: null })
   const again = randomUUID()
   for (let count = 0; count < 299; count++) {

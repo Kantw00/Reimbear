@@ -4,7 +4,7 @@
       "foreignTax": "Come stampata",
       "foot": "Le imposte tenute come stampate fanno parte del costo. Non sono nella colonna IVA, ma compaiono in Imposte pagate dopo la verifica della spesa.",
       "foreign": {
-        "intro": "Queste imposte fanno parte del costo, come le stampano i Suoi giustificativi. Ciò che la Sua azienda può recuperare, nel proprio Paese o all’estero, lo chiede al di fuori di Reimbear. Questo è ciò che una tale domanda elenca.",
+        "intro": "Queste imposte fanno parte del costo, come figurano sui Suoi giustificativi. Ciò che la Sua azienda può recuperare, nel proprio Paese o all’estero, lo chiede al di fuori di Reimbear. Questo è ciò che una tale domanda elenca.",
         "none": "Nessuna imposta in questo periodo",
         "noneText": "Le imposte stampate sui Suoi giustificativi compaiono qui dopo la verifica della spesa."
       }

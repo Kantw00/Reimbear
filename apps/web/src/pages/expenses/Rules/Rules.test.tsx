@@ -382,7 +382,7 @@ test('in a country without rules, the page says what is not known, and takes any
   await user.click(screen.getByRole('button', { name: 'Change: How long receipts are kept' }))
   const years = screen.getByLabelText('Number of years')
   expect(years).toHaveValue('')
-  expect(years).toHaveAccessibleDescription(/choose one year more/)
+  expect(years).toHaveAccessibleDescription(/one year more if your books close on another day, and one more if the law/)
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }))
   expect(years).toHaveAccessibleDescription(/Enter a whole number from 1 to 30\./)
   await user.type(years, '7')

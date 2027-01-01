@@ -193,7 +193,7 @@
         "name": "Mileage",
         "ours": "The official rates of the country. Accountants and managers can set others.",
         "yours": "Your company set its own rates.",
-        "missing": "Nobody has set a rate yet. Trips wait until there is one.",
+        "missing": "Nobody has set a rate yet. Until somebody does, nobody can enter a trip.",
         "action": "Open the mileage rates"
       },
       "retention": {
@@ -228,7 +228,7 @@
       "savedShorter_other": "Saved. Receipts sent from now on are kept for {{count}} years. Those already sent keep the longer period.",
       "none": "Nothing is erased until you enter how long your company keeps receipts.",
       "noMinimum": "Reimbear has no rules for your country. Your accountant can tell you how long the law asks for. After a change to a shorter period, receipts already sent keep the longer one.",
-      "hintNoMinimum": "Reimbear has no rules for your country: ask your accountant. The years are counted from the end of the calendar year. If your books close on another day, choose one year more. A longer period also counts for receipts already sent, a shorter one only for those sent from now on."
+      "hintNoMinimum": "Reimbear has no rules for your country: ask your accountant. The years are counted from the end of the calendar year. Choose one year more if your books close on another day, and one more if the law counts from the deadline of the tax return. A longer period also counts for receipts already sent, a shorter one only for those sent from now on."
     }
   },
   "accounting": {
@@ -394,8 +394,8 @@
     "introCountry": "The company is in {{country}}, so the rules of that country count for everybody.",
     "fromToday": "You can set a rate from today on. An administrator can also set one for a day that has passed.",
     "noOfficial": {
-      "title": "There is no official rate for your country",
-      "text": "Trips cannot be paid until you set a rate for the vehicle. People can still save them."
+      "title": "There is no official rate for your company",
+      "text": "Enter what your company pays. Until a vehicle has a rate, nobody can enter a trip with it."
     },
     "noRules": {
       "title": "Reimbear knows no official rate for your country",

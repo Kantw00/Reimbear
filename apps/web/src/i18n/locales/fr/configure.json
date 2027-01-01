@@ -184,7 +184,7 @@
       "taxes": {
         "name": "Taxes",
         "ours": "Ce sont les taux d’aujourd’hui. Un comptable ajoute celui qui manque.",
-        "printed": "Gardées comme chaque justificatif les imprime, et comprises dans le coût. Votre comptable peut vous dire ce que vous pouvez récupérer.",
+        "printed": "Gardées telles qu’elles figurent sur chaque justificatif, et comprises dans le coût. Votre comptable peut vous dire ce que vous pouvez récupérer.",
         "yours": "Votre comptabilité a saisi ces taux : {{rates}}.",
         "missing": "Votre entreprise récupère la taxe, et personne n’a encore saisi ses taux. Rien n’est récupéré tant qu’un comptable ne l’a pas fait.",
         "action": "Ouvrir les taux de taxe"
@@ -193,7 +193,7 @@
         "name": "Kilomètres",
         "ours": "Les indemnités officielles du pays. Les comptables et les responsables peuvent en fixer d’autres.",
         "yours": "Votre entreprise a fixé ses propres indemnités.",
-        "missing": "Personne n’a encore fixé d’indemnité. Les trajets attendent qu’il y en ait une.",
+        "missing": "Personne n’a encore fixé d’indemnité. Tant qu’il n’y en a pas, personne ne peut saisir de trajet.",
         "action": "Ouvrir les indemnités kilométriques"
       },
       "retention": {
@@ -228,7 +228,7 @@
       "savedShorter_other": "Enregistré. Les justificatifs envoyés dès maintenant sont conservés {{count}} ans. Ceux déjà envoyés gardent la durée plus longue.",
       "none": "Rien n’est effacé tant que vous n’avez pas indiqué combien de temps votre entreprise conserve les justificatifs.",
       "noMinimum": "Reimbear n’a pas de règles pour votre pays. Votre comptable peut vous dire combien de temps la loi demande. Après le passage à une durée plus courte, les justificatifs déjà envoyés gardent la plus longue.",
-      "hintNoMinimum": "Reimbear n’a pas de règles pour votre pays : demandez à votre comptable. Les années se comptent dès la fin de l’année civile. Si vos comptes se clôturent un autre jour, choisissez un an de plus. Une durée plus longue vaut aussi pour les justificatifs déjà envoyés, une plus courte seulement pour ceux envoyés dès maintenant."
+      "hintNoMinimum": "Reimbear n’a pas de règles pour votre pays : demandez à votre comptable. Les années se comptent dès la fin de l’année civile. Choisissez un an de plus si vos comptes se clôturent un autre jour, et encore un si la loi compte dès l’échéance de la déclaration fiscale. Une durée plus longue vaut aussi pour les justificatifs déjà envoyés, une plus courte seulement pour ceux envoyés dès maintenant."
     }
   },
   "accounting": {
@@ -271,14 +271,14 @@
     },
     "taxes": {
       "title": "Comment les taxes sont notées",
-      "printed": "Telles que le justificatif les imprime, par nom et par montant. Elles restent dans le coût, et rien n’est récupéré. Ce que votre entreprise peut récupérer, elle le demande en dehors de Reimbear.",
+      "printed": "Telles qu’elles figurent sur le justificatif, avec leur nom et leur montant. Elles restent dans le coût, et rien n’est récupéré. Ce que votre entreprise peut récupérer, elle le demande en dehors de Reimbear.",
       "rates": "Par taux : une taxe sur chaque ligne d’une dépense. Les parts ci-dessous disent combien en est récupéré.",
       "toRates": "Saisir les taxes par taux",
       "toPrinted": "Garder les taxes telles qu’imprimées",
       "toRatesTitle": "Saisir désormais les taxes par taux ?",
       "toRatesText": "C’est pour une entreprise qui récupère la taxe, dans un pays où chaque article en porte une seule. Ce qui est déjà envoyé reste tel quel. Pour une dépense pas encore envoyée, ou qui revient, son auteur vérifie à nouveau le taux. Saisissez ensuite vos taux et vérifiez la part que vous récupérez pour chaque catégorie. Elle est de 0, sauf si votre entreprise en a déjà saisi une.",
       "toPrintedTitle": "Garder désormais les taxes telles qu’imprimées ?",
-      "toPrintedText": "On saisit alors les taxes telles que le justificatif les imprime, et toutes restent dans le coût. Ce n’est possible que tant qu’aucune dépense n’a de taux.",
+      "toPrintedText": "On saisit alors les taxes telles qu’elles figurent sur le justificatif, et toutes restent dans le coût. Ce n’est possible que tant qu’aucune dépense n’a de taux.",
       "nowRates": "Les taxes se saisissent désormais par taux. Ajoutez maintenant vos taux.",
       "nowPrinted": "Les taxes sont désormais gardées telles qu’imprimées."
     },
@@ -394,8 +394,8 @@
     "introCountry": "Pays de l’entreprise : {{country}}. Les règles de ce pays valent pour tous.",
     "fromToday": "Vous pouvez fixer une indemnité dès aujourd’hui. Un administrateur peut aussi en fixer une pour un jour passé.",
     "noOfficial": {
-      "title": "Il n’y a pas d’indemnité officielle pour votre pays",
-      "text": "Les trajets ne peuvent pas être payés tant que vous n’avez pas fixé d’indemnité pour le véhicule. On peut tout de même les enregistrer."
+      "title": "Il n’y a pas d’indemnité officielle pour votre entreprise",
+      "text": "Saisissez ce que paie votre entreprise. Tant qu’un véhicule n’a pas d’indemnité, personne ne peut saisir de trajet avec lui."
     },
     "noRules": {
       "title": "Reimbear ne connaît pas d’indemnité officielle pour votre pays",

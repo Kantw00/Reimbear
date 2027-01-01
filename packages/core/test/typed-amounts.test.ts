@@ -55,6 +55,51 @@ describe('a text that can mean two amounts', () => {
   })
 })
 
+describe('a letter behind the figures that is a sign of the currency and also counts thousands', () => {
+  // The kwacha of Zambia and the kyat of Burma both have K.
+  test.each(['ZMW', 'MMK'])('has both meanings in %s', (currency) => {
+    const both = { decimals: 1_200, thousands: 1_200_000 }
+    for (const text of ['12k', '12K', '12 k', '12 K', '12 K.', '12\u00a0K', '１２Ｋ']) {
+      expect(parseAmount(text, currency), text).toEqual(both)
+    }
+    expect(parseAmount('12.5k', currency)).toEqual({ decimals: 1_250, thousands: 1_250_000 })
+    expect(parseAmount('1,284 K', currency)).toEqual({ decimals: 128_400, thousands: 128_400_000 })
+    expect(parseAmount('-12k', currency, { signed: true })).toEqual({ decimals: -1_200, thousands: -1_200_000 })
+  })
+
+  test('has one in front of the figures, and so has a longer sign behind them', () => {
+    for (const text of ['K12.50', 'K 12.50', '12.50 ZMW', '12.50 ZK', '12.50 Kw']) {
+      expect(parseAmount(text, 'ZMW'), text).toBe(1_250)
+    }
+    expect(parseAmount('12,50 Kč', 'CZK')).toBe(1_250)
+    expect(parseAmount('12,50 kr', 'SEK')).toBe(1_250)
+    expect(parseAmount('0k', 'ZMW')).toBe(0)
+  })
+
+  test('is no amount where it is no sign, twice, or beyond what can be counted', () => {
+    for (const currency of ['EUR', 'USD', 'CZK', 'SEK', 'KWD', 'JPY']) expect(parseAmount('12k', currency)).toBeNull()
+    for (const text of ['K12k', '12kk', '12k ZMW', '1.2345k', '90071992547409k', 'k']) {
+      expect(parseAmount(text, 'ZMW'), text).toBeNull()
+    }
+  })
+
+  // The leu of Romania and the lempira of Honduras have L, and India writes 12L for twelve lakhs.
+  test.each(['RON', 'HNL'])('L means lakhs too for a company that counts in them, in %s', (currency) => {
+    expect(parseAmount('12 L', currency)).toBe(1_200)
+    expect(parseAmount('12L', currency, { country: 'IN' })).toEqual({ decimals: 1_200, thousands: 120_000_000 })
+    expect(parseAmount('L12', currency, { country: 'IN' })).toBe(1_200)
+    expect(parseAmount('12L', 'INR', { country: 'IN' })).toBeNull()
+  })
+
+  test('is found in no other currency: whoever adds a sign of one letter decides on it here', () => {
+    const readBehind = LETTERS.flatMap((letter) => {
+      const read = IN_FORCE.filter((currency) => parseAmount(`12${letter}`, currency) !== null)
+      return read.length === 0 ? [] : [`${letter}: ${read.join(' ')}`]
+    })
+    expect(readBehind).toEqual(['K: MMK ZMW', 'L: HNL RON', 'P: BWP', 'Q: GTQ', 'R: ZAR'])
+  })
+})
+
 describe('lakhs and crores', () => {
   test.each(['INR', 'BDT', 'NPR', 'BTN', 'LKR'])('are read in %s', (currency) => {
     expect(parseAmount('1,23,456.00', currency)).toBe(12_345_600)
@@ -138,7 +183,10 @@ test.each(['en-GB', 'en-CH', 'de-DE', 'de-CH', 'fr-FR', 'fr-CH', 'it-IT', 'it-CH
         // Without decimals, which are not what this is about.
         const style = { style: 'currency', currency, currencyDisplay, minimumFractionDigits: 0 } as const
         const text = new Intl.NumberFormat(locale, style).format(50)
-        if (parseAmount(text, currency) !== 50 * 10 ** minorDigits(currency)) unknown.push(`${text} (${currency})`)
+        const read = parseAmount(text, currency)
+        // `50 K` in kwachas can be fifty thousand too, so it is asked about.
+        const amount = isTwoAmounts(read) && text.endsWith('K') ? read.decimals : read
+        if (amount !== 50 * 10 ** minorDigits(currency)) unknown.push(`${text} (${currency})`)
       }
     }
     expect(unknown).toEqual([])

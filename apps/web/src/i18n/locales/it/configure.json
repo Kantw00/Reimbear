@@ -184,7 +184,7 @@
       "taxes": {
         "name": "Imposte",
         "ours": "Queste sono le aliquote di oggi. Un contabile aggiunge quella che manca.",
-        "printed": "Restano come le stampa ogni giustificativo e fanno parte del costo. Il Suo contabile può dirLe che cosa si può recuperare.",
+        "printed": "Restano come figurano su ogni giustificativo e fanno parte del costo. Il Suo contabile può dirLe che cosa si può recuperare.",
         "yours": "La Sua contabilità ha inserito queste aliquote: {{rates}}.",
         "missing": "La Sua azienda recupera l’imposta, e nessuno ha ancora inserito le sue aliquote. Finché un contabile non lo fa, non si recupera nulla.",
         "action": "Aprire le aliquote"
@@ -193,7 +193,7 @@
         "name": "Chilometri",
         "ours": "Le indennità ufficiali del Paese. I contabili e i responsabili possono fissarne altre.",
         "yours": "La Sua azienda ha fissato le proprie indennità.",
-        "missing": "Nessuno ha ancora fissato un’indennità. I viaggi aspettano finché non ce n’è una.",
+        "missing": "Nessuno ha ancora fissato un’indennità. Finché non ce n’è una, nessuno può inserire un viaggio.",
         "action": "Aprire le indennità chilometriche"
       },
       "retention": {
@@ -228,7 +228,7 @@
       "savedShorter_other": "Salvato. I giustificativi inviati da ora in poi si conservano per {{count}} anni. Quelli già inviati mantengono il periodo più lungo.",
       "none": "Non si cancella nulla finché non inserisce per quanto tempo la Sua azienda conserva i giustificativi.",
       "noMinimum": "Reimbear non ha regole per il Suo Paese. Il Suo contabile può dirLe per quanto tempo lo chiede la legge. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
-      "hintNoMinimum": "Reimbear non ha regole per il Suo Paese: chieda al Suo contabile. Gli anni si contano dalla fine dell’anno civile. Se i Suoi conti si chiudono un altro giorno, scelga un anno in più. Un periodo più lungo vale anche per i giustificativi già inviati, uno più breve solo per quelli inviati da ora in poi."
+      "hintNoMinimum": "Reimbear non ha regole per il Suo Paese: chieda al Suo contabile. Gli anni si contano dalla fine dell’anno civile. Scelga un anno in più se i Suoi conti si chiudono un altro giorno, e un altro ancora se la legge conta dalla scadenza della dichiarazione fiscale. Un periodo più lungo vale anche per i giustificativi già inviati, uno più breve solo per quelli inviati da ora in poi."
     }
   },
   "accounting": {
@@ -271,14 +271,14 @@
     },
     "taxes": {
       "title": "Come si annotano le imposte",
-      "printed": "Come le stampa il giustificativo, con nome e importo. Restano nel costo e non si recupera nulla. Ciò che la Sua azienda può recuperare, lo chiede al di fuori di Reimbear.",
+      "printed": "Come figurano sul giustificativo, con nome e importo. Restano nel costo e non si recupera nulla. Ciò che la Sua azienda può recuperare, lo chiede al di fuori di Reimbear.",
       "rates": "Per aliquota: un’imposta su ogni riga di una spesa. Le quote qui sotto dicono quanto se ne recupera.",
       "toRates": "Inserire le imposte per aliquota",
       "toPrinted": "Tenere le imposte come stampate",
       "toRatesTitle": "Inserire d’ora in poi le imposte per aliquota?",
       "toRatesText": "È per un’azienda che recupera l’imposta, in un Paese con una sola imposta su ogni articolo. Ciò che è già stato inviato resta com’è. Per una spesa non ancora inviata, o che torna indietro, chi l’ha fatta controlla di nuovo l’aliquota. Inserisca poi le Sue aliquote e controlli la quota che recupera per ogni categoria. È 0, a meno che la Sua azienda non ne abbia già inserita una.",
       "toPrintedTitle": "Tenere d’ora in poi le imposte come stampate?",
-      "toPrintedText": "Le imposte si inseriscono allora come le stampa il giustificativo, e restano tutte nel costo. È possibile solo finché nessuna spesa ha un’aliquota.",
+      "toPrintedText": "Le imposte si inseriscono allora come figurano sul giustificativo, e restano tutte nel costo. È possibile solo finché nessuna spesa ha un’aliquota.",
       "nowRates": "Le imposte si inseriscono ora per aliquota. Aggiunga adesso le Sue aliquote.",
       "nowPrinted": "Le imposte si tengono ora come stampate."
     },
@@ -394,8 +394,8 @@
     "introCountry": "Paese dell’azienda: {{country}}. Le regole di questo Paese valgono per tutti.",
     "fromToday": "Lei può stabilire un’indennità da oggi in poi. Un amministratore può farlo anche per un giorno passato.",
     "noOfficial": {
-      "title": "Per il Suo Paese non c’è un’indennità ufficiale",
-      "text": "I viaggi non si possono pagare finché non stabilisce un’indennità per il veicolo. Si possono comunque salvare."
+      "title": "Per la Sua azienda non c’è un’indennità ufficiale",
+      "text": "Inserisca quanto paga la Sua azienda. Finché un veicolo non ha un’indennità, nessuno può inserire un viaggio con esso."
     },
     "noRules": {
       "title": "Reimbear non conosce un’indennità ufficiale per il Suo Paese",

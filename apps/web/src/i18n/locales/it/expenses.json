@@ -81,7 +81,7 @@
         "text": "Reimbear non ha regole per questo Paese ({{country}}) e non indovina nulla. Manca ancora:",
         "key": {
           "name": "Chiave IA",
-          "text": "Finché non c’è, i giustificativi sono conservati e aspettano."
+          "text": "Finché non c’è, i campi di ogni giustificativo si compilano a mano."
         },
         "taxes": {
           "name": "Aliquote",
@@ -90,7 +90,7 @@
         },
         "mileage": {
           "name": "Indennità chilometrica",
-          "text": "I viaggi aspettano finché non ce n’è una.",
+          "text": "Finché non ce n’è una, nessuno può inserire un viaggio.",
           "action": "Fissare un’indennità"
         },
         "retention": {
@@ -510,6 +510,10 @@
         "stopped": "Al momento le distanze non vengono misurate.",
         "stoppedLink": "Controllare la chiave"
       }
+    },
+    "asked": {
+      "which": "Quale distanza intende?",
+      "unanswered": "«{{text}}» si può leggere come due distanze. Scelga quella che intende."
     },
     "needed": {
       "from": "Inserisca il punto di partenza.",

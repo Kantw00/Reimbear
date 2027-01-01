@@ -27,6 +27,8 @@ export function Lines({ label, ticks = false, actions = false, children }: Lines
 
 /** An amount with more characters than `CHF 100’991.04` leaves no room for a name beside it on a phone. */
 const LONGEST_BESIDE = 14
+/** The same for what was paid in other currencies, which is written smaller: `incl. USD 1,234.56`. */
+const LONGEST_PAID_BESIDE = 18
 
 type LineProps = {
   /** The id of the item, by which the focus finds its line. */
@@ -69,8 +71,13 @@ export function Line({
   const locale = useLocale()
   const select = t('expenses.home.lines.select', { name })
   const sum = amount === null ? '' : formatAmount(amount, currency, locale)
+  const sumsPaid = [...paid].map(([code, paid]) => {
+    const written = formatAmount(paid, code, locale)
+    return { code, text: isAllPaidSo ? written : `${t('expenses.home.lines.incl')} ${written}` }
+  })
+  const isLong = sum.length > LONGEST_BESIDE || sumsPaid.map(({ text }) => text).join(' ').length > LONGEST_PAID_BESIDE
   return (
-    <li className={styles.line} data-long={sum.length > LONGEST_BESIDE || undefined} {...{ [ITEM]: id }}>
+    <li className={styles.line} data-long={isLong || undefined} {...{ [ITEM]: id }}>
       {onTick && (
         <Checkbox
           className={styles.tick}
@@ -89,11 +96,8 @@ export function Line({
       {paid.size > 0 && (
         <small className={styles.paid}>
           {isAllPaidSo && <VisuallyHidden>{t('expenses.parts.amount.paid')} </VisuallyHidden>}
-          {[...paid].map(([code, sum]) => (
-            <span key={code}>
-              {!isAllPaidSo && `${t('expenses.home.lines.incl')} `}
-              {formatAmount(sum, code, locale)}
-            </span>
+          {sumsPaid.map(({ code, text }) => (
+            <span key={code}>{text}</span>
           ))}
         </small>
       )}

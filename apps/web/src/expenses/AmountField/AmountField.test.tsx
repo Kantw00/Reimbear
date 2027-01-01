@@ -135,10 +135,14 @@ test.each([
   ['1,284', /^KWD\s1\.284$/, 1_284, '1.284'],
   ['1,284', /^KWD\s1,284\.000$/, 1_284_000, '1284.000'],
   ['12.500', /^KWD\s12,500\.000$/, 12_500_000, '12500.000'],
-])('%s in dinars is asked about, and %s is taken only once it is chosen', async (typed, choice, amount, written) => {
+  // K is the sign of the kwacha, and a thousand too.
+  ['12k', /^ZMW\s12\.00$/, 1_200, '12.00'],
+  ['12k', /^ZMW\s12,000\.00$/, 1_200_000, '12000.00'],
+])('%s is asked about, and %s is taken only once it is chosen', async (typed, choice, amount, written) => {
   const user = userEvent.setup()
   const onChange = vi.fn()
-  const { container } = render(<Form currency="KWD" onChange={onChange} />)
+  const currency = typed.endsWith('k') ? 'ZMW' : 'KWD'
+  const { container } = render(<Form currency={currency} onChange={onChange} />)
   await user.type(field(), typed)
   expect(onChange).toHaveBeenLastCalledWith(null)
   expect(question()).toBeInTheDocument()

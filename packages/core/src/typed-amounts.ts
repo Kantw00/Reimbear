@@ -1,11 +1,14 @@
 import type { AnyCountry } from './country-codes.ts'
 import { minorDigits } from './money.ts'
 
-/** What a text can mean that has one mark before three digits, in a currency with three decimals: `1,284` in dinars. */
+/**
+ * What a text can mean that has one mark before three digits, in a currency with three decimals: `1,284` in dinars. Or
+ * that ends with a letter which is a sign of the currency and counts thousands as well: `12k` in kwachas.
+ */
 export type TwoAmounts = {
-  /** The mark is that of the decimals: one dinar and 284 thousandths. */
+  /** The mark is that of the decimals: one dinar and 284 thousandths. The letter is the sign: 12 kwachas. */
   decimals: number
-  /** The mark groups thousands: 1284 dinars. */
+  /** The mark groups thousands: 1284 dinars. The letter counts them: 12,000 kwachas. */
   thousands: number
 }
 
@@ -51,6 +54,10 @@ const MORE_SIGNS: Record<string, readonly string[]> = {
   XAF: ['F CFA'],
 }
 
+/** Signs that count as well, by how much: twelve thousand is written 12K, and twelve lakhs 12L where they are counted. */
+const COUNTING: Record<string, number> = { k: 1_000 }
+const COUNTING_LAKHS: Record<string, number> = { ...COUNTING, l: 100_000 }
+
 const SPACES = /\p{Zs}/gu
 
 const known = new Map<string, readonly string[]>()
@@ -75,14 +82,17 @@ function signsOf(currency: string): readonly string[] {
   return all
 }
 
-/** Takes away the code or a sign of this currency, before or behind the figures. That of another one stays. */
-function withoutCurrency(text: string, currency: string): string {
+/**
+ * Takes away the code or a sign of this currency, before or behind the figures. That of another one stays. `behind` is
+ * the sign that stood behind them, in small letters and without its point.
+ */
+function withoutCurrency(text: string, currency: string): { bare: string; behind: string } {
   const small = text.toLowerCase()
   const signs = signsOf(currency)
   const before = signs.find((sign) => small.startsWith(sign))
-  if (before !== undefined) return text.slice(before.length).trim()
-  const behind = signs.find((sign) => small.endsWith(sign))
-  return behind === undefined ? text : text.slice(0, -behind.length).trim()
+  if (before !== undefined) return { bare: text.slice(before.length).trim(), behind: '' }
+  const behind = signs.find((sign) => small.endsWith(sign)) ?? ''
+  return { bare: text.slice(0, text.length - behind.length).trim(), behind: behind.replace(/\.$/, '') }
 }
 
 const MINUS = /^[-−–]\s*/
@@ -92,7 +102,8 @@ const MINUS = /^[-−–]\s*/
  * currency. Returns null when the text is not an amount, or not one of this currency.
  *
  * In a currency with three decimals, a text such as `1,284` or `12.500` can be read in two ways that are a thousand
- * times apart. Both are returned then, and only the person who typed it can say which one is meant.
+ * times apart. The same is true of `12k` where K is a sign of the currency. Both are returned then, and only the person
+ * who typed it can say which one is meant.
  */
 export function parseAmount(
   text: string,
@@ -109,19 +120,24 @@ export function parseAmount(
     .replace(/[’‘ʼ´`′]/g, "'")
   // The minus stands before the currency or behind it: `-EUR 46.50`, `CHF-46.50`.
   const unsigned = typed.replace(MINUS, '')
-  const bare = withoutCurrency(unsigned, currency)
+  const { bare, behind } = withoutCurrency(unsigned, currency)
   const figures = unsigned === typed ? bare.replace(MINUS, '') : bare
   const isNegative = unsigned !== typed || figures !== bare
   if (isNegative && !signed) return null
 
-  const read = readFigures(
-    figures,
-    digits,
-    LAKH_CURRENCIES.includes(currency) || LAKH_COUNTRIES.includes(country ?? ''),
-  )
+  const hasLakhs = LAKH_CURRENCIES.includes(currency) || LAKH_COUNTRIES.includes(country ?? '')
+  const read = counted(readFigures(figures, digits, hasLakhs), (hasLakhs ? COUNTING_LAKHS : COUNTING)[behind])
   if (!isNegative || read === null) return read
   if (typeof read === 'number') return 0 - read
   return { decimals: -read.decimals, thousands: -read.thousands }
+}
+
+/** The two meanings of an amount with a sign behind it that counts so many, if it does. */
+function counted(read: number | TwoAmounts | null, times: number | undefined): number | TwoAmounts | null {
+  if (times === undefined || read === null || read === 0) return read
+  // Three meanings or more are too many to ask about.
+  if (isTwoAmounts(read) || !Number.isSafeInteger(read * times)) return null
+  return { decimals: read, thousands: read * times }
 }
 
 function readFigures(figures: string, digits: number, hasLakhs: boolean): number | TwoAmounts | null {

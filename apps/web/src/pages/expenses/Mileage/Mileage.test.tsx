@@ -130,14 +130,58 @@ test('the return trip doubles the distance in the field, and the amount is the o
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
 
+/** What the page asks of a distance such as `12.345`. */
+const question = () => screen.queryByRole('group', { name: 'Which distance do you mean?' })
+
 test('a distance with three decimals is not read a thousand times too long, and the slip shows all of it', async () => {
   const { user, sent } = open()
   await fill(user, '12.345')
+  expect(question()).toBeInTheDocument()
+  expect(sent('POST /api/mileage/estimate')).toEqual([])
+  await user.click(button('12.345 km'))
+  expect(question()).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Distance, in km')).toHaveValue('12.345')
+  expect(screen.getByLabelText('Distance, in km')).toHaveFocus()
   await waitFor(() => expect(screen.getByRole('row')).toHaveTextContent('12.345 km at 0.75'))
   expect(sent('POST /api/mileage/estimate').at(-1)).toMatchObject({ metres: 12_345 })
+  // Once it is typed again, nobody has said what it means.
+  await user.type(screen.getByLabelText('Distance, in km'), '{Backspace}5')
+  expect(question()).toBeInTheDocument()
 })
 
-test.each(['12,345', '48.5', '0.1', '15000'])(
+test('a distance that can mean two is never sent, and the field says so', async () => {
+  const { user, sent } = open()
+  await fill(user, '1,284')
+  const field = screen.getByLabelText('Distance, in km')
+  expect(field).toBeValid()
+  expect(question()?.parentElement).toHaveAttribute('aria-live', 'polite')
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  // The answers are the next stops, and going to them is not leaving the field.
+  await user.tab()
+  expect(button('1.284 km')).toHaveFocus()
+  expect(field).toBeValid()
+  await user.click(button('Send'))
+  const words = '“1,284” can be read as two distances. Choose the one that you mean.'
+  expect(field).toHaveAccessibleDescription(words)
+  expect(field).toHaveFocus()
+  expect(sent('POST /api/mileage')).toEqual([])
+  await user.click(button('1284 km'))
+  expect(field).toHaveValue('1284')
+  expect(field).toBeValid()
+  await user.click(button('Send'))
+  await screen.findByRole('heading', { name: 'Expense sent' })
+  expect(sent('POST /api/mileage')).toMatchObject([{ metres: 1_284_000 }])
+})
+
+test('a stored distance with three decimals is not asked about', async () => {
+  open(`/mileage/${TRIP_ID}`, {
+    [`GET /api/expenses/${TRIP_ID}`]: () => json({ ...SAVED, trip: { ...SAVED.trip, metres: 1_284 } }),
+  })
+  expect(await screen.findByLabelText('Distance, in km')).toHaveValue('1.284')
+  expect(question()).not.toBeInTheDocument()
+})
+
+test.each(['0,345', '48.5', '0.1', '15000'])(
   'there and back ticked, unticked and ticked again gives the same distance (%s)',
   async (km) => {
     const { user } = open()
@@ -161,6 +205,7 @@ test('a whole way that was typed after the tick comes back too, although half of
   const box = screen.getByRole('checkbox', { name: 'There and back' })
   await user.click(box)
   await user.type(screen.getByLabelText('Distance, in km'), '12.345')
+  await user.click(button('12.345 km'))
   await user.click(box)
   expect(screen.getByLabelText('Distance, in km')).toHaveValue('6.173')
   await user.click(box)

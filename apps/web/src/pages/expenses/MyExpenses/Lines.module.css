@@ -179,6 +179,7 @@
   }
 
   .line[data-long] :is(.amount, .paid) {
+    flex-wrap: wrap;
     justify-content: flex-start;
     padding-inline-start: 0;
     text-align: start;

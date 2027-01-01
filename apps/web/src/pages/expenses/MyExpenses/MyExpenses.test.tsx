@@ -1104,6 +1104,31 @@ test('what is on its way comes in the order of the way, with what was paid in an
   expect(items[2]).toHaveTextContent('Reimbursed')
 })
 
+test('an amount has a line of its own on a phone when it is long, also one that was paid in another currency', async () => {
+  const alone = (title: string, input: object) =>
+    reportOf({ title, single: true, state: 'submitted', expenses: [expenseOf({ merchant: title, ...input })] })
+  const inYen = { currency: 'JPY', currencyDigits: 0, amount: 97_400, companyAmount: 51_000 }
+  const inRupiah = { currency: 'IDR', amount: 1_234_567_890_100, companyAmount: 61_728_400 }
+  const inBoth = [expenseOf(inYen), expenseOf({ currency: 'USD', amount: 1_234_56, companyAmount: 1_100_00 })]
+  open({
+    reports: [
+      alone('Short', { amount: 2350 }),
+      alone('Yen', inYen),
+      alone('Rupiah', inRupiah),
+      reportOf({ title: 'Two currencies', state: 'submitted', expenses: inBoth }),
+      alone('Much at home', { amount: 1_234_567_800 }),
+    ],
+  })
+  const items = await lines(SENT)
+  const isLong = Object.fromEntries(
+    items.map((item) => [within(item).getByRole('link').textContent, item.dataset.long !== undefined]),
+  )
+  expect(isLong).toEqual({
+    ...{ Short: false, Yen: false },
+    ...{ Rupiah: true, 'Two currencies': true, 'Much at home': true },
+  })
+})
+
 test('while nothing is owed, no amount stands in large: a sentence says what is on its way', async () => {
   const bern = reportOf({ title: 'Bern', state: 'submitted', expenses: [expenseOf()], waitingFor: ['Mia Keller'] })
   open({ reports: [bern], account: { confirmed: ACCOUNT, pending: null, refused: null, held: null } })

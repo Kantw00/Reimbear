@@ -72,13 +72,17 @@ export async function chooseManager({ page }: Person, manager: string, people: r
 }
 
 /** Confirms the only account that waits, on the page of the administrators: no accountant can when there is one alone. */
-export async function confirmAsAdministrator(person: Person, holder: string): Promise<void> {
+export async function confirmAsAdministrator(
+  person: Person,
+  holder: string,
+  button: 'Confirm the IBAN' | 'Confirm the account' = 'Confirm the IBAN',
+): Promise<void> {
   const { page, password } = person
   await open(person, 'Teams')
   await page.getByRole('button', { name: 'Show the accounts that wait' }).click()
   const account = regionOf(page, `Bank account of ${holder}`)
-  await account.getByRole('button', { name: 'Confirm the IBAN' }).click()
-  await proveAndPress(page, password, 'Confirm the IBAN')
+  await account.getByRole('button', { name: button }).click()
+  await proveAndPress(page, password, button)
   await expect(account).toHaveCount(0)
   await checkPage(page, 'Teams')
 }

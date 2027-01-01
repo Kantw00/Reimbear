@@ -2,9 +2,9 @@
   "accounting": {
     "review": {
       "foreignTax": "Wie gedruckt",
-      "foot": "Steuern wie gedruckt gehören zu den Kosten. Sie stehen nicht in der Spalte MWST, sondern nach der Prüfung unter Bezahlte Steuern.",
+      "foot": "Steuern, die wie gedruckt geführt werden, gehören zu den Kosten. Sie stehen nicht in der Spalte MWST, sondern nach der Prüfung unter Bezahlte Steuern.",
       "foreign": {
-        "intro": "Diese Steuern gehören zu den Kosten, so wie Ihre Belege sie drucken. Was Ihr Unternehmen im Inland oder im Ausland zurückfordern darf, fordert es ausserhalb von Reimbear zurück. Das hier führt ein solcher Antrag auf.",
+        "intro": "Diese Steuern stehen hier so wie auf Ihren Belegen und gehören zu den Kosten. Was Ihr Unternehmen im Inland oder im Ausland zurückfordern darf, fordert es ausserhalb von Reimbear zurück. Das hier führt ein solcher Antrag auf.",
         "none": "Keine Steuer in diesem Zeitraum",
         "noneText": "Die Steuern, die auf Ihren Belegen stehen, erscheinen hier, sobald Sie die Ausgabe geprüft haben."
       }

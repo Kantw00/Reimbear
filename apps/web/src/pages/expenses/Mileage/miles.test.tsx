@@ -134,9 +134,27 @@ test('there and back doubles the miles, and the tick gives back what was typed',
   expect(await distance()).toHaveValue('30.25')
 })
 
-test('a distance that could be meant as thousands is not taken, and the page says what it takes', async () => {
+test.each([
+  ['1284 mi', 128_400, /USD.982\.26/],
+  ['1.28 mi', 128, /USD.0\.98/],
+])('1,284 miles are asked about, and %s is paid only once it is chosen', async (choice, hundredthsOfMile, pays) => {
   const { user, sent } = open()
-  await fill(user, '1,250')
+  await fill(user, '1,284')
+  expect(screen.getByRole('group', { name: 'Which distance do you mean?' })).toBeInTheDocument()
+  await user.click(button('Send'))
+  expect(sent('POST /api/mileage/estimate')).toEqual([])
+  expect(sent('POST /api/mileage')).toEqual([])
+  await user.click(button(choice))
+  // 1,284 x 0.765 = 982.26, and 1.28 x 0.765 = 0.9792
+  await waitFor(() => expect(amount()).toHaveTextContent(pays))
+  await user.click(button('Send'))
+  await screen.findByRole('heading', { name: 'Expense sent' })
+  expect(sent('POST /api/mileage')).toMatchObject([{ hundredthsOfMile }])
+})
+
+test('a distance that is none is not taken, and the page says what it takes', async () => {
+  const { user, sent } = open()
+  await fill(user, '1,250.5')
   await user.click(button('Send'))
   expect(await distance()).toHaveAccessibleDescription(
     'Enter the distance in miles, from 0.1 to 12427. For example 30 or 30.25.',

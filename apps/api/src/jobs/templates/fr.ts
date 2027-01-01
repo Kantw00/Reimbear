@@ -191,7 +191,7 @@ La note de frais «\u00a0{{title}}\u00a0» de {{ownerName}}, d’un montant de {
     subject: 'La comptabilité a modifié un élément de votre note de frais',
     text: `Bonjour,
 
-La comptabilité a modifié la façon dont votre note de frais «\u00a0{{title}}\u00a0», d’un montant de {{amount}}, est comptabilisée\u00a0: une catégorie, un projet ou la TVA. Le montant reste le même.
+La comptabilité a modifié la façon dont votre note de frais «\u00a0{{title}}\u00a0», d’un montant de {{amount}}, est comptabilisée\u00a0: une catégorie, un projet ou la {{tax}}. Le montant reste le même.
 
 Vous n’avez rien à faire. Ouvrez la note de frais pour voir ce qui a été modifié, et par qui\u00a0:
 

@@ -499,6 +499,18 @@ test('a large amount fits on a phone, and one in dinars that can mean two is ask
   expect(await name.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0)
   await checkPage(page, 'My expenses')
 
+  // The same for what was paid in another currency, which stands small beside an amount that is short.
+  const inEuros = await foundAnother(eve, 'Accounts in euros', 'FR')
+  const paid = { ...hotel('IDR', 1_234_567_890_100), id: newId(), merchant: 'Hotel Majapahit', chargedAmount: 617_28 }
+  await answerOf(eve.ask('POST', '/api/expenses', paid, inEuros))
+  await page.goto(`/?company=${inEuros}`)
+  await page.setViewportSize({ width: 360, height: 740 })
+  const waiting = page.getByRole('list', { name: 'What waits for you' })
+  await expect(waiting).toContainText('IDR 12,345,678,901.00')
+  const beside = waiting.getByRole('link', { name: 'Hotel Majapahit', exact: true })
+  expect(await beside.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0)
+  await checkPage(page, 'My expenses')
+
   const kuwait = await buyIn('KWD', 1_284)
   await page.goto(`/expenses/${kuwait.id}?company=${kuwait.company}`)
   const amount = page.getByLabel('Amount', { exact: true })

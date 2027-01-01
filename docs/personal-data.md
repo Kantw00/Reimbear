@@ -8,7 +8,7 @@ In the app, each person finds their copy under "Your data" on the page "Account"
 
 Every member of a company can download what Reimbear knows of them in that company: `POST /api/privacy/export`. The answer is a ZIP that holds:
 
-- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, each distance in metres and, if it was entered in miles, in miles too, and with what each expense says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the number, what they were paid, and a list of what they did and when;
+- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, each distance in metres and, if it was entered in miles, in miles too, and with what each expense says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the number, with the holder, the address and, without an IBAN, the bank, what they were paid, and a list of what they did and when;
 - the folder `receipts`, with each receipt exactly as it was sent.
 
 Nobody else is named in it. Where a manager or an accountant did something with a report, the file says what and when, with the reason that they gave, and not who. A manager finds their own decisions there with the number of each report, and nothing of whose it was. The comments of other people are not in it, and the page of each report still shows them. A reason or a comment is a free text: the person who wrote it can have named someone.
@@ -21,9 +21,14 @@ Each download is an event in the activity log, which names whose data it was.
 
 ## How long receipts are kept
 
-From its first submission, a receipt is locked: nobody can delete it before the end of the legal period. The period is counted from the end of the year in which the report was submitted, or reviewed if that came later. Its length is the one that the company chose, and never less than the one of its country. It is written in `retentionYears` of each file in `packages/countries/src/data`, and is ten years where we could not confirm it.
+From its first submission, a receipt is locked: nobody can delete it before the end of a period. The period is counted from the end of the year in which the report was submitted, or reviewed if that came later.
 
-A receipt keeps the latest date it was ever given. If the company makes its period longer, the longer one counts.
+- **In the European Union and Switzerland,** its length is the one that the company chose, and never less than the one of its country. That one is written in `retentionYears` of each file in `packages/countries/src/data`, and is ten years where we could not confirm it.
+- **In every other country,** Reimbear does not know what the law asks for. An administrator enters the years, from 1 to 30. **Until then there is no period, and nothing that was submitted is ever erased,** neither on this page nor when somebody leaves. Personal data is then kept without an end, which the law of your country may not allow: enter the period early.
+
+A receipt keeps the latest date it was ever given. If the company makes its period longer, the longer one counts. With a first period, each receipt that was submitted before gets its date too.
+
+The year is that of the time zone of the company. After a change of the zone, what was submitted in the last hours of a year can be kept a year longer than before, and never shorter.
 
 ## What is erased after that
 
@@ -32,7 +37,7 @@ Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how 
 | Erased | Kept |
 |---|---|
 | Receipts, their pages and what was read on them | The SHA-256 of each receipt |
-| Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects |
+| Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects, and the taxes with their names |
 | The places of a trip, and the way that was measured between them | Its distance, in kilometres or in miles as it was sent |
 | The cities of an expense: that of a hotel, and those between which somebody travelled | The meal, how many people and nights, the days of the booking and of the departure, and the distance |
 | Comments, explanations, and the reasons of decisions | Who decided, what and when |
@@ -53,6 +58,28 @@ The database itself decides what is past its date. The application can only ask 
 The files of the receipts leave the disk seven days later, and an erasure is an event in the activity log, with the number of reports, expenses and receipts. The log holds no text of an expense, so it is still complete and can still be verified.
 
 **Backups.** A backup that was made before an erasure still holds what was erased. Keep backups no longer than you need, and if you restore one, erase again.
+
+## Bank accounts
+
+A person enters their account once, and somebody else confirms it. Reimbear stores the name of the holder, their address, and either the IBAN or, without one, the country and the name of the bank, its code, the account number and, where the banks ask for it, the kind of account. All of this is encrypted in the database. The end of the number stands beside it, so that people can tell two accounts apart.
+
+- The person sees the number of their own account whole only when they enter it, and its end afterwards. An account without an IBAN stays whole for whoever entered it, because no check digits show a mistake.
+- Whoever confirms the account sees it whole, and that is an event in the activity log.
+- The file for the bank and the list hold the accounts that they pay. The list can also have the addresses of everybody in it: the user guide says [when](user-guide.md#a-file-for-the-bank-or-a-list). Reimbear keeps both encrypted, and erases them as the table above says. What an accountant downloaded is on their computer, where Reimbear erases nothing: delete it there once the payment is made.
+
+## When receipts are read by an AI
+
+Where a company has added [its key](self-hosting.md#receipt-reading), the image of each receipt goes to Anthropic, an American company, with everything that is printed on it. That can be a name, the guests of a meal, an address or the last digits of a card. Reimbear adds nothing about the person.
+
+**Anthropic stores data in the United States.** The reading itself can run in any country where it has computers, unless you restrict the workspace of your key to the United States in the [settings of Anthropic](https://platform.claude.com/docs/en/manage-claude/data-residency), for a price that is a tenth higher (read on 1 January 2027).
+
+The company decides, and answers for it. Many countries have conditions for sending personal data abroad, inside the European Union and outside it. In Japan, for example, the consent of the person can be needed, and Quebec can ask for a written assessment first. So before you add the key:
+
+- ask whoever advises your company on data protection what your law asks for;
+- tell your people. Reimbear also tells each person before their first receipt is read;
+- look whether your country is among those that [Anthropic serves](https://platform.claude.com/docs/en/api/supported-regions). Some are not.
+
+Without the key, no image leaves your server and people type the fields. Everything else works the same.
 
 ## The ways between two addresses
 

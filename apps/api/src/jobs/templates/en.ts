@@ -193,7 +193,7 @@ The report “{{title}}” of {{ownerName}}, for {{amount}}, was approved. You c
     subject: 'Accounting changed something in your report',
     text: `Hello,
 
-Accounting changed how your report “{{title}}” for {{amount}} is booked: a category, a project or the VAT. The amount stays the same.
+Accounting changed how your report “{{title}}” for {{amount}} is booked: a category, a project or the {{tax}}. The amount stays the same.
 
 There is nothing to do. Open the report to see what was changed, and by whom:
 

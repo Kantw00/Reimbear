@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { type Country, can, type Permission, type Role } from '@reimbear/core'
+import { type AnyCountry, type Country, can, type Permission, type Role } from '@reimbear/core'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { EXPENSE_NEEDS, EXPENSE_PATHS } from '../../web/src/app/expense-paths.ts'
@@ -487,6 +487,25 @@ describe('who is told', () => {
     const texts = [ada, ben].map(({ email }) => shown[email]?.text.replace(/[\u00a0\u202f]/g, ' '))
     expect(texts).toEqual(amounts.map((amount) => expect.stringContaining(amount)))
     expect(shown[ben.email]?.html).toContain('<html lang="fr">')
+  })
+
+  test.each<[AnyCountry, string, string]>([
+    ['CH', 'a category, a project or the VAT.', 'eine Kategorie, ein Projekt oder die MWST.'],
+    ['KE', 'a category, a project or the tax.', 'eine Kategorie, ein Projekt oder die Steuer.'],
+  ])('what accounting changed, with the name that the tax has in %s', async (country, inEnglish, inGerman) => {
+    const settings = eq(companySettings.companyId, acme)
+    const inBen = eq(authUser.id, ben.id)
+    await superDb.update(companySettings).set({ country, timeZone: 'Africa/Nairobi' }).where(settings)
+    await superDb.update(authUser).set({ locale: 'de' }).where(inBen)
+    for (const person of [ada, ben]) await choose('report-corrected', true, person)
+    await tell({ kind: 'report-corrected', to: [ada.id, ben.id], actorId: null, reportId })
+    await superDb.update(authUser).set({ locale: 'en' }).where(inBen)
+    await superDb.update(companySettings).set({ country: 'CH', timeZone: null }).where(settings)
+    const shown = Object.fromEntries((await emails()).map((message) => [message.to, renderEmail(message).text]))
+    expect(shown).toEqual({
+      [ada.email]: expect.stringContaining(inEnglish),
+      [ben.email]: expect.stringContaining(inGerman),
+    })
   })
 
   test('a choice counts for its person, its kind and its company alone', async () => {

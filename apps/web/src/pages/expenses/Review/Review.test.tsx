@@ -890,6 +890,47 @@ test('what was sent as printed has no known rate until accounting enters one, an
   await waitFor(() => expect(rateOf('e-noodles')).toMatch(/^10%/))
 })
 
+test('the reversal of what was sent as printed has no known rate either, and that of a trip has no tax', async () => {
+  const settings = { country: 'JP', currency: 'JPY', timeZone: 'Asia/Tokyo', taxMode: 'rates' }
+  const before = { id: 'r-before', title: 'Kyoto', version: 2, state: 'reviewed', reversed: true }
+  const back = { ...before, id: 'r-back', reversed: false, reversesId: 'r-before' }
+  const trip = { from: 'Kyoto', to: 'Nara', metres: 42_000 }
+  const row = (id: string, report: Report, gross: number, more: object) => {
+    const expense = expenseOf(id, id, report, gross, {
+      ...{ country: 'JP', currency: 'JPY', currencyDigits: 0, lines: [lineOf(gross, 0, { vatRate: 0 })] },
+      ...more,
+    })
+    return { ...expense, report: { ...expense.report, sentAsPrinted: true } }
+  }
+  const expenses = [
+    row('noodles', before, 1100, {}),
+    row('drive', before, 900, { kind: 'mileage', country: null, trip }),
+    row('noodles-back', back, -1100, { kind: 'reversal' }),
+    row('drive-back', back, -900, { kind: 'reversal', country: null, trip }),
+    row('mixed-back', back, -1200, {
+      kind: 'reversal',
+      lines: [lineOf(-1000, -74, { vatRate: 800 }), lineOf(-200, 0, { position: 2, vatRate: 0 })],
+    }),
+  ]
+  await open(
+    ({ state }) => pageOf(state === 'reviewed' ? expenses : []),
+    {
+      'GET /api/companies/current': () => json(settings),
+      'GET /api/accounting-settings': () => json(settings),
+      'GET /api/vat-rates': () => json({ country: null, own: [{ rate: 1000 }], ownOnOtherDays: [] }),
+    },
+    '/review?state=reviewed',
+  )
+  await screen.findByRole('grid')
+  const rateOf = (id: string, position = 1) =>
+    document.querySelector(`[data-row="${id}:${position}"] [data-stop="rate"]`)?.textContent
+  await waitFor(() => expect(rateOf('noodles')).toMatch(/^Not known/))
+  expect(rateOf('noodles-back')).toMatch(/^Not known/)
+  expect(rateOf('drive')).toMatch(/^No tax/)
+  expect(rateOf('drive-back')).toMatch(/^No tax/)
+  expect(rateOf('mixed-back', 2)).toMatch(/^No tax/)
+})
+
 describe('a VAT in dinars that can mean two amounts', () => {
   const souk = expenseOf('e-souk', 'Souk Books', DINER, 5_000_000, {
     ...{ currency: 'KWD', companyAmount: 1_500_000 },

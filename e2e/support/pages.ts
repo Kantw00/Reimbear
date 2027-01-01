@@ -4,7 +4,7 @@ import { type Locator, type Page, test } from '@playwright/test'
 import { registerSamlClient, samlSettingsOf } from '../../apps/api/test/support/keycloak.ts'
 import { mailboxAt } from '../../apps/api/test/support/mailpit.ts'
 import { PATHS } from '../../apps/web/src/app/paths.ts'
-import { sharedEnvironment } from './environment.ts'
+import { isInstallation, sharedEnvironment } from './environment.ts'
 import { expect, whereIs } from './test.ts'
 import { nextCode } from './totp.ts'
 
@@ -165,16 +165,22 @@ export const resetLinkFor = (email: string): Promise<string> => linkFor(email, P
 // Before sign-in
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Makes the first company of the installation, and its administrator. */
+/** What the installation of the test that runs asks for before its first company. */
+const setupToken = () => {
+  const name = test.info().project.name
+  return (isInstallation(name) && installations[name].server.SETUP_TOKEN) || ''
+}
+
+/** Makes the first company of the installation, and its administrator. Without a country, the proposed one stays. */
 export async function setUpCompany(
   page: Page,
-  answers: { company: string; country?: string; name: string; email: string; password: string },
+  answers: { company: string; country: string | null; name: string; email: string; password: string },
 ): Promise<void> {
   await page.goto('/')
   await checkPage(page, 'Set up Reimbear')
-  await page.getByLabel('Setup token').fill(installations.foundation.server.SETUP_TOKEN ?? '')
+  await page.getByLabel('Setup token').fill(setupToken())
   await page.getByLabel('Company name').fill(answers.company)
-  await page.getByLabel('Country').selectOption({ label: answers.country ?? 'France' })
+  if (answers.country !== null) await page.getByLabel('Country').selectOption({ label: answers.country })
   await page.getByLabel('Your name').fill(answers.name)
   await page.getByLabel('Email').fill(answers.email)
   await page.getByLabel('Password', { exact: true }).fill(answers.password)

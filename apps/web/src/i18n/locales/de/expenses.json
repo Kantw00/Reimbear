@@ -81,7 +81,7 @@
         "text": "Reimbear hat keine Regeln für dieses Land ({{country}}) und rät nichts. Es fehlt noch:",
         "key": {
           "name": "KI-Schlüssel",
-          "text": "Bis er da ist, werden die Belege aufbewahrt und warten."
+          "text": "Bis er da ist, werden die Felder jedes Belegs von Hand ausgefüllt."
         },
         "taxes": {
           "name": "Steuersätze",
@@ -90,7 +90,7 @@
         },
         "mileage": {
           "name": "Kilometersatz",
-          "text": "Fahrten warten, bis es einen gibt.",
+          "text": "Bis es einen gibt, kann niemand eine Fahrt eingeben.",
           "action": "Kilometersatz festlegen"
         },
         "retention": {
@@ -510,6 +510,10 @@
         "stopped": "Strecken werden im Moment nicht gemessen.",
         "stoppedLink": "Schlüssel prüfen"
       }
+    },
+    "asked": {
+      "which": "Welche Strecke meinen Sie?",
+      "unanswered": "«{{text}}» kann zwei Strecken bedeuten. Wählen Sie die richtige."
     },
     "needed": {
       "from": "Geben Sie ein, wo die Fahrt begann.",

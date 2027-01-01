@@ -108,6 +108,22 @@ It writes `data/cities.tsv` and `data/regions.tsv`. Look at the difference befor
 
 `data/official-nights-2026.tsv` is the list of the German Finance Ministry for 2026, in the order of its letter and in its words. For the letter of another year, write a new file in the same form, compare it row by row with the one before, and change its source in `src/official-nights.ts` and the count in the test. The amounts stay as they are printed. Do not take a list whose terms do not allow it to be passed on.
 
+## An update brings the data along
+
+A company that runs a released version updates with one command, and finds every expense, amount, receipt and setting as it left them. Nobody is ever asked to start again, or to export and import by hand. This holds for every version that was released, not only for the last one: an installation can be several versions behind.
+
+So, for every change:
+
+- **A migration that was released never changes.** What is stored differently from now on gets a new migration, which also carries over what is there already: it fills the new column from the old one, converts the old values, moves the rows. It runs as a whole or not at all.
+- **The same goes for what is stored outside the tables:** the files of the receipts, each version of a report that was sent, the secrets, the settings in `.env`. A new form reads the old one, or the update converts it.
+- **What was sent keeps the rules of its day.** An update never judges, prices or books again what a person has sent, approved or paid.
+- **The API keeps answering older clients.** New fields are optional in requests, and answers only gain fields: an app on a phone is updated later than its server, or earlier.
+- **Where a value cannot be carried over,** the version is not ready. If there is truly no way, the notes of the release say what is lost before anybody updates, and the update refuses to run until an administrator has said yes.
+
+A test holds this. `apps/api/test/fixtures/` has, for each released version, a database as that version left it, with companies, expenses, reports and payments in it, and every answer that the version gave about them. `apps/api/test/update-from-<version>.test.ts` brings it to the code of today and compares each answer, export and file for the bank: nothing may differ but new fields. `SOURCE.md` beside each database says how it was made. When a version is released, its database is added there, and the tests of the earlier versions stay.
+
+While a version is not released, its own migrations can still change. From the day of the release they cannot.
+
 ## Checks
 
 ```sh
@@ -131,12 +147,13 @@ pnpm e2e
 
 The first command is needed once, and again when the version of Playwright changes. Build again after each change to the web app: the tests refuse to start on a build that is missing or older than its source, and name the file that is newer. All of them take about three minutes.
 
-Each file has a server and an empty database of its own, on the ports 43117 and 43118, which have to be free. The tests of a file follow each other in one company, so run a file as a whole:
+Each file has a server and an empty database of its own, on the ports 43117, 43118 and 43119, which have to be free. The tests of a file follow each other in one company, so run a file as a whole:
 
 | Command | What it goes through |
 |---|---|
 | `pnpm e2e --project foundation` | From the set-up to single sign-on: accounts, invitations, roles |
 | `pnpm e2e --project expenses` | From the photo of a receipt to the payment file, every page of each role, and what nobody may see |
+| `pnpm e2e --project anywhere` | A company in Los Angeles and one in Tokyo, from the set-up to "paid" |
 | `pnpm e2e --project runner` | What the tests say when something breaks |
 
 A test that fails says at which address and under which heading each open page was. A test also fails when a page had an error that nothing caught, when the browser refused something that the page asked for, or when an answer came without its Content-Security-Policy. `e2e/test-results` then holds a trace of every step: open it with `pnpm --filter @reimbear/e2e exec playwright show-trace <file>`.

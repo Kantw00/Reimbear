@@ -57,7 +57,7 @@ Die Ausgabe „{{title}}“ von {{ownerName}} über {{amount}} wurde genehmigt. 
     subject: 'Die Buchhaltung hat etwas in Ihrer Ausgabe geändert',
     text: `Guten Tag,
 
-Die Buchhaltung hat geändert, wie Ihre Ausgabe „{{title}}“ über {{amount}} verbucht wird: die Kategorie, das Projekt oder die MWST. Der Betrag bleibt gleich.
+Die Buchhaltung hat geändert, wie Ihre Ausgabe „{{title}}“ über {{amount}} verbucht wird: die Kategorie, das Projekt oder die {{tax}}. Der Betrag bleibt gleich.
 
 Sie müssen nichts tun. Öffnen Sie die Ausgabe, um zu sehen, was geändert wurde und von wem:
 

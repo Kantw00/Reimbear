@@ -15,6 +15,7 @@ import type { MapsStatus } from '../../../expenses/maps/mapsRoutes.ts'
 import { isSentBack } from '../../../expenses/SentBack/SentBackBefore.tsx'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Calculation } from './Calculation.tsx'
+import { DistanceField } from './DistanceField.tsx'
 import { distanceText, LIMITS } from './distance.ts'
 import { MeasuredDistance, SetUpDistance, WhereAddressesGo } from './MeasuredDistance.tsx'
 import { reportPath } from './Outcome.tsx'
@@ -254,14 +255,18 @@ export function TripForm(props: TripFormProps) {
             <p className={styles.wholeWay}>{t('expenses.mileage.fields.storedWay')}</p>
           )}
           <div className={styles.pair}>
-            <TextField
+            <DistanceField
               ref={distanceField}
-              label={t(`expenses.mileage.fields.${unit === 'mile' ? 'distanceInMiles' : 'distance'}`)}
+              unit={unit}
+              text={trip.text}
+              onType={trip.typeDistance}
+              between={trip.between}
+              onAnswer={(chosen) => {
+                trip.answer(chosen)
+                // The answers leave the page, and the focus with them.
+                distanceField.current?.focus()
+              }}
               error={errorOf('distance')}
-              inputMode="decimal"
-              autoComplete="off"
-              value={trip.text}
-              onChange={(event) => trip.typeDistance(event.target.value)}
             />
             <SetUpDistance maps={maps} />
             {(isMeasuring || measure !== null) && (

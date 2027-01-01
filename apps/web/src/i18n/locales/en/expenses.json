@@ -81,7 +81,7 @@
         "text": "Reimbear has no rules for {{country}}, and guesses nothing. This is still missing:",
         "key": {
           "name": "AI key",
-          "text": "Receipts are kept and wait until it is there."
+          "text": "Until it is there, people type the fields of each receipt."
         },
         "taxes": {
           "name": "Tax rates",
@@ -90,7 +90,7 @@
         },
         "mileage": {
           "name": "Mileage rate",
-          "text": "Trips wait until there is one.",
+          "text": "Until there is one, nobody can enter a trip.",
           "action": "Set a mileage rate"
         },
         "retention": {
@@ -510,6 +510,10 @@
         "stopped": "Distances are not measured at the moment.",
         "stoppedLink": "Check the key"
       }
+    },
+    "asked": {
+      "which": "Which distance do you mean?",
+      "unanswered": "“{{text}}” can be read as two distances. Choose the one that you mean."
     },
     "needed": {
       "from": "Enter where the trip started.",

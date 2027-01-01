@@ -193,7 +193,7 @@
         "name": "Kilometer",
         "ours": "Die offiziellen Sätze des Landes. Buchhaltung und Vorgesetzte können andere festlegen.",
         "yours": "Ihr Unternehmen hat eigene Sätze festgelegt.",
-        "missing": "Bisher hat niemand einen Satz festgelegt. Fahrten warten, bis es einen gibt.",
+        "missing": "Bisher hat niemand einen Satz festgelegt. Bis es einen gibt, kann niemand eine Fahrt eingeben.",
         "action": "Kilometersätze öffnen"
       },
       "retention": {
@@ -228,7 +228,7 @@
       "savedShorter_other": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{count}} Jahre aufbewahrt. Bereits gesendete behalten die längere Dauer.",
       "none": "Es wird nichts gelöscht, bis Sie eingeben, wie lange Ihr Unternehmen Belege aufbewahrt.",
       "noMinimum": "Reimbear hat keine Regeln für Ihr Land. Ihre Buchhaltung kann Ihnen sagen, wie lange das Gesetz es verlangt. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
-      "hintNoMinimum": "Reimbear hat keine Regeln für Ihr Land: Fragen Sie Ihre Buchhaltung. Die Jahre zählen ab dem Ende des Kalenderjahres. Wenn Ihre Bücher an einem anderen Tag schliessen, wählen Sie ein Jahr mehr. Eine längere Dauer gilt auch für bereits gesendete Belege, eine kürzere nur für Belege, die ab jetzt gesendet werden."
+      "hintNoMinimum": "Reimbear hat keine Regeln für Ihr Land: Fragen Sie Ihre Buchhaltung. Die Jahre zählen ab dem Ende des Kalenderjahres. Wählen Sie ein Jahr mehr, wenn Ihre Bücher an einem anderen Tag schliessen, und noch eines, wenn das Gesetz ab der Frist der Steuererklärung zählt. Eine längere Dauer gilt auch für bereits gesendete Belege, eine kürzere nur für Belege, die ab jetzt gesendet werden."
     }
   },
   "accounting": {
@@ -271,14 +271,14 @@
     },
     "taxes": {
       "title": "Wie Steuern erfasst werden",
-      "printed": "So, wie der Beleg sie druckt, mit Name und Betrag. Sie bleiben in den Kosten, und nichts wird zurückgefordert. Was Ihr Unternehmen zurückfordern darf, fordert es ausserhalb von Reimbear zurück.",
+      "printed": "So, wie sie auf dem Beleg stehen, mit Name und Betrag. Sie bleiben in den Kosten, und nichts wird zurückgefordert. Was Ihr Unternehmen zurückfordern darf, fordert es ausserhalb von Reimbear zurück.",
       "rates": "Nach Satz: eine Steuer auf jeder Zeile einer Ausgabe. Die Anteile unten sagen, wie viel davon zurückgefordert wird.",
       "toRates": "Steuern nach Satz erfassen",
       "toPrinted": "Steuern wie gedruckt führen",
       "toRatesTitle": "Steuern ab jetzt nach Satz erfassen?",
       "toRatesText": "Das ist für ein Unternehmen, das Steuer zurückerhält, in einem Land mit einer einzigen Steuer auf jedem Artikel. Was schon gesendet ist, bleibt, wie es ist. Bei einer Ausgabe, die noch nicht gesendet ist oder zurückkommt, prüft die Person, der sie gehört, den Satz neu. Erfassen Sie danach Ihre Sätze und prüfen Sie für jede Kategorie den Anteil, den Sie zurückfordern. Er ist 0, sofern Ihr Unternehmen nicht schon früher einen erfasst hat.",
       "toPrintedTitle": "Steuern ab jetzt wie gedruckt führen?",
-      "toPrintedText": "Die Steuern werden dann so eingegeben, wie der Beleg sie druckt, und alle bleiben in den Kosten. Das geht nur, solange keine Ausgabe einen Satz hat.",
+      "toPrintedText": "Die Steuern werden dann so eingegeben, wie sie auf dem Beleg stehen, und alle bleiben in den Kosten. Das geht nur, solange keine Ausgabe einen Satz hat.",
       "nowRates": "Steuern werden jetzt nach Satz erfasst. Fügen Sie nun Ihre Sätze hinzu.",
       "nowPrinted": "Steuern werden jetzt wie gedruckt geführt."
     },
@@ -394,8 +394,8 @@
     "introCountry": "Land des Unternehmens: {{country}}. Die Regeln dieses Landes gelten für alle.",
     "fromToday": "Sie können einen Satz ab heute festlegen. Die Administration kann auch einen für einen vergangenen Tag festlegen.",
     "noOfficial": {
-      "title": "Für Ihr Land gibt es keinen offiziellen Satz",
-      "text": "Fahrten können erst bezahlt werden, wenn Sie einen Satz für das Fahrzeug festlegen. Man kann sie trotzdem speichern."
+      "title": "Für Ihr Unternehmen gibt es keinen offiziellen Satz",
+      "text": "Geben Sie ein, was Ihr Unternehmen zahlt. Solange ein Fahrzeug keinen Satz hat, kann niemand eine Fahrt damit eingeben."
     },
     "noRules": {
       "title": "Reimbear kennt für Ihr Land keinen offiziellen Satz",

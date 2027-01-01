@@ -311,11 +311,12 @@ test('a manager removes only what has not begun', async () => {
   expect(screen.getByRole('button', { name: 'Remove: Car, 1 May 2026' })).toBeInTheDocument()
 })
 
-test('a country without a rate says so', async () => {
+// Its country has none, or has one in another currency than that of the company.
+test('a company without an official rate reads so', async () => {
   const company = acme()
   company.mileage.country.options = []
   await open(['admin'], company)
-  expect(screen.getByText('There is no official rate for your country')).toBeInTheDocument()
+  expect(screen.getByText('There is no official rate for your company')).toBeInTheDocument()
   expect(screen.getByText('Nobody has set a rate yet.')).toBeInTheDocument()
 })
 

@@ -216,7 +216,7 @@
       "ratePercent": "Taux en pour cent",
       "expenses": "Dépenses",
       "amount": "Taxe payée",
-      "atHome": "Le pays de votre entreprise est ici : {{country}}. Votre comptable peut vous dire ce qu’elle peut y récupérer.",
+      "atHome": "Pays de votre entreprise : {{country}}. Votre comptable peut vous dire ce qu’elle peut y récupérer.",
       "inUnion": "Dans l’Union européenne, une entreprise d’un État membre demande ce remboursement auprès de l’administration fiscale de son propre pays.",
       "elsewhere": "Pour les autres pays, demandez à leur administration fiscale si elle rembourse ces taxes, et comment.",
       "onlyElsewhere": "Demandez à l’administration fiscale de chaque pays si elle rembourse ces taxes à une entreprise du vôtre, et comment.",
