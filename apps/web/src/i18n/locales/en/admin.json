@@ -563,8 +563,8 @@
       "text": "What Reimbear knows of you at {{company}}, as one ZIP file.",
       "download": "Download your data",
       "done": "Your data is saved as personal-data.zip.",
-      "file": "The file data.json holds your profile, sessions and settings, your expenses and trips, your reports with every decision, your comments and notices, your vehicles, the end of the IBAN of your bank accounts, what you were paid, and what you did and when. The folder receipts holds each receipt as you sent it.",
-      "notIn": "Other people are not named. Your password, your codes and your whole IBAN are not in it: they are secrets."
+      "file": "The file data.json holds your profile, sessions and settings, your expenses and trips, your reports with every decision, your comments and notices, your vehicles, the end of the number of your bank accounts, what you were paid, and what you did and when. The folder receipts holds each receipt as you sent it.",
+      "notIn": "Other people are not named. Your password, your codes and the whole number of your accounts are not in it: they are secrets."
     }
   }
 }

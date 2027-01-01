@@ -4,13 +4,14 @@ import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, useToast } from '../../../components/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { wordsFor } from './confirming.ts'
 import { useDecidedFirst } from './useDecidedFirst.ts'
 
 type Account =
   paths['/api/bank-accounts/pending']['get']['responses'][200]['content']['application/json']['accounts'][number]
 
 type RefuseDialogProps = {
-  account: Pick<Account, 'id' | 'paidEnd'>
+  account: Pick<Account, 'id' | 'paidEnd' | 'national'>
   onClose: () => void
   onDecided: () => void
 }
@@ -24,7 +25,8 @@ export function RefuseDialog({ account, onClose, onDecided }: RefuseDialogProps)
   const [busy, setBusy] = useState(false)
   const [code, setCode] = useState<string | null>(null)
   // The account before can have been refused too: only a confirmed one is on hold.
-  const { paidEnd: end } = account
+  const { paidEnd: end, national } = account
+  const words = wordsFor(national)
 
   async function refuse() {
     setBusy(true)
@@ -33,8 +35,8 @@ export function RefuseDialog({ account, onClose, onDecided }: RefuseDialogProps)
     if (error === undefined) {
       toast.show(
         end === null
-          ? { kind: 'success', message: t('accounting.payment.confirm.refused') }
-          : { kind: 'warning', message: t('accounting.payment.confirm.refusedChange', { end }) },
+          ? { kind: 'success', message: t(`${words}.refused`) }
+          : { kind: 'warning', message: t(`${words}.refusedChange`, { end }) },
       )
     } else if (!isDecidedFirst(codeOf(error))) return setCode(codeOf(error))
     onClose()
@@ -45,17 +47,15 @@ export function RefuseDialog({ account, onClose, onDecided }: RefuseDialogProps)
     <Dialog
       open
       onClose={onClose}
-      title={t('accounting.payment.confirm.noTitle')}
-      description={
-        end === null ? t('accounting.payment.confirm.noText') : t('accounting.payment.confirm.noTextChange', { end })
-      }
+      title={t(`${words}.noTitle`)}
+      description={end === null ? t(`${words}.noText`) : t(`${words}.noTextChange`, { end })}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
             {t('accounting.payment.cancel')}
           </Button>
           <Button variant="danger" loading={busy} onClick={() => void refuse()}>
-            {t('accounting.payment.confirm.refuse')}
+            {t(`${words}.refuse`)}
           </Button>
         </>
       }

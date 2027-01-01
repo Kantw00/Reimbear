@@ -23,6 +23,7 @@ const ACCOUNT = {
   id: newId(),
   name: LUC.name,
   ibanEnd: '2957',
+  national: null,
   address: { postCode: '8000', town: 'Zurich', country: 'CH' },
 }
 

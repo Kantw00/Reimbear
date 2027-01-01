@@ -8,12 +8,12 @@ In the app, each person finds their copy under "Your data" on the page "Account"
 
 Every member of a company can download what Reimbear knows of them in that company: `POST /api/privacy/export`. The answer is a ZIP that holds:
 
-- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, each distance in metres and, if it was entered in miles, in miles too, and with what each expense says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
+- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, each distance in metres and, if it was entered in miles, in miles too, and with what each expense says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the number, what they were paid, and a list of what they did and when;
 - the folder `receipts`, with each receipt exactly as it was sent.
 
 Nobody else is named in it. Where a manager or an accountant did something with a report, the file says what and when, with the reason that they gave, and not who. A manager finds their own decisions there with the number of each report, and nothing of whose it was. The comments of other people are not in it, and the page of each report still shows them. A reason or a comment is a free text: the person who wrote it can have named someone.
 
-Three things are not in it, because they are secrets and not information: the password and the codes of the second factor, of which only a hash or an encrypted form is stored, and the whole IBAN.
+Three things are not in it, because they are secrets and not information: the password and the codes of the second factor, of which only a hash or an encrypted form is stored, and the whole number of a bank account, with or without an IBAN.
 
 With single sign-on, the file lists only the sessions that came from the same company. Someone who has left a company cannot sign in to it any more. When they write to the company for their data, an administrator downloads the same file for them: `POST /api/privacy/leavers/{userId}/export`, with their own password, or a sign-in with single sign-on of the last ten minutes. The account goes on without the company, so of the account this file holds only the name, the email address and the language, and it lists only the sessions that came from the company.
 

@@ -6,9 +6,11 @@ import { Alert, Button, Checkbox, Dialog, FormField, useToast } from '../../../c
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useDates } from '../Exports/dates.ts'
 import styles from './Payments.module.css'
-import type { Payment } from './paymentFiles.ts'
+import { type Payment, papersOf } from './paymentFiles.ts'
 
 type CancelDialogProps = { payment: Payment; onClose: () => void; onChange: () => Promise<void> }
+
+const NOT_SENT = { file: 'notSent', list: 'notSentList', both: 'notSentBoth' } as const
 
 /** The bank may have the file already: the payment then ends only with the word that it was not sent, and a reason. */
 export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) {
@@ -25,7 +27,7 @@ export function CancelDialog({ payment, onClose, onChange }: CancelDialogProps) 
   const isDownloaded = firstDownloadedAt !== null
   const byHand = payment.payments.filter(({ byHand, amount }) => byHand && amount > 0)
   // The payments of a list are entered by hand: that no file was sent says nothing about them.
-  const notSentKey = payment.fileKind === 'csv' ? 'notSentList' : 'notSent'
+  const notSentKey = NOT_SENT[papersOf(payment.fileKind)]
 
   async function cancel() {
     setBusy(true)

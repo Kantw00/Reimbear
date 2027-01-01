@@ -177,8 +177,8 @@
       "country": "An IBAN starts with the two letters of a country, such as CH.",
       "long": "This is longer than an IBAN of that country. Remove what is too much.",
       "mistyped": "This IBAN does not add up: a character is wrong, or two are swapped. Compare it with your card.",
-      "abroad": "{{company}} pays in Swiss francs, to accounts in Switzerland and Liechtenstein only. Enter one of those, or ask accounting to pay you another way.",
-      "unreachable": "{{company}} pays in euros, and its payments do not reach the country of this account. Enter another one, or ask accounting to pay you another way.",
+      "abroad": "The bank file of {{company}} reaches accounts in Switzerland and Liechtenstein only. Accounting pays this one from a list instead.",
+      "unreachable": "The bank file of {{company}} does not reach the country of this account. Accounting pays it from a list instead.",
       "good": "This IBAN adds up"
     },
     "slip": {
@@ -193,7 +193,8 @@
       "title": "Who sees your account",
       "accounting": "Accounting sees all of it, to confirm it and to pay you.",
       "you": "You see its last four characters once it is saved.",
-      "others": "Your manager never sees it. An administrator does only when your company has no other accountant to confirm it."
+      "others": "Your manager never sees it. An administrator does only when your company has no other accountant to confirm it.",
+      "youWhole": "You see all of it, so that you can compare it with a bank statement."
     },
     "proof": {
       "title": "Is it you?",
@@ -249,7 +250,65 @@
       "accept": "Confirm the IBAN",
       "refuse": "This is not right",
       "proofText": "From now on, money goes to the account that ends in {{end}}.",
-      "accepted": "The IBAN is confirmed."
+      "accepted": "The IBAN is confirmed.",
+      "national": {
+        "accept": "Confirm the account",
+        "accepted": "The account is confirmed."
+      }
+    },
+    "national": {
+      "without": "This account has no IBAN",
+      "with": "This account has an IBAN",
+      "typeAgain": "The numbers of your account were not kept in this browser while you signed in. Type them once more: the rest is still here.",
+      "country": "Country of the bank",
+      "bankName": "Name of the bank",
+      "accountNumber": "Account number",
+      "again": "Account number once more",
+      "againHint": "Only an IBAN shows a typing error by itself, so type this number twice.",
+      "bankCodeHint": "As on a bank statement. Leave it empty if there is none.",
+      "bankCode": {
+        "routing-number": "Routing number",
+        "institution-transit": "Institution number",
+        "sort-code": "Sort code",
+        "bsb": "BSB",
+        "ifsc": "IFSC",
+        "bank-branch": "Bank code",
+        "bank-code": "Bank code"
+      },
+      "branchCode": {
+        "institution-transit": "Transit number",
+        "bank-branch": "Branch code"
+      },
+      "wrong": {
+        "routing-number": "A routing number has nine digits that fit together. One is wrong or missing here: compare it with a bank statement.",
+        "institution-transit": "An institution number has three digits.",
+        "sort-code": "A sort code has six digits.",
+        "bsb": "A BSB has six digits.",
+        "ifsc": "An IFSC has four letters, a zero, then six letters or digits.",
+        "bank-branch": "A bank code has four digits there.",
+        "bank-code": "Use letters and digits, as on a bank statement, and at most 35."
+      },
+      "wrongBranch": {
+        "institution-transit": "A transit number has five digits.",
+        "bank-branch": "A branch code has three digits there."
+      },
+      "missing": "Enter the account number.",
+      "exactly": "An account number has {{most}} digits there. If yours is shorter, put zeros in front.",
+      "atMost": "Use only what belongs to the number, without other signs, and at most {{most}} characters.",
+      "different": "The two numbers are not the same. Compare both with a bank statement.",
+      "bankMissing": "Enter the name of the bank.",
+      "countryMissing": "Choose the country of the bank.",
+      "accountType": "Kind of account",
+      "chooseType": "Choose the kind",
+      "typeMissing": "Choose the kind of account, as on a bank statement.",
+      "types": {
+        "checking": "Checking",
+        "savings": "Savings",
+        "ordinary": "Ordinary (futsu)",
+        "current": "Current (cheque)",
+        "transmission": "Transmission",
+        "other": "Another kind"
+      }
     }
   },
   "absence": {

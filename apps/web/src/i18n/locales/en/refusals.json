@@ -96,7 +96,7 @@
   "ALREADY_IN_A_BATCH": "Some of this is already in another payment, and nothing is paid twice. Load the page again to see what is left.",
   "BATCH_REFUSED": "This payment cannot be prepared yet. Read what is marked, then solve it or leave out the person concerned.",
   "REVERSAL_LEFT_OUT": "Someone here still owes an amount, from a reversal or from a trip that sets a year right. Add it to the payment, so that the amount is deducted.",
-  "COMPANY_ACCOUNT_MISSING": "Your company has no confirmed account to pay from. Enter it, then have a second person confirm it.",
+  "COMPANY_ACCOUNT_MISSING": "Your company has no confirmed account to pay from. Enter it, then have a second person confirm it, or pay everyone another way.",
   "COMPANY_ACCOUNT_HELD": "The account of your company is on hold, because a newer one was refused. Someone who did not enter it says that it is still right, or a new one is entered and confirmed.",
   "BATCH_CLOSED": "This payment is already marked as reimbursed or cancelled. Load the page again to see which.",
   "ACCOUNT_STOPPED": "An account that this payment uses was put on hold or replaced after it was prepared, so its file cannot be downloaded. Cancel the payment, then prepare it again.",
@@ -211,5 +211,13 @@
     }
   },
   "RATE_IN_THE_PAST": "A rate for a day that has passed can only be set by an administrator. Choose today or a later day, or ask an administrator.",
-  "PREVIEW_UNAVAILABLE": "The image could not be opened just now. It was not saved: wait a few minutes, then choose it once more."
+  "PREVIEW_UNAVAILABLE": "The image could not be opened just now. It was not saved: wait a few minutes, then choose it once more.",
+  "IBAN_NEEDED": "Accounts in this country have an IBAN. Enter it instead of the other numbers.",
+  "BANK_CODE_INVALID": "The code of the bank is not right. Compare it with a bank statement, then enter it again.",
+  "BRANCH_CODE_INVALID": "The code of the branch is not right. Compare it with a bank statement, then enter it again.",
+  "ACCOUNT_NUMBER_INVALID": "The account number is not right. Compare it with a bank statement, then enter it again.",
+  "ACCOUNT_TYPE_INVALID": "This kind of account does not exist in the country of the bank. Choose another one.",
+  "BANK_NAME_INVALID": "The name of the bank is missing or too long. Enter it with at most 70 characters.",
+  "invalid-account": "The numbers of the account are not right. Ask this person to enter their account again, and to compare it with a bank statement.",
+  "debtor-invalid-account": "The numbers of the account are not right. Enter the account of your company again, and compare it with a bank statement."
 }

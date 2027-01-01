@@ -10,11 +10,12 @@ import { Alert, Button, Checkbox, EmptyState, Table, useToast } from '../../../c
 import { Amount, DateField } from '../../../expenses/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import page from '../Exports/page.module.css'
+import { TextButton } from '../Exports/TextButton.tsx'
 import type { useCreation } from '../Exports/useCreation.ts'
 import { DownloadedBefore, earlierFilesOf } from './DownloadedBefore.tsx'
 import { isTooMuch, whoFit, withinOnePayment } from './fitting.ts'
 import styles from './Payments.module.css'
-import { fileKindOf, savePayment } from './paymentFiles.ts'
+import { papersFor, SEND, savePayment } from './paymentFiles.ts'
 
 type Ready = paths['/api/payments/ready']['get']['responses'][200]['content']['application/json']
 export type ReadyPerson = Ready['people'][number]
@@ -53,9 +54,8 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
   const locale = useLocale()
   const errorText = useErrorText('payment')
   const toast = useToast()
-  const { currency, companyAccount } = ready
+  const { currency, companyAccount, hasBankFile } = ready
   const people = useMemo(() => ready.people.map(withinOnePayment), [ready.people])
-  const isList = fileKindOf(currency) === 'csv'
   const today = todayIn(timeZone, new Date())
   const { kept } = creation
   /** The reports that are ticked, or null for all of them. */
@@ -98,7 +98,13 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
     return [...new Set([...obstaclesOf(person), ...found])]
   }
   const leftOut = people.filter((person) => problemsOf(person).length > 0)
-  const hasTransfer = included.some((person) => person.total > 0 && !isByHand(person))
+  const transfers = included.filter((person) => person.total > 0 && !isByHand(person))
+  const hasTransfer = transfers.length > 0
+  const ways = transfers.map(({ way }) => way)
+  const papers = papersFor(ways, hasBankFile)
+  /** Nothing leaves an account of the company when everyone is paid another way. */
+  const canPay = companyAccount.state === 'confirmed' || (included.length > 0 && !hasTransfer)
+  const toTransfer = people.filter((person) => person.total > 0 && !isByHand(person))
   /** What the button is about: a file, unless everyone who is chosen is paid another way. */
   const hasFile = hasTransfer || included.length === 0
   const total = included.reduce((sum, person) => sum + person.total, 0)
@@ -125,6 +131,11 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
     setByHand(ticked ? [...byHand, person.userId] : byHand.filter((id) => id !== person.userId))
     // Whoever is ticked here is meant to be paid.
     if (ticked) choose(person, true)
+  }
+
+  function payAllByHand() {
+    setByHand([...new Set([...byHand, ...toTransfer.map(({ userId }) => userId)])])
+    setChosen(null)
   }
 
   async function send() {
@@ -183,6 +194,11 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
       {isMoreThanOne && (
         <Alert>{t('accounting.payment.ready.tooMany', { reports: formatNumber(MOST_REPORTS, locale) })}</Alert>
       )}
+      {companyAccount.state !== 'confirmed' && toTransfer.length > 0 && (
+        <div>
+          <TextButton onClick={payAllByHand}>{t('accounting.payment.ready.allByHand')}</TextButton>
+        </div>
+      )}
       <Table
         className={classNames(page.list, styles.people)}
         caption={t('accounting.payment.ready.caption')}
@@ -216,7 +232,10 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
           {
             id: 'account',
             header: t('accounting.payment.ready.account'),
-            cell: ({ person, reversal }) => reversal === null && <PersonAccount person={person} />,
+            cell: ({ person, reversal }) =>
+              reversal === null && (
+                <PersonAccount person={person} isFromList={hasBankFile && person.way === 'list' && !isByHand(person)} />
+              ),
           },
           {
             id: 'for',
@@ -315,9 +334,9 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
       )}
       {earlierFiles.map((file) => (
         <div key={file.number} className={styles.earlier}>
-          <DownloadedBefore file={file} isList={isList} />
+          <DownloadedBefore file={file} />
           <Checkbox
-            label={t(`accounting.payment.ready.${isList ? 'neverSentList' : 'neverSent'}`, { number: file.number })}
+            label={t(`accounting.payment.ready.${NEVER_SENT[file.papers]}`, { number: file.number })}
             checked={neverSent.includes(file.number)}
             onChange={({ target }) =>
               setNeverSent((now) =>
@@ -330,13 +349,20 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
       <div className={page.next}>
         <Button
           loading={busy}
-          disabled={included.length === 0 || companyAccount.state !== 'confirmed' || !isDayPossible || !isEachNeverSent}
+          disabled={included.length === 0 || !canPay || !isDayPossible || !isEachNeverSent}
           onClick={() => void send()}
         >
-          {t(`accounting.payment.ready.${hasFile ? (isList ? 'sendList' : 'send') : 'sendByHand'}`)}
+          {t(`accounting.payment.ready.${hasFile ? SEND[papers] : 'sendByHand'}`)}
         </Button>
         {hasTransfer && (
-          <p className={page.muted}>{t(`accounting.payment.ready.${isList ? 'sendListHint' : 'sendHint'}`)}</p>
+          <p className={page.muted}>
+            {papers === 'both' &&
+              `${t('accounting.payment.ready.split', {
+                file: ways.filter((way) => way === 'file').length,
+                list: ways.filter((way) => way === 'list').length,
+              })} `}
+            {t(`accounting.payment.ready.${SEND[papers]}Hint`)}
+          </p>
         )}
       </div>
     </>
@@ -347,11 +373,19 @@ export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewP
 const ofEveryone = (problems: readonly { userId: string | null; code: string }[]) =>
   problems.filter(({ userId }) => userId === null).map(({ code }) => code)
 
+const NEVER_SENT = { file: 'neverSent', list: 'neverSentList', both: 'neverSentBoth' } as const
+
 /** What a person gets before what is locked in, which has lines of its own. */
 const owedTo = ({ reports }: ReadyPerson) =>
   reports.filter(({ locked }) => !locked).reduce((sum, { amount }) => sum + amount, 0)
 
-function PersonAccount({ person: { account, total, active } }: { person: ReadyPerson }) {
+type PersonAccountProps = {
+  person: ReadyPerson
+  /** The file for the bank pays others, and this person is paid from the list beside it. */
+  isFromList: boolean
+}
+
+function PersonAccount({ person: { account, total, active }, isFromList }: PersonAccountProps) {
   const { t } = useTranslation()
   if (total === 0) return t('accounting.payment.ready.nothing')
   if (account.state === 'none') return t('accounting.payment.ready.noAccount')
@@ -360,6 +394,7 @@ function PersonAccount({ person: { account, total, active } }: { person: ReadyPe
       {t('accounting.payment.endsIn', { end: account.ibanEnd })}
       {account.state === 'pending' && <span className={page.note}> {t('accounting.payment.ready.toConfirm')}</span>}
       {account.state === 'held' && <span className={page.note}> {t('accounting.payment.ready.onHold')}</span>}
+      {isFromList && <span className={page.note}> {t('accounting.payment.ready.fromList')}</span>}
       {!active && <span className={page.note}> {t('accounting.payment.ready.inactive')}</span>}
     </span>
   )

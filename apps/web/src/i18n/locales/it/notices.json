@@ -177,8 +177,8 @@
       "country": "Un IBAN inizia con le due lettere di un Paese, per esempio CH.",
       "long": "È più lungo di un IBAN di quel Paese. Tolga ciò che è di troppo.",
       "mistyped": "Questo IBAN non torna: un carattere è sbagliato, oppure due sono invertiti. Lo confronti con la Sua carta.",
-      "abroad": "{{company}} paga in franchi svizzeri, solo su conti in Svizzera e nel Liechtenstein. Ne inserisca uno, oppure chieda alla contabilità di pagarla in altro modo.",
-      "unreachable": "{{company}} paga in euro, e i suoi pagamenti non raggiungono il Paese di questo conto. Ne inserisca un altro, oppure chieda alla contabilità di pagarla in altro modo.",
+      "abroad": "Il file bancario di {{company}} raggiunge solo conti in Svizzera e nel Liechtenstein. La contabilità paga questo conto da un elenco.",
+      "unreachable": "Il file bancario di {{company}} non raggiunge il Paese di questo conto. La contabilità lo paga da un elenco.",
       "good": "Questo IBAN torna"
     },
     "slip": {
@@ -193,7 +193,8 @@
       "title": "Chi vede il Suo conto",
       "accounting": "La contabilità lo vede per intero, per confermarlo e per pagarla.",
       "you": "Lei ne vede gli ultimi quattro caratteri una volta salvato.",
-      "others": "Il Suo responsabile non lo vede mai. Un amministratore lo vede solo se la Sua azienda non ha un altro contabile che possa confermarlo."
+      "others": "Il Suo responsabile non lo vede mai. Un amministratore lo vede solo se la Sua azienda non ha un altro contabile che possa confermarlo.",
+      "youWhole": "Lei lo vede per intero, per poterlo confrontare con un estratto conto."
     },
     "proof": {
       "title": "È Lei?",
@@ -249,7 +250,65 @@
       "accept": "Confermare l’IBAN",
       "refuse": "Non è corretto",
       "proofText": "D’ora in poi il denaro va sul conto che termina con {{end}}.",
-      "accepted": "L’IBAN è confermato."
+      "accepted": "L’IBAN è confermato.",
+      "national": {
+        "accept": "Confermare il conto",
+        "accepted": "Il conto è confermato."
+      }
+    },
+    "national": {
+      "without": "Questo conto non ha un IBAN",
+      "with": "Questo conto ha un IBAN",
+      "typeAgain": "I numeri del Suo conto non sono stati conservati in questo browser durante l’accesso. Li inserisca ancora una volta: il resto è ancora qui.",
+      "country": "Paese della banca",
+      "bankName": "Nome della banca",
+      "accountNumber": "Numero di conto",
+      "again": "Numero di conto ancora una volta",
+      "againHint": "Solo un IBAN rivela da sé un errore di battitura: inserisca quindi questo numero due volte.",
+      "bankCodeHint": "Come su un estratto conto. Lasci il campo vuoto se non c’è.",
+      "bankCode": {
+        "routing-number": "Routing number",
+        "institution-transit": "Numero dell’istituto (institution number)",
+        "sort-code": "Sort code",
+        "bsb": "BSB",
+        "ifsc": "IFSC",
+        "bank-branch": "Codice della banca",
+        "bank-code": "Codice della banca"
+      },
+      "branchCode": {
+        "institution-transit": "Numero di transito (transit number)",
+        "bank-branch": "Codice della filiale"
+      },
+      "wrong": {
+        "routing-number": "Un routing number ha nove cifre che concordano. Qui una è errata o manca: lo confronti con un estratto conto.",
+        "institution-transit": "Un numero dell’istituto ha tre cifre.",
+        "sort-code": "Un sort code ha sei cifre.",
+        "bsb": "Un BSB ha sei cifre.",
+        "ifsc": "Un IFSC ha quattro lettere, uno zero, poi sei lettere o cifre.",
+        "bank-branch": "Il codice di una banca ha lì quattro cifre.",
+        "bank-code": "Usi lettere e cifre, come su un estratto conto, al massimo 35."
+      },
+      "wrongBranch": {
+        "institution-transit": "Un numero di transito ha cinque cifre.",
+        "bank-branch": "Il codice di una filiale ha lì tre cifre."
+      },
+      "missing": "Inserisca il numero di conto.",
+      "exactly": "Un numero di conto ha lì {{most}} cifre. Se il Suo è più corto, metta degli zeri davanti.",
+      "atMost": "Inserisca solo ciò che fa parte del numero, senza altri segni, al massimo {{most}} caratteri.",
+      "different": "I due numeri non sono uguali. Li confronti entrambi con un estratto conto.",
+      "bankMissing": "Inserisca il nome della banca.",
+      "countryMissing": "Scelga il Paese della banca.",
+      "accountType": "Tipo di conto",
+      "chooseType": "Scelga il tipo",
+      "typeMissing": "Scelga il tipo di conto, come su un estratto conto.",
+      "types": {
+        "checking": "Conto corrente (checking)",
+        "savings": "Conto di risparmio (savings)",
+        "ordinary": "Conto ordinario (futsu)",
+        "current": "Conto corrente (current, cheque)",
+        "transmission": "Conto di trasmissione (transmission)",
+        "other": "Un altro tipo"
+      }
     }
   },
   "absence": {

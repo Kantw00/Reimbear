@@ -323,12 +323,27 @@
       "refused": "The IBAN is refused. Nobody pays it.",
       "noTextChange": "Nobody pays this one, and the account that ends in {{end}} is on hold until someone says that it is still right. Ask the person which account is right. If its owner did not enter this IBAN, tell an administrator: someone else may be using their access.",
       "refusedChange": "The IBAN is refused. The account that ends in {{end}} is on hold.",
-      "decidedFirst": "Someone else decided about this account first. What you see now is up to date."
+      "decidedFirst": "Someone else decided about this account first. What you see now is up to date.",
+      "national": {
+        "changed": "{{name}} has a new bank account",
+        "first": "{{name}} entered a first bank account",
+        "yes": "Confirm the account",
+        "yesOf": "Confirm the account of {{name}}",
+        "yesTitle": "Confirm this account?",
+        "yesText": "{{name}}: from now on, payments use account {{number}}.",
+        "noTitle": "Refuse this account?",
+        "noText": "Nobody pays to it, and an account has to be entered again. If its owner did not enter this one, tell an administrator: someone else may be using their access.",
+        "noTextChange": "Nobody pays to this one, and the account that ends in {{end}} is on hold until someone says that it is still right. Ask the person which account is right. If its owner did not enter the new one, tell an administrator: someone else may be using their access.",
+        "refuse": "Refuse the account",
+        "confirmed": "The account is confirmed.",
+        "refused": "The account is refused. Nobody pays to it.",
+        "refusedChange": "The account is refused. The one that ends in {{end}} is on hold."
+      }
     },
     "held": {
       "title": "{{name}}: which account is right?",
-      "text": "The new IBAN was refused on {{date}}. The account that ends in {{end}} may no longer be right either, so no new bank file uses it for now. Ask the person, face to face or by phone. If it is not right, have the new account entered again and confirm it.",
-      "companyText": "The new IBAN of your company was refused on {{date}}. The account that ends in {{end}} may no longer be right either, so no new bank file uses it for now. Compare it with a statement of your bank. If it is not right, have the new account entered again and confirm it.",
+      "text": "The new account was refused on {{date}}. The account that ends in {{end}} may no longer be right either, so no new bank file uses it for now. Ask the person, face to face or by phone. If it is not right, have the new account entered again and confirm it.",
+      "companyText": "The new account of your company was refused on {{date}}. The account that ends in {{end}} may no longer be right either, so no new bank file uses it for now. Compare it with a statement of your bank. If it is not right, have the new account entered again and confirm it.",
       "use": "Use the account ending in {{end}} again",
       "askTitle": "Use this account again?",
       "askText": "{{name}}: from now on, payments use the account that ends in {{end}} again.",
@@ -338,9 +353,9 @@
       "from": "Paid from the account of your company that ends in {{end}}.",
       "change": "Change the account",
       "missing": "Your company has no account to pay from",
-      "missingText": "Enter it once. Someone else confirms it, then you can pay.",
+      "missingText": "Enter it once. Someone else confirms it, then you can pay. Without it, you can still pay everyone another way, and mark it here.",
       "pending": "The account of your company is not confirmed yet",
-      "pendingText": "It ends in {{end}}. An accountant other than the one who entered it confirms it here. Nothing can be paid before.",
+      "pendingText": "It ends in {{end}}. An accountant other than the one who entered it confirms it here. Until then, you can only pay people another way.",
       "held": "The account of your company is on hold",
       "heldText": "A newer one was refused, so no new bank file uses the one that ends in {{end}}. Someone other than the person who entered it says that it is still right, or a new one is entered and confirmed.",
       "enter": "Enter the account",
@@ -363,7 +378,7 @@
       "caption": "In this payment",
       "tooMany": "This is more than one payment can take: at most {{reports}} reports, and an expense that was sent on its own counts as one. Prepare this payment first, then make a second payment for the rest.",
       "name": "Name",
-      "account": "IBAN",
+      "account": "Account",
       "for": "For",
       "way": "Not in the file",
       "amount": "Amount",
@@ -393,7 +408,15 @@
       "lost": "You can press the button again: nothing is paid twice.",
       "leftOut": "It concerns no. {{numbers}}.",
       "neverSent": "The file of payment {{number}} was never sent to the bank",
-      "neverSentList": "Nothing of payment {{number}} was entered in the e-banking"
+      "neverSentList": "Nothing of payment {{number}} was entered in the e-banking",
+      "fromList": "From the list",
+      "allByHand": "Pay everyone another way",
+      "sendBoth": "Download the bank file and the list",
+      "sendBothHint": "Import the bank file in your e-banking. No bank imports the list: enter its payments yourself.",
+      "split": "People in the bank file: {{file}}. In the list: {{list}}.",
+      "listNumbers": "An apostrophe in front of a number in the list stops a spreadsheet from changing it. Leave it out when you type the number.",
+      "downloadedTextBoth": "That payment was cancelled after its file was downloaded on {{date}}. Make sure that nothing of it was sent to your bank or entered in your e-banking: the same money would be paid twice. It concerns {{names}}.",
+      "neverSentBoth": "Nothing of payment {{number}} was sent to the bank or entered in the e-banking"
     },
     "firstFile": {
       "title": "This is your first payment file",
@@ -421,7 +444,8 @@
         "company": "The account of your company that it is paid from was put on hold or replaced after the payment was prepared.",
         "cancel": "Its file cannot be downloaded any more: cancel the payment, then prepare it again.",
         "downloaded": "Its file was already downloaded on {{date}}, so your bank may have it. If it was not sent, cancel the payment, then prepare it again.",
-        "downloadedList": "Its list was already downloaded on {{date}}, so its payments may be in your e-banking. If they are not, cancel the payment, then prepare it again."
+        "downloadedList": "Its list was already downloaded on {{date}}, so its payments may be in your e-banking. If they are not, cancel the payment, then prepare it again.",
+        "downloadedBoth": "Its file was already downloaded on {{date}}, so your bank may have it, or the payments of its list may be in your e-banking. If neither is so, cancel the payment, then prepare it again."
       }
     },
     "reimbursing": {
@@ -451,7 +475,9 @@
       "notSentListHint": "If something was, the same people would be paid twice. Mark the payment as reimbursed instead.",
       "reason": "Reason",
       "reasonHint": "The administrators and the other accountants read it.",
-      "done": "Payment {{number}} is cancelled. What was in it can be paid again."
+      "done": "Payment {{number}} is cancelled. What was in it can be paid again.",
+      "notSentBoth": "The bank file was not sent, and nothing on the list was entered",
+      "notSentBothHint": "Otherwise the same people would be paid twice. Mark the payment as reimbursed instead."
     },
     "past": {
       "title": "Earlier payments",

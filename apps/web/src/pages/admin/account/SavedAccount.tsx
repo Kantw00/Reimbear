@@ -64,10 +64,11 @@ export function SavedAccount({ accounts, company, onChange }: SavedAccountProps)
         <PaymentSlip
           name={shown.name}
           iban={t('notices.bank.slip.endsIn', { end: shown.ibanEnd })}
+          national={shown.national}
           address={shown.address}
           from={company}
         />
-        <WhoSeesIt />
+        <WhoSeesIt isWhole={shown.national !== null} />
       </div>
     </div>
   )

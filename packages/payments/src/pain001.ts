@@ -1,4 +1,4 @@
-import { isCountryCode } from '@reimbear/core'
+import { isAnyCountry } from '@reimbear/core'
 import { accountProblem } from './account.ts'
 import {
   checkBatch,
@@ -128,7 +128,7 @@ export function buildPain001(batch: PaymentBatch): string {
   )
 }
 
-function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: string): FileRules {
+function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: string): FileRules<{ iban: string }> {
   const isTooLong = (value: string) => text(value, Number.POSITIVE_INFINITY).length > 16
   return {
     highestAmount,
@@ -137,7 +137,7 @@ function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: stri
     partyProblems: ({ iban, address }) => [
       ...(accountProblem(iban, currency)?.startsWith('outside-') ? (['iban-outside-scheme'] as const) : []),
       ...(isBlank(address.town, { text }) ? (['town-missing'] as const) : []),
-      ...(isCountryCode(address.country) ? [] : (['invalid-country'] as const)),
+      ...(isAnyCountry(address.country) ? [] : (['invalid-country'] as const)),
       // A name can be cut, but half a post code or half a number is a wrong one.
       ...(isTooLong(address.postCode) ? (['post-code-too-long'] as const) : []),
       ...(isTooLong(address.buildingNumber ?? '') ? (['building-number-too-long'] as const) : []),

@@ -323,12 +323,27 @@
       "refused": "L’IBAN è rifiutato. Nessuno lo pagherà.",
       "noTextChange": "Nessuno lo pagherà, e il conto che termina con {{end}} è sospeso finché qualcuno non indica che è ancora corretto. Chieda alla persona quale conto è corretto. Se il titolare non ha inserito questo IBAN, avvisi un amministratore: qualcun altro potrebbe usare il suo accesso.",
       "refusedChange": "L’IBAN è rifiutato. Il conto che termina con {{end}} è sospeso.",
-      "decidedFirst": "Qualcun altro ha deciso su questo conto prima di Lei. Quello che vede ora è aggiornato."
+      "decidedFirst": "Qualcun altro ha deciso su questo conto prima di Lei. Quello che vede ora è aggiornato.",
+      "national": {
+        "changed": "{{name}} ha un nuovo conto bancario",
+        "first": "{{name}} ha inserito un primo conto bancario",
+        "yes": "Confermare il conto",
+        "yesOf": "Confermare il conto di {{name}}",
+        "yesTitle": "Confermare questo conto?",
+        "yesText": "{{name}}: d’ora in poi i pagamenti usano il conto {{number}}.",
+        "noTitle": "Rifiutare questo conto?",
+        "noText": "Nessuno vi farà pagamenti, e un conto andrà inserito di nuovo. Se non l’ha inserito il titolare, avvisi un amministratore: qualcun altro potrebbe usare il suo accesso.",
+        "noTextChange": "Nessuno vi farà pagamenti, e il conto che termina con {{end}} è sospeso finché qualcuno non indica che è ancora corretto. Chieda alla persona quale conto è corretto. Se il titolare non ha inserito quello nuovo, avvisi un amministratore: qualcun altro potrebbe usare il suo accesso.",
+        "refuse": "Rifiutare il conto",
+        "confirmed": "Il conto è confermato.",
+        "refused": "Il conto è rifiutato. Nessuno vi farà pagamenti.",
+        "refusedChange": "Il conto è rifiutato. Quello che termina con {{end}} è sospeso."
+      }
     },
     "held": {
       "title": "{{name}}: quale conto è corretto?",
-      "text": "Il nuovo IBAN è stato rifiutato il {{date}}. Forse anche il conto che termina con {{end}} non è più corretto: per ora nessun nuovo file bancario lo usa. Chieda alla persona, a voce o per telefono. Se non è corretto, faccia inserire di nuovo il conto nuovo e lo confermi.",
-      "companyText": "Il nuovo IBAN della Sua azienda è stato rifiutato il {{date}}. Forse anche il conto che termina con {{end}} non è più corretto: per ora nessun nuovo file bancario lo usa. Lo confronti con un estratto della Sua banca. Se non è corretto, faccia inserire di nuovo il conto nuovo e lo confermi.",
+      "text": "Il nuovo conto è stato rifiutato il {{date}}. Forse anche il conto che termina con {{end}} non è più corretto: per ora nessun nuovo file bancario lo usa. Chieda alla persona, a voce o per telefono. Se non è corretto, faccia inserire di nuovo il conto nuovo e lo confermi.",
+      "companyText": "Il nuovo conto della Sua azienda è stato rifiutato il {{date}}. Forse anche il conto che termina con {{end}} non è più corretto: per ora nessun nuovo file bancario lo usa. Lo confronti con un estratto della Sua banca. Se non è corretto, faccia inserire di nuovo il conto nuovo e lo confermi.",
       "use": "Usare di nuovo il conto che termina con {{end}}",
       "askTitle": "Usare di nuovo questo conto?",
       "askText": "{{name}}: d’ora in poi i pagamenti usano di nuovo il conto che termina con {{end}}.",
@@ -338,9 +353,9 @@
       "from": "Si paga dal conto della Sua azienda che termina con {{end}}.",
       "change": "Cambiare il conto",
       "missing": "La Sua azienda non ha un conto da cui pagare",
-      "missingText": "Lo inserisca una volta. Un’altra persona lo conferma, poi può pagare.",
+      "missingText": "Lo inserisca una volta. Un’altra persona lo conferma, poi può pagare. Senza conto può comunque pagare tutti in altro modo e indicarlo qui.",
       "pending": "Il conto della Sua azienda non è ancora confermato",
-      "pendingText": "Termina con {{end}}. Un contabile diverso da chi l’ha inserito lo conferma qui. Prima non si può pagare nulla.",
+      "pendingText": "Termina con {{end}}. Un contabile diverso da chi l’ha inserito lo conferma qui. Fino ad allora può solo pagare in altro modo.",
       "held": "Il conto della Sua azienda è sospeso",
       "heldText": "Uno più recente è stato rifiutato, quindi nessun nuovo file bancario usa quello che termina con {{end}}. Una persona diversa da chi l’ha inserito indica che è ancora corretto, oppure se ne inserisce e conferma uno nuovo.",
       "enter": "Inserire il conto",
@@ -363,7 +378,7 @@
       "caption": "In questo pagamento",
       "tooMany": "È più di quanto un solo pagamento possa comprendere: al massimo {{reports}} note spese, e una spesa inviata da sola conta come una. Prepari prima questo pagamento, poi faccia un secondo pagamento per il resto.",
       "name": "Nome",
-      "account": "IBAN",
+      "account": "Conto",
       "for": "Per",
       "way": "Fuori dal file",
       "amount": "Importo",
@@ -393,7 +408,15 @@
       "lost": "Può premere di nuovo il pulsante: nulla viene pagato due volte.",
       "leftOut": "Riguarda il n. {{numbers}}.",
       "neverSent": "Il file del pagamento {{number}} non è mai stato inviato alla banca",
-      "neverSentList": "Nulla del pagamento {{number}} è stato inserito nell’e-banking"
+      "neverSentList": "Nulla del pagamento {{number}} è stato inserito nell’e-banking",
+      "fromList": "Dall’elenco",
+      "allByHand": "Pagare tutti in altro modo",
+      "sendBoth": "Scaricare il file bancario e l’elenco",
+      "sendBothHint": "Importi il file bancario nel Suo e-banking. Nessuna banca importa l’elenco: inserisca Lei i suoi pagamenti.",
+      "split": "Persone nel file bancario: {{file}}. Nell’elenco: {{list}}.",
+      "listNumbers": "Nell’elenco, un apostrofo davanti a un numero impedisce a un foglio di calcolo di modificarlo. Non lo inserisca con il numero.",
+      "downloadedTextBoth": "Quel pagamento è stato annullato dopo che il suo file era stato scaricato il {{date}}. Si assicuri che nulla sia stato inviato alla Sua banca o inserito nel Suo e-banking: lo stesso denaro verrebbe pagato due volte. Riguarda {{names}}.",
+      "neverSentBoth": "Nulla del pagamento {{number}} è stato inviato alla banca o inserito nell’e-banking"
     },
     "firstFile": {
       "title": "È il Suo primo file di pagamento",
@@ -421,7 +444,8 @@
         "company": "Il conto della Sua azienda da cui si paga è stato sospeso o sostituito dopo la preparazione del pagamento.",
         "cancel": "Il suo file non può più essere scaricato: annulli il pagamento, poi lo prepari di nuovo.",
         "downloaded": "Il suo file è già stato scaricato il {{date}}, quindi la Sua banca potrebbe averlo ricevuto. Se non è stato inviato, annulli il pagamento, poi lo prepari di nuovo.",
-        "downloadedList": "Il suo elenco è già stato scaricato il {{date}}, quindi i suoi pagamenti potrebbero essere nel Suo e-banking. Se non ci sono, annulli il pagamento, poi lo prepari di nuovo."
+        "downloadedList": "Il suo elenco è già stato scaricato il {{date}}, quindi i suoi pagamenti potrebbero essere nel Suo e-banking. Se non ci sono, annulli il pagamento, poi lo prepari di nuovo.",
+        "downloadedBoth": "Il suo file è già stato scaricato il {{date}}: la Sua banca potrebbe averlo ricevuto, o i pagamenti dell’elenco potrebbero essere nel Suo e-banking. Se non è così, annulli il pagamento, poi lo prepari di nuovo."
       }
     },
     "reimbursing": {
@@ -451,7 +475,9 @@
       "notSentListHint": "Altrimenti le stesse persone verrebbero pagate due volte. Contrassegni invece il pagamento come rimborsato.",
       "reason": "Motivo",
       "reasonHint": "Lo leggono gli amministratori e gli altri contabili.",
-      "done": "Il pagamento {{number}} è annullato. Il suo contenuto può essere pagato di nuovo."
+      "done": "Il pagamento {{number}} è annullato. Il suo contenuto può essere pagato di nuovo.",
+      "notSentBoth": "Il file bancario non è stato inviato e nulla dell’elenco è stato inserito",
+      "notSentBothHint": "Altrimenti le stesse persone verrebbero pagate due volte. Contrassegni invece il pagamento come rimborsato."
     },
     "past": {
       "title": "Pagamenti precedenti",

@@ -96,7 +96,7 @@
   "ALREADY_IN_A_BATCH": "Una parte è già in un altro pagamento, e nulla viene pagato due volte. Ricarichi la pagina per vedere che cosa resta.",
   "BATCH_REFUSED": "Questo pagamento non può ancora essere preparato. Legga ciò che è segnalato, poi lo risolva o escluda la persona interessata.",
   "REVERSAL_LEFT_OUT": "Una persona deve ancora un importo, in seguito a uno storno o a un viaggio che pareggia un anno. Lo aggiunga al pagamento, così viene dedotto.",
-  "COMPANY_ACCOUNT_MISSING": "La Sua azienda non ha un conto confermato da cui pagare. Lo inserisca, poi lo faccia confermare da una seconda persona.",
+  "COMPANY_ACCOUNT_MISSING": "La Sua azienda non ha un conto confermato da cui pagare. Lo inserisca, poi lo faccia confermare da una seconda persona, oppure paghi tutti in altro modo.",
   "COMPANY_ACCOUNT_HELD": "Il conto della Sua azienda è sospeso, perché uno più recente è stato rifiutato. Una persona che non lo ha inserito dice che è ancora corretto, oppure ne viene inserito e confermato uno nuovo.",
   "BATCH_CLOSED": "Questo pagamento è già contrassegnato come rimborsato o annullato. Ricarichi la pagina per vederne lo stato.",
   "ACCOUNT_STOPPED": "Un conto usato da questo pagamento è stato sospeso o sostituito dopo la preparazione, quindi il suo file non può essere scaricato. Annulli il pagamento, poi lo prepari di nuovo.",
@@ -211,5 +211,13 @@
     }
   },
   "RATE_IN_THE_PAST": "Solo un amministratore può definire un’indennità per un giorno passato. Scelga oggi o un giorno successivo, oppure si rivolga a un amministratore.",
-  "PREVIEW_UNAVAILABLE": "Al momento non è stato possibile aprire l’immagine. Non è stata salvata: attenda qualche minuto, poi la scelga di nuovo."
+  "PREVIEW_UNAVAILABLE": "Al momento non è stato possibile aprire l’immagine. Non è stata salvata: attenda qualche minuto, poi la scelga di nuovo.",
+  "IBAN_NEEDED": "I conti di questo Paese hanno un IBAN. Lo inserisca al posto degli altri numeri.",
+  "BANK_CODE_INVALID": "Il codice della banca non è corretto. Lo confronti con un estratto conto, poi lo inserisca di nuovo.",
+  "BRANCH_CODE_INVALID": "Il codice della filiale non è corretto. Lo confronti con un estratto conto, poi lo inserisca di nuovo.",
+  "ACCOUNT_NUMBER_INVALID": "Il numero di conto non è corretto. Lo confronti con un estratto conto, poi lo inserisca di nuovo.",
+  "ACCOUNT_TYPE_INVALID": "Questo tipo di conto non esiste nel Paese della banca. Ne scelga un altro.",
+  "BANK_NAME_INVALID": "Il nome della banca manca o è troppo lungo. Lo inserisca con al massimo 70 caratteri.",
+  "invalid-account": "I numeri del conto non sono corretti. Chieda a questa persona di inserire di nuovo il suo conto, confrontandolo con un estratto conto.",
+  "debtor-invalid-account": "I numeri del conto non sono corretti. Inserisca di nuovo il conto della Sua azienda, confrontandolo con un estratto conto."
 }

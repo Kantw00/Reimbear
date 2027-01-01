@@ -182,7 +182,7 @@ async function settingsOf(tx: Tx, { companyId, userId }: Person) {
   return { ...found, noticesByEmail: emails }
 }
 
-/** Each account by the end of its IBAN, which is all that its owner sees of it too. */
+/** Each account by the end of its number, which is a secret, and the bank that holds it. An IBAN says its bank itself. */
 async function accountsOf(tx: Tx, { companyId, userId }: Person, key: Buffer) {
   const rows = await tx
     .select()
@@ -192,7 +192,9 @@ async function accountsOf(tx: Tx, { companyId, userId }: Person, key: Buffer) {
   return rows.map((row) => {
     const { state, ibanEnd, createdAt: enteredAt, decidedAt, heldAt } = row
     const details = row.detailsEncrypted === '' ? null : detailsOf(key, row)
-    return { state, ibanEnd, name: details?.name, address: details?.address, enteredAt, decidedAt, heldAt }
+    const { accountNumber: _, ...bank } = details?.national ?? {}
+    const holder = { name: details?.name, address: details?.address, ...(details?.national && { bank }) }
+    return { state, ibanEnd, ...holder, enteredAt, decidedAt, heldAt }
   })
 }
 

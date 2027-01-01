@@ -1,4 +1,5 @@
 import { isCountry } from '@reimbear/core'
+import { hasBankFile } from '@reimbear/payments'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../../api/client.ts'
@@ -15,7 +16,6 @@ import { hasOwnMileage, ownTaxRates } from '../configure/entered.ts'
 import { countryName } from '../configure/format.ts'
 import { Sources } from '../configure/Sources.tsx'
 import type { AccountingSettings, RuleSource, VatRates } from '../configure/types.ts'
-import { fileKindOf } from '../Payments/paymentFiles.ts'
 import styles from './Rules.module.css'
 
 /** Who a rule comes from: us with its source, the company, or nobody yet. */
@@ -193,10 +193,10 @@ function Retention({ settings: { retentionYears: years, countryRules } }: OfSett
   )
 }
 
-/** Files for the bank exist for the countries that we have rules for, in two currencies. Everybody else has the list. */
+/** Files for the bank exist where the page of the payments gives one. Everybody else has the list. */
 function BankFiles({ country, currency }: { country: string; currency: string }) {
   const { t } = useTranslation()
-  const hasFile = isCountry(country) && fileKindOf(currency) === 'pain.001'
+  const hasFile = hasBankFile({ country, currency })
   return (
     <Topic name={t('configure.rules.country.bank.name')} state="ours">
       <p>{hasFile ? t('configure.rules.country.bank.file', { currency }) : t('configure.rules.country.bank.list')}</p>

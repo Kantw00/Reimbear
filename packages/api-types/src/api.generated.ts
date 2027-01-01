@@ -4475,7 +4475,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4488,7 +4505,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4501,7 +4535,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4517,7 +4568,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4531,7 +4599,10 @@ export interface paths {
                 };
             };
         };
-        /** Enters a bank account of the caller, which waits until someone else confirms it */
+        /**
+         * Enters a bank account of the caller, which waits until someone else confirms it
+         * @description The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested everywhere, so whoever types other numbers is asked for the account number twice.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -4542,7 +4613,22 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        iban: string;
+                        iban?: string;
+                        national?: {
+                            /** @description Where the bank is */
+                            country: string;
+                            accountNumber: string;
+                            /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                            bankCode?: string;
+                            /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                            branchCode?: string;
+                            bankName: string;
+                            /**
+                             * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                             * @enum {string}
+                             */
+                            accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                        };
                         name: string;
                         address: {
                             street?: string;
@@ -4567,7 +4653,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4580,7 +4683,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4593,7 +4713,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4609,7 +4746,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4641,7 +4795,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "IBAN_INVALID" | "QR_IBAN";
+                            code: "IBAN_INVALID" | "QR_IBAN" | "IBAN_NEEDED" | "BANK_CODE_INVALID" | "BRANCH_CODE_INVALID" | "ACCOUNT_NUMBER_INVALID" | "ACCOUNT_TYPE_INVALID" | "BANK_NAME_INVALID";
                         };
                     };
                 };
@@ -4694,7 +4848,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4707,7 +4878,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4720,7 +4908,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4736,7 +4941,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4750,7 +4972,10 @@ export interface paths {
                 };
             };
         };
-        /** Enters a bank account of the company, which waits until someone else confirms it */
+        /**
+         * Enters a bank account of the company, which waits until someone else confirms it
+         * @description The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested everywhere, so whoever types other numbers is asked for the account number twice.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -4761,7 +4986,22 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        iban: string;
+                        iban?: string;
+                        national?: {
+                            /** @description Where the bank is */
+                            country: string;
+                            accountNumber: string;
+                            /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                            bankCode?: string;
+                            /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                            branchCode?: string;
+                            bankName: string;
+                            /**
+                             * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                             * @enum {string}
+                             */
+                            accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                        };
                         name: string;
                         address: {
                             street?: string;
@@ -4786,7 +5026,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4799,7 +5056,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4812,7 +5086,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4828,7 +5119,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4860,7 +5168,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "IBAN_INVALID" | "QR_IBAN";
+                            code: "IBAN_INVALID" | "QR_IBAN" | "IBAN_NEEDED" | "BANK_CODE_INVALID" | "BRANCH_CODE_INVALID" | "ACCOUNT_NUMBER_INVALID" | "ACCOUNT_TYPE_INVALID" | "BANK_NAME_INVALID";
                         };
                     };
                 };
@@ -4892,7 +5200,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists the bank accounts that the caller can confirm, with their whole IBAN, or say to be still right */
+        /** Lists the bank accounts that the caller can confirm, with their whole number, or say to be still right */
         get: {
             parameters: {
                 query?: never;
@@ -4918,7 +5226,24 @@ export interface paths {
                                     name: string;
                                     email: string;
                                 } | null;
+                                /** @description The IBAN. Of an account without one, its numbers in one text, which `national` gives apart */
                                 iban: string;
+                                /** @description The numbers of an account without an IBAN, whole. Null when it has one */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 name: string;
                                 address: {
                                     street?: string;
@@ -4943,6 +5268,7 @@ export interface paths {
                                     email: string;
                                 } | null;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
                                 /** Format: date-time */
                                 heldAt: string;
@@ -14252,8 +14578,13 @@ export interface paths {
                                 currency: string;
                                 /** Format: date */
                                 executeOn: string;
-                                /** @enum {string} */
-                                fileKind: "pain.001" | "csv";
+                                /**
+                                 * @description The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which
+                                 * @enum {string}
+                                 */
+                                fileKind: "pain.001" | "csv" | "pain.001+csv";
+                                /** @description Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them */
+                                hasApostrophes: boolean;
                                 /** @description False when the batch has no transfer, and once its file was erased */
                                 hasFile: boolean;
                                 /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
@@ -14269,6 +14600,12 @@ export interface paths {
                                     amount: number;
                                     /** @description Paid another way: it is not in the file */
                                     byHand: boolean;
+                                    /**
+                                     * @description By the file for the bank, from the list to type from, or another way. Null when nothing is paid
+                                     * @enum {string|null}
+                                     */
+                                    way: "file" | "list" | "hand" | null;
+                                    /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                     ibanEnd: string | null;
                                     /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
                                     accountStopped: boolean;
@@ -14469,8 +14806,11 @@ export interface paths {
                                  * @enum {string}
                                  */
                                 state: "confirmed" | "pending" | "held" | "none";
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string | null;
                             };
+                            /** @description Whether the company can give its bank a file. Without it, everybody is in a list */
+                            hasBankFile: boolean;
                             /** @description What stands in the way of every payment */
                             problems: string[];
                             people: {
@@ -14486,9 +14826,15 @@ export interface paths {
                                      * @enum {string}
                                      */
                                     state: "confirmed" | "pending" | "held" | "none";
+                                    /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                     ibanEnd: string | null;
                                 };
-                                /** @description Why the file cannot pay this person */
+                                /**
+                                 * @description Whether the file for the bank reaches the account, or the person is in the list to type from. Null without an account in use, or when there is nothing to transfer
+                                 * @enum {string|null}
+                                 */
+                                way: "file" | "list" | null;
+                                /** @description Why neither the file nor the list can pay this person */
                                 problems: string[];
                                 reports: {
                                     id: string;
@@ -14503,6 +14849,11 @@ export interface paths {
                                         number: number;
                                         /** Format: date-time */
                                         downloadedAt: string;
+                                        /**
+                                         * @description What was downloaded, and not what the next batch needs
+                                         * @enum {string}
+                                         */
+                                        fileKind: "pain.001" | "csv" | "pain.001+csv";
                                     } | null;
                                 }[];
                                 /** @description The numbers of the reversals, and of the reports below zero, that wait for an export */
@@ -14528,7 +14879,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Downloads the file of a batch for the bank: the same one each time */
+        /** Downloads the file of a batch, for the bank or to type from: the same one each time */
         get: {
             parameters: {
                 query?: never;
@@ -14548,6 +14899,7 @@ export interface paths {
                     content: {
                         "application/xml": string;
                         "text/csv": string;
+                        "application/zip": string;
                     };
                 };
                 /** @description Default Response */
@@ -14643,8 +14995,13 @@ export interface paths {
                             currency: string;
                             /** Format: date */
                             executeOn: string;
-                            /** @enum {string} */
-                            fileKind: "pain.001" | "csv";
+                            /**
+                             * @description The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which
+                             * @enum {string}
+                             */
+                            fileKind: "pain.001" | "csv" | "pain.001+csv";
+                            /** @description Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them */
+                            hasApostrophes: boolean;
                             /** @description False when the batch has no transfer, and once its file was erased */
                             hasFile: boolean;
                             /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
@@ -14660,6 +15017,12 @@ export interface paths {
                                 amount: number;
                                 /** @description Paid another way: it is not in the file */
                                 byHand: boolean;
+                                /**
+                                 * @description By the file for the bank, from the list to type from, or another way. Null when nothing is paid
+                                 * @enum {string|null}
+                                 */
+                                way: "file" | "list" | "hand" | null;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string | null;
                                 /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
                                 accountStopped: boolean;
@@ -14791,8 +15154,13 @@ export interface paths {
                             currency: string;
                             /** Format: date */
                             executeOn: string;
-                            /** @enum {string} */
-                            fileKind: "pain.001" | "csv";
+                            /**
+                             * @description The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which
+                             * @enum {string}
+                             */
+                            fileKind: "pain.001" | "csv" | "pain.001+csv";
+                            /** @description Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them */
+                            hasApostrophes: boolean;
                             /** @description False when the batch has no transfer, and once its file was erased */
                             hasFile: boolean;
                             /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
@@ -14808,6 +15176,12 @@ export interface paths {
                                 amount: number;
                                 /** @description Paid another way: it is not in the file */
                                 byHand: boolean;
+                                /**
+                                 * @description By the file for the bank, from the list to type from, or another way. Null when nothing is paid
+                                 * @enum {string|null}
+                                 */
+                                way: "file" | "list" | "hand" | null;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string | null;
                                 /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
                                 accountStopped: boolean;

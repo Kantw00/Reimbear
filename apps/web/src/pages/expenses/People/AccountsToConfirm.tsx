@@ -1,5 +1,6 @@
 import type { paths } from '@reimbear/api-types'
 import { can, type TimeZone } from '@reimbear/core'
+import { accountEnd } from '@reimbear/payments'
 import { useEffect, useEffectEvent, useId, useState } from 'react'
 import { keepForReturn, type Owner, takeAfterReturn } from '../../../api/after-sign-in.ts'
 import { api } from '../../../api/client.ts'
@@ -117,7 +118,8 @@ function OneAccount({ account, companyName, timeZone, onDecided, onLeave }: OneA
   const isDecidedFirst = useDecidedFirst()
   const title = useId()
   const [isRefusing, setRefusing] = useState(false)
-  const { person, iban, enteredAt, changed, previousEnd } = account
+  const { person, iban, national, enteredAt, changed, previousEnd } = account
+  const words = national === null ? 'notices.bank.confirm' : 'notices.bank.confirm.national'
   const params = { path: { id: account.id } }
   const date = new Intl.DateTimeFormat(locale, {
     ...{ dateStyle: 'long', timeStyle: 'short' },
@@ -127,7 +129,7 @@ function OneAccount({ account, companyName, timeZone, onDecided, onLeave }: OneA
   const proof = useProof(async (password) => {
     const body = password === undefined ? {} : { password }
     const { error, response } = await api.POST('/api/bank-accounts/{id}/confirm', { params, body })
-    if (response.ok) toast.show({ kind: 'success', message: t('notices.bank.confirm.accepted') })
+    if (response.ok) toast.show({ kind: 'success', message: t(`${words}.accepted`) })
     else if (!isDecidedFirst(codeOf(error))) return codeOf(error)
     onDecided()
     return null
@@ -156,25 +158,33 @@ function OneAccount({ account, companyName, timeZone, onDecided, onLeave }: OneA
             </div>
             <div>
               <dt>{t('notices.bank.confirm.now')}</dt>
-              <dd>{groupIban(iban)}</dd>
+              <dd>{national === null ? groupIban(iban) : national.accountNumber}</dd>
             </div>
           </dl>
         )}
         {proof.code !== null && <Alert kind="danger">{errorText(proof.code)}</Alert>}
         <div className={styles.actions}>
           <Button loading={proof.sending} onClick={() => void proof.start()}>
-            {t('notices.bank.confirm.accept')}
+            {t(`${words}.accept`)}
           </Button>
           <Button variant="danger" onClick={() => setRefusing(true)}>
             {t('notices.bank.confirm.refuse')}
           </Button>
         </div>
       </div>
-      <PaymentSlip name={account.name} iban={groupIban(iban)} address={account.address} isPayer={person === null} />
+      <PaymentSlip
+        name={account.name}
+        iban={groupIban(iban)}
+        national={national}
+        address={account.address}
+        isPayer={person === null}
+      />
       <ProofDialog
         {...proof.dialog}
-        description={t('notices.bank.confirm.proofText', { end: iban.slice(-4) })}
-        action={t('notices.bank.confirm.accept')}
+        description={t('notices.bank.confirm.proofText', {
+          end: accountEnd(national === null ? { iban } : { national }),
+        })}
+        action={t(`${words}.accept`)}
         returnTo={EXPENSE_PATHS.people}
         onLeave={onLeave}
       />

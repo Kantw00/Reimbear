@@ -8074,6 +8074,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8086,7 +8087,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8135,6 +8189,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8147,7 +8202,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8196,6 +8304,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address",
                             "refusedAt"
                           ],
@@ -8209,7 +8318,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8262,6 +8424,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8274,7 +8437,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8324,6 +8540,7 @@
       },
       "put": {
         "summary": "Enters a bank account of the caller, which waits until someone else confirms it",
+        "description": "The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested everywhere, so whoever types other numbers is asked for the account number twice.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8332,13 +8549,54 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "iban",
                   "name",
                   "address"
                 ],
                 "properties": {
                   "iban": {
                     "type": "string"
+                  },
+                  "national": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "country",
+                      "accountNumber",
+                      "bankName"
+                    ],
+                    "properties": {
+                      "country": {
+                        "type": "string",
+                        "maxLength": 2,
+                        "description": "Where the bank is"
+                      },
+                      "accountNumber": {
+                        "type": "string"
+                      },
+                      "bankCode": {
+                        "type": "string",
+                        "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                      },
+                      "branchCode": {
+                        "type": "string",
+                        "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                      },
+                      "bankName": {
+                        "type": "string"
+                      },
+                      "accountType": {
+                        "type": "string",
+                        "enum": [
+                          "checking",
+                          "savings",
+                          "ordinary",
+                          "current",
+                          "transmission",
+                          "other"
+                        ],
+                        "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                      }
+                    }
                   },
                   "name": {
                     "type": "string"
@@ -8406,6 +8664,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8418,7 +8677,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8467,6 +8779,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8479,7 +8792,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8528,6 +8894,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address",
                             "refusedAt"
                           ],
@@ -8541,7 +8908,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8594,6 +9014,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8606,7 +9027,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8689,7 +9163,13 @@
                       "type": "string",
                       "enum": [
                         "IBAN_INVALID",
-                        "QR_IBAN"
+                        "QR_IBAN",
+                        "IBAN_NEEDED",
+                        "BANK_CODE_INVALID",
+                        "BRANCH_CODE_INVALID",
+                        "ACCOUNT_NUMBER_INVALID",
+                        "ACCOUNT_TYPE_INVALID",
+                        "BANK_NAME_INVALID"
                       ]
                     }
                   }
@@ -8748,6 +9228,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8760,7 +9241,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8809,6 +9343,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8821,7 +9356,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8870,6 +9458,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address",
                             "refusedAt"
                           ],
@@ -8883,7 +9472,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8936,6 +9578,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -8948,7 +9591,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -8998,6 +9694,7 @@
       },
       "put": {
         "summary": "Enters a bank account of the company, which waits until someone else confirms it",
+        "description": "The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested everywhere, so whoever types other numbers is asked for the account number twice.",
         "requestBody": {
           "required": true,
           "content": {
@@ -9006,13 +9703,54 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "iban",
                   "name",
                   "address"
                 ],
                 "properties": {
                   "iban": {
                     "type": "string"
+                  },
+                  "national": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "country",
+                      "accountNumber",
+                      "bankName"
+                    ],
+                    "properties": {
+                      "country": {
+                        "type": "string",
+                        "maxLength": 2,
+                        "description": "Where the bank is"
+                      },
+                      "accountNumber": {
+                        "type": "string"
+                      },
+                      "bankCode": {
+                        "type": "string",
+                        "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                      },
+                      "branchCode": {
+                        "type": "string",
+                        "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                      },
+                      "bankName": {
+                        "type": "string"
+                      },
+                      "accountType": {
+                        "type": "string",
+                        "enum": [
+                          "checking",
+                          "savings",
+                          "ordinary",
+                          "current",
+                          "transmission",
+                          "other"
+                        ],
+                        "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                      }
+                    }
                   },
                   "name": {
                     "type": "string"
@@ -9080,6 +9818,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -9092,7 +9831,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -9141,6 +9933,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -9153,7 +9946,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -9202,6 +10048,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address",
                             "refusedAt"
                           ],
@@ -9215,7 +10062,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -9268,6 +10168,7 @@
                             "id",
                             "name",
                             "ibanEnd",
+                            "national",
                             "address"
                           ],
                           "properties": {
@@ -9280,7 +10181,60 @@
                               "type": "string"
                             },
                             "ibanEnd": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The end of the IBAN, or of the account number without one: up to four characters"
+                            },
+                            "national": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "country",
+                                    "accountNumber",
+                                    "bankCode",
+                                    "branchCode",
+                                    "bankName"
+                                  ],
+                                  "properties": {
+                                    "country": {
+                                      "type": "string",
+                                      "maxLength": 2,
+                                      "description": "Where the bank is"
+                                    },
+                                    "accountNumber": {
+                                      "type": "string"
+                                    },
+                                    "bankCode": {
+                                      "type": "string",
+                                      "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                    },
+                                    "branchCode": {
+                                      "type": "string",
+                                      "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                    },
+                                    "bankName": {
+                                      "type": "string"
+                                    },
+                                    "accountType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "checking",
+                                        "savings",
+                                        "ordinary",
+                                        "current",
+                                        "transmission",
+                                        "other"
+                                      ],
+                                      "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN"
                             },
                             "address": {
                               "type": "object",
@@ -9363,7 +10317,13 @@
                       "type": "string",
                       "enum": [
                         "IBAN_INVALID",
-                        "QR_IBAN"
+                        "QR_IBAN",
+                        "IBAN_NEEDED",
+                        "BANK_CODE_INVALID",
+                        "BRANCH_CODE_INVALID",
+                        "ACCOUNT_NUMBER_INVALID",
+                        "ACCOUNT_TYPE_INVALID",
+                        "BANK_NAME_INVALID"
                       ]
                     }
                   }
@@ -9397,7 +10357,7 @@
     },
     "/api/bank-accounts/pending": {
       "get": {
-        "summary": "Lists the bank accounts that the caller can confirm, with their whole IBAN, or say to be still right",
+        "summary": "Lists the bank accounts that the caller can confirm, with their whole number, or say to be still right",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -9420,6 +10380,7 @@
                           "id",
                           "person",
                           "iban",
+                          "national",
                           "name",
                           "address",
                           "changed",
@@ -9463,7 +10424,60 @@
                             ]
                           },
                           "iban": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "The IBAN. Of an account without one, its numbers in one text, which `national` gives apart"
+                          },
+                          "national": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "country",
+                                  "accountNumber",
+                                  "bankCode",
+                                  "branchCode",
+                                  "bankName"
+                                ],
+                                "properties": {
+                                  "country": {
+                                    "type": "string",
+                                    "maxLength": 2,
+                                    "description": "Where the bank is"
+                                  },
+                                  "accountNumber": {
+                                    "type": "string"
+                                  },
+                                  "bankCode": {
+                                    "type": "string",
+                                    "description": "Such as a routing number, a sort code, a BSB or an IFSC"
+                                  },
+                                  "branchCode": {
+                                    "type": "string",
+                                    "description": "In Canada the transit number and in Japan the branch. Empty elsewhere"
+                                  },
+                                  "bankName": {
+                                    "type": "string"
+                                  },
+                                  "accountType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "checking",
+                                      "savings",
+                                      "ordinary",
+                                      "current",
+                                      "transmission",
+                                      "other"
+                                    ],
+                                    "description": "What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The numbers of an account without an IBAN, whole. Null when it has one"
                           },
                           "name": {
                             "type": "string"
@@ -9572,7 +10586,8 @@
                             "type": "string"
                           },
                           "ibanEnd": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "The end of the IBAN, or of the account number without one: up to four characters"
                           },
                           "heldAt": {
                             "type": "string",
@@ -31572,8 +32587,14 @@
                             "type": "string",
                             "enum": [
                               "pain.001",
-                              "csv"
-                            ]
+                              "csv",
+                              "pain.001+csv"
+                            ],
+                            "description": "The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which"
+                          },
+                          "hasApostrophes": {
+                            "type": "boolean",
+                            "description": "Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them"
                           },
                           "hasFile": {
                             "type": "boolean",
@@ -31615,11 +32636,24 @@
                                   "type": "boolean",
                                   "description": "Paid another way: it is not in the file"
                                 },
+                                "way": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "enum": [
+                                    "file",
+                                    "list",
+                                    "hand"
+                                  ],
+                                  "description": "By the file for the bank, from the list to type from, or another way. Null when nothing is paid"
+                                },
                                 "ibanEnd": {
                                   "type": [
                                     "string",
                                     "null"
-                                  ]
+                                  ],
+                                  "description": "The end of the IBAN, or of the account number without one: up to four characters"
                                 },
                                 "accountStopped": {
                                   "type": "boolean",
@@ -31653,6 +32687,7 @@
                                 "person",
                                 "amount",
                                 "byHand",
+                                "way",
                                 "ibanEnd",
                                 "accountStopped",
                                 "reports"
@@ -31742,6 +32777,7 @@
                           "currency",
                           "executeOn",
                           "fileKind",
+                          "hasApostrophes",
                           "hasFile",
                           "companyAccountStopped",
                           "total",
@@ -32058,13 +33094,18 @@
                           "type": [
                             "string",
                             "null"
-                          ]
+                          ],
+                          "description": "The end of the IBAN, or of the account number without one: up to four characters"
                         }
                       },
                       "required": [
                         "state",
                         "ibanEnd"
                       ]
+                    },
+                    "hasBankFile": {
+                      "type": "boolean",
+                      "description": "Whether the company can give its bank a file. Without it, everybody is in a list"
                     },
                     "problems": {
                       "type": "array",
@@ -32109,7 +33150,8 @@
                                 "type": [
                                   "string",
                                   "null"
-                                ]
+                                ],
+                                "description": "The end of the IBAN, or of the account number without one: up to four characters"
                               }
                             },
                             "required": [
@@ -32117,12 +33159,23 @@
                               "ibanEnd"
                             ]
                           },
+                          "way": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "file",
+                              "list"
+                            ],
+                            "description": "Whether the file for the bank reaches the account, or the person is in the list to type from. Null without an account in use, or when there is nothing to transfer"
+                          },
                           "problems": {
                             "type": "array",
                             "items": {
                               "type": "string"
                             },
-                            "description": "Why the file cannot pay this person"
+                            "description": "Why neither the file nor the list can pay this person"
                           },
                           "reports": {
                             "type": "array",
@@ -32158,11 +33211,21 @@
                                     "downloadedAt": {
                                       "type": "string",
                                       "format": "date-time"
+                                    },
+                                    "fileKind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "pain.001",
+                                        "csv",
+                                        "pain.001+csv"
+                                      ],
+                                      "description": "What was downloaded, and not what the next batch needs"
                                     }
                                   },
                                   "required": [
                                     "number",
-                                    "downloadedAt"
+                                    "downloadedAt",
+                                    "fileKind"
                                   ],
                                   "description": "A cancelled batch that it was in, and whose file had been downloaded"
                                 }
@@ -32191,6 +33254,7 @@
                           "active",
                           "total",
                           "account",
+                          "way",
                           "problems",
                           "reports",
                           "reversalsNotExported"
@@ -32201,6 +33265,7 @@
                   "required": [
                     "currency",
                     "companyAccount",
+                    "hasBankFile",
                     "problems",
                     "people"
                   ]
@@ -32213,7 +33278,7 @@
     },
     "/api/payments/{id}/file": {
       "get": {
-        "summary": "Downloads the file of a batch for the bank: the same one each time",
+        "summary": "Downloads the file of a batch, for the bank or to type from: the same one each time",
         "parameters": [
           {
             "schema": {
@@ -32237,6 +33302,12 @@
                 }
               },
               "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/zip": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -32383,8 +33454,14 @@
                       "type": "string",
                       "enum": [
                         "pain.001",
-                        "csv"
-                      ]
+                        "csv",
+                        "pain.001+csv"
+                      ],
+                      "description": "The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which"
+                    },
+                    "hasApostrophes": {
+                      "type": "boolean",
+                      "description": "Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them"
                     },
                     "hasFile": {
                       "type": "boolean",
@@ -32426,11 +33503,24 @@
                             "type": "boolean",
                             "description": "Paid another way: it is not in the file"
                           },
+                          "way": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "file",
+                              "list",
+                              "hand"
+                            ],
+                            "description": "By the file for the bank, from the list to type from, or another way. Null when nothing is paid"
+                          },
                           "ibanEnd": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The end of the IBAN, or of the account number without one: up to four characters"
                           },
                           "accountStopped": {
                             "type": "boolean",
@@ -32464,6 +33554,7 @@
                           "person",
                           "amount",
                           "byHand",
+                          "way",
                           "ibanEnd",
                           "accountStopped",
                           "reports"
@@ -32553,6 +33644,7 @@
                     "currency",
                     "executeOn",
                     "fileKind",
+                    "hasApostrophes",
                     "hasFile",
                     "companyAccountStopped",
                     "total",
@@ -32730,8 +33822,14 @@
                       "type": "string",
                       "enum": [
                         "pain.001",
-                        "csv"
-                      ]
+                        "csv",
+                        "pain.001+csv"
+                      ],
+                      "description": "The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which"
+                    },
+                    "hasApostrophes": {
+                      "type": "boolean",
+                      "description": "Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them"
                     },
                     "hasFile": {
                       "type": "boolean",
@@ -32773,11 +33871,24 @@
                             "type": "boolean",
                             "description": "Paid another way: it is not in the file"
                           },
+                          "way": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "file",
+                              "list",
+                              "hand"
+                            ],
+                            "description": "By the file for the bank, from the list to type from, or another way. Null when nothing is paid"
+                          },
                           "ibanEnd": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The end of the IBAN, or of the account number without one: up to four characters"
                           },
                           "accountStopped": {
                             "type": "boolean",
@@ -32811,6 +33922,7 @@
                           "person",
                           "amount",
                           "byHand",
+                          "way",
                           "ibanEnd",
                           "accountStopped",
                           "reports"
@@ -32900,6 +34012,7 @@
                     "currency",
                     "executeOn",
                     "fileKind",
+                    "hasApostrophes",
                     "hasFile",
                     "companyAccountStopped",
                     "total",

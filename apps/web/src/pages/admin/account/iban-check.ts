@@ -12,6 +12,9 @@ export function bareIban(text: string): string {
 /** In groups of four, as it is printed on a card. */
 export const groupIban = (text: string) => formatIban(bareIban(text))
 
+/** Whether the account can be entered. One that the file for the bank does not reach is paid from the list. */
+export const isUsable = ({ state }: IbanCheck): boolean => ['good', 'abroad', 'unreachable'].includes(state)
+
 const STATES = {
   invalid: 'mistyped',
   'qr-iban': 'qr',
@@ -19,8 +22,11 @@ const STATES = {
   'outside-sepa': 'unreachable',
 } as const
 
-/** What an IBAN is worth so far, for a company that pays in this currency. */
-export function checkIban(text: string, currency: string): IbanCheck {
+/**
+ * What an IBAN is worth so far, for a company that pays by a file in this currency. Without a file, for which it is
+ * null, no IBAN is out of reach.
+ */
+export function checkIban(text: string, currency: string | null): IbanCheck {
   const iban = bareIban(text)
   if (iban === '') return { state: 'empty' }
   if (iban.length < 2) return { state: 'typing', typed: iban.length, length: null }
@@ -28,6 +34,6 @@ export function checkIban(text: string, currency: string): IbanCheck {
   if (length === null) return { state: 'country' }
   if (iban.length < length) return { state: 'typing', typed: iban.length, length }
   if (iban.length > length) return { state: 'long' }
-  const problem = accountProblem(iban, currency)
+  const problem = accountProblem(iban, currency ?? '')
   return { state: problem === null ? 'good' : STATES[problem] }
 }

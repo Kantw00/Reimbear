@@ -96,7 +96,7 @@
   "ALREADY_IN_A_BATCH": "Une partie se trouve déjà dans un autre paiement, et rien n’est payé deux fois. Rechargez la page pour voir ce qui reste.",
   "BATCH_REFUSED": "Ce paiement ne peut pas encore être préparé. Lisez ce qui est signalé, puis réglez-le ou laissez de côté la personne concernée.",
   "REVERSAL_LEFT_OUT": "Une personne doit encore un montant, à la suite d’une extourne ou d’un trajet qui remet une année à niveau. Ajoutez-le au paiement, afin qu’il soit déduit.",
-  "COMPANY_ACCOUNT_MISSING": "Votre entreprise n’a pas de compte confirmé pour payer. Saisissez-le, puis faites-le confirmer par une seconde personne.",
+  "COMPANY_ACCOUNT_MISSING": "Votre entreprise n’a pas de compte confirmé pour payer. Saisissez-le, puis faites-le confirmer par une seconde personne, ou payez tout le monde autrement.",
   "COMPANY_ACCOUNT_HELD": "Le compte de votre entreprise est suspendu, car un compte plus récent a été refusé. Une personne qui ne l’a pas saisi dit qu’il est encore correct, ou un nouveau compte est saisi puis confirmé.",
   "BATCH_CLOSED": "Ce paiement est déjà marqué comme remboursé ou annulé. Rechargez la page pour voir son état.",
   "ACCOUNT_STOPPED": "Un compte utilisé par ce paiement a été suspendu ou remplacé après sa préparation : son fichier ne peut pas être téléchargé. Annulez le paiement, puis préparez-le à nouveau.",
@@ -211,5 +211,13 @@
     }
   },
   "RATE_IN_THE_PAST": "Seul un administrateur peut définir une indemnité pour un jour passé. Choisissez aujourd’hui ou une date ultérieure, ou adressez-vous à un administrateur.",
-  "PREVIEW_UNAVAILABLE": "L’image n’a pas pu être ouverte pour le moment. Elle n’a pas été enregistrée : patientez quelques minutes, puis choisissez-la à nouveau."
+  "PREVIEW_UNAVAILABLE": "L’image n’a pas pu être ouverte pour le moment. Elle n’a pas été enregistrée : patientez quelques minutes, puis choisissez-la à nouveau.",
+  "IBAN_NEEDED": "Les comptes de ce pays ont un IBAN. Saisissez-le à la place des autres numéros.",
+  "BANK_CODE_INVALID": "Le code de la banque est incorrect. Comparez-le avec un relevé bancaire, puis saisissez-le à nouveau.",
+  "BRANCH_CODE_INVALID": "Le code de l’agence est incorrect. Comparez-le avec un relevé bancaire, puis saisissez-le à nouveau.",
+  "ACCOUNT_NUMBER_INVALID": "Le numéro de compte est incorrect. Comparez-le avec un relevé bancaire, puis saisissez-le à nouveau.",
+  "ACCOUNT_TYPE_INVALID": "Ce type de compte n’existe pas dans le pays de la banque. Choisissez-en un autre.",
+  "BANK_NAME_INVALID": "Le nom de la banque manque ou est trop long. Saisissez-le en 70 caractères au maximum.",
+  "invalid-account": "Les numéros du compte sont incorrects. Demandez à cette personne de saisir à nouveau son compte, en le comparant avec un relevé bancaire.",
+  "debtor-invalid-account": "Les numéros du compte sont incorrects. Saisissez à nouveau le compte de votre entreprise, en le comparant avec un relevé bancaire."
 }

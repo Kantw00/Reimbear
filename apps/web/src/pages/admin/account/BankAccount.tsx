@@ -1,5 +1,6 @@
 import type { paths } from '@reimbear/api-types'
 import type { RegionalLocale } from '@reimbear/core'
+import { hasBankFile } from '@reimbear/payments'
 import { useId, useState } from 'react'
 import { takeAfterReturn } from '../../../api/after-sign-in.ts'
 import { api } from '../../../api/client.ts'
@@ -12,6 +13,7 @@ import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { DRAFT, type Draft } from './address.ts'
 import styles from './BankAccount.module.css'
 import { EnterAccount } from './EnterAccount.tsx'
+import { emptyNational, firstNational } from './national.ts'
 import { RefusedAccount } from './RefusedAccount.tsx'
 import { SavedAccount } from './SavedAccount.tsx'
 
@@ -60,13 +62,18 @@ export function BankAccount() {
       )
     }
     const empty = { street: '', buildingNumber: '', postCode: '', town: '', country }
+    const { bankCountry, ...kept } = draft ?? { name: user?.name ?? '', address: empty }
+    const national =
+      draft === null ? firstNational(country) : bankCountry === undefined ? null : emptyNational(bankCountry)
     return (
       <EnterAccount
-        start={{ iban: '', ...(draft ?? { name: user?.name ?? '', address: empty }) }}
+        start={{ iban: '', national, ...kept }}
         isBack={draft !== null}
         owner={{ userId: user?.id ?? '', companyId: current?.id ?? '' }}
         company={current?.name ?? ''}
-        currency={currency}
+        country={country}
+        // Without a file for the bank, no IBAN is out of its reach.
+        fileCurrency={hasBankFile({ country, currency }) ? currency : null}
         onSaved={async () => {
           await reload()
           setDraft(null)

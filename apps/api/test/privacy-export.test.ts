@@ -73,6 +73,14 @@ describe('a person downloads what the server knows of them', () => {
     await acme.submit(reportId)
     await acme.expense({ merchant: 'Kiosk', amount: 700, companyAmount: 700, city: 'Basel', nights: 2 })
     await seedBankAccount(superDb, acme.id, olga.id, { details: { name: 'Olga Example' } })
+    const national = {
+      country: 'GB',
+      bankCode: '089999',
+      branchCode: '',
+      accountNumber: '66374958',
+      bankName: 'A bank',
+    }
+    await seedBankAccount(superDb, acme.id, olga.id, { state: 'pending', national })
   })
 
   test('in one archive, with the receipts as they were sent', async () => {
@@ -89,8 +97,11 @@ describe('a person downloads what the server knows of them', () => {
     expect(data.sessions).toMatchObject([{ method: 'password+totp', endedAt: null }])
     expect(data.receipts).toMatchObject([{ id: receiptId, name: 'Zebulon.jpg', file: `receipts/${receiptId}.jpg` }])
     expect(data.vehicles).toMatchObject([{ registration: 'GE 123456' }])
-    expect(data.bankAccounts).toMatchObject([{ name: 'Olga Example', ibanEnd: '7766', state: 'confirmed' }])
-    expect(JSON.stringify(data)).not.toContain('CH7280005000088877766')
+    expect(data.bankAccounts).toMatchObject([
+      { name: 'Olga Example', ibanEnd: '7766', state: 'confirmed' },
+      { ibanEnd: '4958', state: 'pending', bank: { country: 'GB', bankCode: '089999', bankName: 'A bank' } },
+    ])
+    expect(JSON.stringify(data)).not.toMatch(/CH7280005000088877766|66374958/)
     expect(data.comments).toMatchObject([{ body: 'The client insisted', reportId }])
 
     const [sent] = data.reports

@@ -323,12 +323,27 @@
       "refused": "L’IBAN est refusé. Personne ne le paiera.",
       "noTextChange": "Personne ne le paiera, et le compte qui se termine par {{end}} est suspendu jusqu’à ce que quelqu’un indique qu’il est toujours correct. Demandez à la personne quel compte est le bon. Si son titulaire n’a pas saisi cet IBAN, prévenez un administrateur : quelqu’un d’autre utilise peut-être son accès.",
       "refusedChange": "L’IBAN est refusé. Le compte qui se termine par {{end}} est suspendu.",
-      "decidedFirst": "Quelqu’un d’autre a décidé de ce compte avant vous. Ce que vous voyez maintenant est à jour."
+      "decidedFirst": "Quelqu’un d’autre a décidé de ce compte avant vous. Ce que vous voyez maintenant est à jour.",
+      "national": {
+        "changed": "{{name}} a un nouveau compte bancaire",
+        "first": "{{name}} a saisi un premier compte bancaire",
+        "yes": "Confirmer le compte",
+        "yesOf": "Confirmer le compte de {{name}}",
+        "yesTitle": "Confirmer ce compte ?",
+        "yesText": "{{name}} : désormais, les paiements utilisent le compte {{number}}.",
+        "noTitle": "Refuser ce compte ?",
+        "noText": "Personne n’y fera de paiement, et un compte devra être saisi à nouveau. Si son titulaire ne l’a pas saisi, prévenez un administrateur : quelqu’un d’autre utilise peut-être son accès.",
+        "noTextChange": "Personne n’y fera de paiement, et le compte qui se termine par {{end}} est suspendu jusqu’à ce que quelqu’un indique qu’il est toujours correct. Demandez à la personne quel compte est le bon. Si son titulaire n’a pas saisi le nouveau, prévenez un administrateur : quelqu’un d’autre utilise peut-être son accès.",
+        "refuse": "Refuser le compte",
+        "confirmed": "Le compte est confirmé.",
+        "refused": "Le compte est refusé. Personne n’y fera de paiement.",
+        "refusedChange": "Le compte est refusé. Celui qui se termine par {{end}} est suspendu."
+      }
     },
     "held": {
       "title": "{{name}} : quel compte est le bon ?",
-      "text": "Le nouvel IBAN a été refusé le {{date}}. Le compte qui se termine par {{end}} n’est peut-être plus le bon non plus : pour l’instant, aucun nouveau fichier bancaire ne l’utilise. Demandez à la personne, de vive voix ou par téléphone. S’il n’est plus correct, faites saisir à nouveau le nouveau compte, puis confirmez-le.",
-      "companyText": "Le nouvel IBAN de votre entreprise a été refusé le {{date}}. Le compte qui se termine par {{end}} n’est peut-être plus le bon non plus : pour l’instant, aucun nouveau fichier bancaire ne l’utilise. Comparez-le avec un relevé de votre banque. S’il n’est plus correct, faites saisir à nouveau le nouveau compte, puis confirmez-le.",
+      "text": "Le nouveau compte a été refusé le {{date}}. Le compte qui se termine par {{end}} n’est peut-être plus le bon non plus : pour l’instant, aucun nouveau fichier bancaire ne l’utilise. Demandez à la personne, de vive voix ou par téléphone. S’il n’est plus correct, faites saisir à nouveau le nouveau compte, puis confirmez-le.",
+      "companyText": "Le nouveau compte de votre entreprise a été refusé le {{date}}. Le compte qui se termine par {{end}} n’est peut-être plus le bon non plus : pour l’instant, aucun nouveau fichier bancaire ne l’utilise. Comparez-le avec un relevé de votre banque. S’il n’est plus correct, faites saisir à nouveau le nouveau compte, puis confirmez-le.",
       "use": "Utiliser à nouveau le compte qui se termine par {{end}}",
       "askTitle": "Utiliser à nouveau ce compte ?",
       "askText": "{{name}} : désormais, les paiements utilisent à nouveau le compte qui se termine par {{end}}.",
@@ -338,9 +353,9 @@
       "from": "Payé depuis le compte de votre entreprise qui se termine par {{end}}.",
       "change": "Changer de compte",
       "missing": "Votre entreprise n’a pas de compte pour payer",
-      "missingText": "Saisissez-le une fois. Une autre personne le confirme, puis vous pouvez payer.",
+      "missingText": "Saisissez-le une fois. Une autre personne le confirme, puis vous pouvez payer. Sans lui, vous pouvez tout de même payer tout le monde autrement et l’indiquer ici.",
       "pending": "Le compte de votre entreprise n’est pas encore confirmé",
-      "pendingText": "Il se termine par {{end}}. Un autre comptable que celui qui l’a saisi le confirme ici. Rien ne peut être payé avant.",
+      "pendingText": "Il se termine par {{end}}. Un autre comptable que celui qui l’a saisi le confirme ici. D’ici là, vous pouvez seulement payer autrement.",
       "held": "Le compte de votre entreprise est suspendu",
       "heldText": "Un compte plus récent a été refusé : aucun nouveau fichier bancaire n’utilise celui qui se termine par {{end}}. Une autre personne que celle qui l’a saisi indique qu’il est toujours correct, ou un nouveau compte est saisi et confirmé.",
       "enter": "Saisir le compte",
@@ -363,7 +378,7 @@
       "caption": "Dans ce paiement",
       "tooMany": "C’est plus qu’un seul paiement ne peut prendre : au plus {{reports}} notes de frais, et une dépense envoyée seule compte pour une. Préparez d’abord ce paiement, puis faites un second paiement pour le reste.",
       "name": "Nom",
-      "account": "IBAN",
+      "account": "Compte",
       "for": "Pour",
       "way": "Hors du fichier",
       "amount": "Montant",
@@ -393,7 +408,15 @@
       "lost": "Vous pouvez appuyer à nouveau sur le bouton : rien n’est payé deux fois.",
       "leftOut": "Cela concerne le n° {{numbers}}.",
       "neverSent": "Le fichier du paiement {{number}} n’a jamais été envoyé à la banque",
-      "neverSentList": "Rien du paiement {{number}} n’a été saisi dans l’e-banking"
+      "neverSentList": "Rien du paiement {{number}} n’a été saisi dans l’e-banking",
+      "fromList": "Par la liste",
+      "allByHand": "Payer tout le monde autrement",
+      "sendBoth": "Télécharger le fichier bancaire et la liste",
+      "sendBothHint": "Importez le fichier bancaire dans votre e-banking. Aucune banque n’importe la liste : saisissez vous-même ses paiements.",
+      "split": "Personnes dans le fichier bancaire : {{file}}. Dans la liste : {{list}}.",
+      "listNumbers": "Dans la liste, une apostrophe devant un numéro empêche un tableur de le modifier. Ne la saisissez pas avec le numéro.",
+      "downloadedTextBoth": "Ce paiement a été annulé après le téléchargement de son fichier, le {{date}}. Assurez-vous que rien n’en a été envoyé à votre banque ni saisi dans votre e-banking : la même somme serait payée deux fois. Cela concerne {{names}}.",
+      "neverSentBoth": "Rien du paiement {{number}} n’a été envoyé à la banque ni saisi dans l’e-banking"
     },
     "firstFile": {
       "title": "C’est votre premier fichier de paiement",
@@ -421,7 +444,8 @@
         "company": "Le compte de votre entreprise qui sert à le payer a été suspendu ou remplacé après la préparation du paiement.",
         "cancel": "Son fichier ne peut plus être téléchargé : annulez le paiement, puis préparez-le à nouveau.",
         "downloaded": "Son fichier a déjà été téléchargé le {{date}} : votre banque l’a peut-être reçu. S’il n’a pas été envoyé, annulez le paiement, puis préparez-le à nouveau.",
-        "downloadedList": "Sa liste a déjà été téléchargée le {{date}} : ses paiements sont peut-être dans votre e-banking. S’ils n’y sont pas, annulez le paiement, puis préparez-le à nouveau."
+        "downloadedList": "Sa liste a déjà été téléchargée le {{date}} : ses paiements sont peut-être dans votre e-banking. S’ils n’y sont pas, annulez le paiement, puis préparez-le à nouveau.",
+        "downloadedBoth": "Son fichier a déjà été téléchargé le {{date}} : votre banque l’a peut-être reçu, ou les paiements de sa liste sont peut-être dans votre e-banking. Si ce n’est pas le cas, annulez le paiement, puis préparez-le à nouveau."
       }
     },
     "reimbursing": {
@@ -451,7 +475,9 @@
       "notSentListHint": "Sinon, les mêmes personnes seraient payées deux fois. Marquez plutôt le paiement comme remboursé.",
       "reason": "Motif",
       "reasonHint": "Les administrateurs et les autres comptables le lisent.",
-      "done": "Le paiement {{number}} est annulé. Son contenu peut être payé à nouveau."
+      "done": "Le paiement {{number}} est annulé. Son contenu peut être payé à nouveau.",
+      "notSentBoth": "Le fichier bancaire n’a pas été envoyé, et rien de la liste n’a été saisi",
+      "notSentBothHint": "Sinon, les mêmes personnes seraient payées deux fois. Marquez plutôt le paiement comme remboursé."
     },
     "past": {
       "title": "Paiements précédents",

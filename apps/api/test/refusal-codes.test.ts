@@ -12,6 +12,10 @@ const EXPENSE = [
 ]
 const UNSENT = ['EXPENSES_INCOMPLETE', 'UNCONFIRMED_FIELDS', 'RULE_BLOCKS']
 const MAPS_KEY = ['MAPS_KEY_REFUSED', 'MAPS_DOWN', 'MAPS_LIMIT', 'MAPS_KEY_OF_INSTALLATION']
+const BANK_ACCOUNT = [
+  ...['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN', 'IBAN_NEEDED', 'BANK_CODE_INVALID'],
+  ...['BRANCH_CODE_INVALID', 'ACCOUNT_NUMBER_INVALID', 'ACCOUNT_TYPE_INVALID', 'BANK_NAME_INVALID'],
+]
 const KEY = ['KEY_REFUSED', 'NO_CREDIT', 'PROVIDER_DOWN']
 
 /** The refusals that belong to each route, beside those of the guard. */
@@ -21,8 +25,8 @@ const REFUSALS: Record<string, readonly string[]> = {
   'PATCH /teams/{id}': ['NAME_TAKEN', 'TEAM_NOT_EMPTY', 'MANAGER_NOT_ALLOWED'],
   'PUT /teams/{id}/members': ['UNKNOWN_PERSON'],
   'PUT /people/me/substitute': ['SUBSTITUTE_NOT_ALLOWED'],
-  'PUT /bank-account': ['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN'],
-  'PUT /company-account': ['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN'],
+  'PUT /bank-account': BANK_ACCOUNT,
+  'PUT /company-account': BANK_ACCOUNT,
   'POST /bank-accounts/{id}/confirm': [
     ...['FORBIDDEN', 'PROOF_NEEDED', 'INVALID_CREDENTIALS', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
   ],

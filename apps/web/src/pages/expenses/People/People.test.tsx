@@ -425,6 +425,7 @@ const PENDING = {
   id: 'account',
   person: { userId: 'nadia', name: 'Nadia Haas', email: 'nadia@acme.test' },
   iban: 'CH9300762011623852957',
+  national: null,
   name: 'Nadia Haas',
   address: { street: 'Lindenweg', postCode: '4056', town: 'Basel', country: 'CH' },
   changed: true,
@@ -464,6 +465,24 @@ test('without an accountant the administrator confirms an account, and shows who
   await user.click(dialog().getByRole('button', { name: 'Confirm the IBAN' }))
   await told('The IBAN is confirmed.')
   expect(await screen.findByText('No account waits for you.')).toBeInTheDocument()
+})
+
+test('an account without an IBAN is compared by each of its numbers', async () => {
+  const national = { country: 'GB', bankCode: '089999', branchCode: '', accountNumber: '66374958', bankName: 'A bank' }
+  const { user } = await open(acme(), {
+    'GET /api/bank-accounts/pending': () =>
+      json({ accounts: [{ ...PENDING, iban: '089999 / 66374958', national }], held: [] }),
+    'POST /api/bank-accounts/account/confirm': () => new Response(null, { status: 204 }),
+  })
+  await user.click(screen.getByRole('button', { name: 'Show the accounts that wait' }))
+  const account = within(await screen.findByRole('region', { name: 'Bank account of Nadia Haas' }))
+  expect(account.getAllByText('66374958')).toHaveLength(2)
+  expect(account.getByText('Sort code').nextElementSibling).toHaveTextContent('089999')
+  expect(account.queryByText(/IBAN/)).not.toBeInTheDocument()
+  await user.click(account.getByRole('button', { name: 'Confirm the account' }))
+  expect(dialog().getByText(/goes to the account that ends in 4958/)).toBeInTheDocument()
+  await user.type(dialog().getByLabelText('Your password'), 'right{Enter}')
+  await told('The account is confirmed.')
 })
 
 test('an account is refused only after a question that says what it stops, and the account of the company pays', async () => {

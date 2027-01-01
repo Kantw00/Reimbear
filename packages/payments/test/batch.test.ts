@@ -105,13 +105,13 @@ test('a text of which the file would keep nothing counts as empty', () => {
   expect(buildPain001(onlyText)).not.toContain('RmtInf')
 })
 
-test('the country of an address is a code of ISO 3166', () => {
+test('the country of an address is a code of ISO 3166, or Kosovo', () => {
   const { creditor } = payment(euroBatch)
   const living = (country: string): PaymentBatch => ({
     ...euroBatch,
     payments: [payment(euroBatch, { id: 'p', creditor: { ...creditor, address: { ...creditor.address, country } } })],
   })
-  for (const country of ['GB', 'JP', 'GR']) expect(problems(buildPain001, living(country))).toEqual([])
+  for (const country of ['GB', 'JP', 'GR', 'XK']) expect(problems(buildPain001, living(country))).toEqual([])
   for (const country of ['ZZ', 'UK', 'EU', 'XX', 'gb', '']) {
     expect(problems(buildPain001, living(country))).toEqual([{ paymentId: 'p', code: 'invalid-country' }])
   }

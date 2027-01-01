@@ -302,9 +302,9 @@
     "confirm": {
       "changed": "{{name}} hat eine neue IBAN",
       "first": "{{name}} hat eine erste IBAN erfasst",
-      "changedText": "Sie wurde am {{date}} geändert. Fragen Sie die Person persönlich oder am Telefon, bevor Sie antworten: Eine falsche Nachricht über ein neues Konto ist ein häufiger Betrug.",
-      "firstText": "Sie wurde am {{date}} erfasst. Auch ein erstes Konto wird bestätigt: Vergleichen Sie es mit dem Vertrag oder fragen Sie die Person.",
-      "companyText": "Sie wurde am {{date}} erfasst. Vergleichen Sie sie mit einem Auszug Ihrer Bank: Jede Zahlung geht von diesem Konto ab.",
+      "changedText": "Die Änderung ist vom {{date}}. Fragen Sie die Person persönlich oder am Telefon, bevor Sie antworten: Eine falsche Nachricht über ein neues Konto ist ein häufiger Betrug.",
+      "firstText": "Erfasst am {{date}}. Auch ein erstes Konto wird bestätigt: Vergleichen Sie es mit dem Vertrag oder fragen Sie die Person.",
+      "companyText": "Erfasst am {{date}}. Vergleichen Sie das Konto mit einem Auszug Ihrer Bank: Jede Zahlung geht von diesem Konto ab.",
       "before": "Vorher",
       "none": "Keine",
       "new": "Neu",
@@ -323,12 +323,27 @@
       "refused": "Die IBAN ist abgelehnt. Niemand bezahlt sie.",
       "noTextChange": "Niemand bezahlt sie, und das Konto mit der Endung {{end}} ist gesperrt, bis jemand angibt, dass es noch stimmt. Fragen Sie die Person, welches Konto stimmt. Wenn die IBAN nicht von der betreffenden Person stammt, informieren Sie die Administration: Vielleicht nutzt jemand anderes ihren Zugang.",
       "refusedChange": "Die IBAN ist abgelehnt. Das Konto mit der Endung {{end}} ist gesperrt.",
-      "decidedFirst": "Jemand anderes hat vor Ihnen über dieses Konto entschieden. Was Sie jetzt sehen, ist aktuell."
+      "decidedFirst": "Jemand anderes hat vor Ihnen über dieses Konto entschieden. Was Sie jetzt sehen, ist aktuell.",
+      "national": {
+        "changed": "{{name}} hat ein neues Bankkonto",
+        "first": "{{name}} hat ein erstes Bankkonto erfasst",
+        "yes": "Konto bestätigen",
+        "yesOf": "Konto bestätigen: {{name}}",
+        "yesTitle": "Dieses Konto bestätigen?",
+        "yesText": "{{name}}: Von jetzt an verwenden Zahlungen das Konto {{number}}.",
+        "noTitle": "Dieses Konto ablehnen?",
+        "noText": "Niemand bezahlt darauf, und ein Konto muss neu erfasst werden. Wenn es nicht von der betreffenden Person stammt, informieren Sie die Administration: Vielleicht nutzt jemand anderes ihren Zugang.",
+        "noTextChange": "Niemand bezahlt darauf, und das Konto mit der Endung {{end}} ist gesperrt, bis jemand angibt, dass es noch stimmt. Fragen Sie die Person, welches Konto stimmt. Wenn das neue nicht von der betreffenden Person stammt, informieren Sie die Administration: Vielleicht nutzt jemand anderes ihren Zugang.",
+        "refuse": "Konto ablehnen",
+        "confirmed": "Das Konto ist bestätigt.",
+        "refused": "Das Konto ist abgelehnt. Niemand bezahlt darauf.",
+        "refusedChange": "Das Konto ist abgelehnt. Jenes mit der Endung {{end}} ist gesperrt."
+      }
     },
     "held": {
       "title": "{{name}}: Welches Konto stimmt?",
-      "text": "Die neue IBAN wurde am {{date}} abgelehnt. Vielleicht stimmt auch das Konto mit der Endung {{end}} nicht mehr, deshalb verwendet es vorerst keine neue Bankdatei. Fragen Sie die Person persönlich oder am Telefon. Wenn es nicht stimmt, lassen Sie das neue Konto noch einmal erfassen und bestätigen Sie es.",
-      "companyText": "Die neue IBAN Ihres Unternehmens wurde am {{date}} abgelehnt. Vielleicht stimmt auch das Konto mit der Endung {{end}} nicht mehr, deshalb verwendet es vorerst keine neue Bankdatei. Vergleichen Sie es mit einem Auszug Ihrer Bank. Wenn es nicht stimmt, lassen Sie das neue Konto noch einmal erfassen und bestätigen Sie es.",
+      "text": "Das neue Konto wurde am {{date}} abgelehnt. Vielleicht stimmt auch das Konto mit der Endung {{end}} nicht mehr, deshalb verwendet es vorerst keine neue Bankdatei. Fragen Sie die Person persönlich oder am Telefon. Wenn es nicht stimmt, lassen Sie das neue Konto noch einmal erfassen und bestätigen Sie es.",
+      "companyText": "Das neue Konto Ihres Unternehmens wurde am {{date}} abgelehnt. Vielleicht stimmt auch das Konto mit der Endung {{end}} nicht mehr, deshalb verwendet es vorerst keine neue Bankdatei. Vergleichen Sie es mit einem Auszug Ihrer Bank. Wenn es nicht stimmt, lassen Sie das neue Konto noch einmal erfassen und bestätigen Sie es.",
       "use": "Konto mit der Endung {{end}} wieder verwenden",
       "askTitle": "Dieses Konto wieder verwenden?",
       "askText": "{{name}}: Ab jetzt verwenden die Zahlungen wieder das Konto mit der Endung {{end}}.",
@@ -338,9 +353,9 @@
       "from": "Bezahlt wird vom Konto Ihres Unternehmens, das auf {{end}} endet.",
       "change": "Konto ändern",
       "missing": "Ihr Unternehmen hat kein Konto zum Bezahlen",
-      "missingText": "Erfassen Sie es einmal. Jemand anderes bestätigt es, dann können Sie bezahlen.",
+      "missingText": "Erfassen Sie es einmal. Jemand anderes bestätigt es, dann können Sie bezahlen. Ohne Konto können Sie trotzdem alle anders bezahlen und es hier vermerken.",
       "pending": "Das Konto Ihres Unternehmens ist noch nicht bestätigt",
-      "pendingText": "Es endet auf {{end}}. Eine andere Person der Buchhaltung als die, die es erfasst hat, bestätigt es hier. Vorher kann nichts bezahlt werden.",
+      "pendingText": "Es endet auf {{end}}. Eine andere Person der Buchhaltung als die, die es erfasst hat, bestätigt es hier. Bis dahin können Sie nur anders bezahlen.",
       "held": "Das Konto Ihres Unternehmens ist gesperrt",
       "heldText": "Ein neueres wurde abgelehnt, deshalb verwendet keine neue Bankdatei das Konto mit der Endung {{end}}. Eine andere Person als die, die es erfasst hat, gibt an, dass es noch stimmt, oder ein neues wird erfasst und bestätigt.",
       "enter": "Konto erfassen",
@@ -363,7 +378,7 @@
       "caption": "In dieser Zahlung",
       "tooMany": "Das ist mehr, als eine Zahlung fasst: höchstens {{reports}} Spesenabrechnungen, und eine einzeln gesendete Ausgabe zählt als eine. Bereiten Sie zuerst diese Zahlung vor und machen Sie dann eine zweite Zahlung für den Rest.",
       "name": "Name",
-      "account": "IBAN",
+      "account": "Konto",
       "for": "Für",
       "way": "Nicht in der Datei",
       "amount": "Betrag",
@@ -393,7 +408,15 @@
       "lost": "Sie können die Schaltfläche erneut drücken: Nichts wird zweimal bezahlt.",
       "leftOut": "Es betrifft Nr. {{numbers}}.",
       "neverSent": "Die Datei von Zahlung {{number}} wurde nie an die Bank gesendet",
-      "neverSentList": "Nichts von Zahlung {{number}} wurde im E-Banking erfasst"
+      "neverSentList": "Nichts von Zahlung {{number}} wurde im E-Banking erfasst",
+      "fromList": "Von der Liste",
+      "allByHand": "Alle anders bezahlen",
+      "sendBoth": "Bankdatei und Liste herunterladen",
+      "sendBothHint": "Importieren Sie die Bankdatei in Ihr E-Banking. Keine Bank importiert die Liste: Erfassen Sie deren Zahlungen selbst.",
+      "split": "Personen in der Bankdatei: {{file}}. In der Liste: {{list}}.",
+      "listNumbers": "Ein Apostroph vor einer Nummer in der Liste verhindert, dass ein Tabellenprogramm sie verändert. Lassen Sie ihn weg, wenn Sie die Nummer eingeben.",
+      "downloadedTextBoth": "Diese Zahlung wurde storniert, nachdem ihre Datei am {{date}} heruntergeladen worden war. Stellen Sie sicher, dass nichts davon an Ihre Bank gesendet oder in Ihrem E-Banking erfasst wurde: Dasselbe Geld würde zweimal bezahlt. Es betrifft {{names}}.",
+      "neverSentBoth": "Nichts von Zahlung {{number}} wurde an die Bank gesendet oder im E-Banking erfasst"
     },
     "firstFile": {
       "title": "Das ist Ihre erste Zahlungsdatei",
@@ -421,7 +444,8 @@
         "company": "Das Konto Ihres Unternehmens, von dem sie bezahlt wird, wurde nach der Vorbereitung der Zahlung gesperrt oder ersetzt.",
         "cancel": "Ihre Datei kann nicht mehr heruntergeladen werden: Stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
         "downloaded": "Ihre Datei wurde bereits am {{date}} heruntergeladen, Ihre Bank hat sie möglicherweise schon. Wenn sie nicht gesendet wurde, stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
-        "downloadedList": "Ihre Liste wurde bereits am {{date}} heruntergeladen, ihre Zahlungen sind möglicherweise schon in Ihrem E-Banking. Wenn nicht, stornieren Sie die Zahlung und bereiten Sie sie erneut vor."
+        "downloadedList": "Ihre Liste wurde bereits am {{date}} heruntergeladen, ihre Zahlungen sind möglicherweise schon in Ihrem E-Banking. Wenn nicht, stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
+        "downloadedBoth": "Ihre Datei wurde bereits am {{date}} heruntergeladen. Ihre Bank hat sie möglicherweise schon, oder die Zahlungen der Liste sind in Ihrem E-Banking. Wenn beides nicht zutrifft, stornieren Sie die Zahlung und bereiten Sie sie erneut vor."
       }
     },
     "reimbursing": {
@@ -451,7 +475,9 @@
       "notSentListHint": "Sonst würden dieselben Personen zweimal bezahlt. Markieren Sie die Zahlung stattdessen als erstattet.",
       "reason": "Grund",
       "reasonHint": "Die Administration und die anderen Personen der Buchhaltung lesen ihn.",
-      "done": "Zahlung {{number}} ist storniert. Was darin war, kann erneut bezahlt werden."
+      "done": "Zahlung {{number}} ist storniert. Was darin war, kann erneut bezahlt werden.",
+      "notSentBoth": "Die Bankdatei wurde nicht gesendet, und nichts von der Liste wurde erfasst",
+      "notSentBothHint": "Sonst würden dieselben Personen zweimal bezahlt. Markieren Sie die Zahlung stattdessen als erstattet."
     },
     "past": {
       "title": "Frühere Zahlungen",

@@ -177,8 +177,8 @@
       "country": "Eine IBAN beginnt mit den zwei Buchstaben eines Landes, zum Beispiel CH.",
       "long": "Das ist länger als eine IBAN dieses Landes. Entfernen Sie, was zu viel ist.",
       "mistyped": "Diese IBAN geht nicht auf: Ein Zeichen ist falsch, oder zwei sind vertauscht. Vergleichen Sie sie mit Ihrer Karte.",
-      "abroad": "{{company}} zahlt in Schweizer Franken, und nur auf Konten in der Schweiz und in Liechtenstein. Geben Sie ein solches Konto ein, oder bitten Sie die Buchhaltung, Sie auf anderem Weg zu bezahlen.",
-      "unreachable": "{{company}} zahlt in Euro, und die Zahlungen erreichen das Land dieses Kontos nicht. Geben Sie ein anderes ein, oder bitten Sie die Buchhaltung, Sie auf anderem Weg zu bezahlen.",
+      "abroad": "Die Bankdatei von {{company}} erreicht nur Konten in der Schweiz und in Liechtenstein. Die Buchhaltung bezahlt dieses Konto stattdessen von einer Liste.",
+      "unreachable": "Die Bankdatei von {{company}} erreicht das Land dieses Kontos nicht. Die Buchhaltung bezahlt es stattdessen von einer Liste.",
       "good": "Diese IBAN geht auf"
     },
     "slip": {
@@ -193,7 +193,8 @@
       "title": "Wer Ihr Konto sieht",
       "accounting": "Die Buchhaltung sieht es ganz, um es zu bestätigen und um Sie zu bezahlen.",
       "you": "Sie sehen die letzten vier Zeichen, sobald es gespeichert ist.",
-      "others": "Ihre Führungskraft sieht es nie. Die Administration sieht es nur, wenn sonst niemand aus der Buchhaltung Ihres Unternehmens es bestätigen kann."
+      "others": "Ihre Führungskraft sieht es nie. Die Administration sieht es nur, wenn sonst niemand aus der Buchhaltung Ihres Unternehmens es bestätigen kann.",
+      "youWhole": "Sie sehen es ganz, damit Sie es mit einem Kontoauszug vergleichen können."
     },
     "proof": {
       "title": "Sind Sie es?",
@@ -249,7 +250,65 @@
       "accept": "IBAN bestätigen",
       "refuse": "Das stimmt nicht",
       "proofText": "Von jetzt an geht Geld auf das Konto, das auf {{end}} endet.",
-      "accepted": "Die IBAN ist bestätigt."
+      "accepted": "Die IBAN ist bestätigt.",
+      "national": {
+        "accept": "Konto bestätigen",
+        "accepted": "Das Konto ist bestätigt."
+      }
+    },
+    "national": {
+      "without": "Dieses Konto hat keine IBAN",
+      "with": "Dieses Konto hat eine IBAN",
+      "typeAgain": "Die Nummern Ihres Kontos wurden während der Anmeldung nicht in diesem Browser behalten. Geben Sie sie noch einmal ein: Der Rest ist noch da.",
+      "country": "Land der Bank",
+      "bankName": "Name der Bank",
+      "accountNumber": "Kontonummer",
+      "again": "Kontonummer noch einmal",
+      "againHint": "Nur eine IBAN zeigt einen Tippfehler von selbst, deshalb geben Sie diese Nummer zweimal ein.",
+      "bankCodeHint": "Wie auf einem Kontoauszug. Lassen Sie das Feld leer, wenn es keinen gibt.",
+      "bankCode": {
+        "routing-number": "Routing Number",
+        "institution-transit": "Institutionsnummer (institution number)",
+        "sort-code": "Sort Code",
+        "bsb": "BSB",
+        "ifsc": "IFSC",
+        "bank-branch": "Code der Bank",
+        "bank-code": "Code der Bank"
+      },
+      "branchCode": {
+        "institution-transit": "Filialnummer (transit number)",
+        "bank-branch": "Code der Filiale"
+      },
+      "wrong": {
+        "routing-number": "Eine Routing Number hat neun Ziffern, die zusammenpassen. Hier ist eine falsch oder fehlt: Vergleichen Sie sie mit einem Kontoauszug.",
+        "institution-transit": "Eine Institutionsnummer hat drei Ziffern.",
+        "sort-code": "Ein Sort Code hat sechs Ziffern.",
+        "bsb": "Eine BSB hat sechs Ziffern.",
+        "ifsc": "Ein IFSC hat vier Buchstaben, eine Null und dann sechs Buchstaben oder Ziffern.",
+        "bank-branch": "Der Code einer Bank hat dort vier Ziffern.",
+        "bank-code": "Verwenden Sie Buchstaben und Ziffern wie auf einem Kontoauszug, höchstens 35."
+      },
+      "wrongBranch": {
+        "institution-transit": "Eine Filialnummer hat fünf Ziffern.",
+        "bank-branch": "Der Code einer Filiale hat dort drei Ziffern."
+      },
+      "missing": "Geben Sie die Kontonummer ein.",
+      "exactly": "Eine Kontonummer hat dort {{most}} Ziffern. Ist Ihre kürzer, setzen Sie Nullen davor.",
+      "atMost": "Geben Sie nur ein, was zur Nummer gehört, ohne andere Zeichen, höchstens {{most}} Zeichen.",
+      "different": "Die beiden Nummern stimmen nicht überein. Vergleichen Sie beide mit einem Kontoauszug.",
+      "bankMissing": "Geben Sie den Namen der Bank ein.",
+      "countryMissing": "Wählen Sie das Land der Bank.",
+      "accountType": "Art des Kontos",
+      "chooseType": "Art wählen",
+      "typeMissing": "Wählen Sie die Art des Kontos, wie auf einem Kontoauszug.",
+      "types": {
+        "checking": "Girokonto (checking)",
+        "savings": "Sparkonto (savings)",
+        "ordinary": "Gewöhnliches Konto (futsu)",
+        "current": "Kontokorrent (current, cheque)",
+        "transmission": "Transmission Account",
+        "other": "Eine andere Art"
+      }
     }
   },
   "absence": {

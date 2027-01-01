@@ -563,8 +563,8 @@
       "text": "Ciò che Reimbear sa di Lei presso {{company}}, in un solo file ZIP.",
       "download": "Scaricare i Suoi dati",
       "done": "I Suoi dati sono salvati in personal-data.zip.",
-      "file": "Il file data.json contiene il Suo profilo, le Sue sessioni e impostazioni, le Sue spese e i Suoi viaggi, le Sue note spese con ogni decisione, i Suoi commenti e avvisi, i Suoi veicoli, la fine dell’IBAN dei Suoi conti bancari, ciò che Le è stato pagato, e che cosa ha fatto e quando. La cartella receipts contiene ogni giustificativo così come l’ha inviato.",
-      "notIn": "Le altre persone non vi sono nominate. La Sua password, i Suoi codici e il Suo IBAN completo non ci sono: sono segreti."
+      "file": "Il file data.json contiene il Suo profilo, le Sue sessioni e impostazioni, le Sue spese e i Suoi viaggi, le Sue note spese con ogni decisione, i Suoi commenti e avvisi, i Suoi veicoli, la fine del numero dei Suoi conti bancari, ciò che Le è stato pagato, e che cosa ha fatto e quando. La cartella receipts contiene ogni giustificativo così come l’ha inviato.",
+      "notIn": "Le altre persone non vi sono nominate. La Sua password, i Suoi codici e il numero completo dei Suoi conti non ci sono: sono segreti."
     }
   }
 }

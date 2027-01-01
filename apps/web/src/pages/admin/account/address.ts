@@ -1,4 +1,5 @@
 import type { paths } from '@reimbear/api-types'
+import { requestOfNational, type TypedNational } from './national.ts'
 
 type Request = paths['/api/bank-account']['put']['requestBody']['content']['application/json']
 
@@ -6,17 +7,26 @@ type Request = paths['/api/bank-account']['put']['requestBody']['content']['appl
 export type Address = Request['address']
 
 /** An account as it is typed. */
-export type Typed = { iban: string; name: string; address: Required<Address> }
+export type Typed = {
+  iban: string
+  /** The numbers of an account without an IBAN. Null for one that has an IBAN. */
+  national: TypedNational | null
+  name: string
+  address: Required<Address>
+}
 
-/** What is kept of it while the person signs in once more. The number of the account does not stay in a browser. */
-export type Draft = Omit<Typed, 'iban'>
+/**
+ * What is kept of it while the person signs in once more: of an account without an IBAN, the country of its bank. No
+ * number of an account stays in a browser.
+ */
+export type Draft = Pick<Typed, 'name' | 'address'> & { bankCountry?: string }
 export const DRAFT = 'bank-account'
 
 /** What is sent: a part of the address that was left empty is not. */
-export function requestOf({ iban, name, address }: Typed, password: string | undefined): Request {
+export function requestOf({ iban, national, name, address }: Typed, password: string | undefined): Request {
   const { street, buildingNumber, ...rest } = address
   return {
-    iban,
+    ...(national === null ? { iban } : { national: requestOfNational(national) }),
     name: name.trim(),
     address: {
       ...rest,

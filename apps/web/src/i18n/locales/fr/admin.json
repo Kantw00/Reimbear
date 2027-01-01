@@ -563,8 +563,8 @@
       "text": "Ce que Reimbear sait de vous chez {{company}}, dans un seul fichier ZIP.",
       "download": "Télécharger vos données",
       "done": "Vos données sont enregistrées dans personal-data.zip.",
-      "file": "Le fichier data.json contient votre profil, vos sessions et vos réglages, vos dépenses et vos trajets, vos notes de frais avec chaque décision, vos commentaires et vos notifications, vos véhicules, la fin de l’IBAN de vos comptes bancaires, ce qui vous a été payé, et ce que vous avez fait et quand. Le dossier receipts contient chaque justificatif tel que vous l’avez envoyé.",
-      "notIn": "Les autres personnes n’y sont pas nommées. Votre mot de passe, vos codes et votre IBAN complet n’y sont pas : ce sont des secrets."
+      "file": "Le fichier data.json contient votre profil, vos sessions et vos réglages, vos dépenses et vos trajets, vos notes de frais avec chaque décision, vos commentaires et vos notifications, vos véhicules, la fin du numéro de vos comptes bancaires, ce qui vous a été payé, et ce que vous avez fait et quand. Le dossier receipts contient chaque justificatif tel que vous l’avez envoyé.",
+      "notIn": "Les autres personnes n’y sont pas nommées. Votre mot de passe, vos codes et le numéro complet de vos comptes n’y sont pas : ce sont des secrets."
     }
   }
 }

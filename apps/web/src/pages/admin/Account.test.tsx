@@ -159,7 +159,7 @@ test('what Reimbear knows of the person is downloaded with one button, which say
   const button = await screen.findByRole('button', { name: 'Download your data' })
   expect(screen.getByText(/^What Reimbear knows of you at Acme/)).toBeInTheDocument()
   expect(screen.getByText(/each receipt as you sent it/)).toBeInTheDocument()
-  expect(screen.getByText(/your whole IBAN are not in it/)).toBeInTheDocument()
+  expect(screen.getByText(/the whole number of your accounts are not in it/)).toBeInTheDocument()
   await userEvent.click(button)
   await waitFor(() => expect(messages()).toHaveTextContent(/too many attempts/))
   expect(saved).toEqual([])

@@ -53,7 +53,13 @@ function signIn(...companies: ReturnType<typeof companyOf>[]) {
     'GET /api/exports/ready': () => json({ currency: 'CHF', months: [] }),
     'GET /api/exports': () => json({ currency: 'CHF', exports: [], next: null }),
     'GET /api/payments/ready': () =>
-      json({ currency: 'CHF', companyAccount: { state: 'none', ibanEnd: null }, problems: [], people: [] }),
+      json({
+        currency: 'CHF',
+        companyAccount: { state: 'none', ibanEnd: null },
+        hasBankFile: true,
+        problems: [],
+        people: [],
+      }),
     'GET /api/payments': () => json({ batches: [], next: null }),
     'GET /api/bank-accounts/pending': () => json({ accounts: [], held: [] }),
     [`GET /api${REPORT}`]: () => json(reportOf({ title: 'Report' })),

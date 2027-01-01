@@ -33,7 +33,7 @@ From then on, you sign in with your password and a code from your app. If your c
 
 ### Enter your bank account
 
-Do it on the first day, because it takes a second person. Open "Account" and find "Bank account". Enter your IBAN and your address: banks refuse a payment without the address. Reimbear asks for your password, so that nobody changes your account on a computer that you left open.
+Do it on the first day, because it takes a second person. Open "Account" and find "Bank account". Enter your IBAN and your address: banks refuse a payment without the address. Reimbear asks for your password, so that nobody changes your account on a computer that you left open. If your bank gives you no IBAN, press "This account has no IBAN" and enter the numbers of your country, such as a routing number in the United States. You type the account number twice, because only an IBAN shows a typing error by itself. In Japan, South Africa and the United States you also choose the kind of account, which the banks there ask for.
 
 The account then says "Waits for confirmation". Someone else confirms it, usually an accountant. This is why: whoever gets into your Reimbear could otherwise send your money to themselves. They may call you to ask whether the IBAN is right.
 
@@ -243,7 +243,7 @@ Each entry is exported once. To get the same file again, use the list "Exports m
 
 ### Confirm the bank accounts
 
-When someone enters an IBAN, it appears at the top of "Payments", also when it is their first one.
+When someone enters an IBAN, or an account without one, it appears at the top of "Payments", also when it is their first one.
 
 **Call the person, or ask them face to face, before you press "Confirm the IBAN".** Do not answer an email about it, and do not use a phone number from that email. A false message about a new account is a common fraud, and the money does not come back.
 
@@ -260,7 +260,7 @@ Open "Payments" once the export is made. Each person gets one payment for all th
 3. Choose the "Payment day" and press "Download the bank file".
 4. Import the file in your e-banking and release it there. Reimbear never moves money. Try the first file in the test import of your bank.
 
-   This holds for a company that pays in euros or in Swiss francs. In any other currency, the file is a list for a spreadsheet, with the name, the IBAN and the amount of each person. No bank imports it: the button is then "Download the payment list", and you enter the payments in your e-banking yourself.
+   There is a file for the bank only in the European Union and Switzerland, in euros or in Swiss francs, and only for an IBAN that it reaches. Everybody else is in a list for a spreadsheet, with the name, the IBAN or the account number with its bank code, and the amount. It has everybody's address too when somebody in it has no IBAN, or an IBAN of another country than your account. One exception: a list that you pay from an account in the European Union or Switzerland, in another currency than euros or francs, has no addresses while everybody in it has an IBAN. If your bank wants an address there, ask the person for it. No bank imports it, so you type these payments in your e-banking yourself, without the apostrophe that stands in front of some numbers for the spreadsheet. The page says who is in which, and a company without an account of its own can press "Pay everyone another way".
 5. When the bank has carried it out, press "Mark as reimbursed". Each person gets an email. This cannot be undone, so do not do it before.
 
 If you did not send the file to the bank, "Cancel the payment" makes everything in it payable again. If you did send it, or entered a payment of the list, never cancel: the same people would be paid twice.

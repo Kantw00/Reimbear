@@ -15,7 +15,7 @@ import { NewPayment, type NewPaymentContent } from './NewPayment.tsx'
 import { PastPayments } from './PastPayments.tsx'
 import styles from './Payments.module.css'
 import { PreparedPayment } from './PreparedPayment.tsx'
-import { fileKindOf, type Payment, toldBy } from './paymentFiles.ts'
+import { type Payment, papersOf, toldBy } from './paymentFiles.ts'
 
 /** Whether an answer did not come, or not the last time that it was asked for. */
 const isUnknown = ({ data, code }: { data: unknown; code: string | null }) => data === null || code !== null
@@ -44,9 +44,9 @@ export function Payments() {
   const isFirstFile =
     list.data !== null &&
     list.code === null &&
-    !payments.some(({ state, fileKind }) => state === 'reimbursed' && fileKind === 'pain.001')
-  const isOnItsWay = prepared.some(({ hasFile, fileKind }) => hasFile && fileKind === 'pain.001')
-  const isToCome = ready.data !== null && fileKindOf(ready.data.currency) === 'pain.001' && ready.data.people.length > 0
+    !payments.some(({ state, fileKind }) => state === 'reimbursed' && papersOf(fileKind) !== 'list')
+  const isOnItsWay = prepared.some(({ hasFile, fileKind }) => hasFile && papersOf(fileKind) !== 'list')
+  const isToCome = ready.data?.hasBankFile === true && ready.data.people.some(({ way }) => way !== 'list')
 
   return (
     <AccountingPage title={t('shell.pages.payments')} intro={t('accounting.payment.intro')}>

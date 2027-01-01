@@ -96,7 +96,7 @@
   "ALREADY_IN_A_BATCH": "Ein Teil davon ist bereits in einer anderen Zahlung, und nichts wird zweimal bezahlt. Laden Sie die Seite neu, um zu sehen, was noch offen ist.",
   "BATCH_REFUSED": "Diese Zahlung kann noch nicht vorbereitet werden. Lesen Sie, was markiert ist, und beheben Sie es oder lassen Sie die betreffende Person weg.",
   "REVERSAL_LEFT_OUT": "Jemand schuldet hier noch einen Betrag aus einer Stornierung oder aus einer Fahrt, die ein Jahr ausgleicht. Nehmen Sie ihn in die Zahlung auf, damit er abgezogen wird.",
-  "COMPANY_ACCOUNT_MISSING": "Ihr Unternehmen hat kein bestätigtes Konto, von dem bezahlt werden kann. Erfassen Sie es und lassen Sie es von einer zweiten Person bestätigen.",
+  "COMPANY_ACCOUNT_MISSING": "Ihr Unternehmen hat kein bestätigtes Konto, von dem bezahlt werden kann. Erfassen Sie es und lassen Sie es von einer zweiten Person bestätigen, oder bezahlen Sie alle anders.",
   "COMPANY_ACCOUNT_HELD": "Das Konto Ihres Unternehmens ist gesperrt, weil ein neueres abgelehnt wurde. Jemand, der es nicht erfasst hat, sagt, dass es noch stimmt, oder ein neues wird erfasst und bestätigt.",
   "BATCH_CLOSED": "Diese Zahlung ist bereits als erstattet markiert oder storniert. Laden Sie die Seite neu, um den Stand zu sehen.",
   "ACCOUNT_STOPPED": "Ein Konto dieser Zahlung wurde nach der Vorbereitung gesperrt oder ersetzt, deshalb kann ihre Datei nicht heruntergeladen werden. Stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
@@ -211,5 +211,13 @@
     }
   },
   "RATE_IN_THE_PAST": "Einen Satz für einen vergangenen Tag kann nur die Administration festlegen. Wählen Sie heute oder einen späteren Tag, oder wenden Sie sich an die Administration.",
-  "PREVIEW_UNAVAILABLE": "Das Bild konnte gerade nicht geöffnet werden. Es wurde nicht gespeichert: Warten Sie einige Minuten und wählen Sie es erneut aus."
+  "PREVIEW_UNAVAILABLE": "Das Bild konnte gerade nicht geöffnet werden. Es wurde nicht gespeichert: Warten Sie einige Minuten und wählen Sie es erneut aus.",
+  "IBAN_NEEDED": "Konten in diesem Land haben eine IBAN. Geben Sie diese statt der anderen Nummern ein.",
+  "BANK_CODE_INVALID": "Der Code der Bank ist nicht richtig. Vergleichen Sie ihn mit einem Kontoauszug und geben Sie ihn erneut ein.",
+  "BRANCH_CODE_INVALID": "Der Code der Filiale ist nicht richtig. Vergleichen Sie ihn mit einem Kontoauszug und geben Sie ihn erneut ein.",
+  "ACCOUNT_NUMBER_INVALID": "Die Kontonummer ist nicht richtig. Vergleichen Sie sie mit einem Kontoauszug und geben Sie sie erneut ein.",
+  "ACCOUNT_TYPE_INVALID": "Diese Art von Konto gibt es im Land der Bank nicht. Wählen Sie eine andere.",
+  "BANK_NAME_INVALID": "Der Name der Bank fehlt oder ist zu lang. Geben Sie ihn mit höchstens 70 Zeichen ein.",
+  "invalid-account": "Die Nummern des Kontos sind nicht richtig. Bitten Sie diese Person, ihr Konto erneut zu erfassen und mit einem Kontoauszug zu vergleichen.",
+  "debtor-invalid-account": "Die Nummern des Kontos sind nicht richtig. Erfassen Sie das Konto Ihres Unternehmens erneut und vergleichen Sie es mit einem Kontoauszug."
 }
