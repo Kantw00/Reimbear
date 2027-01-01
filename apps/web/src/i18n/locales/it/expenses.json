@@ -49,7 +49,11 @@
       "blockCount": "{{count}} da correggere",
       "warnCount": "{{count}} da controllare",
       "other": "Qui c’è qualcosa di insolito. Confronti la spesa con il giustificativo.",
-      "explanation": "Spiegazione"
+      "explanation": "Spiegazione",
+      "inMiles": {
+        "new-vehicle": "Questo è un secondo veicolo dello stesso tipo quest’anno, quindi le sue distanze si contano da zero. Controlli la targa.",
+        "rate-set-by-driver": "Chi ha fatto questo viaggio ne ha anche scelto l’indennità: l’ha definita o ha eliminato quella che valeva. Controlli che l’indennità sia corretta."
+      }
     },
     "closed": {
       "title": "Questa pagina non è accessibile per Lei"
@@ -458,6 +462,7 @@
       "to": "A",
       "bothWays": "Andata e ritorno",
       "distance": "Distanza, in km",
+      "distanceInMiles": "Distanza, in miglia",
       "wholeWay": "La distanza è quella di tutto il percorso, andata e ritorno.",
       "storedWay": "La distanza è quella di tutto il percorso. Se c’è stato anche il ritorno, lo comprende.",
       "date": "Data",
@@ -501,6 +506,7 @@
       "from": "Inserisca il punto di partenza.",
       "to": "Inserisca il punto di arrivo.",
       "distance": "Inserisca la distanza in km, da {{least}} a {{most}}. Per esempio 48 o {{example}}.",
+      "distanceInMiles": "Inserisca la distanza in miglia, da {{least}} a {{most}}. Per esempio 30 o {{example}}.",
       "date": "Inserisca il giorno del viaggio.",
       "vehicle": "Aggiunga il veicolo di questo viaggio.",
       "category": "Scelga una categoria."
@@ -551,6 +557,8 @@
       "way": "{{from}} – {{to}}",
       "wayBack": "{{from}} – {{to}}, andata e ritorno",
       "part": "{{distance}} a {{rate}}",
+      "perKm": "{{rate}} al km",
+      "perMile": "{{rate}} al miglio",
       "step": "Scatto della tabella a {{distance}}",
       "setsRight": "Per pareggiare l’anno",
       "why": "Un altro viaggio del {{year}} è stato stornato o modificato, e questo pareggia l’anno: la tabella dà {{scale}} per {{distance}} in tutto, e {{paid}} sono già stati pagati per gli altri viaggi.",

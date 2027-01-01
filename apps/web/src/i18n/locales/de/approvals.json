@@ -107,7 +107,6 @@
       "distance": "Strecke",
       "note": "Bemerkung"
     },
-    "distance": "{{km}} km",
     "read": "Auf dem Beleg gelesen: {{value}}",
     "measured": "Gemessen: {{value}}",
     "nothingRead": "Hier wurde nichts gelesen",

@@ -41,7 +41,8 @@ import { requireLeft } from './erase.ts'
 
 const ABOUT =
   'What Reimbear knows of you in this company. Amounts are whole numbers in the smallest unit of their currency, ' +
-  'distances are in metres, and VAT rates are in hundredths of a percent. Other people are not named.'
+  'distances are in metres, and those of trips in miles in hundredths of a mile too, and VAT rates are in hundredths ' +
+  'of a percent. Other people are not named.'
 
 /** Whose data it is, and in which company. */
 type Person = Pick<Member, 'companyId' | 'userId'>
@@ -227,6 +228,7 @@ function expenseOf(
       from: trip.fromPlace,
       to: trip.toPlace,
       metres: trip.metres,
+      hundredthsOfMile: trip.hundredthsOfMile ?? null,
       metresBefore: trip.metresBefore,
       measured: measuredOf(trip),
     },

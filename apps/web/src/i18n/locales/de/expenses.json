@@ -49,7 +49,11 @@
       "blockCount": "{{count}} zu korrigieren",
       "warnCount": "{{count}} zu prüfen",
       "other": "Hier ist etwas ungewöhnlich. Vergleichen Sie die Ausgabe mit dem Beleg.",
-      "explanation": "Erklärung"
+      "explanation": "Erklärung",
+      "inMiles": {
+        "new-vehicle": "Das ist in diesem Jahr ein zweites Fahrzeug derselben Art, seine Strecken werden ab null gezählt. Prüfen Sie das Kennzeichen.",
+        "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Satz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt."
+      }
     },
     "closed": {
       "title": "Diese Seite ist für Sie nicht zugänglich"
@@ -458,6 +462,7 @@
       "to": "Nach",
       "bothWays": "Hin und zurück",
       "distance": "Strecke, in km",
+      "distanceInMiles": "Strecke, in Meilen",
       "wholeWay": "Die Strecke ist der ganze Weg, hin und zurück.",
       "storedWay": "Die Strecke ist der ganze Weg. Sind Sie auch zurückgefahren, zählt sie den Rückweg mit.",
       "date": "Datum",
@@ -501,6 +506,7 @@
       "from": "Geben Sie ein, wo die Fahrt begann.",
       "to": "Geben Sie ein, wo die Fahrt endete.",
       "distance": "Geben Sie die Strecke in km ein, von {{least}} bis {{most}}. Zum Beispiel 48 oder {{example}}.",
+      "distanceInMiles": "Geben Sie die Strecke in Meilen ein, von {{least}} bis {{most}}. Zum Beispiel 30 oder {{example}}.",
       "date": "Geben Sie den Tag der Fahrt ein.",
       "vehicle": "Fügen Sie das Fahrzeug dieser Fahrt hinzu.",
       "category": "Wählen Sie eine Kategorie."
@@ -551,6 +557,8 @@
       "way": "{{from}} – {{to}}",
       "wayBack": "{{from}} – {{to}} und zurück",
       "part": "{{distance}} zu {{rate}}",
+      "perKm": "{{rate}} pro km",
+      "perMile": "{{rate}} pro Meile",
       "step": "Sprung der Skala bei {{distance}}",
       "setsRight": "Um das Jahr auszugleichen",
       "why": "Eine andere Fahrt von {{year}} wurde storniert oder geändert, und diese gleicht das Jahr aus: Die Skala ergibt {{scale}} für insgesamt {{distance}}, und {{paid}} wurden für die anderen Fahrten schon bezahlt.",

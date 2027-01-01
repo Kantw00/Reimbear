@@ -383,6 +383,10 @@
       "title": "Per il Suo Paese non c’è un’indennità ufficiale",
       "text": "I viaggi non si possono pagare finché non stabilisce un’indennità per il veicolo. Si possono comunque salvare."
     },
+    "noRules": {
+      "title": "Reimbear non conosce un’indennità ufficiale per il Suo Paese",
+      "text": "Inserisca quanto paga la Sua azienda. Finché un veicolo non ha un’indennità, nessuno può inserire un viaggio con esso."
+    },
     "today": "Oggi",
     "unchecked": "Nessun contabile del Paese ha ancora verificato le indennità ufficiali.",
     "sources": "Da dove vengono le indennità ufficiali",
@@ -393,11 +397,16 @@
       "bicycle": "Bicicletta"
     },
     "perKm": "{{amount}} al km",
+    "perMile": "{{amount}} al miglio",
     "scale": "Tabella annuale ufficiale",
     "classes": "Indennità ufficiali per classe",
     "none": "Nessuna indennità",
     "official": "Indennità ufficiale",
     "own": "Nostra indennità",
+    "steps": {
+      "km": "Reimbear paga la Sua indennità per ogni chilometro. Se il Suo Paese ne prevede un’altra da un certo numero di chilometri in poi, la modifichi quando si raggiunge: la nuova vale allora per tutti.",
+      "mile": "Reimbear paga la Sua indennità per ogni miglio. Se il Suo Paese ne prevede un’altra da un certo numero di miglia in poi, la modifichi quando si raggiunge: la nuova vale allora per tutti."
+    },
     "setBy": "Da {{name}}, dal {{day}}",
     "insteadOf": "Ufficiale: {{rate}}",
     "later": "Dal {{day}}: {{rate}}, stabilita da {{name}}",
@@ -429,6 +438,8 @@
     "decisions": {
       "title": "Le nostre indennità",
       "rate": "Al km",
+      "rateByMile": "Al miglio",
+      "rateOfAny": "Indennità",
       "state": "Stato",
       "current": "Valida oggi",
       "later": "Inizia più tardi",
@@ -450,6 +461,7 @@
       "title": "La nostra indennità: {{vehicle}}",
       "titleBack": "Tornare all’indennità ufficiale: {{vehicle}}",
       "amount": "Importo al km, in {{currency}}",
+      "amountByMile": "Importo al miglio, in {{currency}}",
       "amountWrong": "Inserisca un importo superiore a zero, con al massimo quattro decimali.",
       "from": "Primo giorno",
       "fromMissing": "Inserisca il primo giorno.",

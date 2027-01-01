@@ -383,6 +383,10 @@
       "title": "There is no official rate for your country",
       "text": "Trips cannot be paid until you set a rate for the vehicle. People can still save them."
     },
+    "noRules": {
+      "title": "Reimbear knows no official rate for your country",
+      "text": "Enter what your company pays. Until a vehicle has a rate, nobody can enter a trip with it."
+    },
     "today": "Today",
     "unchecked": "No local accountant has checked the official rates yet.",
     "sources": "Where the official rates come from",
@@ -393,11 +397,16 @@
       "bicycle": "Bicycle"
     },
     "perKm": "{{amount}} per km",
+    "perMile": "{{amount}} per mile",
     "scale": "Official yearly scale",
     "classes": "Official rates by class",
     "none": "No rate",
     "official": "Official rate",
     "own": "Our own rate",
+    "steps": {
+      "km": "Reimbear pays your rate for every kilometre. If your country has another one from a certain number of kilometres on, change it when it is reached: the new rate then counts for everybody.",
+      "mile": "Reimbear pays your rate for every mile. If your country has another one from a certain number of miles on, change it when it is reached: the new rate then counts for everybody."
+    },
     "setBy": "Set by {{name}}, since {{day}}",
     "insteadOf": "Official: {{rate}}",
     "later": "From {{day}}: {{rate}}, set by {{name}}",
@@ -429,6 +438,8 @@
     "decisions": {
       "title": "Our own rates",
       "rate": "Per km",
+      "rateByMile": "Per mile",
+      "rateOfAny": "Rate",
       "state": "State",
       "current": "Counts today",
       "later": "Starts later",
@@ -450,6 +461,7 @@
       "title": "Our own rate: {{vehicle}}",
       "titleBack": "Back to the official rate: {{vehicle}}",
       "amount": "Amount per km, in {{currency}}",
+      "amountByMile": "Amount per mile, in {{currency}}",
       "amountWrong": "Enter an amount above zero, with at most four decimals.",
       "from": "First day",
       "fromMissing": "Enter the first day.",

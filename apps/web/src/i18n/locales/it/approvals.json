@@ -107,7 +107,6 @@
       "distance": "Distanza",
       "note": "Nota"
     },
-    "distance": "{{km}} km",
     "read": "Letto sul giustificativo: {{value}}",
     "measured": "Distanza misurata: {{value}}",
     "nothingRead": "Qui non è stato letto nulla",

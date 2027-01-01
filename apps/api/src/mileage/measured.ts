@@ -1,3 +1,4 @@
+import { isSameDistance } from '@reimbear/core'
 import type { MeasuredTrip, MileageTripRow } from '../db/expense-schema.ts'
 import type { Finding } from '../reports/shapes.ts'
 
@@ -16,7 +17,7 @@ export function measuredOf({
 export function distanceFindings(trip: MileageTripRow, isMeasuring: boolean): Finding[] {
   const measured = measuredOf(trip)
   if (!measured) return trip.measurable && isMeasuring ? [flag('distance-not-measured')] : []
-  if (measured.metres === trip.metres) return []
+  if (isSameDistance(trip, measured.metres)) return []
   const field = { field: 'distance', read: String(measured.metres), sent: String(trip.metres) } as const
   return [{ ...flag('distance-changed'), detail: { fields: [field] } }]
 }

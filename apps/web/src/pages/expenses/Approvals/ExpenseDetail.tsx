@@ -1,4 +1,4 @@
-import { formatNumber } from '@reimbear/core'
+import { formatDistance, unitOf } from '@reimbear/core'
 import type { ReactNode, Ref } from 'react'
 import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
@@ -170,7 +170,7 @@ function Fields({ expense, names, asRead }: FieldsProps) {
     ['merchant', trip ? null : nameOf(expense)],
     ['spentOn', expense.spentOn && day(expense.spentOn)],
     ['country', expense.country && country(expense.country)],
-    ['distance', trip && t('approvals.expense.distance', { km: formatNumber(trip.metres / 1000, locale) })],
+    ['distance', trip && formatDistance(trip, unitOf(trip), locale)],
     ['amount', trip || amount === null ? null : inMoney(amount)],
     ['tip', tip ? inMoney(tip) : null],
     ['taxes', trip ? null : printed.join(', ') || t('approvals.expense.none')],
@@ -207,7 +207,7 @@ function Fields({ expense, names, asRead }: FieldsProps) {
 }
 
 /** Below a field: that it was changed, confirmed or typed by hand, and what was read there or measured. */
-function NotAsRead({ field, expense: { findings, currency } }: { field: FieldName; expense: SentExpense }) {
+function NotAsRead({ field, expense: { findings, currency, trip } }: { field: FieldName; expense: SentExpense }) {
   const { t } = useTranslation()
   const { read } = useWriting()
   const wordOf = useFlagWord()
@@ -219,7 +219,7 @@ function NotAsRead({ field, expense: { findings, currency } }: { field: FieldNam
   return here
     .filter(({ one }) => !isSaid(one))
     .map(({ kind, one }) => {
-      const value = read(one, readCurrency)
+      const value = read(one, readCurrency, trip ? unitOf(trip) : 'km')
       return (
         <span key={`${kind} ${one.field}`} className={styles.notAsRead}>
           <Badge tone="warning" className={styles.flag}>

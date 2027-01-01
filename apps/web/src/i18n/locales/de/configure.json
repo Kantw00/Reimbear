@@ -383,6 +383,10 @@
       "title": "Für Ihr Land gibt es keinen offiziellen Satz",
       "text": "Fahrten können erst bezahlt werden, wenn Sie einen Satz für das Fahrzeug festlegen. Man kann sie trotzdem speichern."
     },
+    "noRules": {
+      "title": "Reimbear kennt für Ihr Land keinen offiziellen Satz",
+      "text": "Geben Sie ein, was Ihr Unternehmen zahlt. Solange ein Fahrzeug keinen Satz hat, kann niemand eine Fahrt damit eingeben."
+    },
     "today": "Heute",
     "unchecked": "Noch keine Fachperson des Landes hat die offiziellen Sätze geprüft.",
     "sources": "Woher die offiziellen Sätze stammen",
@@ -393,11 +397,16 @@
       "bicycle": "Velo"
     },
     "perKm": "{{amount}} pro km",
+    "perMile": "{{amount}} pro Meile",
     "scale": "Offizielle Jahresskala",
     "classes": "Offizielle Sätze nach Klasse",
     "none": "Kein Satz",
     "official": "Offizieller Satz",
     "own": "Eigener Satz",
+    "steps": {
+      "km": "Reimbear zahlt Ihren Satz für jeden Kilometer. Hat Ihr Land ab einer bestimmten Anzahl Kilometer einen anderen, ändern Sie ihn, sobald sie erreicht ist: Der neue Satz gilt dann für alle.",
+      "mile": "Reimbear zahlt Ihren Satz für jede Meile. Hat Ihr Land ab einer bestimmten Anzahl Meilen einen anderen, ändern Sie ihn, sobald sie erreicht ist: Der neue Satz gilt dann für alle."
+    },
     "setBy": "Von {{name}}, seit {{day}}",
     "insteadOf": "Offiziell: {{rate}}",
     "later": "Ab {{day}}: {{rate}}, festgelegt von {{name}}",
@@ -429,6 +438,8 @@
     "decisions": {
       "title": "Eigene Sätze",
       "rate": "Pro km",
+      "rateByMile": "Pro Meile",
+      "rateOfAny": "Satz",
       "state": "Stand",
       "current": "Gilt heute",
       "later": "Beginnt später",
@@ -450,6 +461,7 @@
       "title": "Eigener Satz: {{vehicle}}",
       "titleBack": "Zurück zum offiziellen Satz: {{vehicle}}",
       "amount": "Betrag pro km, in {{currency}}",
+      "amountByMile": "Betrag pro Meile, in {{currency}}",
       "amountWrong": "Geben Sie einen Betrag über null mit höchstens vier Dezimalstellen ein.",
       "from": "Erster Tag",
       "fromMissing": "Geben Sie den ersten Tag ein.",

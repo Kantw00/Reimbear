@@ -101,4 +101,4 @@ export async function chooseLanguage(language: Language): Promise<void> {
   for (const listener of listeners) listener(language)
 }
 
-export { useLocale, useTranslation } from './locale.ts'
+export { useDistanceUnit, useLocale, useTranslation } from './locale.ts'

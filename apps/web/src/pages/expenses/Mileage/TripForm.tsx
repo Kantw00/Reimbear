@@ -15,7 +15,7 @@ import type { MapsStatus } from '../../../expenses/maps/mapsRoutes.ts'
 import { isSentBack } from '../../../expenses/SentBack/SentBackBefore.tsx'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Calculation } from './Calculation.tsx'
-import { EXAMPLE, kilometresText, LONGEST, SHORTEST } from './distance.ts'
+import { distanceText, LIMITS } from './distance.ts'
 import { MeasuredDistance, SetUpDistance, WhereAddressesGo } from './MeasuredDistance.tsx'
 import { reportPath } from './Outcome.tsx'
 import { PlaceField } from './PlaceField.tsx'
@@ -77,9 +77,10 @@ export function TripForm(props: TripFormProps) {
   const today = () => companyDay(settings)
 
   const isMeasuring = maps?.on === true
-  const trip = useDistance({ stored, isOn: isMeasuring, kind: vehicle?.kind, locale })
-  const { from, to, distance, metres, bothWays, measure } = trip
-  const isOther = measure?.is === 'known' && !measure.isUsed && metres !== null
+  const unit = settings.distanceUnit === 'mile' ? 'mile' : 'km'
+  const trip = useDistance({ stored, isOn: isMeasuring, kind: vehicle?.kind, unit, locale })
+  const { from, to, distance, bothWays, measure } = trip
+  const isOther = measure?.is === 'known' && !measure.isUsed && distance !== null
   /** The person is in the field of a place, and may still choose an address. */
   const [isChoosing, setChoosing] = useState(false)
   const distanceField = useRef<HTMLInputElement>(null)
@@ -103,7 +104,7 @@ export function TripForm(props: TripFormProps) {
   const day = spentOn ?? today()
   const options =
     useApi(() => api.GET('/api/mileage/options', { params: { query: { day } } }), [day]).data?.options ?? []
-  const estimate = useEstimate({ expenseId: stored?.id, vehicle, spentOn, metres })
+  const estimate = useEstimate({ expenseId: stored?.id, vehicle, spentOn, distance: trip.sent })
   const isInFuture = estimate.code === 'DATE_IN_FUTURE'
 
   const draft = drafts?.find((report) => report.id === draftId)
@@ -113,26 +114,27 @@ export function TripForm(props: TripFormProps) {
   const needed = {
     from: from.text.trim() === '',
     to: to.text.trim() === '',
-    distance: metres === null,
+    distance: distance === null,
     date: spentOn === null,
     vehicle: vehicle === undefined,
     category: categoryId === '',
   }
   const errorOf = (field: keyof typeof needed) =>
     isChecked && needed[field]
-      ? t(`expenses.mileage.needed.${field}`, {
+      ? t(`expenses.mileage.needed.${field === 'distance' && unit === 'mile' ? 'distanceInMiles' : field}`, {
           // As the field reads them: it takes the point of 20.000 for a decimal mark.
-          least: kilometresText(SHORTEST, locale),
-          most: kilometresText(LONGEST, locale),
-          example: kilometresText(EXAMPLE, locale),
+          least: distanceText(LIMITS[unit].least, locale),
+          most: distanceText(LIMITS[unit].most, locale),
+          example: distanceText(LIMITS[unit].example, locale),
         })
       : undefined
 
   function content(): TripContent | null {
-    if (metres === null || spentOn === null || !vehicle || isInFuture) return null
+    if (trip.sent === null || spentOn === null || !vehicle || isInFuture) return null
     if (Object.values(needed).some(Boolean)) return null
     const reportId = draftId || (single?.id ?? null)
-    return { ...trip.way, note: note.trim() || null, spentOn, vehicleId: vehicle.id, metres, categoryId, reportId }
+    const about = { note: note.trim() || null, spentOn, vehicleId: vehicle.id, categoryId, reportId }
+    return { ...trip.way, ...trip.sent, ...about }
   }
 
   /** From where to where, with words in the place of what is not typed yet. */
@@ -254,11 +256,11 @@ export function TripForm(props: TripFormProps) {
           <div className={styles.pair}>
             <TextField
               ref={distanceField}
-              label={t('expenses.mileage.fields.distance')}
+              label={t(`expenses.mileage.fields.${unit === 'mile' ? 'distanceInMiles' : 'distance'}`)}
               error={errorOf('distance')}
               inputMode="decimal"
               autoComplete="off"
-              value={distance}
+              value={trip.text}
               onChange={(event) => trip.typeDistance(event.target.value)}
             />
             <SetUpDistance maps={maps} />
@@ -267,7 +269,8 @@ export function TripForm(props: TripFormProps) {
                 // That an address is still to be chosen is said once the person has left the places.
                 measure={isChoosing && !(from.chosen && to.chosen) && measure?.is === 'missing' ? null : measure}
                 bothWays={bothWays}
-                metres={metres}
+                distance={distance}
+                unit={unit}
                 onTake={() => {
                   trip.takeMeasured()
                   // The button leaves the page.
@@ -331,7 +334,7 @@ export function TripForm(props: TripFormProps) {
           </Select>
         </div>
         <Calculation
-          {...{ ...estimate, metres, spentOn, vehicle, settings }}
+          {...{ ...estimate, distance, spentOn, vehicle, settings }}
           code={isInFuture ? null : estimate.code}
           way={way()}
           option={vehicle && optionOf(options, vehicle)}

@@ -1,3 +1,4 @@
+import { inUnit } from '@reimbear/core'
 import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { expense, mileageTrip, vehicle } from '../db/expense-schema.ts'
@@ -22,12 +23,14 @@ export async function fixMileage(
   expenseIds: readonly string[],
 ): Promise<Map<string, Finding[]>> {
   const flags = new Map<string, Finding[]>()
-  const trips = await tripsAmong(tx, expenseIds)
-  if (trips.length === 0) return flags
+  const stored = await tripsAmong(tx, expenseIds)
+  if (stored.length === 0) return flags
 
-  const ownerIds = [...new Set(trips.map(({ trip }) => trip.ownerId))]
+  const ownerIds = [...new Set(stored.map(({ trip }) => trip.ownerId))]
   const vehicles = await lockVehicles(tx, ownerIds)
   const payer = await payerOf(tx, companyId)
+  // The company can have chosen the other unit since they were saved. From now on they keep the one of today.
+  const trips = stored.map((each) => ({ ...each, trip: inUnit(payer.distanceUnit, each.trip) }))
   // The year before tells whether a vehicle changed over New Year.
   const years = [...new Set(trips.flatMap(({ trip }) => [trip.year - 1, trip.year]))]
   const earlier = await submittedTrips(tx, { years, ownerIds })
@@ -55,13 +58,14 @@ export async function fixMileage(
   for (const { trip, spentOn, createdAt } of inTurn) {
     const driven = vehicles.get(trip.vehicleId)
     if (!driven || spentOn === null) throw new Error('A trip lacks its vehicle or its day')
-    const { expenseId, ownerId, vehicleId, year, metres } = trip
+    const { expenseId, ownerId, vehicleId, year, metres, hundredthsOfMile } = trip
+    const distance = { metres, hundredthsOfMile }
     const found = ruleFor(payer, driven, spentOn)
     const ofYear = counted.filter((other) => other.vehicleId === vehicleId && other.year === year)
     const metresBefore = kept.get(expenseId) ?? metresOf(ofYear)
     const { registration, kind, optionId, electric } = driven
     const rule: FixedRule = { ...found.rule, vehicle: { registration, kind, optionId, electric } }
-    const placed = { expenseId, ownerId, vehicleId, kind, year, spentOn, createdAt, metres, metresBefore, rule }
+    const placed = { expenseId, ownerId, vehicleId, kind, year, spentOn, createdAt, ...distance, metresBefore, rule }
     const owed = owedFor(placed, ofYear)
     const fixed = { ...placed, amount: owed.amount }
     counted.push(fixed)
@@ -73,14 +77,14 @@ export async function fixMileage(
     const own = priced.get(expenseId)
     if (!own) throw new Error('A trip was not priced')
     const { fixed, owed, found } = own
-    const { amount, metresBefore, rule } = fixed
+    const { amount, hundredthsOfMile, metresBefore, rule } = fixed
     flags.set(expenseId, flagsOf(fixed, { ...found, earlier, owed, lastRule: fixedRuleOf(trip) }))
     earlier.push(fixed)
 
     const ofTrip = and(eq(mileageTrip.companyId, companyId), eq(mileageTrip.expenseId, expenseId))
     await tx
       .update(mileageTrip)
-      .set({ metresBefore, rule, ruleSource: found.source, ruleFrom: found.from })
+      .set({ hundredthsOfMile, metresBefore, rule, ruleSource: found.source, ruleFrom: found.from })
       .where(ofTrip)
     if (amount === estimated) continue
     await tx

@@ -1,3 +1,4 @@
+import { unitOf } from '@reimbear/core'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import english from '../../../i18n/locales/en/accounting.json' with { type: 'json' }
 import type accounting from '../../../i18n/locales/en/accounting.json'
@@ -15,17 +16,18 @@ const isField = (name: string): name is Field => Object.hasOwn(english.review.fi
 export function useFlagWords(): (expense: Expense) => string {
   const { t } = useTranslation()
   const locale = useLocale()
-  return ({ findings, doubts }) => {
+  return ({ findings, doubts, trip }) => {
+    const unit = trip ? unitOf(trip) : 'km'
     const words = findings.map(({ kind, detail }) => {
       // The server can be newer than the page that is open.
       const flag = t(isFlag(kind) ? `accounting.review.flags.${kind}` : 'accounting.review.flags.other')
       const fields = (detail?.fields ?? []).map(({ field, read, sent }) => {
         const name = isField(field) ? t(`accounting.review.fields.${field}`, { currency: '' }) : field
         if (kind === 'doubted-by-reading') return name
-        const now = writeRead(field, sent, locale)
+        const now = writeRead(field, sent, locale, unit)
         return read === null || read === ''
           ? `${name} ${now}`
-          : t('accounting.review.changedFrom', { field: name, sent: now, read: writeRead(field, read, locale) })
+          : t('accounting.review.changedFrom', { field: name, sent: now, read: writeRead(field, read, locale, unit) })
       })
       return fields.length === 0 ? flag : `${flag}: ${fields.join(', ')}`
     })

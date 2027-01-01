@@ -49,7 +49,11 @@
       "blockCount": "{{count}} à corriger",
       "warnCount": "{{count}} à vérifier",
       "other": "Quelque chose est inhabituel ici. Comparez la dépense avec le justificatif.",
-      "explanation": "Explication"
+      "explanation": "Explication",
+      "inMiles": {
+        "new-vehicle": "C’est un second véhicule du même type cette année : ses distances sont comptées à partir de zéro. Vérifiez l’immatriculation.",
+        "rate-set-by-driver": "La personne qui a fait ce trajet a aussi choisi son indemnité : elle l’a fixée, ou a supprimé celle qui s’appliquait. Vérifiez que l’indemnité est correcte."
+      }
     },
     "closed": {
       "title": "Cette page ne vous est pas ouverte"
@@ -458,6 +462,7 @@
       "to": "À",
       "bothWays": "Aller et retour",
       "distance": "Distance, en km",
+      "distanceInMiles": "Distance, en miles",
       "wholeWay": "La distance est celle de tout le trajet, aller et retour.",
       "storedWay": "La distance est celle de tout le trajet. S’il y a eu un retour, elle le comprend.",
       "date": "Date",
@@ -501,6 +506,7 @@
       "from": "Saisissez le départ du trajet.",
       "to": "Saisissez l’arrivée du trajet.",
       "distance": "Saisissez la distance en km, de {{least}} à {{most}}. Par exemple 48 ou {{example}}.",
+      "distanceInMiles": "Saisissez la distance en miles, de {{least}} à {{most}}. Par exemple 30 ou {{example}}.",
       "date": "Saisissez le jour du trajet.",
       "vehicle": "Ajoutez le véhicule de ce trajet.",
       "category": "Choisissez une catégorie."
@@ -551,6 +557,8 @@
       "way": "{{from}} – {{to}}",
       "wayBack": "{{from}} – {{to}}, aller et retour",
       "part": "{{distance}} à {{rate}}",
+      "perKm": "{{rate}} par km",
+      "perMile": "{{rate}} par mile",
       "step": "Palier du barème à {{distance}}",
       "setsRight": "Pour remettre l’année à niveau",
       "why": "Un autre trajet de {{year}} a été extourné ou modifié, et celui-ci remet l’année à niveau : le barème donne {{scale}} pour les {{distance}} au total, et {{paid}} ont déjà été payés pour les autres trajets.",

@@ -296,7 +296,9 @@ describe.each(PLACES)('a company in %s', (_, place) => {
     const digits = place.currency === 'JPY' ? 0 : 2
     expect(await drive()).toMatchObject({ status: 201 })
     const [trip] = await superDb.select().from(mileageTrip).where(eq(mileageTrip.companyId, company.id))
-    expect(trip).toMatchObject({ metres: 100_000, hundredthsOfMile: null, ruleSource: 'company' })
+    // A client that sends metres is understood in a company that counts in miles: 100 km are 62.137 miles.
+    const hundredthsOfMile = place.country === 'US' ? 6_214 : null
+    expect(trip).toMatchObject({ metres: 100_000, hundredthsOfMile, ruleSource: 'company' })
     const { expenses } = await must(olga.send('GET', '/expenses'))
     expect(expenses).toContainEqual(
       expect.objectContaining({ kind: 'mileage', currency: place.currency, companyAmount: 50 * 10 ** digits }),

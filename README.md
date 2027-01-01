@@ -28,7 +28,7 @@
 An employee photographs a receipt, a manager approves the expense, and accounting exports the entries and prepares the file that pays the money back. On a server with Docker, two commands [install it](#install-it).
 
 > [!IMPORTANT]
-> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. For the European Union and Switzerland, the tax and mileage rates come from public sources, not all of them official, and no accountant has confirmed them yet. In every other country, your company enters its own.
+> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. For the European Union and Switzerland, the VAT rates were read in official sources, and the mileage rates and the other rules in public sources, not all of them official. No accountant has confirmed any of them yet. In every other country, your company enters its own.
 
 ## The way of a receipt
 

@@ -1,9 +1,19 @@
+import type { DistanceUnit } from '@reimbear/core'
 import type { ListedRate, OfficialOption, VehicleKind } from '../configure/types.ts'
 
 export const VEHICLES: readonly VehicleKind[] = ['car', 'motorcycle', 'moped', 'bicycle']
 
+/** What a rate pays, as a decimal text, for a kilometre or for a mile. */
+export type Price = { amount: string; unit: DistanceUnit }
+
+/** What a decision pays, or null where the company goes back to the official rate. */
+export function priceOf({ perKm, perMile }: Pick<ListedRate, 'perKm' | 'perMile'>): Price | null {
+  if (perMile !== undefined) return { amount: perMile, unit: 'mile' }
+  return perKm === null ? null : { amount: perKm, unit: 'km' }
+}
+
 /**
- * What the company decided for a vehicle on a day: the decision that began last. Without `perKm`, it went back to the
+ * What the company decided for a vehicle on a day: the decision that began last. Without a price, it went back to the
  * official rate. Days written YYYY-MM-DD sort as texts.
  */
 export function decisionOn(rates: readonly ListedRate[], vehicle: VehicleKind, day: string): ListedRate | undefined {
@@ -45,15 +55,16 @@ export function officialRangeOf(options: readonly OfficialOption[], currency: st
 }
 
 /** Whether a rate is so far from the official ones that a figure or the point is likely in the wrong place. */
-export function farFrom(perKm: string, official: OfficialRange | null): 'more' | 'less' | null {
+export function farFrom({ amount, unit }: Price, official: OfficialRange | null): 'more' | 'less' | null {
   if (official === null) return null
-  const rate = Number(perKm)
+  // The official ones are by the kilometre. This compares, and pays nothing.
+  const rate = unit === 'mile' ? Number(amount) / 1.609344 : Number(amount)
   if (rate > 2 * official.most) return 'more'
   return rate < official.least / 2 ? 'less' : null
 }
 
-/** Reads an amount per kilometre as a person types it, into the text that the server takes. */
-export function readPerKm(text: string): string | null {
+/** Reads what a kilometre or a mile pays as a person types it, into the text that the server takes. */
+export function readRate(text: string): string | null {
   const typed = text.trim().replace(',', '.')
   return /^\d{1,4}(\.\d{1,4})?$/.test(typed) && /[1-9]/.test(typed) ? typed : null
 }

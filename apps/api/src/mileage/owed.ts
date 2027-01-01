@@ -3,7 +3,7 @@ import { ApiError } from '../errors.ts'
 import type { PayRule } from './rules.ts'
 import { byDay, type CountedTrip, metresOf, paidFor } from './submitted.ts'
 
-type NewTrip = Pick<CountedTrip, 'expenseId' | 'spentOn' | 'createdAt' | 'metres'> & {
+type NewTrip = Pick<CountedTrip, 'expenseId' | 'spentOn' | 'createdAt' | 'metres' | 'hundredthsOfMile'> & {
   rule: PayRule
   /** The place of the trip in the year of its vehicle. */
   metresBefore: number

@@ -107,7 +107,6 @@
       "distance": "Distance",
       "note": "Note"
     },
-    "distance": "{{km}} km",
     "read": "Read on the receipt: {{value}}",
     "measured": "Measured: {{value}}",
     "nothingRead": "Nothing was read here",

@@ -8,7 +8,7 @@ In the app, each person finds their copy under "Your data" on the page "Account"
 
 Every member of a company can download what Reimbear knows of them in that company: `POST /api/privacy/export`. The answer is a ZIP that holds:
 
-- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips and with what each says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
+- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, each distance in metres and, if it was entered in miles, in miles too, and with what each expense says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
 - the folder `receipts`, with each receipt exactly as it was sent.
 
 Nobody else is named in it. Where a manager or an accountant did something with a report, the file says what and when, with the reason that they gave, and not who. A manager finds their own decisions there with the number of each report, and nothing of whose it was. The comments of other people are not in it, and the page of each report still shows them. A reason or a comment is a free text: the person who wrote it can have named someone.
@@ -33,7 +33,7 @@ Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how 
 |---|---|
 | Receipts, their pages and what was read on them | The SHA-256 of each receipt |
 | Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects |
-| The places of a trip, and the way that was measured between them | Its distance |
+| The places of a trip, and the way that was measured between them | Its distance, in kilometres or in miles as it was sent |
 | The cities of an expense: that of a hotel, and those between which somebody travelled | The meal, how many people and nights, the days of the booking and of the departure, and the distance |
 | Comments, explanations, and the reasons of decisions | Who decided, what and when |
 | The same texts in each version that was sent, and in the corrections of the accountant | The SHA-256 of each version |

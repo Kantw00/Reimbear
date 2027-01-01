@@ -1,4 +1,4 @@
-import { can, formatAmount, formatFigures } from '@reimbear/core'
+import { can, type Distance, type DistanceUnit, formatAmount, formatDistance, formatFigures } from '@reimbear/core'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../../api/client.ts'
@@ -10,17 +10,17 @@ import { Alert, Button, Skeleton } from '../../../components/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Calculation.module.css'
 import { Paper } from './Paper.tsx'
-import { type Part, partsOf } from './parts.ts'
+import { type Line, linesOf } from './parts.ts'
 import { RateSource } from './RateSource.tsx'
 import type { Estimate, Me, Option, Settings, Vehicle } from './trip.ts'
 import type { EstimateState } from './useEstimate.ts'
-import { classWords, countryWords, distanceWords, rateWords } from './words.ts'
+import { classWords, countryWords, rateWords } from './words.ts'
 import { YearOnScale } from './YearOnScale.tsx'
 
 type CalculationProps = EstimateState & {
   /** From where to where, as a person says it. */
   way: string
-  metres: number | null
+  distance: Distance | null
   spentOn: string | null
   vehicle: Vehicle | undefined
   settings: Settings
@@ -32,13 +32,14 @@ type CalculationProps = EstimateState & {
 }
 
 /** The amount as the server gives it, with the rule behind it, or what keeps it from being there. */
-export function Calculation({ way, metres, spentOn, vehicle, settings, option, ...rest }: CalculationProps) {
+export function Calculation({ way, distance, spentOn, vehicle, settings, option, ...rest }: CalculationProps) {
   const { lacksClass, estimate, code, loading, retry, onChooseClass } = rest
   const { t } = useTranslation()
   const locale = useLocale()
   const { current } = useCompany()
-  const trip = estimate && metres !== null ? { metres, metresBefore: estimate.metresBefore } : null
-  const parts = estimate && trip ? partsOf(estimate.rule, trip) : []
+  const unit: DistanceUnit = settings.distanceUnit === 'mile' ? 'mile' : 'km'
+  const trip = estimate && distance !== null ? { ...distance, metresBefore: estimate.metresBefore } : null
+  const parts = estimate && trip ? linesOf(estimate.rule, trip) : []
 
   function ruleWords(): ReactNode {
     if (!option) return null
@@ -52,7 +53,7 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
   function whyWords(currency: string, { metres, scale, paid }: NonNullable<Estimate['year']>): string {
     return t('expenses.mileage.slip.why', {
       year: spentOn?.slice(0, 4),
-      distance: distanceWords(locale, metres),
+      distance: formatDistance({ metres }, unit, locale),
       scale: formatAmount(scale, currency, locale),
       paid: formatAmount(paid, currency, locale),
     })
@@ -66,6 +67,8 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
           {estimate && (
             <Parts
               caption={ruleWords()}
+              trip={trip}
+              unit={unit}
               parts={parts}
               currency={estimate.currency}
               setsRight={estimate.year && estimate.amount - estimate.year.alone}
@@ -94,7 +97,7 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
         trip &&
         spentOn !== null &&
         (estimate.metresBefore > 0 || parts.length > 1) && (
-          <YearOnScale rule={estimate.rule} trip={trip} year={spentOn.slice(0, 4)} />
+          <YearOnScale rule={estimate.rule} trip={trip} year={spentOn.slice(0, 4)} unit={unit} />
         )}
     </section>
   )
@@ -102,23 +105,30 @@ export function Calculation({ way, metres, spentOn, vehicle, settings, option, .
 
 type PartsProps = {
   caption: ReactNode
-  parts: Part[]
+  trip: Distance | null
+  unit: DistanceUnit
+  parts: Line[]
   currency: string
   /** What the trip gets or loses beside its parts, because another one of the year was taken back. */
   setsRight?: number | null | undefined
 }
 
-function Parts({ caption, parts, currency, setsRight }: PartsProps) {
+function Parts({ caption, trip, unit, parts, currency, setsRight }: PartsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
 
-  function words(part: Part): string {
+  function words(part: Line): string {
     if (part.kind === 'step') {
-      return t('expenses.mileage.slip.step', { distance: distanceWords(locale, part.at) })
+      return t('expenses.mileage.slip.step', { distance: formatDistance({ metres: part.at }, unit, locale) })
     }
-    const { metres, perKm } = part
-    const values = { distance: distanceWords(locale, metres), rate: rateWords(locale, perKm) }
-    return t('expenses.mileage.slip.part', values)
+    if (part.kind === 'miles') {
+      const rate = rateWords(t, locale, { amount: part.perMile, per: 'mile' }, unit)
+      return t('expenses.mileage.slip.part', { distance: formatDistance(part.trip, unit, locale), rate })
+    }
+    // A part that is the whole trip is as far as the trip is, to the last decimal that was typed.
+    const far = trip?.metres === part.metres ? trip : { metres: part.metres }
+    const rate = rateWords(t, locale, { amount: part.perKm, per: 'km' }, unit)
+    return t('expenses.mileage.slip.part', { distance: formatDistance(far, unit, locale), rate })
   }
 
   return (
@@ -126,7 +136,7 @@ function Parts({ caption, parts, currency, setsRight }: PartsProps) {
       <caption>{caption}</caption>
       <tbody>
         {parts.map((part) => (
-          <tr key={part.kind === 'step' ? `step ${part.at}` : part.perKm}>
+          <tr key={part.kind === 'step' ? `step ${part.at}` : part.kind === 'miles' ? 'miles' : part.perKm}>
             <th scope="row">{words(part)}</th>
             {/* The currency stands with the total. */}
             <td>{formatFigures(part.amount, currency, locale)}</td>

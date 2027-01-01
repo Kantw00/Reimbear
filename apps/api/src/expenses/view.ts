@@ -1,3 +1,4 @@
+import { inUnit } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { and, asc, desc, eq, inArray, isNull, ne, type SQL } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
@@ -13,6 +14,7 @@ import {
   reportSubmission,
   ruleFinding,
 } from '../db/expense-schema.ts'
+import { companySettings } from '../db/schema.ts'
 import type { Deps } from '../deps.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
 import { categoriesWithAttendees, findingsOf, hideOthers, missingOf } from './checks.ts'
@@ -68,9 +70,19 @@ export async function partsOf(tx: Tx, companyId: string, rows: readonly ExpenseR
     .where(and(eq(expenseTax.companyId, companyId), inArray(expenseTax.expenseId, ids)))
     .orderBy(asc(expenseTax.position))
   const trips = await tx
-    .select()
+    .select({ trip: mileageTrip, state: report.state, unit: companySettings.distanceUnit })
     .from(mileageTrip)
+    .innerJoin(expense, and(eq(expense.companyId, mileageTrip.companyId), eq(expense.id, mileageTrip.expenseId)))
+    .innerJoin(companySettings, eq(companySettings.companyId, mileageTrip.companyId))
+    .leftJoin(report, and(eq(report.companyId, expense.companyId), eq(report.id, expense.reportId)))
     .where(and(eq(mileageTrip.companyId, companyId), inArray(mileageTrip.expenseId, ids)))
+  // What is sent keeps its unit, and a draft has the one that the company counts in now.
+  const tripOf = new Map(
+    trips.map(({ trip, state, unit }) => [
+      trip.expenseId,
+      state === null || state === 'draft' ? inUnit(unit, trip) : trip,
+    ]),
+  )
   const readings = await readingsOf(
     tx,
     companyId,
@@ -80,7 +92,7 @@ export async function partsOf(tx: Tx, companyId: string, rows: readonly ExpenseR
     row,
     lines: lines.filter(({ expenseId }) => expenseId === row.id),
     taxes: taxes.filter(({ expenseId }) => expenseId === row.id),
-    trip: trips.find(({ expenseId }) => expenseId === row.id) ?? null,
+    trip: tripOf.get(row.id) ?? null,
     reading: (row.receiptId !== null && readings.get(row.receiptId)) || null,
     findings: [],
   }))

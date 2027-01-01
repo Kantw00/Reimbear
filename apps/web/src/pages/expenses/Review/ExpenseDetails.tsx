@@ -1,4 +1,4 @@
-import { formatAmount, formatPriceIn, type RegionalLocale } from '@reimbear/core'
+import { formatAmount, formatDistance, formatPriceIn, type RegionalLocale, unitOf } from '@reimbear/core'
 import { Fragment, type ReactNode } from 'react'
 import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
@@ -8,7 +8,6 @@ import { Findings, ReceiptView } from '../../../expenses/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
-import { writeDistance } from '../Report/changedFields.ts'
 import styles from './ExpenseDetails.module.css'
 import { type Expense, isFlagged, type Mark, marksOf } from './reviewData.ts'
 import { writeRead } from './writeRead.ts'
@@ -115,7 +114,7 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
     {
       field: 'distance',
       label: t('accounting.review.fields.distance'),
-      value: marks.has('distance') && trip && writeDistance(trip.metres, locale),
+      value: marks.has('distance') && trip && formatDistance(trip, unitOf(trip), locale),
     },
     {
       field: 'spentOn',
@@ -150,7 +149,7 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
   const quiet = (field: string, { kind, read }: Mark) => {
     if (kind === 'doubted' || kind === 'confirmed') return null
     if (kind === 'distance' && read !== null) {
-      return t('accounting.review.measured', { value: writeRead(field, read, locale) })
+      return t('accounting.review.measured', { value: writeRead(field, read, locale, trip ? unitOf(trip) : 'km') })
     }
     return read === null
       ? t('accounting.review.nothingRead')

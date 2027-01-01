@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
 import { limitReached, refusal } from '../errors.ts'
+import { shownDistance } from '../mileage/distance.ts'
 import { measuredOf } from '../mileage/measured.ts'
 import type { ExpenseInput } from './content.ts'
 import * as schemas from './schemas.ts'
@@ -129,7 +130,7 @@ function answerOf({ row, lines, taxes, trip, missing, findings }: ExpenseView) {
     vehicleId: trip.vehicleId,
     from: trip.fromPlace,
     to: trip.toPlace,
-    metres: trip.metres,
+    ...shownDistance(trip),
     measured: measuredOf(trip),
   }
   return { ...row, lines, taxes, trip: way, wasSent: row.lockedAt !== null, missing, findings }

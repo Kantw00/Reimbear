@@ -1,6 +1,6 @@
 import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { uuid } from '../id-schema.ts'
-import { measured } from '../mileage/schemas.ts'
+import { measured, shownHundredths } from '../mileage/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
 
 // The JSON schemas of the routes of expenses. Those of bodies and queries are closed.
@@ -12,10 +12,10 @@ const closed = (properties: Record<string, object>, required: readonly string[] 
   properties,
 })
 /** An answer that always holds each of its properties. */
-const answer = (properties: Record<string, object>) => ({
+const answer = (properties: Record<string, object>, others: Record<string, object> = {}) => ({
   type: 'object',
   required: Object.keys(properties),
-  properties,
+  properties: { ...properties, ...others },
 })
 const list = (items: object) => ({ type: 'array', items })
 const orNull = <T extends { type: string }>(schema: T) => ({ ...schema, type: [schema.type, 'null'] })
@@ -119,7 +119,10 @@ const stored = {
   taxes,
   /** Of an expense of kind `mileage`, which its own route changes. */
   trip: {
-    ...answer({ vehicleId: uuid, from: text, to: text, metres: integer, measured }),
+    ...answer(
+      { vehicleId: uuid, from: text, to: text, metres: integer, measured },
+      { hundredthsOfMile: shownHundredths },
+    ),
     type: ['object', 'null'],
   },
   wasSent: { type: 'boolean', description: 'Whether it was ever submitted. Deleting it then keeps what was sent' },

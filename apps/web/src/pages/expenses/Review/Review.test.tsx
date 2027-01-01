@@ -584,6 +584,24 @@ test('a trip whose distance was changed says both distances in kilometres, in it
   expect(dialog.getByText('Distance').parentElement).toHaveTextContent(/120\.5.km.*Distance changed.*Measured: 97.km$/)
 })
 
+test('a trip that was sent in miles says both distances in miles, in its line and in its details', async () => {
+  const finding = { level: 'warn', rule: null, otherExpenseId: null, explanation: null }
+  const fields = [{ field: 'distance', read: '202600', sent: '209215' }]
+  const drive = expenseOf('e-drive', '', ZURICH, 5700, {
+    ...{ kind: 'mileage', merchant: null, taxes: [], lines: [lineOf(5700, 0, { vatRate: 0 })] },
+    trip: { from: 'Albany', to: 'Buffalo', metres: 209_215, hundredthsOfMile: 13_000 },
+    findings: [{ ...finding, kind: 'distance-changed', detail: { fields } }],
+  })
+  const { user } = await open(() => pageOf([drive]))
+  await grid()
+  expect(button(/^Distance changed: Distance 130.mi instead of 125\.89.mi$/)).toBeInTheDocument()
+  await user.click(button('Mileage, Albany – Buffalo'))
+  const dialog = within(screen.getByRole('dialog', { name: 'Mileage, Albany – Buffalo' }))
+  expect(dialog.getByText('Distance').parentElement).toHaveTextContent(
+    /130.mi.*Distance changed.*Measured: 125\.89.mi$/,
+  )
+})
+
 test('both values of a changed field are read in the line, at a press and by the keyboard', async () => {
   const { user } = await open(all)
   await grid()

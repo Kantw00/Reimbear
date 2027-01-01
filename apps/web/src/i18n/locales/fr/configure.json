@@ -383,6 +383,10 @@
       "title": "Il n’y a pas d’indemnité officielle pour votre pays",
       "text": "Les trajets ne peuvent pas être payés tant que vous n’avez pas fixé d’indemnité pour le véhicule. On peut tout de même les enregistrer."
     },
+    "noRules": {
+      "title": "Reimbear ne connaît pas d’indemnité officielle pour votre pays",
+      "text": "Saisissez ce que paie votre entreprise. Tant qu’un véhicule n’a pas d’indemnité, personne ne peut saisir de trajet avec lui."
+    },
     "today": "Aujourd’hui",
     "unchecked": "Aucun comptable du pays n’a encore vérifié les indemnités officielles.",
     "sources": "D’où viennent les indemnités officielles",
@@ -393,11 +397,16 @@
       "bicycle": "Vélo"
     },
     "perKm": "{{amount}} par km",
+    "perMile": "{{amount}} par mile",
     "scale": "Barème annuel officiel",
     "classes": "Indemnités officielles par classe",
     "none": "Pas d’indemnité",
     "official": "Indemnité officielle",
     "own": "Notre indemnité",
+    "steps": {
+      "km": "Reimbear paie votre indemnité pour chaque kilomètre. Si votre pays en prévoit une autre à partir d’un certain nombre de kilomètres, changez-la quand ce nombre est atteint : la nouvelle vaut alors pour tous.",
+      "mile": "Reimbear paie votre indemnité pour chaque mile. Si votre pays en prévoit une autre à partir d’un certain nombre de miles, changez-la quand ce nombre est atteint : la nouvelle vaut alors pour tous."
+    },
     "setBy": "Par {{name}}, dès le {{day}}",
     "insteadOf": "Officiel : {{rate}}",
     "later": "Dès le {{day}} : {{rate}}, fixée par {{name}}",
@@ -429,6 +438,8 @@
     "decisions": {
       "title": "Nos propres indemnités",
       "rate": "Par km",
+      "rateByMile": "Par mile",
+      "rateOfAny": "Indemnité",
       "state": "État",
       "current": "Valable aujourd’hui",
       "later": "Commence plus tard",
@@ -450,6 +461,7 @@
       "title": "Notre propre indemnité : {{vehicle}}",
       "titleBack": "Revenir à l’indemnité officielle : {{vehicle}}",
       "amount": "Montant par km, en {{currency}}",
+      "amountByMile": "Montant par mile, en {{currency}}",
       "amountWrong": "Saisissez un montant supérieur à zéro, avec quatre décimales au plus.",
       "from": "Premier jour",
       "fromMissing": "Saisissez le premier jour.",

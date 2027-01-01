@@ -1,15 +1,18 @@
-import { type MileageRule, mileageAmount } from '@reimbear/core'
+import { type Distance, type MileageRule, mileageAmount } from '@reimbear/core'
 import type { Estimate } from './trip.ts'
 
 type Rule = Estimate['rule']
-type Way = { metres: number; metresBefore: number }
+type Way = Distance & { metresBefore: number }
 type Band = { upToKm: number | null; perKm: string; plus: string }
 export type Part =
   | { kind: 'distance'; metres: number; perKm: string; amount: number }
   /** Where two bands do not join: the year is worth this much more once it passes `at` metres. */
   | { kind: 'step'; at: number; amount: number }
 
-const bandsOf = (rule: Rule): Band[] =>
+/** A rule by the kilometre, as every official one is. */
+type ByKilometre = Exclude<Rule, { perMile: string }>
+
+const bandsOf = (rule: ByKilometre): Band[] =>
   rule.kind === 'scale' ? rule.bands : [{ upToKm: null, perKm: rule.perKm, plus: '0' }]
 
 /**
@@ -17,7 +20,7 @@ const bandsOf = (rule: Rule): Band[] =>
  * two of them where the scale has one, or a single line. They add up to the amount that the server gives, because both
  * count with the same function.
  */
-export function partsOf(rule: Rule, { metres, metresBefore }: Way): Part[] {
+export function partsOf(rule: ByKilometre, { metres, metresBefore }: Way): Part[] {
   const end = metresBefore + (rule.roundsUpKilometre ? Math.ceil(metres / 1_000) * 1_000 : metres)
   const parts: Part[] = []
   let from = metresBefore
@@ -38,11 +41,19 @@ export function partsOf(rule: Rule, { metres, metresBefore }: Way): Part[] {
   return parts
 }
 
+/** A line that explains an amount. Where a mile is what pays, there is one for the whole trip. */
+export type Line = Part | { kind: 'miles'; trip: Distance; perMile: string; amount: number }
+
+export function linesOf(rule: Rule, trip: Way): Line[] {
+  if (!('perMile' in rule)) return partsOf(rule, trip)
+  return [{ kind: 'miles', trip, perMile: rule.perMile, amount: mileageAmount(rule, trip) }]
+}
+
 /** The server gives the currency as any text, and only ever one of those that a company can have. */
-const ruleOf = (rule: Rule) => rule as MileageRule
+const ruleOf = (rule: ByKilometre) => rule as MileageRule
 
 /** What a year of this distance would be worth by one band alone. */
-function yearBy(rule: Rule, band: Band, metres: number): number {
+function yearBy(rule: ByKilometre, band: Band, metres: number): number {
   const alone = { ...rule, kind: 'scale' as const, bands: [{ ...band, upToKm: null }] }
   return mileageAmount(ruleOf(alone), { metres, metresBefore: 0 })
 }
@@ -57,7 +68,7 @@ export type Year = {
 }
 
 /** The kilometres of the year on the scale, before a trip and with it. */
-export function yearOf(rule: Rule, { metres, metresBefore }: Way): Year {
+export function yearOf(rule: ByKilometre, { metres, metresBefore }: Way): Year {
   const bands = bandsOf(rule)
   const index = bands.findIndex(({ upToKm }) => upToKm === null || metresBefore < upToKm * 1_000)
   const [band, next] = [bands[index], bands[index + 1]]

@@ -1,13 +1,16 @@
 import type { Level } from '@reimbear/core'
 import { classNames } from '../../components/classNames.ts'
 import { Badge } from '../../components/index.ts'
-import { useLocale, useTranslation } from '../../i18n/index.ts'
+import { useDistanceUnit, useLocale, useTranslation } from '../../i18n/index.ts'
+import expenses from '../../i18n/locales/en/expenses.json' with { type: 'json' }
 import refusals from '../../i18n/locales/en/refusals.json' with { type: 'json' }
 import { writePercent } from '../../i18n/percent.ts'
 import { RefuseIcon, WarningIcon } from '../../icons/index.ts'
 import styles from './Findings.module.css'
 
 type Kind = keyof typeof refusals.findings
+/** What says something else where the company counts in miles. */
+type KindInMiles = keyof typeof expenses.parts.findings.inMiles
 
 type Finding = {
   /** A rule of the company, or something that the server noticed. */
@@ -24,6 +27,7 @@ export const FAR_FROM_RATE = 500
 
 /** The server can be newer than the page that is open. */
 const isKnown = (kind: string): kind is Kind => Object.hasOwn(refusals.findings, kind)
+const isInMiles = (kind: string): kind is KindInMiles => Object.hasOwn(expenses.parts.findings.inMiles, kind)
 
 const blocking = (findings: readonly Finding[]) => findings.filter(({ level }) => level === 'block')
 
@@ -31,8 +35,16 @@ const blocking = (findings: readonly Finding[]) => findings.filter(({ level }) =
 export function Findings({ findings, className }: FindingsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const unit = useDistanceUnit()
   if (findings.length === 0) return null
   const sorted = [...blocking(findings), ...findings.filter(({ level }) => level === 'warn')]
+
+  function words(kind: string): string {
+    if (unit === 'mile' && isInMiles(kind)) return t(`expenses.parts.findings.inMiles.${kind}`)
+    if (!isKnown(kind)) return t('expenses.parts.findings.other')
+    return t(`refusals.findings.${kind}`, { most: writePercent(FAR_FROM_RATE, locale) })
+  }
+
   return (
     <ul className={classNames(styles.findings, className)} aria-label={t('expenses.parts.findings.label')}>
       {sorted.map(({ kind, level, explanation }, index) => (
@@ -42,10 +54,7 @@ export function Findings({ findings, className }: FindingsProps) {
           {level === 'block' ? <RefuseIcon size={18} /> : <WarningIcon size={18} />}
           <div>
             <p>
-              <strong>{t(`expenses.parts.findings.${level}`)}</strong>{' '}
-              {isKnown(kind)
-                ? t(`refusals.findings.${kind}`, { most: writePercent(FAR_FROM_RATE, locale) })
-                : t('expenses.parts.findings.other')}
+              <strong>{t(`expenses.parts.findings.${level}`)}</strong> {words(kind)}
             </p>
             {explanation && (
               <p className={styles.explanation}>

@@ -107,7 +107,6 @@
       "distance": "Distance",
       "note": "Remarque"
     },
-    "distance": "{{km}} km",
     "read": "Lu sur le justificatif : {{value}}",
     "measured": "Distance mesurée : {{value}}",
     "nothingRead": "Rien n’a été lu ici",

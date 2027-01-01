@@ -6,6 +6,7 @@ import { expense, report, ruleFinding } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError, refusal } from '../errors.ts'
 import { uuid } from '../id-schema.ts'
+import { shownHundredths } from '../mileage/schemas.ts'
 import { noteOf } from '../mileage/texts.ts'
 import {
   amount,
@@ -101,7 +102,7 @@ const row = answer({
   merchant: nullable(text),
   merchantLatin: nullable(text),
   note: nullable(text),
-  trip: nullable(answer({ from: text, to: text, metres: number })),
+  trip: nullable(answer({ from: text, to: text, metres: number }, { hundredthsOfMile: shownHundredths })),
   country: nullable(text),
   currency: nullable(text),
   currencyDigits: nullable(number),

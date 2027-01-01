@@ -18,28 +18,40 @@ import {
   ownRateOn,
   type Payer,
   type PayRule,
+  type Price,
   payerOf,
+  priceOf,
   type RateRow,
   ruleOfOption,
   ruleOfOwnRate,
   type VehicleKind,
 } from './rules.ts'
 
-/** What is paid from a day on. `perKm` is null where the company goes back to the official rate. */
-export type RateInput = { vehicleKind: VehicleKind; fromDay: string; perKm: string | null }
+/** What is paid from a day on, as a request says it: by the kilometre or by the mile, or null for the official rate. */
+export type RateInput = { vehicleKind: VehicleKind; fromDay: string; perKm?: string | null; perMile?: string | null }
 /** What the person saw as the rate of that day, when it is known. Null is the official rate. */
-type SeenRate = { expectedPerKm?: string | null }
-export type RateView = RateInput & { id: string }
+export type SeenRate = { expectedPerKm?: string | null; expectedPerMile?: string }
+/**
+ * The same as it is stored and shown. `perKm` is null where the company goes back to the official rate, and for a rate
+ * by the mile, which alone has `perMile`.
+ */
+type RateValues = { vehicleKind: VehicleKind; fromDay: string; perKm: string | null; perMile?: string }
+export type RateView = RateValues & { id: string }
 /** A rate with who set the value that it has now, and when. */
 export type ListedRate = RateView & { setBy: Person; setAt: string }
 type Person = { id: string; name: string }
-/** A decision: what a kilometre paid on its first day before it, and since. Null stands for the official rate. */
+/**
+ * A decision: what a kilometre, or a mile where its unit says so, paid on its first day before it, and since. Null stands
+ * for the official rate.
+ */
 export type RateChange = {
   id: string
   vehicleKind: VehicleKind
   fromDay: string
   before: string | null
+  beforeUnit?: 'mile'
   after: string | null
+  afterUnit?: 'mile'
   by: Person
   at: string
 }
@@ -134,23 +146,30 @@ async function rateHistory(
     .innerJoin(memberView, and(eq(memberView.companyId, companyId), eq(memberView.userId, settingChange.actorId)))
     .where(and(eq(settingChange.companyId, companyId), eq(settingChange.area, 'mileage-rate')))
     .orderBy(asc(settingChange.at), asc(settingChange.id))
-  const rates = new Map<string, RateInput>()
+  const rates = new Map<string, RateValues>()
   const lastOf = new Map<string, RateChange>()
   const changes = rows.map(({ change: { id, targetId, actorId, at, ...values }, name }) => {
-    const [before, after] = [values.before as RateInput | null, values.after as RateInput | null]
+    const [before, after] = [values.before as RateValues | null, values.after as RateValues | null]
     const rate = after ?? before
     if (targetId === null || rate === null) throw new Error('A change of a rate does not say which')
     const { vehicleKind, fromDay } = rate
-    const counting = () =>
-      [...rates.values()]
+    const counting = () => {
+      const last = [...rates.values()]
         .filter((one) => one.vehicleKind === vehicleKind && one.fromDay <= fromDay)
-        .reduce<RateInput | null>((last, one) => (last === null || one.fromDay > last.fromDay ? one : last), null)
-        ?.perKm ?? null
+        .reduce<RateValues | null>((last, one) => (last === null || one.fromDay > last.fromDay ? one : last), null)
+      return last && priceOf(last)
+    }
     const was = counting()
     if (after === null) rates.delete(targetId)
     else rates.set(targetId, after)
     const by = { id: actorId, name }
-    const change = { id, vehicleKind, fromDay, before: was, after: counting(), by, at: at.toISOString() }
+    const since = counting()
+    const change: RateChange = {
+      ...{ id, vehicleKind, fromDay, by, at: at.toISOString() },
+      ...{ before: was?.amount ?? null, after: since?.amount ?? null },
+      ...(was?.unit === 'mile' && { beforeUnit: 'mile' }),
+      ...(since?.unit === 'mile' && { afterUnit: 'mile' }),
+    }
     lastOf.set(targetId, change)
     return change
   })
@@ -161,26 +180,31 @@ async function rateHistory(
  * Sets what a kind of vehicle is paid from a day on, or goes back to the official rate. A trip that was submitted keeps
  * what it was paid; the others are calculated again, so only an administrator decides for a day that has passed.
  *
- * `expectedPerKm` is what the person saw as the rate of the first day. When another one counts by now, nothing changes:
- * somebody else decided meanwhile, and this would undo it unseen.
+ * `expectedPerKm`, or `expectedPerMile`, is what the person saw as the rate of the first day. When another one counts by
+ * now, nothing changes: somebody else decided meanwhile, and this would undo it unseen.
  */
 export async function changeRate(deps: Deps, member: Member, input: RateInput & SeenRate): Promise<RateView> {
   const { companyId, userId: actorId } = member
-  const { vehicleKind, fromDay, perKm } = input
+  const { vehicleKind, fromDay } = input
+  const wanted = onePriceOf(input)
+  if (wanted === undefined) throw new ApiError(400, 'INVALID_REQUEST')
+  const expected = seenIn(input)
   return withCompany(deps.db, companyId, async (tx) => {
     const company = await lockRates(tx, member)
     await requireRight(tx, member, company, fromDay)
-    if (perKm === null && !hasOfficialRate(company, vehicleKind, fromDay)) {
+    if (wanted === null && !hasOfficialRate(company, vehicleKind, fromDay)) {
       throw new ApiError(422, 'MILEAGE_RATE_MISSING')
     }
     const [before] = await tx
       .select()
       .from(mileageRate)
       .where(and(eq(mileageRate.vehicleKind, vehicleKind), eq(mileageRate.fromDay, fromDay)))
-    if (before && before.perKm === perKm) return { id: before.id, ...valuesOf(before) }
-    if (input.expectedPerKm !== undefined) {
+    if (before && isSamePrice(priceOf(before), wanted, (one, other) => one === other)) {
+      return { id: before.id, ...valuesOf(before) }
+    }
+    if (expected !== undefined) {
       const [counting] = await tx
-        .select({ perKm: mileageRate.perKm })
+        .select({ perKm: mileageRate.perKm, perMile: mileageRate.perMile })
         .from(mileageRate)
         .where(
           and(
@@ -191,14 +215,18 @@ export async function changeRate(deps: Deps, member: Member, input: RateInput & 
         )
         .orderBy(desc(mileageRate.fromDay))
         .limit(1)
-      requireSeen(counting?.perKm ?? null, input.expectedPerKm)
+      requireSeen(counting ? priceOf(counting) : null, expected)
+    }
+    const pays = {
+      perKm: wanted?.unit === 'km' ? wanted.amount : null,
+      perMile: wanted?.unit === 'mile' ? wanted.amount : null,
     }
     const [after] = await tx
       .insert(mileageRate)
-      .values({ companyId, vehicleKind, fromDay, perKm })
+      .values({ companyId, vehicleKind, fromDay, ...pays })
       .onConflictDoUpdate({
         target: [mileageRate.companyId, mileageRate.vehicleKind, mileageRate.fromDay],
-        set: { perKm },
+        set: pays,
       })
       .returning()
     if (!after) throw new Error('The rate was not written')
@@ -216,23 +244,38 @@ export async function changeRate(deps: Deps, member: Member, input: RateInput & 
   })
 }
 
-/** Whether two rates are the same amount. `0.5` and `0.50` are, and null is the official rate. */
-const isSameRate = (one: string | null, other: string | null) =>
-  one === null || other === null ? one === other : Number(one) === Number(other)
-
-/** Refuses a change of a rate that is another one than the person saw. */
-function requireSeen(perKm: string | null, expected: string | null): void {
-  if (!isSameRate(perKm, expected)) throw new ApiError(409, 'CHANGED_MEANWHILE')
+/** The one rate of a request, or undefined when it names none. One that names two says nothing that can be done. */
+function onePriceOf({ perKm, perMile }: Pick<RateInput, 'perKm' | 'perMile'>): Price | null | undefined {
+  if (perKm === undefined && perMile === undefined) return undefined
+  if (perKm != null && perMile != null) throw new ApiError(400, 'INVALID_REQUEST')
+  return priceOf({ perKm: perKm ?? null, perMile })
 }
 
-/** Removes a rate, unless it is not worth `expectedPerKm` any more, which is what the person saw. */
-export async function deleteRate(
-  deps: Deps,
-  member: Member,
-  id: string,
-  { expectedPerKm }: SeenRate = {},
-): Promise<void> {
+const seenIn = ({ expectedPerKm, expectedPerMile }: SeenRate) =>
+  onePriceOf({
+    ...(expectedPerKm !== undefined && { perKm: expectedPerKm }),
+    ...(expectedPerMile !== undefined && { perMile: expectedPerMile }),
+  })
+
+/** Whether two rates are by the same unit and the same amount: as a text, or `0.5` and `0.50` too. Null is the official. */
+function isSamePrice(
+  one: Price | null,
+  other: Price | null,
+  isSame = (one: string, other: string) => Number(one) === Number(other),
+): boolean {
+  if (one === null || other === null) return one === other
+  return one.unit === other.unit && isSame(one.amount, other.amount)
+}
+
+/** Refuses a change of a rate that is another one than the person saw. */
+function requireSeen(price: Price | null, expected: Price | null): void {
+  if (!isSamePrice(price, expected)) throw new ApiError(409, 'CHANGED_MEANWHILE')
+}
+
+/** Removes a rate, unless it is another one by now than the person saw. */
+export async function deleteRate(deps: Deps, member: Member, id: string, seen: SeenRate = {}): Promise<void> {
   const { companyId, userId: actorId } = member
+  const expected = seenIn(seen)
   await withCompany(deps.db, companyId, async (tx) => {
     const company = await lockRates(tx, member)
     const [before] = await tx
@@ -242,7 +285,7 @@ export async function deleteRate(
     if (!before) throw notFound()
     // The rate comes back with the transaction.
     await requireRight(tx, member, company, before.fromDay)
-    if (expectedPerKm !== undefined) requireSeen(before.perKm, expectedPerKm)
+    if (expected !== undefined) requireSeen(priceOf(before), expected)
     await tellRateChanged(tx, deps, member, { before })
     await recordSettingChange(tx, deps, {
       companyId,
@@ -309,12 +352,18 @@ async function tellRateChanged(
       rateId: rate.id,
       vehicleKind: rate.vehicleKind,
       fromDay: rate.fromDay,
-      ...(before && { before: before.perKm ?? 'official' }),
-      ...(after && { after: after.perKm ?? 'official' }),
+      ...(before && toldOf('before', before)),
+      ...(after && toldOf('after', after)),
     },
   })
 }
 
-function valuesOf({ vehicleKind, fromDay, perKm }: RateRow): RateInput {
-  return { vehicleKind, fromDay, perKm }
+/** A value of a notice, with its unit when it is by the mile. */
+function toldOf(name: 'before' | 'after', rate: RateRow): Record<string, string> {
+  const price = priceOf(rate)
+  return { [name]: price?.amount ?? 'official', ...(price?.unit === 'mile' && { [`${name}Unit`]: 'mile' }) }
+}
+
+function valuesOf({ vehicleKind, fromDay, perKm, perMile }: RateRow): RateValues {
+  return { vehicleKind, fromDay, perKm, ...(perMile !== null && { perMile }) }
 }

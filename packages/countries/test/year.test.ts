@@ -153,4 +153,14 @@ describe('what a trip is owed', () => {
     year.takeBack(1)
     expect(year.send(rule, 13_300, 4).amount).toBe(998)
   })
+
+  test('is calculated from the miles of each trip where a mile is what pays', () => {
+    const rule: TripRule = { kind: 'rate', currency: 'USD', perMile: '0.725', roundsUpKilometre: false }
+    // 0.6 miles are 43.5 cents. Their 966 metres would be 43.518 of them, and 1.4 miles 101.5, or 101.498 by 2,253 metres.
+    const short = { rule, metres: 966, hundredthsOfMile: 60 }
+    const long = { rule, metres: 2_253, hundredthsOfMile: 140 }
+    expect(yearAmount([short, long])).toBe(44 + 102)
+    expect(tripOwed({ year: [short, long], paid: 44 })).toEqual({ scale: 146, amount: 102 })
+    expect(yearAmount([{ ...long, hundredthsOfMile: null }])).toBe(101)
+  })
 })

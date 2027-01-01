@@ -1,9 +1,9 @@
-import type { RegionalLocale } from '@reimbear/core'
+import { type Distance, type DistanceUnit, inUnit, isSameDistance, type RegionalLocale } from '@reimbear/core'
 import { useState } from 'react'
 import { useApi } from '../../../api/useApi.ts'
 import { measureWay, type Way } from '../../../expenses/maps/mapsRoutes.ts'
-import { kilometresText, metresOf } from './distance.ts'
-import type { StoredTrip, VehicleKind } from './trip.ts'
+import { distanceText, readDistance } from './distance.ts'
+import type { SentDistance, StoredTrip, VehicleKind } from './trip.ts'
 
 /** A place in the form. */
 export type Place = {
@@ -40,23 +40,30 @@ type Options = {
   /** Addresses are proposed and distances measured. */
   isOn: boolean
   kind: VehicleKind | undefined
+  /** What the company counts in: the distance is typed in it. */
+  unit: DistanceUnit
   locale: RegionalLocale
+}
+
+/** What was typed for a stored trip, or null when its distance is the measured one. */
+function typedOf(stored: StoredTrip | null, unit: DistanceUnit, locale: RegionalLocale): string | null {
+  if (stored === null) return null
+  if (stored.measured && isSameDistance(stored, stored.measured.metres)) return null
+  return distanceText(inUnit(unit, stored), locale)
 }
 
 /**
  * The two places of a trip and its distance, which is the measured one until the person types another. What is measured
  * is shown and never written into what was typed, so no measure ever replaces what a person entered.
  */
-export function useDistance({ stored, isOn, kind, locale }: Options) {
+export function useDistance({ stored, isOn, kind, unit, locale }: Options) {
   const [storedWay] = useState(() => wayOf(stored))
   const [storedKind] = useState(kind)
   const [from, setFrom] = useState(() => typedPlace(stored?.from ?? ''))
   const [to, setTo] = useState(() => typedPlace(stored?.to ?? ''))
   const [bothWays, setBothWays] = useState(stored?.measured?.bothWays ?? false)
   /** What the person typed, or null while the distance is the measured one. */
-  const [typed, setTyped] = useState(() =>
-    stored && stored.metres !== stored.measured?.metres ? kilometresText(stored.metres, locale) : null,
-  )
+  const [typed, setTyped] = useState(() => typedOf(stored, unit, locale))
   /** The metres of the last way that was known. They stay in the field without it, until another one is measured. */
   const [lastMetres, setLastMetres] = useState(storedWay?.metres ?? null)
   /** What the last tick made of a typed distance. Taking the tick back gives exactly what was there before. */
@@ -81,8 +88,12 @@ export function useDistance({ stored, isOn, kind, locale }: Options) {
   // While a way is measured, the distance of another one is not shown, so that nobody sends it for this one.
   const isAsked = wanted !== null && way === null && code === null
   const oneWay = way?.metres ?? (isAsked ? null : lastMetres)
-  const distance = typed ?? (oneWay === null ? '' : kilometresText(whole(oneWay), locale))
-  const metres = metresOf(distance)
+  // Turned into miles once, at the end: twice the miles of one way can be a hundredth less or more.
+  const measured = oneWay === null ? null : inUnit(unit, { metres: whole(oneWay) })
+  const text = typed ?? (measured === null ? '' : distanceText(measured, locale))
+  // Each is known by its metres. They are what the server counts with, where the rate is by the kilometre.
+  const known: Distance[] = [measured, stored && inUnit(unit, stored)].filter((one) => one !== null)
+  const distance = readDistance(text, unit, known)
 
   function setPlace(end: End, next: Place) {
     const now = end === 'from' ? from : to
@@ -110,17 +121,20 @@ export function useDistance({ stored, isOn, kind, locale }: Options) {
     const other =
       swapped?.to === typed
         ? swapped.from
-        : metres === null
+        : distance === null
           ? null
-          : kilometresText(isBoth ? metres * 2 : metres / 2, locale)
+          : distanceText(times(distance, isBoth ? 2 : 0.5), locale)
     setSwapped(other === null ? null : { from: typed, to: other })
     if (other !== null) setTyped(other)
   }
 
+  /** The distance is the one of the way, taken from it or typed alike. */
+  const isOfWay = way !== null && distance !== null && isSameDistance(distance, whole(way.metres))
+
   function measureOf(): Measure | null {
     if (way !== null) {
       const { hasFerry, hasToll } = way
-      return { is: 'known', metres: whole(way.metres), hasFerry, hasToll, isUsed: metres === whole(way.metres) }
+      return { is: 'known', metres: whole(way.metres), hasFerry, hasToll, isUsed: isOfWay }
     }
     if (!isOn) return null
     if (wanted !== null) return code === null ? { is: 'asked' } : { is: 'missing', why: code }
@@ -128,8 +142,16 @@ export function useDistance({ stored, isOn, kind, locale }: Options) {
     return { is: 'missing', why: from.problem ?? to.problem ?? 'NOT_CHOSEN' }
   }
 
+  /** What is sent: the miles that were typed, or the metres of a distance that was measured or stored. */
+  function sentOf(): SentDistance | null {
+    if (distance === null) return null
+    const { metres, hundredthsOfMile } = distance
+    return hundredthsOfMile == null || known.includes(distance) ? { metres } : { hundredthsOfMile }
+  }
+
   return {
-    ...{ from, to, setPlace, distance, metres, typeDistance, bothWays, knowsBothWays, sayBothWays },
+    ...{ from, to, setPlace, text, distance, typeDistance, bothWays, knowsBothWays, sayBothWays },
+    sent: sentOf(),
     measure: measureOf(),
     takeMeasured: () => setTyped(null),
     /** What is saved of the places, with the way that the distance comes from. */
@@ -138,3 +160,8 @@ export function useDistance({ stored, isOn, kind, locale }: Options) {
       : { from: from.text.trim(), to: to.text.trim(), measured: null },
   }
 }
+
+const times = ({ metres, hundredthsOfMile }: Distance, count: number): Distance => ({
+  metres: metres * count,
+  ...(hundredthsOfMile != null && { hundredthsOfMile: hundredthsOfMile * count }),
+})

@@ -7,7 +7,7 @@ import { TextButton } from '../configure/TextButton.tsx'
 import type { ListedRate, OfficialOption, VehicleKind } from '../configure/types.ts'
 import styles from './MileageRates.module.css'
 import { OfficialRates } from './OfficialRates.tsx'
-import { decisionOn, decisionsAfter, officialOf } from './rates.ts'
+import { decisionOn, decisionsAfter, officialOf, priceOf } from './rates.ts'
 import { useRateWords } from './useRateWords.ts'
 
 type VehicleRateProps = {
@@ -30,7 +30,8 @@ export function VehicleRate({ vehicle, rates, options, currency, today, onChange
   const name = vehicleName(vehicle)
   const official = officialOf(options)
   const decision = decisionOn(rates, vehicle, today)
-  const own = decision?.perKm == null ? undefined : decision
+  const price = decision && priceOf(decision)
+  const own = price ? decision : undefined
   const later = decisionsAfter(rates, vehicle, today)
   const knownUntil = own ? undefined : options.find((option) => option.knownUntil !== null)?.knownUntil
   const action = own ? 'change' : official.kind === 'none' ? 'set' : 'useOwn'
@@ -48,7 +49,7 @@ export function VehicleRate({ vehicle, rates, options, currency, today, onChange
     ...later.map((rate) =>
       t('configure.mileage.later', {
         day: writeDay(rate.fromDay, locale),
-        rate: decisionWords(rate, official),
+        rate: decisionWords(priceOf(rate), official),
         name: rate.setBy.name,
       }),
     ),
@@ -65,7 +66,7 @@ export function VehicleRate({ vehicle, rates, options, currency, today, onChange
           {!own && official.kind === 'none' ? (
             <Badge tone="warning">{t('configure.mileage.none')}</Badge>
           ) : (
-            <strong>{decisionWords(own, official)}</strong>
+            <strong>{decisionWords(price, official)}</strong>
           )}
           {own && <Badge tone="accent">{t('configure.mileage.own')}</Badge>}
         </p>

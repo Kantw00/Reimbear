@@ -23,13 +23,17 @@ export type Expense = Answer<'/api/expenses/{id}', 'get'>
 /** The measured way that a distance comes from, and whether it counts twice. */
 type Measured = Pick<NonNullable<NonNullable<Expense['trip']>['measured']>, 'wayId' | 'bothWays'>
 
-/** What the form holds of a trip. `metres` is the whole way, there and back. */
-export type TripContent = {
+/** How far it is, there and back: in metres, or as it was typed in miles. */
+export type SentDistance = { metres: number } | { hundredthsOfMile: number }
+
+/** What the form holds of a trip. */
+export type TripContent = TripFields & SentDistance
+
+type TripFields = {
   spentOn: string
   vehicleId: string
   from: string
   to: string
-  metres: number
   /** Null when nobody measured the way. The distance can be another one than what was measured. */
   measured: Measured | null
   note: string | null
@@ -38,7 +42,10 @@ export type TripContent = {
 }
 
 /** A trip as the server has it. */
-export type StoredTrip = TripContent & {
+export type StoredTrip = TripFields & {
+  metres: number
+  /** Only of a trip in miles. */
+  hundredthsOfMile?: number
   /** With what was measured, there and back when it counts twice. */
   measured: (Measured & { metres: number }) | null
   id: string
@@ -63,7 +70,7 @@ export function tripOf({ trip, spentOn, ...expense }: Expense): StoredTrip | nul
 
 function isStored({ measured, ...content }: TripContent, stored: StoredTrip): boolean {
   if (measured?.wayId !== stored.measured?.wayId || measured?.bothWays !== stored.measured?.bothWays) return false
-  return (Object.keys(content) as (keyof typeof content)[]).every((key) => content[key] === stored[key])
+  return Object.entries(content).every(([key, value]) => value === stored[key as keyof StoredTrip])
 }
 
 /**

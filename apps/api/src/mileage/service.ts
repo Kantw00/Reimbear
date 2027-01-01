@@ -1,4 +1,4 @@
-import { latestDay, minorDigits } from '@reimbear/core'
+import { inUnit, latestDay, minorDigits } from '@reimbear/core'
 import { and, eq, gt, isNull, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { type Created, createOnce, notFound, versionGuard } from '../business/ids.ts'
@@ -14,8 +14,9 @@ import { requirePlaceForExpense, withinHourlyLimit } from '../expenses/limits.ts
 import { mapsSettingsOf, mapsStateOf } from '../maps/settings.ts'
 import { wayFor } from '../maps/ways.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
+import { distanceOf, hasDistance, type SentDistance, type StoredDistance } from './distance.ts'
 import { type Owed, owedFor } from './owed.ts'
-import { type FoundRule, type PayRule, payerOf, ruleFor, type VehicleRow, yearOf } from './rules.ts'
+import { type FoundRule, type Payer, type PayRule, payerOf, ruleFor, type VehicleRow, yearOf } from './rules.ts'
 import { isFree, metresOf, submittedTrips } from './submitted.ts'
 import { nameWithin, noteOf } from './texts.ts'
 import { ownVehicle } from './vehicles.ts'
@@ -24,13 +25,12 @@ import { ownVehicle } from './vehicles.ts'
 const REPORT_SIZE = 500
 const PLACE_LENGTH = 200
 
-/** `metres` is the way there, which counts twice with `roundTrip`. */
-export type TripChanges = {
+/** The distance is the way there, which counts twice with `roundTrip`. */
+export type TripChanges = SentDistance & {
   spentOn?: string
   vehicleId?: string
   from?: string
   to?: string
-  metres?: number
   roundTrip?: boolean
   measured?: { wayId: string; bothWays: boolean } | null
   note?: string | null
@@ -39,7 +39,7 @@ export type TripChanges = {
   reportId?: string | null
 }
 export type TripInput = TripChanges &
-  Required<Pick<TripChanges, 'spentOn' | 'vehicleId' | 'from' | 'to' | 'metres'>> & { id: string }
+  Required<Pick<TripChanges, 'spentOn' | 'vehicleId' | 'from' | 'to'>> & { id: string }
 
 type MeasuredInput = NonNullable<TripChanges['measured']>
 
@@ -54,7 +54,7 @@ export type Estimate = {
   year: Omit<Owed, 'amount'> | null
 }
 
-type Driven = { vehicleId: string; spentOn: string; metres: number }
+type Driven = { vehicleId: string; spentOn: string; distance: StoredDistance }
 
 /**
  * What a trip would be paid if it were submitted now. With `expenseId`, it is the change of a stored trip, which keeps
@@ -63,14 +63,17 @@ type Driven = { vehicleId: string; spentOn: string; metres: number }
 export async function estimateTrip(
   deps: Deps,
   { companyId, userId }: Member,
-  { expenseId, ...driven }: Driven & { expenseId?: string },
+  { expenseId, vehicleId, spentOn, ...sent }: SentDistance & { expenseId?: string; vehicleId: string; spentOn: string },
 ): Promise<Estimate> {
   return withCompany(deps.db, companyId, async (tx) => {
     const stored = expenseId === undefined ? null : await ownTrip(tx, userId, expenseId)
     if (stored === undefined) throw notFound()
+    const payer = await payerOf(tx, companyId)
+    const distance = distanceOf(sent, payer.distanceUnit, stored ? { stored: stored.trip } : {})
+    const driven = { vehicleId, spentOn, distance }
     const { vehicle, place } = await keptBy(tx, userId, stored, driven)
     const same = stored && { expenseId: stored.row.id, createdAt: stored.row.createdAt }
-    const { owed, currency, found, metresBefore } = await priceTrip(tx, companyId, { ...driven, vehicle, same }, place)
+    const { owed, currency, found, metresBefore } = await priceTrip(tx, payer, { ...driven, vehicle, same }, place)
     const { amount, ...year } = owed
     return { amount, currency, rule: found.rule, metresBefore, year: amount === year.alone ? null : year }
   })
@@ -93,14 +96,15 @@ async function create(
   const { id, spentOn, categoryId = null, projectId = null, reportId = null } = input
   const [fromPlace, toPlace] = [nameWithin(input.from, PLACE_LENGTH), nameWithin(input.to, PLACE_LENGTH)]
   const note = noteOrNull(input.note)
-  const metres = wholeWay(input.metres, input.roundTrip)
   return withCompany(deps.db, companyId, async (tx) => {
     const created = await createOnce(tx, { table: expense, id, ownerId }, async (tx) => {
       await requirePlaceForExpense(tx, companyId, ownerId)
       if (reportId !== null) await lockDrafts(tx, ownerId, { from: null, to: reportId })
       await checkChoices(tx, { categoryId, projectId })
       const vehicle = await usableVehicle(tx, ownerId, input.vehicleId)
-      const priced = await priceTrip(tx, companyId, { vehicle, spentOn, metres, same: null })
+      const payer = await payerOf(tx, companyId)
+      const distance = distanceOf(input, payer.distanceUnit, { roundTrip: input.roundTrip })
+      const priced = await priceTrip(tx, payer, { vehicle, spentOn, distance, same: null })
       const { owed, currency, country, found } = priced
       const { amount } = owed
       const driven = { ownerId, from: fromPlace, to: toPlace, vehicleKind: vehicle.kind }
@@ -128,7 +132,7 @@ async function create(
       })
       await writeLine(tx, companyId, id, amount)
       const rule = { ruleSource: found.source, ruleFrom: found.from }
-      const places = { fromPlace, toPlace, metres, year: yearOf(spentOn) }
+      const places = { fromPlace, toPlace, ...distance, year: yearOf(spentOn) }
       await tx
         .insert(mileageTrip)
         .values({ companyId, expenseId: id, ownerId, vehicleId: vehicle.id, ...places, ...rule, ...measured })
@@ -150,7 +154,7 @@ export async function changeTrip(
   id: string,
   { version, ...changes }: TripChanges & { version: number },
 ): Promise<StoredTrip> {
-  if (changes.roundTrip !== undefined && changes.metres === undefined) throw new ApiError(400, 'INVALID_REQUEST')
+  if (changes.roundTrip !== undefined && !hasDistance(changes)) throw new ApiError(400, 'INVALID_REQUEST')
   return withCompany(deps.db, companyId, async (tx) => {
     const seen = await readTrip(tx, deps, companyId, ownerId, id)
     if (!seen) throw notFound()
@@ -171,15 +175,19 @@ export async function changeTrip(
     })
     const spentOn = changes.spentOn ?? row.spentOn
     if (spentOn === null) throw new Error('The trip has no day')
-    const metres = changes.metres === undefined ? trip.metres : wholeWay(changes.metres, changes.roundTrip)
-    const driven = { vehicleId: changes.vehicleId ?? trip.vehicleId, spentOn, metres }
+    const payer = await payerOf(tx, companyId)
+    const { metres, hundredthsOfMile } = inUnit(payer.distanceUnit, trip)
+    const distance = hasDistance(changes)
+      ? distanceOf(changes, payer.distanceUnit, { roundTrip: changes.roundTrip, stored: trip })
+      : { metres, hundredthsOfMile }
+    const driven = { vehicleId: changes.vehicleId ?? trip.vehicleId, spentOn, distance }
     const { vehicle, keepsVehicle, place } = await keptBy(tx, ownerId, stored, driven)
     const same = { expenseId: row.id, createdAt: row.createdAt }
-    const { owed, found } = await priceTrip(tx, companyId, { vehicle, spentOn, metres, same }, place)
+    const { owed, found } = await priceTrip(tx, payer, { vehicle, spentOn, distance, same }, place)
     const { amount } = owed
     const fromPlace = changes.from === undefined ? trip.fromPlace : nameWithin(changes.from, PLACE_LENGTH)
     const toPlace = changes.to === undefined ? trip.toPlace : nameWithin(changes.to, PLACE_LENGTH)
-    const now = { ownerId, from: fromPlace, to: toPlace, vehicleKind: vehicle.kind, metres }
+    const now = { ownerId, from: fromPlace, to: toPlace, vehicleKind: vehicle.kind, metres: distance.metres }
     const measured = await measuredAfter(tx, deps, trip, now, changes.measured)
 
     await tx
@@ -204,7 +212,7 @@ export async function changeTrip(
         vehicleId: vehicle.id,
         fromPlace,
         toPlace,
-        metres,
+        ...distance,
         ...measured,
         year: yearOf(spentOn),
         metresBefore: place,
@@ -229,7 +237,8 @@ async function measuredBy(tx: Tx, driving: Driving, { wayId, bothWays }: Measure
   const way = await wayFor(tx, { ...driving, id: wayId })
   if (!way) throw new ApiError(422, 'UNKNOWN_WAY')
   const { id, provider, measuredAt } = way
-  const measured = { bothWays, metres: wholeWay(way.metres, bothWays), provider, measuredAt: measuredAt.toISOString() }
+  const metres = bothWays ? way.metres * 2 : way.metres
+  const measured = { bothWays, metres, provider, measuredAt: measuredAt.toISOString() }
   return { wayId: id, measured, measurable: false }
 }
 
@@ -279,7 +288,7 @@ async function keptBy(
   tx: Tx,
   ownerId: string,
   stored: Pick<StoredTrip, 'row' | 'trip'> | null,
-  { vehicleId, spentOn, metres }: Driven,
+  { vehicleId, spentOn, distance: { metres } }: Driven,
 ): Promise<{ vehicle: VehicleRow; keepsVehicle: boolean; place: number | null }> {
   if (!stored || !isSameId(vehicleId, stored.trip.vehicleId)) {
     return { vehicle: await usableVehicle(tx, ownerId, vehicleId), keepsVehicle: false, place: null }
@@ -294,7 +303,7 @@ async function keptBy(
 type PricedTrip = {
   vehicle: VehicleRow
   spentOn: string
-  metres: number
+  distance: StoredDistance
   /** The trip as it is stored. One that is not comes after the others of its day. */
   same: { expenseId: string; createdAt: Date } | null
 }
@@ -302,12 +311,12 @@ type PricedTrip = {
 /** What a trip is owed, at its `place` in the year while that is free, or else after all that is submitted now. */
 async function priceTrip(
   tx: Tx,
-  companyId: string,
-  { vehicle, spentOn, metres, same }: PricedTrip,
+  payer: Payer,
+  { vehicle, spentOn, distance, same }: PricedTrip,
   place: number | null = null,
 ) {
-  const payer = await payerOf(tx, companyId)
   const { country, currency } = payer
+  const { metres } = distance
   // Whoever drives can be where the next day has begun already.
   if (spentOn > latestDay(new Date())) throw new ApiError(422, 'DATE_IN_FUTURE')
   const found: FoundRule = ruleFor(payer, vehicle, spentOn)
@@ -316,7 +325,7 @@ async function priceTrip(
   const keepsPlace = place !== null && isFree({ vehicleId: vehicle.id, year, metres, metresBefore: place }, submitted)
   const metresBefore = keepsPlace ? place : metresOf(submitted)
   const { expenseId, createdAt } = same ?? { expenseId: '', createdAt: new Date() }
-  const owed = owedFor({ expenseId, createdAt, spentOn, metres, metresBefore, rule: found.rule }, submitted)
+  const owed = owedFor({ expenseId, createdAt, spentOn, ...distance, metresBefore, rule: found.rule }, submitted)
   return { owed, country, currency, found, metresBefore }
 }
 
@@ -386,10 +395,6 @@ async function usableVehicle(tx: Tx, ownerId: string, id: string): Promise<Vehic
   const vehicle = await ownVehicle(tx, ownerId, id)
   if (!vehicle || vehicle.archivedAt !== null) throw new ApiError(422, 'UNKNOWN_VEHICLE')
   return vehicle
-}
-
-function wholeWay(metres: number, roundTrip = false): number {
-  return roundTrip ? metres * 2 : metres
 }
 
 function noteOrNull(note: string | null | undefined): string | null {

@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { tellReviewChanged } from '../../../app/slots/useReviewWaiting.ts'
+import { CompanyDistanceUnit } from '../../../i18n/locale.ts'
 import { VehicleYears } from './VehicleYears.tsx'
 
 const TODAY = new Date('2026-05-10T12:00:00Z')
@@ -59,4 +60,18 @@ test('when it could not be checked, the page says so and asks again', async () =
   works = true
   await user.click(screen.getByRole('button', { name: 'Try again' }))
   expect(await screen.findByText(/837\.00 too little/)).toBeInTheDocument()
+})
+
+test('a company that counts in miles reads the year of a vehicle in miles', async () => {
+  mockApi({
+    'GET /api/mileage/years/2026': () => yearOf(2026, estate),
+    'GET /api/mileage/years/2025': () => yearOf(2025),
+  })
+  render(
+    <CompanyDistanceUnit value="mile">
+      <VehicleYears today={TODAY} />
+    </CompanyDistanceUnit>,
+  )
+  // 4,000 km / 1.609344
+  expect(await screen.findByText(/for 2,485\.48\smi, and the scale/)).toBeInTheDocument()
 })

@@ -1,4 +1,4 @@
-import { type ExpenseRule, NO_FACTS, timeZoneOf, todayIn } from '@reimbear/core'
+import { type ExpenseRule, inUnit, NO_FACTS, timeZoneOf, todayIn } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { and, asc, eq, getTableColumns, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
@@ -82,11 +82,12 @@ export async function loadReport(tx: Tx, deps: Deps, member: Member, id: string)
   }
 }
 
-async function expensesOf(tx: Tx, { companyId, id, round }: ReportRow): Promise<FullExpense[]> {
+async function expensesOf(tx: Tx, { companyId, id, round, state }: ReportRow): Promise<FullExpense[]> {
   const inReport = and(eq(expense.companyId, companyId), eq(expense.reportId, id))
   const expenses = await tx
-    .select({ row: expense, trip: mileageTrip, fields: reading.fields })
+    .select({ row: expense, trip: mileageTrip, unit: companySettings.distanceUnit, fields: reading.fields })
     .from(expense)
+    .innerJoin(companySettings, eq(companySettings.companyId, expense.companyId))
     .leftJoin(mileageTrip, and(eq(mileageTrip.companyId, expense.companyId), eq(mileageTrip.expenseId, expense.id)))
     .leftJoin(reading, and(eq(reading.companyId, expense.companyId), eq(reading.id, expense.readingId)))
     .where(inReport)
@@ -125,11 +126,12 @@ async function expensesOf(tx: Tx, { companyId, id, round }: ReportRow): Promise<
     ({ expenseId }) => expenseId,
   )
   const findingsOf = Map.groupBy(findings, ({ expenseId }) => expenseId)
-  return expenses.map(({ row, trip, fields }) => ({
+  return expenses.map(({ row, trip, unit, fields }) => ({
     row: shownColumns(row),
     lines: linesOf.get(row.id) ?? [],
     taxes: taxesOf.get(row.id) ?? [],
-    trip,
+    // What is sent keeps its unit, and a draft has the one that the company counts in now.
+    trip: trip && state === 'draft' ? inUnit(unit, trip) : trip,
     reading: fields as ReceiptFields | null,
     findings: (findingsOf.get(row.id) ?? []).map(({ kind, level, rule, detail, otherExpenseId, explanation }) => ({
       kind,

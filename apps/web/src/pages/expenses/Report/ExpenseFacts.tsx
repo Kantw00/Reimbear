@@ -91,7 +91,7 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
         }
       : null,
     trip && { name: t('reports.facts.way'), value: `${trip.from} – ${trip.to}` },
-    trip && { name: t('reports.facts.distance'), value: words.kilometres(trip.metres), fields: ['distance'] },
+    trip && { name: t('reports.facts.distance'), value: words.distance(trip), fields: ['distance'] },
     { name: t('reports.facts.date'), value: expense.spentOn && words.dayOf(expense.spentOn), fields: ['spentOn'] },
     {
       name: t('reports.facts.category'),
@@ -156,7 +156,9 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
               {changed && (
                 <small>{t('reports.facts.wasRead', { value: writeRead(changed.field, changed.read ?? '') })}</small>
               )}
-              {measured && <small>{t('reports.facts.measured', { value: words.kilometres(measured) })}</small>}
+              {expense.trip && measured && (
+                <small>{t('reports.facts.measured', { value: words.distance(expense.trip, Number(measured)) })}</small>
+              )}
               {corrected && (
                 <small>
                   {t('reports.facts.corrected', {

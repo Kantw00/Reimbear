@@ -4,6 +4,7 @@ import { NEW_REPORTS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
 import { refusal } from '../errors.ts'
+import { shownDistance } from '../mileage/distance.ts'
 import { measuredOf } from '../mileage/measured.ts'
 import { type IdParams, idParams, noContent } from '../settings/schemas.ts'
 import { addComment } from './comments.ts'
@@ -192,7 +193,7 @@ function answerOf({ row, expenses, ...shown }: ShownReport) {
         vehicleId: trip.vehicleId,
         from: trip.fromPlace,
         to: trip.toPlace,
-        metres: trip.metres,
+        ...shownDistance(trip),
         measured: measuredOf(trip),
       },
     })),

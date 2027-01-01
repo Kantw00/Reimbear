@@ -8,6 +8,7 @@ import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Calculation.module.css'
 import type { Estimate, Option, OwnRates, Vehicle } from './trip.ts'
+import { priceOf } from './words.ts'
 
 type Source = { topic: string; url: string; readOn: string; confirmed: boolean }
 
@@ -19,8 +20,6 @@ type RateSourceProps = {
   spentOn: string | null
   countryRules: { checked: boolean; sources: Source[] } | undefined
 }
-
-const firstRate = (rule: Estimate['rule']) => (rule.kind === 'rate' ? rule.perKm : rule.bands[0]?.perKm)
 
 /** Who sets the rate, what it leaves out and, for whoever may change it, the way to do so. */
 export function RateSource({ option, rule, vehicle, spentOn, countryRules }: RateSourceProps) {
@@ -47,7 +46,7 @@ export function RateSource({ option, rule, vehicle, spentOn, countryRules }: Rat
     return t('expenses.mileage.source.ownBy', { name: inForce.setBy.name, company, day: day(inForce.fromDay) })
   }
 
-  const isPaidMore = !isOwn && vehicle.electric && firstRate(rule) !== firstRate(option.rule)
+  const isPaidMore = !isOwn && vehicle.electric && priceOf(rule).amount !== priceOf(option.rule).amount
   const isOutdated = option.knownUntil !== null && spentOn !== null && spentOn > option.knownUntil
   return (
     <div className={styles.notes}>

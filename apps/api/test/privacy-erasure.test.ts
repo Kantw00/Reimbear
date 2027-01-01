@@ -424,6 +424,21 @@ describe('after the legal period', () => {
     expect(await placesOfTheWord()).toEqual(['expense', 'mileage_trip', 'mileage_way'])
   })
 
+  test('of a trip in miles the distance stays as it was typed, and its places go', async () => {
+    await superDb.update(companySettings).set({ distanceUnit: 'mile' }).where(eq(companySettings.companyId, acme.id))
+    const trip = await acme.expense({ kind: 'mileage', merchant: null, amount: 4500, tripMetres: 60_000 })
+    const reportId = await acme.submitted([trip])
+    await acme.approve(reportId)
+    await acme.review(reportId)
+    await acme.age(11)
+    expect((await eraseDue()).body).toMatchObject({ reports: 1, expenses: 1 })
+    // 60 km / 1.609344 = 37.2823 miles
+    const erased = { fromPlace: '-', toPlace: '-', metres: 60_000, hundredthsOfMile: 3_728 }
+    expect(await superDb.select().from(mileageTrip).where(eq(mileageTrip.expenseId, trip))).toMatchObject([erased])
+    const [sent] = await superDb.select().from(reportSubmission).where(eq(reportSubmission.reportId, reportId))
+    expect(sent?.content).toMatchObject({ expenses: [{ trip: erased }] })
+  })
+
   test('accounts and vehicles that are no longer used go, also those that nothing was ever paid to', async () => {
     const seed = (state: 'refused' | 'replaced' | 'confirmed') =>
       seedBankAccount(superDb, acme.id, acme.olga.id, { state, details: { name: WORD } })

@@ -1,4 +1,4 @@
-import { type AnyCountry, type TimeZone, timeZoneOf, withSupplement } from '@reimbear/core'
+import { type AnyCountry, type DistanceUnit, type TimeZone, timeZoneOf, withSupplement } from '@reimbear/core'
 import { electricSupplementOn, type MileageOption, mileageOn, rulesOf, type TripRule } from '@reimbear/countries'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
@@ -12,8 +12,11 @@ export type RateRow = typeof mileageRate.$inferSelect
 /** A rate with who set the value that it has now. */
 type SetRate = RateRow & { setBy: string | null }
 
+/** What a rate pays, as a decimal text, and for how far: a kilometre or a mile. */
+export type Price = { amount: string; unit: DistanceUnit }
+
 /** A rate that the company pays, and not its way back to the official one. */
-export type OwnRate = SetRate & { perKm: string }
+export type OwnRate = SetRate & { price: Price }
 
 /** A rate that is there no more, with who removed it. */
 type RemovedRate = Pick<RateRow, 'vehicleKind' | 'fromDay'> & { removedBy: string }
@@ -24,6 +27,8 @@ export type Payer = {
   country: AnyCountry
   currency: string
   timeZone: TimeZone
+  /** What its people type a distance in, and what it is shown in. */
+  distanceUnit: DistanceUnit
   rates: SetRate[]
   removed: RemovedRate[]
 }
@@ -54,6 +59,7 @@ export async function payerOf(tx: Tx, companyId: string): Promise<Payer> {
       country: companySettings.country,
       currency: companySettings.currency,
       timeZone: companySettings.timeZone,
+      distanceUnit: companySettings.distanceUnit,
     })
     .from(companySettings)
     .where(eq(companySettings.companyId, companyId))
@@ -109,14 +115,29 @@ function lastRateOn(payer: Payer, kind: VehicleKind, day: string): SetRate | und
   return payer.rates.findLast(({ vehicleKind, fromDay }) => vehicleKind === kind && fromDay <= day)
 }
 
+/** What a rate of the company pays, or null where it goes back to the official one. */
+export function priceOf({
+  perKm,
+  perMile,
+}: {
+  perKm: string | null
+  perMile?: string | null | undefined
+}): Price | null {
+  if (perMile != null) return { amount: perMile, unit: 'mile' }
+  return perKm === null ? null : { amount: perKm, unit: 'km' }
+}
+
 /** The company's own rate for a kind of vehicle on a day. There is none once it went back to the official one. */
 export function ownRateOn(payer: Payer, kind: VehicleKind, day: string): OwnRate | undefined {
   const last = lastRateOn(payer, kind, day)
-  return last && last.perKm !== null ? { ...last, perKm: last.perKm } : undefined
+  const price = last ? priceOf(last) : null
+  return last && price ? { ...last, price } : undefined
 }
 
-export function ruleOfOwnRate({ currency }: Payer, { perKm }: OwnRate): PayRule {
-  return { kind: 'rate', currency, perKm, includesFuel: null, roundsUpKilometre: false }
+/** It pays by the unit that it was set in, whatever the company counts in now: another unit would be another rate. */
+export function ruleOfOwnRate({ currency }: Payer, { price: { amount, unit } }: OwnRate): PayRule {
+  const rule = { kind: 'rate', currency, includesFuel: null, roundsUpKilometre: false } as const
+  return unit === 'mile' ? { ...rule, perMile: amount } : { ...rule, perKm: amount }
 }
 
 export function ruleOfOption({ rule, includesFuel, roundsUpKilometre }: MileageOption): PayRule {

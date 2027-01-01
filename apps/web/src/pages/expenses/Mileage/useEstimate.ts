@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { useApi } from '../../../api/useApi.ts'
-import type { Estimate, Vehicle } from './trip.ts'
+import type { Estimate, SentDistance, Vehicle } from './trip.ts'
 
 /** Long enough for a distance to be typed, too short to be a wait. */
 const PAUSE = 300
@@ -11,7 +11,7 @@ type Wanted = {
   expenseId: string | undefined
   vehicle: Vehicle | undefined
   spentOn: string | null
-  metres: number | null
+  distance: SentDistance | null
 }
 
 export type EstimateState = {
@@ -23,11 +23,11 @@ export type EstimateState = {
 }
 
 /** What the server would pay for the trip as it is in the form, asked at each pause in the typing. */
-export function useEstimate({ expenseId, vehicle, spentOn, metres }: Wanted): EstimateState {
-  const isWhole = vehicle !== undefined && spentOn !== null && metres !== null
+export function useEstimate({ expenseId, vehicle, spentOn, distance }: Wanted): EstimateState {
+  const isWhole = vehicle !== undefined && spentOn !== null && distance !== null
   // As one text, so that it can be compared. The class of a vehicle and its motor change the rate.
   const wanted = isWhole
-    ? JSON.stringify([{ expenseId, vehicleId: vehicle.id, spentOn, metres }, vehicle.optionId, vehicle.electric])
+    ? JSON.stringify([{ expenseId, vehicleId: vehicle.id, spentOn, ...distance }, vehicle.optionId, vehicle.electric])
     : null
   const [asked, setAsked] = useState(wanted)
   useEffect(() => {

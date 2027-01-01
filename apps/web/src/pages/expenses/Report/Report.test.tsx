@@ -501,6 +501,22 @@ test('a trip whose distance was changed says both distances in kilometres', asyn
   )
 })
 
+test('a trip in miles says both distances in miles', async () => {
+  const fields = [{ field: 'distance' as const, read: '202600', sent: '209215' }]
+  const way = { vehicleId: 'v', from: 'Albany', to: 'Buffalo', metres: 209_215, hundredthsOfMile: 13_000 }
+  const drive = trip({
+    trip: { ...way, measured: null },
+    findings: [finding('distance-changed', { detail: { fields } })],
+  })
+  openApi(reportOf({ expenses: [drive] }))
+  const { user } = await open()
+  await user.click(within(line('Albany – Buffalo')).getByRole('button', { name: 'Albany – Buffalo' }))
+  const dialog = screen.getByRole('dialog', { name: 'Albany – Buffalo' })
+  expect(within(dialog).getByText('Distance').closest('div')).toHaveTextContent(
+    /130.miDistance changedMeasured: 125\.89.mi$/,
+  )
+})
+
 test('an expense that was deleted in its form leaves the focus to the line that took its place', async () => {
   const [first, second, third] = [expenseOf(), osaka(), trip()]
   openApi([

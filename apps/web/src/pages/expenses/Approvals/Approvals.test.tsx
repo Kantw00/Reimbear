@@ -452,6 +452,26 @@ test('a trip needs no receipt, and says from where to where', async () => {
   expect(detail).toHaveTextContent(/48\.5\skm/)
 })
 
+test('a trip in miles says both distances in miles to whoever approves', async () => {
+  const fields = [{ field: 'distance' as const, read: '202600', sent: '209215' }]
+  const finding = { level: 'warn' as const, rule: null, otherExpenseId: null, explanation: null }
+  const way = { vehicleId: 'v', from: 'Albany', to: 'Buffalo', metres: 209_215, hundredthsOfMile: 13_000 }
+  const drive = expenseOf({
+    ...{ kind: 'mileage', merchant: null, lines: [] },
+    trip: { ...way, measured: null },
+    findings: [{ ...finding, kind: 'distance-changed', detail: { fields } }],
+  })
+  open(
+    [bern],
+    { [`GET /api/reports/${BERN}`]: () => json(whole(bern, { expenses: [drive] })) },
+    `/approvals?report=${BERN}`,
+  )
+  const detail = within(await screen.findByRole('region', { name: 'Albany – Buffalo' }))
+  expect(detail.getByText('Distance').nextElementSibling).toHaveTextContent(
+    /^130.mi.*Distance changed.*Measured: 125\.89.mi$/,
+  )
+})
+
 test('a trip whose distance was changed says both distances in kilometres', async () => {
   const fields = [{ field: 'distance' as const, read: '97000', sent: '120500' }]
   const finding = { level: 'warn' as const, rule: null, otherExpenseId: null, explanation: null }

@@ -18576,6 +18576,10 @@
                                     "format": "date-time"
                                   }
                                 }
+                              },
+                              "hundredthsOfMile": {
+                                "type": "integer",
+                                "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                               }
                             }
                           },
@@ -19272,6 +19276,10 @@
                               "format": "date-time"
                             }
                           }
+                        },
+                        "hundredthsOfMile": {
+                          "type": "integer",
+                          "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                         }
                       }
                     },
@@ -19658,6 +19666,10 @@
                               "format": "date-time"
                             }
                           }
+                        },
+                        "hundredthsOfMile": {
+                          "type": "integer",
+                          "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                         }
                       }
                     },
@@ -20143,6 +20155,10 @@
                               "format": "date-time"
                             }
                           }
+                        },
+                        "hundredthsOfMile": {
+                          "type": "integer",
+                          "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                         }
                       }
                     },
@@ -20788,6 +20804,10 @@
                               "format": "date-time"
                             }
                           }
+                        },
+                        "hundredthsOfMile": {
+                          "type": "integer",
+                          "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                         }
                       }
                     },
@@ -21696,6 +21716,39 @@
                                     "type": "boolean"
                                   }
                                 }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "kind",
+                                  "perMile",
+                                  "currency",
+                                  "includesFuel",
+                                  "roundsUpKilometre"
+                                ],
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "rate"
+                                    ]
+                                  },
+                                  "perMile": {
+                                    "type": "string"
+                                  },
+                                  "currency": {
+                                    "type": "string"
+                                  },
+                                  "includesFuel": {
+                                    "type": [
+                                      "boolean",
+                                      "null"
+                                    ]
+                                  },
+                                  "roundsUpKilometre": {
+                                    "type": "boolean"
+                                  }
+                                }
                               }
                             ]
                           },
@@ -21763,8 +21816,7 @@
                 "additionalProperties": false,
                 "required": [
                   "vehicleId",
-                  "spentOn",
-                  "metres"
+                  "spentOn"
                 ],
                 "properties": {
                   "expenseId": {
@@ -21787,6 +21839,12 @@
                     "type": "integer",
                     "minimum": 100,
                     "maximum": 20000000
+                  },
+                  "hundredthsOfMile": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 1242700,
+                    "description": "A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both"
                   }
                 }
               }
@@ -21904,6 +21962,39 @@
                               "type": "boolean"
                             }
                           }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "perMile",
+                            "currency",
+                            "includesFuel",
+                            "roundsUpKilometre"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "rate"
+                              ]
+                            },
+                            "perMile": {
+                              "type": "string"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "includesFuel": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "roundsUpKilometre": {
+                              "type": "boolean"
+                            }
+                          }
                         }
                       ]
                     },
@@ -22004,8 +22095,7 @@
                   "spentOn",
                   "vehicleId",
                   "from",
-                  "to",
-                  "metres"
+                  "to"
                 ],
                 "properties": {
                   "id": {
@@ -22037,6 +22127,12 @@
                     "type": "integer",
                     "minimum": 100,
                     "maximum": 20000000
+                  },
+                  "hundredthsOfMile": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 1242700,
+                    "description": "A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both"
                   },
                   "roundTrip": {
                     "type": "boolean"
@@ -22312,6 +22408,10 @@
                           }
                         }
                       }
+                    },
+                    "hundredthsOfMile": {
+                      "type": "integer",
+                      "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                     }
                   }
                 }
@@ -22528,6 +22628,10 @@
                           }
                         }
                       }
+                    },
+                    "hundredthsOfMile": {
+                      "type": "integer",
+                      "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                     }
                   }
                 }
@@ -22656,6 +22760,12 @@
                     "type": "integer",
                     "minimum": 100,
                     "maximum": 20000000
+                  },
+                  "hundredthsOfMile": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 1242700,
+                    "description": "A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both"
                   },
                   "roundTrip": {
                     "type": "boolean"
@@ -22943,6 +23053,10 @@
                           }
                         }
                       }
+                    },
+                    "hundredthsOfMile": {
+                      "type": "integer",
+                      "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                     }
                   }
                 }
@@ -23074,7 +23188,8 @@
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "Null without `perMile`: the company goes back to the official rate"
                           },
                           "setBy": {
                             "type": "object",
@@ -23095,6 +23210,10 @@
                           },
                           "setAt": {
                             "type": "string"
+                          },
+                          "perMile": {
+                            "type": "string",
+                            "description": "Only of a rate by the mile, whose `perKm` is null"
                           }
                         }
                       }
@@ -23161,6 +23280,20 @@
                           },
                           "at": {
                             "type": "string"
+                          },
+                          "beforeUnit": {
+                            "type": "string",
+                            "enum": [
+                              "mile"
+                            ],
+                            "description": "Only of an amount that is by the mile"
+                          },
+                          "afterUnit": {
+                            "type": "string",
+                            "enum": [
+                              "mile"
+                            ],
+                            "description": "Only of an amount that is by the mile"
                           }
                         }
                       }
@@ -23374,8 +23507,7 @@
                 "additionalProperties": false,
                 "required": [
                   "vehicleKind",
-                  "fromDay",
-                  "perKm"
+                  "fromDay"
                 ],
                 "properties": {
                   "vehicleKind": {
@@ -23397,7 +23529,16 @@
                       "string",
                       "null"
                     ],
-                    "pattern": "^(?=.*[1-9])[0-9]{1,4}(\\.[0-9]{1,4})?$"
+                    "pattern": "^(?=.*[1-9])[0-9]{1,4}(\\.[0-9]{1,4})?$",
+                    "description": "What a kilometre pays. Null goes back to the official rate"
+                  },
+                  "perMile": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^(?=.*[1-9])[0-9]{1,4}(\\.[0-9]{1,4})?$",
+                    "description": "What a mile pays, in the place of `perKm`"
                   },
                   "expectedPerKm": {
                     "type": [
@@ -23406,6 +23547,11 @@
                     ],
                     "pattern": "^(?=.*[1-9])[0-9]{1,4}(\\.[0-9]{1,4})?$",
                     "description": "The rate of that day as the person saw it, null for the official one. When another one counts by now, the answer is 409 `CHANGED_MEANWHILE`"
+                  },
+                  "expectedPerMile": {
+                    "type": "string",
+                    "pattern": "^(?=.*[1-9])[0-9]{1,4}(\\.[0-9]{1,4})?$",
+                    "description": "The same, in the place of `expectedPerKm`, when that rate was one by the mile"
                   }
                 }
               }
@@ -23447,7 +23593,12 @@
                       "type": [
                         "string",
                         "null"
-                      ]
+                      ],
+                      "description": "Null without `perMile`: the company goes back to the official rate"
+                    },
+                    "perMile": {
+                      "type": "string",
+                      "description": "Only of a rate by the mile, whose `perKm` is null"
                     }
                   }
                 }
@@ -23513,6 +23664,16 @@
             "name": "expectedPerKm",
             "required": false,
             "description": "The same as for a change, with `official` for the official rate"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=.*[1-9])[0-9]{1,4}(\\.[0-9]{1,4})?$"
+            },
+            "in": "query",
+            "name": "expectedPerMile",
+            "required": false,
+            "description": "The same, in the place of `expectedPerKm`, when that rate was one by the mile"
           },
           {
             "schema": {
@@ -25795,6 +25956,10 @@
                                     "format": "date-time"
                                   }
                                 }
+                              },
+                              "hundredthsOfMile": {
+                                "type": "integer",
+                                "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                               }
                             }
                           },
@@ -28779,6 +28944,10 @@
                               },
                               "metres": {
                                 "type": "integer"
+                              },
+                              "hundredthsOfMile": {
+                                "type": "integer",
+                                "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                               }
                             },
                             "required": [
@@ -29630,6 +29799,10 @@
                         },
                         "metres": {
                           "type": "integer"
+                        },
+                        "hundredthsOfMile": {
+                          "type": "integer",
+                          "description": "Only of a distance in miles: as it was written down. The `metres` beside it are rounded"
                         }
                       },
                       "required": [

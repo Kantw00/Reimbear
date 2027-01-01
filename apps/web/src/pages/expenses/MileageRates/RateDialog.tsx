@@ -1,3 +1,4 @@
+import type { DistanceUnit } from '@reimbear/core'
 import { type FormEvent, useId, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
@@ -9,7 +10,16 @@ import listStyles from '../configure/configure.module.css'
 import { SureDialog } from '../configure/SureDialog.tsx'
 import type { ListedRate, VehicleKind } from '../configure/types.ts'
 import styles from './MileageRates.module.css'
-import { decisionOn, decisionsAfter, farFrom, type Official, type OfficialRange, readPerKm } from './rates.ts'
+import {
+  decisionOn,
+  decisionsAfter,
+  farFrom,
+  type Official,
+  type OfficialRange,
+  type Price,
+  priceOf,
+  readRate,
+} from './rates.ts'
 import { useRateWords } from './useRateWords.ts'
 
 type RateDialogProps = {
@@ -22,6 +32,10 @@ type RateDialogProps = {
   official: Official
   range: OfficialRange | null
   currency: string
+  /** What the company counts in: the amount is typed for it. */
+  unit: DistanceUnit
+  /** The country is known to have another rate from some distance of the year on, which an own one does not have. */
+  hasSteps: boolean
   today: string
   isAdmin: boolean
   onClose: () => void
@@ -41,6 +55,8 @@ export function RateDialog({
   official,
   range,
   currency,
+  unit,
+  hasSteps,
   today,
   isAdmin,
   onClose,
@@ -62,7 +78,7 @@ export function RateDialog({
   const [doubt, setDoubt] = useState<string | null>(null)
   const [isSaving, setSaving] = useState(false)
 
-  const typed = readPerKm(text)
+  const typed = readRate(text)
   const isReady = back || typed !== null
   // The server refuses a day that its database does not know, such as one of the year 26.
   const isPast = from !== null && !isAdmin && from < today
@@ -70,7 +86,11 @@ export function RateDialog({
     from === null || from < '1000' ? t('configure.mileage.form.fromMissing') : t('configure.mileage.form.past')
   const isDayWrong = from === null || from < '1000' || isPast
 
-  const wanted = { perKm: back ? null : typed }
+  const wanted: Price | null = back || typed === null ? null : { amount: typed, unit }
+  const priceOn = (day: string) => {
+    const decision = decisionOn(rates, vehicle, day)
+    return decision ? priceOf(decision) : null
+  }
 
   function save(event: FormEvent) {
     event.preventDefault()
@@ -78,7 +98,7 @@ export function RateDialog({
     setRefusal(null)
     setOvertaken(false)
     if (!isReady || from === null || isDayWrong) return
-    const far = wanted.perKm === null ? null : farFrom(wanted.perKm, range)
+    const far = wanted === null ? null : farFrom(wanted, range)
     if (far === null) return void write()
     const day = writeDay(from, locale)
     const words = { rate: decisionWords(wanted, official), official: officialWords(official), day }
@@ -89,10 +109,12 @@ export function RateDialog({
     setDoubt(null)
     if (from === null) return
     setSaving(true)
+    const seen = priceOn(from)
     const { error } = await api.PUT('/api/mileage/rates', {
       body: {
-        ...{ vehicleKind: vehicle, fromDay: from, ...wanted },
-        expectedPerKm: decisionOn(rates, vehicle, from)?.perKm ?? null,
+        ...{ vehicleKind: vehicle, fromDay: from },
+        ...(wanted?.unit === 'mile' ? { perMile: wanted.amount } : { perKm: wanted?.amount ?? null }),
+        ...(seen?.unit === 'mile' ? { expectedPerMile: seen.amount } : { expectedPerKm: seen?.amount ?? null }),
       },
     })
     if (error) {
@@ -119,7 +141,7 @@ export function RateDialog({
       t('configure.mileage.form.becomes', {
         day: writeDay(from, locale),
         rate: decisionWords(wanted, official),
-        before: decisionWords(decisionOn(rates, vehicle, from), official),
+        before: decisionWords(priceOn(from), official),
       }),
       next && t('configure.mileage.form.until', { day: writeDay(next.fromDay, locale) }),
       from < today && t('configure.mileage.form.recalculated', { day: writeDay(from, locale) }),
@@ -154,7 +176,7 @@ export function RateDialog({
         {isOvertaken && from !== null && (
           <Alert kind="warning">
             {t('configure.parts.changedMeanwhile', {
-              now: decisionWords(decisionOn(rates, vehicle, from), official),
+              now: decisionWords(priceOn(from), official),
               yours: decisionWords(wanted, official),
             })}
           </Alert>
@@ -162,7 +184,7 @@ export function RateDialog({
         <div className={listStyles.pair}>
           {!back && (
             <TextField
-              label={t('configure.mileage.form.amount', { currency })}
+              label={t(`configure.mileage.form.${unit === 'mile' ? 'amountByMile' : 'amount'}`, { currency })}
               inputMode="decimal"
               autoComplete="off"
               value={text}
@@ -181,6 +203,7 @@ export function RateDialog({
             }}
           />
         </div>
+        {hasSteps && <p className={listStyles.muted}>{t(`configure.mileage.steps.${unit}`)}</p>}
         <p role="status" className={styles.sentence}>
           {whatChanges()}
         </p>

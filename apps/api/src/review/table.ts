@@ -20,6 +20,7 @@ import {
 } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
+import { shownDistance } from '../mileage/distance.ts'
 import { IS_TRIP_OF_EXPENSE } from '../reports/load.ts'
 import type { Finding } from '../reports/shapes.ts'
 import { accountingOf } from '../settings/service.ts'
@@ -118,7 +119,12 @@ export async function reviewRows(tx: Tx, deps: Deps, companyId: string, ids: rea
       ownerName: memberView.name,
       category: { id: category.id, name: category.name },
       project: { id: project.id, name: project.name },
-      trip: { from: mileageTrip.fromPlace, to: mileageTrip.toPlace, metres: mileageTrip.metres },
+      trip: {
+        from: mileageTrip.fromPlace,
+        to: mileageTrip.toPlace,
+        metres: mileageTrip.metres,
+        hundredthsOfMile: mileageTrip.hundredthsOfMile,
+      },
       fields: reading.fields,
     })
     .from(expense)
@@ -177,7 +183,7 @@ export async function reviewRows(tx: Tx, deps: Deps, companyId: string, ids: rea
         merchant: row.merchant,
         merchantLatin: row.merchantLatin,
         note: row.note,
-        trip,
+        trip: trip && { from: trip.from, to: trip.to, ...shownDistance(trip) },
         country: row.country,
         currency: row.currency,
         currencyDigits: row.currencyDigits,

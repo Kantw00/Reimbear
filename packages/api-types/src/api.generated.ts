@@ -8962,6 +8962,8 @@ export interface paths {
                                         /** Format: date-time */
                                         measuredAt: string;
                                     } | null;
+                                    /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                    hundredthsOfMile?: number;
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
@@ -9119,6 +9121,8 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -9204,6 +9208,8 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -9353,6 +9359,8 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -9550,6 +9558,8 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
@@ -9896,6 +9906,13 @@ export interface paths {
                                     currency: string;
                                     includesFuel: boolean | null;
                                     roundsUpKilometre: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "rate";
+                                    perMile: string;
+                                    currency: string;
+                                    includesFuel: boolean | null;
+                                    roundsUpKilometre: boolean;
                                 };
                                 limits: {
                                     yearlyKm: number | null;
@@ -9948,7 +9965,9 @@ export interface paths {
                         vehicleId: string;
                         /** Format: date */
                         spentOn: string;
-                        metres: number;
+                        metres?: number;
+                        /** @description A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both */
+                        hundredthsOfMile?: number;
                     };
                 };
             };
@@ -9978,6 +9997,13 @@ export interface paths {
                                     perKm: string;
                                     plus: string;
                                 }[];
+                                currency: string;
+                                includesFuel: boolean | null;
+                                roundsUpKilometre: boolean;
+                            } | {
+                                /** @enum {string} */
+                                kind: "rate";
+                                perMile: string;
                                 currency: string;
                                 includesFuel: boolean | null;
                                 roundsUpKilometre: boolean;
@@ -10053,7 +10079,9 @@ export interface paths {
                         vehicleId: string;
                         from: string;
                         to: string;
-                        metres: number;
+                        metres?: number;
+                        /** @description A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both */
+                        hundredthsOfMile?: number;
                         roundTrip?: boolean;
                         /** @description The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes */
                         measured?: {
@@ -10126,6 +10154,8 @@ export interface paths {
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                            hundredthsOfMile?: number;
                         };
                     };
                 };
@@ -10182,6 +10212,8 @@ export interface paths {
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                            hundredthsOfMile?: number;
                         };
                     };
                 };
@@ -10264,6 +10296,8 @@ export interface paths {
                         from?: string;
                         to?: string;
                         metres?: number;
+                        /** @description A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both */
+                        hundredthsOfMile?: number;
                         roundTrip?: boolean;
                         /** @description The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes */
                         measured?: {
@@ -10336,6 +10370,8 @@ export interface paths {
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                            hundredthsOfMile?: number;
                         };
                     };
                 };
@@ -10409,6 +10445,7 @@ export interface paths {
                                 /** @enum {string} */
                                 vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
                                 fromDay: string;
+                                /** @description Null without `perMile`: the company goes back to the official rate */
                                 perKm: string | null;
                                 setBy: {
                                     /** Format: uuid */
@@ -10416,6 +10453,8 @@ export interface paths {
                                     name: string;
                                 };
                                 setAt: string;
+                                /** @description Only of a rate by the mile, whose `perKm` is null */
+                                perMile?: string;
                             }[];
                             changes: {
                                 /** Format: uuid */
@@ -10431,6 +10470,16 @@ export interface paths {
                                     name: string;
                                 };
                                 at: string;
+                                /**
+                                 * @description Only of an amount that is by the mile
+                                 * @enum {string}
+                                 */
+                                beforeUnit?: "mile";
+                                /**
+                                 * @description Only of an amount that is by the mile
+                                 * @enum {string}
+                                 */
+                                afterUnit?: "mile";
                             }[];
                             country: {
                                 options: {
@@ -10490,9 +10539,14 @@ export interface paths {
                         vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
                         /** Format: date */
                         fromDay: string;
-                        perKm: string | null;
+                        /** @description What a kilometre pays. Null goes back to the official rate */
+                        perKm?: string | null;
+                        /** @description What a mile pays, in the place of `perKm` */
+                        perMile?: string | null;
                         /** @description The rate of that day as the person saw it, null for the official one. When another one counts by now, the answer is 409 `CHANGED_MEANWHILE` */
                         expectedPerKm?: string | null;
+                        /** @description The same, in the place of `expectedPerKm`, when that rate was one by the mile */
+                        expectedPerMile?: string;
                     };
                 };
             };
@@ -10509,7 +10563,10 @@ export interface paths {
                             /** @enum {string} */
                             vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
                             fromDay: string;
+                            /** @description Null without `perMile`: the company goes back to the official rate */
                             perKm: string | null;
+                            /** @description Only of a rate by the mile, whose `perKm` is null */
+                            perMile?: string;
                         };
                     };
                 };
@@ -10562,6 +10619,8 @@ export interface paths {
                 query?: {
                     /** @description The same as for a change, with `official` for the official rate */
                     expectedPerKm?: string;
+                    /** @description The same, in the place of `expectedPerKm`, when that rate was one by the mile */
+                    expectedPerMile?: string;
                 };
                 header?: never;
                 path: {
@@ -11859,6 +11918,8 @@ export interface paths {
                                         /** Format: date-time */
                                         measuredAt: string;
                                     } | null;
+                                    /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                    hundredthsOfMile?: number;
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
@@ -13071,6 +13132,8 @@ export interface paths {
                                     from: string;
                                     to: string;
                                     metres: number;
+                                    /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                    hundredthsOfMile?: number;
                                 } | null;
                                 country: string | null;
                                 currency: string | null;
@@ -13328,6 +13391,8 @@ export interface paths {
                                 from: string;
                                 to: string;
                                 metres: number;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             country: string | null;
                             currency: string | null;

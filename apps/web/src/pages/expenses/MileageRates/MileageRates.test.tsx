@@ -1,7 +1,7 @@
 import type { Role } from '@reimbear/core'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { json } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
@@ -360,4 +360,110 @@ test('a yearly scale is shown by class, as the country publishes it', async () =
   expect(within(table).getByRole('row', { name: /^Over 5 CV 0\.606/ })).toBeInTheDocument()
   await user.click(see)
   expect(within(vehicle('Car')).queryByRole('table')).not.toBeInTheDocument()
+})
+
+describe('a company that counts in miles', () => {
+  /** In the United States unless another country is named: none of them has an official rate here. */
+  function inMiles(country = 'US') {
+    const company = acme()
+    Object.assign(company.settings, { country, currency: 'USD', timeZone: 'America/New_York', distanceUnit: 'mile' })
+    company.mileage.country.options = []
+    return company
+  }
+  const STEPS = /^Reimbear pays your rate for every mile\. If your country has another one/
+
+  test('sets what a mile pays, and is not told of rules that Reimbear does not have', async () => {
+    const { user, sent } = await open(['admin'], inMiles())
+    expect(screen.getByText('Reimbear knows no official rate for your country')).toBeInTheDocument()
+    expect(screen.queryByText(/so the rules of that country count/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Set a rate: Car' }))
+    await user.type(dialog().getByLabelText('Amount per mile, in USD'), '0.765')
+    expect(dialog().queryByText(STEPS)).not.toBeInTheDocument()
+    expect(textOf(screen.getByRole('dialog'))).toContain('From 12 March 2026: USD 0.765 per mile. Before: No rate.')
+    expect(await axeViolations(screen.getByRole('dialog'))).toEqual([])
+    await user.click(dialog().getByRole('button', { name: 'Save the rate' }))
+    await waitFor(() => expect(textOf(vehicle('Car'))).toContain('USD 0.765 per mile'))
+    expect(textOf(vehicle('Car'))).toContain('Our own rate')
+    expect(sent()).toEqual([
+      {
+        key: 'PUT /api/mileage/rates',
+        body: { vehicleKind: 'car', fromDay: '2026-03-12', perMile: '0.765', expectedPerKm: null },
+      },
+    ])
+    // Once there is one, nothing is missing any more.
+    expect(screen.queryByText('Reimbear knows no official rate for your country')).not.toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Per mile' })).toBeInTheDocument()
+  })
+
+  test('changes and removes a rate by the mile as it was seen', async () => {
+    const company = inMiles()
+    company.mileage.rates.push(ownRate(31, { perKm: null, perMile: '0.70' }))
+    const asked: string[] = []
+    const { user, sent } = await open(['admin'], company, {
+      [`DELETE /api/mileage/rates/${idOf(31)}`]: (_body: unknown, request: Request) => {
+        asked.push(new URL(request.url).search)
+        return new Response(null, { status: 204 })
+      },
+    })
+    await user.click(screen.getByRole('button', { name: 'Change: Car' }))
+    await user.type(dialog().getByLabelText('Amount per mile, in USD'), '0.8')
+    await user.click(dialog().getByRole('button', { name: 'Save the rate' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent()[0]?.body).toMatchObject({ perMile: '0.8', expectedPerMile: '0.70' })
+    await user.click(screen.getByRole('button', { name: 'Remove: Car, 1 February 2026' }))
+    expect(textOf(screen.getByRole('dialog'))).toContain('No rate instead of USD 0.70 per mile.')
+    await user.click(dialog().getByRole('button', { name: 'Remove the rate' }))
+    await waitFor(() => expect(asked).toEqual(['?expectedPerMile=0.70']))
+  })
+
+  test('says which unit each rate has after the company changed it', async () => {
+    const company = inMiles()
+    company.mileage.rates.push(
+      ownRate(31, { perKm: '0.45' }),
+      ownRate(32, { fromDay: '2026-03-01', perKm: null, perMile: '0.765' }),
+    )
+    const by = { id: idOf(51), name: 'Max' }
+    const change = { id: idOf(61), vehicleKind: 'car' as const, fromDay: '2026-03-01', by, at: '2026-03-01T15:00:00Z' }
+    company.mileage.changes = [{ ...change, before: '0.45', after: '0.765', afterUnit: 'mile' }]
+    await open(['admin'], company)
+    const rowsOf = (name: string) =>
+      within(screen.getByRole('table', { name }))
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell').map(cellText))
+    expect(screen.getByRole('columnheader', { name: 'Rate' })).toBeInTheDocument()
+    expect(rowsOf('Our own rates').map(([rate]) => rate)).toEqual(['USD 0.765 per mile', 'USD 0.45 per km'])
+    expect(rowsOf('History')).toEqual([['Max', 'Car', 'USD 0.45 per km', 'USD 0.765 per mile', '1 March 2026']])
+  })
+
+  test('reads that an own rate has no steps, where its country is known to have some', async () => {
+    const company = inMiles('GB')
+    const { user } = await open(['admin'], company)
+    expect(screen.queryByText(STEPS)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Set a rate: Car' }))
+    expect(dialog().getByText(STEPS)).toBeInTheDocument()
+    await user.type(dialog().getByLabelText('Amount per mile, in USD'), '0.55')
+    await user.click(dialog().getByRole('button', { name: 'Save the rate' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    // It stays on the page while the rate counts: that is when the step is reached.
+    expect(screen.getByText(STEPS)).toBeInTheDocument()
+  })
+
+  test('is asked about a rate far from an official one, which is by the kilometre', async () => {
+    const company = acme()
+    company.settings.distanceUnit = 'mile'
+    const { user, sent } = await open(['admin'], company)
+    expect(textOf(vehicle('Car'))).toContain('CHF 0.75 per km')
+    await user.click(screen.getByRole('button', { name: 'Use our own rate: Car' }))
+    // CHF 0.75 a kilometre are CHF 1.207 a mile, so 2.41 is within twice as much and 2.42 is not.
+    const amount = dialog().getByLabelText('Amount per mile, in CHF')
+    await user.type(amount, '2.42')
+    await user.click(dialog().getByRole('button', { name: 'Save the rate' }))
+    expect(textOf(sure().getByText(/more than twice/))).toContain('CHF 2.42 per mile')
+    await user.click(sure().getByRole('button', { name: 'Go back' }))
+    await user.clear(amount)
+    await user.type(amount, '2.41')
+    await user.click(dialog().getByRole('button', { name: 'Save the rate' }))
+    await waitFor(() => expect(sent()).toHaveLength(1))
+  })
 })

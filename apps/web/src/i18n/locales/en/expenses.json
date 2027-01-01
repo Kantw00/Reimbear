@@ -49,7 +49,11 @@
       "blockCount": "{{count}} to correct",
       "warnCount": "{{count}} to check",
       "other": "Something here is unusual. Compare the expense with the receipt.",
-      "explanation": "Explanation"
+      "explanation": "Explanation",
+      "inMiles": {
+        "new-vehicle": "This is a second vehicle of the same kind this year, so its mileage is counted from zero. Check the registration.",
+        "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right."
+      }
     },
     "closed": {
       "title": "This page is not open to you"
@@ -458,6 +462,7 @@
       "to": "To",
       "bothWays": "There and back",
       "distance": "Distance, in km",
+      "distanceInMiles": "Distance, in miles",
       "wholeWay": "The distance is the whole way, there and back.",
       "storedWay": "The distance is the whole way. For a return trip, it includes the way back.",
       "date": "Date",
@@ -501,6 +506,7 @@
       "from": "Enter where the trip started.",
       "to": "Enter where the trip ended.",
       "distance": "Enter the distance in km, from {{least}} to {{most}}. For example 48 or {{example}}.",
+      "distanceInMiles": "Enter the distance in miles, from {{least}} to {{most}}. For example 30 or {{example}}.",
       "date": "Enter the day of the trip.",
       "vehicle": "Add the vehicle of this trip.",
       "category": "Choose a category."
@@ -551,6 +557,8 @@
       "way": "{{from}} to {{to}}",
       "wayBack": "{{from}} to {{to}} and back",
       "part": "{{distance}} at {{rate}}",
+      "perKm": "{{rate}} per km",
+      "perMile": "{{rate}} per mile",
       "step": "Step of the scale at {{distance}}",
       "setsRight": "To set the year right",
       "why": "Another trip of {{year}} was taken back or changed, so this one sets the year right: the scale gives {{scale}} for all {{distance}}, and {{paid}} was already paid for the other trips.",

@@ -1,4 +1,4 @@
-import { type AnyCountry, localeOf, type RegionalLocale, type TimeZone } from '@reimbear/core'
+import { type AnyCountry, type DistanceUnit, localeOf, type RegionalLocale, type TimeZone } from '@reimbear/core'
 import { createContext, useContext, useMemo } from 'react'
 import { useTranslation as useTexts } from 'react-i18next'
 import { withNumbers } from './numbers.ts'
@@ -11,6 +11,12 @@ export const CompanyTimeZone = createContext<TimeZone | null>(null)
 
 /** Asks the server again what the frame knows of the company, after one of these has changed. */
 export const AskCompanyAgain = createContext<() => Promise<void>>(async () => {})
+
+/** What it counts its distances in. */
+export const CompanyDistanceUnit = createContext<DistanceUnit>('km')
+
+/** What the company that this tab works in counts its distances in. */
+export const useDistanceUnit = (): DistanceUnit => useContext(CompanyDistanceUnit)
 
 /**
  * How numbers, amounts and days are written here: as in the country of the company, in the language of the interface.

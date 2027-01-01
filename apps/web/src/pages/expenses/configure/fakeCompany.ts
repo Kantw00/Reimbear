@@ -168,12 +168,14 @@ export function signInTo(company: Company, roles: Role[], answers: Answers = {})
     },
     'PUT /api/mileage/rates': (body) => {
       const { rates, changes } = company.mileage
-      const rate = ownRate(90 + changes.length, { ...withoutSeen(body as object), setBy: ADA })
-      const { id, vehicleKind, fromDay, perKm: after, setBy: by, setAt: at } = rate
+      const rate = ownRate(90 + changes.length, { perKm: null, ...withoutSeen(body as object), setBy: ADA })
+      const { id, vehicleKind, fromDay, perKm, perMile, setBy: by, setAt: at } = rate
+      const after = perMile ?? perKm
       const same = rates.findIndex((one) => one.vehicleKind === vehicleKind && one.fromDay === fromDay)
       const [replaced] = same < 0 ? [] : rates.splice(same, 1)
       rates.push(rate)
-      changes.unshift({ id, vehicleKind, fromDay, before: replaced?.perKm ?? null, after, by, at })
+      const change = { id, vehicleKind, fromDay, before: replaced?.perKm ?? null, after, by, at }
+      changes.unshift(perMile === undefined ? change : { ...change, afterUnit: 'mile' })
       return json(rate)
     },
   }

@@ -1,4 +1,4 @@
-import type { AnyCountry, Permission, TimeZone } from '@reimbear/core'
+import type { AnyCountry, DistanceUnit, Permission, TimeZone } from '@reimbear/core'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { api, onRefusal } from '../api/client.ts'
@@ -8,7 +8,7 @@ import { codeOf, useErrorText } from '../api/errors.ts'
 import { useSession } from '../api/session.tsx'
 import { Alert, Select, Spinner, useToast } from '../components/index.ts'
 import { useTranslation } from '../i18n/index.ts'
-import { AskCompanyAgain, CompanyCountry, CompanyTimeZone } from '../i18n/locale.ts'
+import { AskCompanyAgain, CompanyCountry, CompanyDistanceUnit, CompanyTimeZone } from '../i18n/locale.ts'
 import type common from '../i18n/locales/en/common.json'
 import {
   AccountIcon,
@@ -91,6 +91,8 @@ type Answer = {
   country: AnyCountry | null
   /** The one that decides what day it is there. Null together with the country. */
   timeZone: TimeZone | null
+  /** What its distances are shown in. */
+  distanceUnit: DistanceUnit
   /** The code that keeps the company closed, or null when it is open. */
   refusal: string | null
 }
@@ -117,14 +119,20 @@ function useEntry(companyId: string | null, review: () => Promise<void>): Entry 
     if (refusal === 'NOT_FOUND') await review()
     if (shown.current !== companyId) return
     const country = data?.country ?? null
-    setEntry({ companyId, country, timeZone: data && country ? zoneOf(data) : null, refusal })
+    setEntry({
+      companyId,
+      country,
+      timeZone: data && country ? zoneOf(data) : null,
+      distanceUnit: data?.distanceUnit ?? 'km',
+      refusal,
+    })
   }, [companyId, review])
 
   useEffect(() => {
     shown.current = companyId
     const stop = onRefusal((refusal) => {
       if (companyId !== null && refusal.companyId === companyId && CLOSED.includes(refusal.code)) {
-        setEntry({ companyId, country: null, timeZone: null, refusal: refusal.code })
+        setEntry({ companyId, country: null, timeZone: null, distanceUnit: 'km', refusal: refusal.code })
       }
     })
     void ask()
@@ -198,46 +206,48 @@ export function Frame() {
   return (
     <CompanyCountry value={entry?.country ?? null}>
       <CompanyTimeZone value={entry?.timeZone ?? null}>
-        <AppShell
-          navigation={PAGES.filter(({ needs }) => isOpenTo(roles, needs)).map(({ to, also, name, icon }) => ({
-            ...{ to, also },
-            label: t(`shell.pages.${name}`),
-            icon,
-            waiting: waiting[name] ?? null,
-          }))}
-          companySwitcher={
-            companies.length > 1 && (
-              <Select
-                label={t('shell.company')}
-                hideLabel
-                className={styles.company}
-                value={current?.id}
-                onChange={(event) => choose(event.target.value)}
-              >
-                {companies.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
-            )
-          }
-          notices={<Bell />}
-          account={{
-            name: user.name,
-            items: [
-              {
-                id: 'account',
-                label: t('shell.pages.account'),
-                icon: <AccountIcon />,
-                onSelect: () => navigate(PATHS.account),
-              },
-              { id: 'sign-out', label: t('shell.signOut'), icon: <SignOutIcon />, onSelect: () => void signOut() },
-            ],
-          }}
-        >
-          {page()}
-        </AppShell>
+        <CompanyDistanceUnit value={entry?.distanceUnit ?? 'km'}>
+          <AppShell
+            navigation={PAGES.filter(({ needs }) => isOpenTo(roles, needs)).map(({ to, also, name, icon }) => ({
+              ...{ to, also },
+              label: t(`shell.pages.${name}`),
+              icon,
+              waiting: waiting[name] ?? null,
+            }))}
+            companySwitcher={
+              companies.length > 1 && (
+                <Select
+                  label={t('shell.company')}
+                  hideLabel
+                  className={styles.company}
+                  value={current?.id}
+                  onChange={(event) => choose(event.target.value)}
+                >
+                  {companies.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
+              )
+            }
+            notices={<Bell />}
+            account={{
+              name: user.name,
+              items: [
+                {
+                  id: 'account',
+                  label: t('shell.pages.account'),
+                  icon: <AccountIcon />,
+                  onSelect: () => navigate(PATHS.account),
+                },
+                { id: 'sign-out', label: t('shell.signOut'), icon: <SignOutIcon />, onSelect: () => void signOut() },
+              ],
+            }}
+          >
+            {page()}
+          </AppShell>
+        </CompanyDistanceUnit>
       </CompanyTimeZone>
     </CompanyCountry>
   )

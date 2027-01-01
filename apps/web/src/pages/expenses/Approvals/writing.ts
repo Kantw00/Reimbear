@@ -1,10 +1,16 @@
-import { formatAmount, formatPriceIn, isCurrencyCode, parseAmount } from '@reimbear/core'
+import {
+  type DistanceUnit,
+  formatAmount,
+  formatDistance,
+  formatPriceIn,
+  isCurrencyCode,
+  parseAmount,
+} from '@reimbear/core'
 import { useMemo } from 'react'
 import { merchantOf } from '../../../expenses/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
-import { writeDistance } from '../Report/changedFields.ts'
 import type { ChangedField, SentExpense, Waiting } from './reports.ts'
 
 /** How this screen writes days, amounts, countries and numbers of things, as the locale of the company does. */
@@ -34,13 +40,16 @@ export function useWriting() {
       return amount === null || currency === null ? text : money(amount, currency)
     }
 
-    /** What was read or measured, as it stands beside what was sent. `currency` is the one that was read. */
-    function read({ field, read }: ChangedField, currency: string | null): string | null {
+    /**
+     * What was read or measured, as it stands beside what was sent. `currency` is the one that was read, and `unit` that
+     * of the trip.
+     */
+    function read({ field, read }: ChangedField, currency: string | null, unit: DistanceUnit): string | null {
       if (read === null) return null
       if (field === 'spentOn' && /^\d{4}-\d{2}-\d{2}$/.test(read)) return day(read)
       if (field === 'country' && /^[A-Z]{2}$/.test(read)) return country(read)
       if (field === 'amount') return decimal(read, currency)
-      if (field === 'distance') return writeDistance(read, locale)
+      if (field === 'distance') return formatDistance({ metres: Number(read) }, unit, locale)
       if (field !== 'taxes') return read
       if (read === '') return t('approvals.expense.none')
       // The tax at each rate: `2.6% 0.26, 8.1% 3.48`.

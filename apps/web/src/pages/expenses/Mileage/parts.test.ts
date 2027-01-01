@@ -2,7 +2,7 @@ import { mileageAmount } from '@reimbear/core'
 import { expect, test } from 'vitest'
 import { RULES } from '../../../../../../packages/countries/src/data/index.ts'
 import expenses from '../../../i18n/locales/en/expenses.json' with { type: 'json' }
-import { partsOf, yearOf } from './parts.ts'
+import { linesOf, partsOf, yearOf } from './parts.ts'
 
 const paid = { includesFuel: true, roundsUpKilometre: false }
 // The French scale for a car of 5 CV: https://www.service-public.gouv.fr/particuliers/actualites/A14686
@@ -102,4 +102,14 @@ test('every class of a vehicle in the rules of a country has its words', () => {
   const classes = new Set(options.flatMap(({ variant, system }) => [variant, system]).filter((one) => one !== null))
   expect(classes.size).toBeGreaterThan(10)
   expect([...classes].filter((one) => !Object.hasOwn(expenses.mileage.classes, one))).toEqual([])
+})
+
+test('a rate by the mile has one line, calculated from the miles', () => {
+  const rule = { kind: 'rate' as const, currency: 'USD', perMile: '0.725', ...paid, includesFuel: null }
+  // 0.6 x 72.5 cents are 43.5, and 43.518 by the metres.
+  const trip = { metres: 966, hundredthsOfMile: 60, metresBefore: 1_000 }
+  expect(linesOf(rule, trip)).toEqual([{ kind: 'miles', trip, perMile: '0.725', amount: 44 }])
+  expect(linesOf(french, { metres: 1_000, metresBefore: 0 })).toEqual(
+    partsOf(french, { metres: 1_000, metresBefore: 0 }),
+  )
 })

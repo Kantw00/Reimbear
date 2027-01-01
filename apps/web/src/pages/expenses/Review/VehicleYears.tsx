@@ -1,12 +1,11 @@
-import { formatAmount } from '@reimbear/core'
+import { formatAmount, formatDistance } from '@reimbear/core'
 import { useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { useReviewChanged } from '../../../app/slots/useReviewWaiting.ts'
 import { Alert, Button } from '../../../components/index.ts'
-import { useLocale, useTranslation } from '../../../i18n/index.ts'
-import { distanceWords } from '../Mileage/words.ts'
+import { useDistanceUnit, useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Review.module.css'
 
 const readYear = (year: number) => api.GET('/api/mileage/years/{year}', { params: { path: { year } } })
@@ -18,6 +17,7 @@ const readYear = (year: number) => api.GET('/api/mileage/years/{year}', { params
 export function VehicleYears({ today }: { today: Date }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const unit = useDistanceUnit()
   const errorText = useErrorText()
   const [thisYear] = useState(() => today.getFullYear())
   const { data, code, loading, reload } = useApi(async () => {
@@ -49,7 +49,8 @@ export function VehicleYears({ today }: { today: Date }) {
       <ul className={styles.years}>
         {data.map(({ vehicleId, person, name, registration, year, currency, metres, paid, scale, difference }) => {
           const money = (amount: number) => formatAmount(amount, currency, locale)
-          const words = { person, vehicle: name, registration, year, distance: distanceWords(locale, metres) }
+          const distance = formatDistance({ metres }, unit, locale)
+          const words = { person, vehicle: name, registration, year, distance }
           return (
             <li key={`${vehicleId} ${year}`}>
               {t('accounting.review.years.line', { ...words, paid: money(paid), scale: money(scale) })}{' '}
