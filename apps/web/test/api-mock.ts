@@ -42,16 +42,15 @@ const QUIET: Record<string, Answer> = {
   'GET /api/rules': () => json({ rules: [] }),
   'GET /api/vat-rates': () => json({ country: null, own: [], ownOnOtherDays: [] }),
   'GET /api/account/sessions': () => json({ sessions: [] }),
-  // The review looks at this year and the last one.
-  ...Object.fromEntries(
-    [0, 1].map((ago) => {
-      const year = new Date().getFullYear() - ago
-      return [`GET /api/mileage/years/${year}`, () => json({ year, currency: 'CHF', vehicles: [] })]
-    }),
-  ),
   'GET /api/about': () => json({ version: '1.0.0', sourceUrl: 'https://code.example.com/reimbear' }),
   'GET /api/privacy/retention': () => json({ retentionYears: 10, reports: 0, others: 0, dueSince: null, leavers: [] }),
   ...ACCOUNT_PAGE,
+}
+
+/** The review looks at the trips of two years. A test has a clock of its own, so any year is answered. */
+function quietYear(key: string): Answer | undefined {
+  const year = /^GET \/api\/mileage\/years\/(\d{4})$/.exec(key)?.[1]
+  return year === undefined ? undefined : () => json({ year: Number(year), currency: 'CHF', vehicles: [] })
 }
 
 /** The body of a request, or its text when it is no JSON, as for a file. */
@@ -81,7 +80,7 @@ export function mockApi(answers: Record<string, Answer>): {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
     const key = `${request.method} ${new URL(request.url).pathname}`
-    const quiet = answers[key] ? undefined : QUIET[key]
+    const quiet = answers[key] ? undefined : (QUIET[key] ?? quietYear(key))
     if (quiet) return quiet(undefined, request)
     const body = parse(await request.clone().text())
     calls.push({ key, body, company: request.headers.get('x-company-id') })
