@@ -1,0 +1,119 @@
+.field > label {
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+}
+
+.place {
+  position: relative;
+}
+
+.input {
+  composes: input from "../../../components/TextField/TextField.module.css";
+}
+
+/* Said of the element too, because nothing decides which of the two style sheets comes last. */
+input.input {
+  padding-inline: 3rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.glass {
+  position: absolute;
+  inset-block-start: calc(50% - 0.6875rem);
+  inset-inline-start: var(--rb-space-4);
+  z-index: 1;
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--rb-text);
+  pointer-events: none;
+}
+
+.clear {
+  position: absolute;
+  inset-block-start: calc((var(--rb-control-height) - var(--rb-target-size)) / 2);
+  inset-inline-end: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: var(--rb-target-size);
+  height: var(--rb-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rb-text);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--rb-highlight);
+}
+
+.clear:focus-visible {
+  outline-offset: -3px;
+}
+
+.clear svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.popup {
+  position: absolute;
+  inset-block-start: calc(100% + var(--rb-space-2));
+  inset-inline: 0;
+  z-index: 20;
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  padding: var(--rb-space-2);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-background);
+  color: var(--rb-text);
+}
+
+.popup p {
+  padding: var(--rb-space-2) var(--rb-space-3);
+  color: var(--rb-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.popup [role="option"] {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: var(--rb-space-1) var(--rb-space-3);
+  border-radius: var(--rb-radius-small);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.popup [role="option"]:hover,
+.popup [role="option"][aria-selected="true"] {
+  background: var(--rb-highlight);
+}
+
+.popup [role="option"][aria-selected="true"] {
+  outline: var(--rb-line-width) solid var(--rb-link);
+  outline-offset: -2px;
+}
+
+.popup strong {
+  font-weight: 500;
+}
+
+.popup small {
+  display: block;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 400;
+}
+
+.night {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

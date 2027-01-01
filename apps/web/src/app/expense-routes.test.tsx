@@ -76,7 +76,7 @@ async function menu() {
     .map((link) => link.textContent)
 }
 
-const OWN = ['My expenses', 'New expense', 'Mileage', 'Account']
+const OWN = ['My expenses', 'New expense', 'Mileage', 'Expense policy', 'Account']
 
 test.each<[Role, string[]]>([
   ['employee', OWN],

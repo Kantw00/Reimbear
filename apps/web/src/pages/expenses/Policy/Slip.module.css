@@ -1,0 +1,111 @@
+.slip {
+  --rb-policy-figure: 2.625rem;
+  --rb-policy-line-space: 0.5rem;
+
+  container-type: inline-size;
+}
+
+.slip dl {
+  margin: 0;
+}
+
+.place {
+  padding-bottom: var(--rb-space-3);
+}
+
+.place h2 {
+  font-size: clamp(2.25rem, 14cqi, 3rem);
+  line-height: 1;
+  overflow-wrap: break-word;
+}
+
+/* It takes the focus only so that a screen reader goes on from here, and the keyboard of a phone makes room. */
+.place h2:focus {
+  outline: none;
+}
+
+.place p {
+  margin-top: var(--rb-space-1);
+  color: var(--rb-text-muted);
+}
+
+.place .team {
+  color: var(--rb-text);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.note {
+  padding-top: var(--rb-space-1);
+  font-size: var(--rb-font-size-small);
+  line-height: 1.35;
+}
+
+.second {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.leave {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--rb-space-3);
+  align-items: center;
+  margin-top: var(--rb-space-2);
+}
+
+.leave > label {
+  margin: 0;
+}
+
+.leave input {
+  height: var(--rb-target-size);
+  padding-inline: var(--rb-space-3);
+}
+
+/* The smallest phones have no room for the question and a whole date on one line. */
+@container (max-width: 17.5rem) {
+  .leave {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--rb-space-1);
+  }
+}
+
+/* Printed in reverse, as a till does for the line that nobody should miss: from one edge of the paper to the other. */
+.bookBy {
+  margin: var(--rb-space-3) calc(var(--rb-space-5) * -1) calc(var(--rb-policy-line-space) * -1);
+  padding: var(--rb-space-3) var(--rb-space-5);
+  background: var(--rb-text);
+  color: var(--rb-background);
+  line-height: 1.25;
+}
+
+.bookBy strong {
+  display: block;
+  font-size: clamp(1.75rem, 11.5cqi, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* The band is a line of its own. */
+.slip dl > :has(.bookBy) + * {
+  border-top: 0;
+}
+
+.meals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--rb-space-1) 0 0;
+  list-style: none;
+}
+
+.meals strong {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}

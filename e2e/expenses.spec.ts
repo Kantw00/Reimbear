@@ -7,7 +7,17 @@ import { fillCompany, timeOf } from './support/crowd.ts'
 import * as steps from './support/expenses.ts'
 import { PLACES } from './support/maps.ts'
 import { addressOf, LEFT_OUT, makeTheRest, objectsOf, REQUESTS, requestsOfApi } from './support/other-company.ts'
-import { checkedPaths, checkPage, emailFor, emailsFor, fillInSignIn, openFromMenu, reach } from './support/pages.ts'
+import {
+  checkedPaths,
+  checkPage,
+  emailFor,
+  emailsFor,
+  fillInSignIn,
+  openFromMenu,
+  reach,
+  settle,
+  sidewaysOverflow,
+} from './support/pages.ts'
 import { answerOf, foundAnother, foundCompany, join, newId, type Person } from './support/people.ts'
 import { pictureOf, SPENT_ON } from './support/receipts.ts'
 import { expect, test } from './support/test.ts'
@@ -233,6 +243,86 @@ test('the bank file pays what the reports say, and the person is told that they 
   await expect(emma.page.getByText(/^Reimbursed on /)).toBeVisible()
   await checkPage(emma.page, 'Lyon and Osaka')
 })
+
+test('before a trip, somebody reads what it may cost, and when to book', async () => {
+  const { version, rules } = await answerOf<{ version: number; rules: object }>(eve.ask('GET', '/api/policy'))
+  const meals = { country: null, breakfast: 15_00, lunch: 25_00, dinner: 40_00, day: 75_00 }
+  await answerOf(
+    eve.ask('PUT', '/api/policy', {
+      ...{ version, ...rules },
+      ...{ meals: { level: 'warn', amounts: [meals] }, hotels: { level: 'warn' } },
+      shortFlight: { level: 'inform', days: 7, travelClass: 'economy' },
+      longFlight: { level: 'inform', days: 30, travelClass: 'economy' },
+      city: { country: 'FR', city: 'Lyon', cityId: 2_996_944 },
+    }),
+  )
+  const places = [
+    { country: null, city: null, cityId: null, amount: 120_00 },
+    { country: 'CH', city: 'Geneva', cityId: 2_660_646, amount: 190_00 },
+  ]
+  await answerOf(eve.ask('PUT', '/api/policy/places', { mode: 'add', places }))
+
+  const { page } = emma
+  await page.goto('/')
+  await page.getByRole('link', { name: 'See what a hotel, a flight or a dinner may cost' }).click()
+  await checkPage(page, 'Expense policy')
+  await page.getByLabel('Where are you going?').fill('Genf')
+  await page.getByRole('option', { name: /^Geneva Switzerland/ }).click()
+  const slip = page.getByRole('article', { name: 'Your slip for Geneva' })
+  await expect(slip).toContainText(/up to EUR.190 a night/)
+  await expect(slip).toContainText(/up to EUR.75 a day/)
+  await checkPage(page, 'Expense policy')
+
+  const year = new Date().getFullYear() + 1
+  await page.getByLabel('Where are you going?').fill('Montréal')
+  await page.getByLabel('Where are you going?').press('Enter')
+  await page.getByLabel('When do you leave?').fill(`${year}-10-31`)
+  await expect(page.getByText(`Book by 1 October ${year}`)).toBeVisible()
+  await checkPage(page, 'Expense policy')
+})
+
+test('on a small phone, no amount of the policy stands on the name of its line, in any language', async () => {
+  const { page } = emma
+  const { version, rules } = await answerOf<{ version: number; rules: object }>(eve.ask('GET', '/api/policy'))
+  const write = (version: number, changes: object = {}) =>
+    answerOf<{ version: number }>(eve.ask('PUT', '/api/policy', { version, ...rules, ...changes }))
+
+  let last = version
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const day of [8_500_00, 15_000_00, 45_000_00, 450_000_00]) {
+    const amounts = [{ country: null, breakfast: day, lunch: day, dinner: day, day }]
+    const changes = { meals: { level: 'warn', amounts }, guests: { level: 'warn', amount: day } }
+    last = (await write(last, changes)).version
+    for (const locale of ['de', 'fr', 'it', 'en']) {
+      await answerOf(emma.ask('PATCH', '/api/account', { locale }))
+      await page.goto('/policy?city=2660646')
+      await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      await expect(page.getByRole('article')).toContainText('EUR')
+      await settle(page)
+      expect(await page.evaluate(crowdedLines), `${day / 100} in ${locale}`).toEqual([])
+      expect(await sidewaysOverflow(page), `pixels too wide: ${day / 100} in ${locale}`).toBe(0)
+    }
+  }
+  await write(last)
+  await page.setViewportSize({ width: 1280, height: 800 })
+})
+
+/** The lines of the page whose name and figure have no space between them. Runs in the browser. */
+function crowdedLines(): string[] {
+  const boxOf = (element: Element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect()
+  }
+  return [...document.querySelectorAll('dl > div')].flatMap((line) => {
+    const [name, figure] = [line.querySelector('dt > span'), line.querySelector('dd strong')?.parentElement]
+    if (!name || !figure) return []
+    const [one, other] = [boxOf(name), boxOf(figure)]
+    // Of large letters, the box of the text is higher than their line.
+    const isBelow = figure.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1
+    return isBelow || other.left - one.right >= 8 ? [] : [line.textContent ?? '']
+  })
+}
 
 test('each role finds in the menu what it is for, and no page holds a link that leads nowhere', async () => {
   for (const [person, roles] of everybody()) {

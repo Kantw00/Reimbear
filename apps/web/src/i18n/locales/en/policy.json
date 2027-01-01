@@ -1,0 +1,168 @@
+{
+  "page": {
+    "none": {
+      "title": "No expense policy yet",
+      "text": "{{company}} has not written its policy yet, so ask your manager before you buy something unusual.",
+      "write": "Write the policy"
+    },
+    "search": {
+      "label": "Where are you going?",
+      "placeholder": "City or country",
+      "clear": "Clear the place",
+      "list": "Places",
+      "country": "The whole country",
+      "unknown": "{{typed}} is not in the list. This counts instead:",
+      "unknownSaid": "Not in the list. The amount for everywhere else is proposed.",
+      "count_one": "{{count}} place",
+      "count_other": "{{count}} places"
+    },
+    "keys": "Hotel nights, up to",
+    "elsewhere": "Everywhere else",
+    "everywhere": "Everywhere",
+    "waiting": "The slip for your trip comes out here.",
+    "slip": {
+      "label": "Your slip for {{place}}",
+      "anywhere": "Every place that is not in the list",
+      "country": "Every city there that has no amount of its own",
+      "distance": "{{distance}} from {{city}}",
+      "teamAmounts": "With the amounts of your team, {{team}}",
+      "teamClass": "With the travel class of your team, {{team}}",
+      "notListed": "{{city}} is not in the list, so the amount for everywhere else counts.",
+      "ofCountry": "{{city}} has no amount of its own, so the one for {{country}} counts.",
+      "noAmount": "No amount is set for this place.",
+      "leave": "When do you leave?",
+      "bookBy": "Book by",
+      "bookToday": "Book today",
+      "passed_one": "The last day to book in time was {{day}}. You can still send the ticket.",
+      "passed_other": "The {{count}} days began on {{day}}. You can still send the ticket.",
+      "unknown": "We do not know this place. Choose another one.",
+      "again": "Try again",
+      "rate": {
+        "ecb": "{{amount}} is at the rate of the European Central Bank of {{day}}.",
+        "ec-monthly": "{{amount}} is at the rate of the European Commission of {{day}}."
+      }
+    },
+    "line": {
+      "hotel": "Hotel",
+      "meals": "Meals",
+      "train": "Train",
+      "flight": "Flight",
+      "short": "Short flight",
+      "long": "Long flight",
+      "upTo": "up to",
+      "night": "a night",
+      "nightAbout": "a night, about {{amount}}",
+      "day": "a day",
+      "book": "book",
+      "days_one": "day",
+      "days_other": "days",
+      "before": "before you leave",
+      "beforeNight": "before the first night",
+      "bookHotel_one": "Book {{count}} day before the first night.",
+      "bookHotel_other": "Book {{count}} days before the first night.",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "whole": "Whole day"
+    },
+    "classes": {
+      "economy": "Economy",
+      "premium-economy": "Premium economy",
+      "business": "Business",
+      "first": "First class"
+    },
+    "trains": {
+      "second": "Second class",
+      "first": "First class"
+    },
+    "forTeam": "{{what}}, for {{team}}",
+    "above": {
+      "both": {
+        "inform": "These amounts are for you to know. You can send an expense above them.",
+        "warn": "Above these amounts you can still send the expense. You will be asked why.",
+        "block": "An expense above these amounts cannot be sent."
+      },
+      "night": {
+        "inform": "The amount for a night is for you to know. You can send an expense above it.",
+        "warn": "Above the amount for a night you can still send the expense. You will be asked why.",
+        "block": "A hotel night above the amount cannot be sent."
+      },
+      "meals": {
+        "inform": "The amounts for meals are for you to know. You can send an expense above them.",
+        "warn": "Above the amounts for meals you can still send the expense. You will be asked why.",
+        "block": "A meal above these amounts cannot be sent."
+      },
+      "noRoom": "No hotel is free below the limit? Book it, and say why.",
+      "flight": "You can send a flight that was booked later too. You will be asked why."
+    },
+    "ask": {
+      "both": "Ask {{manager}}, your manager, or {{others}}.",
+      "manager": "Ask {{manager}}, your manager.",
+      "others": "Ask {{others}}."
+    },
+    "included": "Taxes and tip are included in the amount.",
+    "breakfastIncluded": "A hotel breakfast counts as part of the night.",
+    "meals": {
+      "title": "Meals",
+      "forOne": "In {{currency}}, for one person.",
+      "caption": "Meals, up to",
+      "country": "Country",
+      "andElsewhere": "and everywhere else",
+      "noAmount": "No amount",
+      "guests": "With guests",
+      "atTable": "a person at the table",
+      "names": "Clients or partners. You will be asked for the names."
+    },
+    "travel": {
+      "title": "Flights and trains",
+      "titleWithHotels": "Flights, trains and hotels",
+      "text": "To help you book in time. You can send a ticket that was booked later.",
+      "upTo": "Up to {{distance}}",
+      "upToAndEurope": "Up to {{distance}}, and all of Europe",
+      "moreThan": "More than {{distance}} in a straight line",
+      "moreThanFrom": "More than {{distance}} from {{city}}",
+      "asked": "Booked later, you will be asked why."
+    },
+    "others": {
+      "title": "Other things",
+      "unless": "Above the limit you will be asked why, unless the line says something else.",
+      "per": {
+        "expense": "an expense",
+        "person": "a person",
+        "day": "a day",
+        "month": "a month",
+        "year": "a year"
+      }
+    },
+    "limit": {
+      "inform": "You can send an expense above this.",
+      "warn": "Above this you will be asked why.",
+      "block": "An expense above this cannot be sent."
+    },
+    "every": {
+      "title": "Every expense",
+      "text": "Without a receipt, or later, you will be asked why.",
+      "receipt": "Receipt",
+      "above": "above",
+      "always": "always",
+      "send": "Send it",
+      "within": "within",
+      "days_one": "day",
+      "days_other": "days",
+      "noReceipt": {
+        "inform": "You can send an expense without one.",
+        "warn": "Without one you will be asked why.",
+        "block": "Without one the expense cannot be sent."
+      },
+      "late": {
+        "inform": "You can send it later too.",
+        "warn": "Later, you will be asked why.",
+        "block": "Later, it cannot be sent."
+      }
+    },
+    "never": "Never paid back",
+    "words": "{{company}}, in its own words",
+    "changed": "Last changed on {{day}}."
+  },
+  "link": "See what a hotel, a flight or a dinner may cost"
+}

@@ -1,0 +1,262 @@
+/* On a phone the till goes from one edge of the screen to the other. */
+.till {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rb-space-4);
+  margin-inline: calc(var(--rb-space-4) * -1);
+  padding: var(--rb-space-4) var(--rb-space-4) var(--rb-space-5);
+  background: var(--rb-policy-ground, var(--rb-highlight));
+  color: var(--rb-policy-ink, var(--rb-text));
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+}
+
+.places p {
+  margin-bottom: var(--rb-space-2);
+  font-weight: 500;
+}
+
+.places ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rb-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* A long name or a long amount takes a second line. */
+.places button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-2);
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--rb-space-3);
+  border: 0;
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--rb-duration) var(--rb-ease);
+}
+
+.places button:hover {
+  background: var(--rb-highlight);
+}
+
+.places button[aria-pressed="true"] {
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+}
+
+.places span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.places strong {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.places small {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* The paper leaves the middle of the slot, which is drawn over it like the lip of a till. */
+.printer {
+  position: relative;
+  min-width: 0;
+}
+
+.slot {
+  position: relative;
+  z-index: 1;
+  height: 0.875rem;
+  border-radius: 0.4375rem;
+  background: var(--rb-policy-ink, var(--rb-primary));
+}
+
+.out {
+  margin: -0.4375rem var(--rb-space-2) 0;
+  clip-path: inset(0 -1.5rem -1.5rem);
+}
+
+.shadow {
+  position: relative;
+}
+
+.shadow::before {
+  position: absolute;
+  inset: 0.75rem 0.25rem 0;
+  background: var(--rb-scrim);
+  opacity: 0.22;
+  content: "";
+  filter: blur(0.625rem);
+}
+
+/* The lower edge is torn as on the page "Mileage". */
+.paper {
+  position: relative;
+  padding: 1.25rem var(--rb-space-5) 1.125rem;
+  background: var(--rb-background);
+  color: var(--rb-text);
+  mask:
+    conic-gradient(from -45deg at 50% 100%, var(--rb-text) 90deg, transparent 0) 50% 100% / 1.1875rem 0.59375rem
+    repeat-x,
+    linear-gradient(var(--rb-text) 0 0) 0 0 / 100% calc(100% - 0.5625rem) no-repeat;
+}
+
+.waiting {
+  color: var(--rb-text-muted);
+  text-align: center;
+}
+
+.failed {
+  display: grid;
+  gap: var(--rb-space-3);
+  justify-items: start;
+}
+
+.rules {
+  display: grid;
+  gap: var(--rb-space-2);
+  align-content: start;
+  margin-inline: var(--rb-space-2);
+}
+
+.rate {
+  font-size: var(--rb-font-size-small);
+}
+
+.above {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/*
+ * While nothing is asked, a computer has room for the bear of the brand, who hangs from the slot as the receipt that it
+ * is. The slot of its picture is behind the one of the till, and its ground is that of the till.
+ */
+.bear {
+  --rb-printed-bear-width: 15rem;
+
+  display: none;
+  margin-top: -0.875rem;
+  text-align: center;
+}
+
+.bear > div[data-tone] {
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.bear p {
+  margin-top: var(--rb-space-5);
+  font-weight: 500;
+}
+
+/* In steps, like the bear of the welcome page and like paper out of a till. */
+.shadow[data-printing] {
+  animation: print 0.6s steps(14) 1 both;
+}
+
+@keyframes print {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 45rem) {
+  /* The answer takes the place of the list: it has to be on the first screen. */
+  .till[data-chosen] .places {
+    display: none;
+  }
+}
+
+@media (min-width: 45rem) {
+  .till {
+    margin-inline: 0;
+    padding: var(--rb-space-5);
+    border-radius: var(--rb-radius);
+  }
+}
+
+/* The menu takes its part of the width, so two columns need more than the sections below do. */
+@media (min-width: 74rem) {
+  .till {
+    grid-template-columns: minmax(23rem, 1fr) minmax(0, 27rem);
+    grid-template-rows: auto 1fr;
+    gap: var(--rb-space-5) var(--rb-space-7);
+    padding: var(--rb-space-6);
+  }
+
+  .printer {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .rules {
+    margin-inline: 0;
+  }
+
+  /* Keys as high as those of a till, so that they stand beside the whole slip. */
+  .places button {
+    align-items: center;
+    min-height: 4.375rem;
+    padding-inline: var(--rb-space-4);
+  }
+
+  .places strong {
+    font-size: 1.375rem;
+  }
+
+  .bear {
+    --rb-printed-bear-width: 21rem;
+
+    margin-top: -1.25rem;
+    clip-path: inset(0.5rem 0 0);
+  }
+
+  /* What is said about the slip stands under it. */
+  .till[data-chosen] .ask {
+    grid-row: 1 / span 2;
+  }
+
+  .till[data-chosen] .printer {
+    grid-row: 1;
+  }
+
+  .till[data-chosen] .rules {
+    grid-row: 2;
+    grid-column: 2;
+    margin-inline: var(--rb-space-2);
+  }
+
+  .printer[data-bear] .bear {
+    display: block;
+  }
+
+  .printer[data-bear] .out {
+    display: none;
+  }
+}

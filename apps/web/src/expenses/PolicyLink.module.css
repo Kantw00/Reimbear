@@ -1,0 +1,9 @@
+.line {
+  margin-block: calc(var(--rb-space-2) * -1);
+}
+
+/* As high as anything that a finger has to hit, without moving the lines apart. */
+.line a {
+  display: inline-block;
+  padding-block: var(--rb-space-2);
+}

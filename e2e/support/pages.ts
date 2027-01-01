@@ -109,7 +109,7 @@ export async function settle(page: Page): Promise<void> {
   })
 }
 
-function sidewaysOverflow(page: Page): Promise<number> {
+export function sidewaysOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 }
 

@@ -4,7 +4,7 @@ import { useTheme } from '../../../theme/ThemeProvider.tsx'
 import styles from './Paper.module.css'
 
 /** The light colours of the theme as the properties that components read. */
-function lightVariables(colours: ColorTokens): CSSProperties {
+export function lightVariables(colours: ColorTokens): CSSProperties {
   const names = Object.entries(colours).map(([token, colour]) => [
     `--rb-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
     colour,

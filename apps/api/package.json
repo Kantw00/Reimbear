@@ -28,6 +28,7 @@
     "@reimbear/exports": "workspace:*",
     "@reimbear/maps": "workspace:*",
     "@reimbear/payments": "workspace:*",
+    "@reimbear/places": "workspace:*",
     "@reimbear/reading": "workspace:*",
     "@reimbear/theme": "workspace:*",
     "@xmldom/xmldom": "0.8.15",

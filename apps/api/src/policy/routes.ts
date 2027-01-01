@@ -1,4 +1,5 @@
 import { can, todayIn } from '@reimbear/core'
+import type { Language } from '@reimbear/places'
 import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import type { Member } from '../auth/guard.ts'
@@ -19,10 +20,13 @@ import {
   type NewException,
   removeException,
 } from './exceptions.ts'
+import { named } from './find-places.ts'
 import { addPlace, changePlace, removePlace, takeList } from './places.ts'
 import * as schema from './schemas.ts'
 import { type SentSheet, saveSheet } from './sheet.ts'
 import { type Sheet, type StoredException, type StoredPlace, storedPolicy, teamOf } from './stored.ts'
+import { languageFor, tripRoutes } from './trip-routes.ts'
+import { whomToAsk } from './whom-to-ask.ts'
 
 const mayChange = ({ roles }: Member) => can(roles, 'settings.manage')
 const changes = { access: 'settings.manage', personLimit: SETTINGS } as const
@@ -34,21 +38,23 @@ export async function policyRoutes(app: FastifyInstance, deps: Deps): Promise<vo
   sheetRoutes(app, deps)
   placeRoutes(app, deps)
   exceptionRoutes(app, deps)
+  tripRoutes(app, deps)
 }
 
 function sheetRoutes(app: FastifyInstance, deps: Deps): void {
-  app.get(
+  app.get<{ Querystring: { language?: Language } }>(
     '/api/policy',
     {
       config: { access: 'member' },
       schema: {
         summary: 'Reads the expense policy: the rules for everybody, and what the team of the person has instead',
+        querystring: schema.policyQuery,
         response: { 200: schema.policyAnswer },
       },
     },
     async (request) => {
       const member = memberOf(request)
-      return withCompany(deps.db, member.companyId, (tx) => policyAnswer(tx, deps, member))
+      return withCompany(deps.db, member.companyId, (tx) => policyAnswer(tx, deps, member, request.query.language))
     },
   )
 
@@ -250,9 +256,9 @@ function exceptionRoutes(app: FastifyInstance, deps: Deps): void {
 }
 
 /** The policy as a person may read it. A rule that is off is nobody's business but that of whoever writes it. */
-async function policyAnswer(tx: Tx, deps: Deps, member: Member) {
+async function policyAnswer(tx: Tx, deps: Deps, member: Member, language?: Language) {
   const { companyId } = member
-  const { currency, timeZone } = await accountingOf(tx, deps, companyId)
+  const { currency, timeZone, distanceUnit } = await accountingOf(tx, deps, companyId)
   const { row, version, sheet, places, exceptions } = await storedPolicy(tx, companyId)
   const isWriter = mayChange(member)
   const categories = await tx
@@ -281,9 +287,16 @@ async function policyAnswer(tx: Tx, deps: Deps, member: Member) {
     },
     categories: categories.filter(({ id }) => rules.limits.some(({ categoryId }) => categoryId === id)),
     team: own && ofTeam(own),
+    from: sheet.city && named(sheet.city, await languageFor(tx, member, language)).city,
+    distanceUnit,
+    ask: hasBlocking(rules) ? await whomToAsk(tx, member.userId) : null,
     ...(isWriter && { version, teams: (await teamsOf(tx, companyId)).map(ofTeam) }),
   }
 }
+
+/** Whether any rule keeps an expense back. The people to talk to are then named. */
+const hasBlocking = ({ meals, guests, hotels, limits, receipt, delay, duplicate }: Sheet) =>
+  [meals, guests, hotels, ...limits, receipt, delay, duplicate].some(({ level }) => level === 'block')
 
 async function teamsOf(tx: Tx, companyId: string): Promise<{ id: string; name: string }[]> {
   return tx

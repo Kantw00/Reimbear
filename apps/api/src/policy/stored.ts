@@ -10,6 +10,7 @@ import {
   type PolicyPlace,
   type TravelClass,
 } from '@reimbear/core'
+import { cityByName } from '@reimbear/places'
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { category, expenseRule, personSettings, policy, policyAmount, team } from '../db/expense-schema.ts'
@@ -220,9 +221,15 @@ export async function teamOf(
  * too: whoever judges an expense by both says each only once.
  */
 export async function policyFor(tx: Tx, person: { companyId: string; userId: string }): Promise<Policy | null> {
-  const { row, sheet, places, exceptions } = await storedPolicy(tx, person.companyId)
+  return countedPolicy(await storedPolicy(tx, person.companyId), await teamOf(tx, person))
+}
+
+/** The same from what was read already. */
+export function countedPolicy(
+  { row, sheet, places, exceptions }: StoredPolicy,
+  own: { id: string } | null,
+): Policy | null {
   if (row === null) return null
-  const own = await teamOf(tx, person)
   const { hotels, hotelBooking, shortFlight, longFlight, longFlightFromKm, train } = sheet
   const everywhere = { country: null, city: null, cityId: null }
   return {
@@ -239,11 +246,27 @@ export async function policyFor(tx: Tx, person: { companyId: string; userId: str
       ...(sheet.guests.amount === null
         ? []
         : [{ ...everywhere, subject: 'guests' as const, amount: sheet.guests.amount }]),
-      ...places.map(({ id: _, ...place }) => ({ ...place, subject: 'night' as const })),
+      ...withNumbers(places).map(({ id: _, ...place }) => ({ ...place, subject: 'night' as const })),
     ],
     limits: sheet.limits.map(({ categoryId, ...limit }) => ({ ...limit, category: categoryId })),
-    exceptions: own === null ? [] : exceptions.flatMap((each) => (each.teamId === own.id ? countedOf(each) : [])),
+    exceptions:
+      own === null ? [] : withNumbers(exceptions.filter(({ teamId }) => teamId === own.id)).flatMap(countedOf),
   }
+}
+
+/**
+ * Gives each city that was typed its number in the list of cities, when its name leaves no doubt: "Genève" is then
+ * Geneva, in whichever language somebody asks for it. A city that was chosen from the list goes before a typed one.
+ */
+function withNumbers<Place extends PolicyPlace>(places: readonly Place[]): Place[] {
+  const taken = new Set(places.flatMap(({ cityId }) => cityId ?? []))
+  return places.map((place) => {
+    if (place.city === null || place.cityId !== null) return place
+    const cityId = cityByName(place.city, place.country)?.id
+    if (cityId === undefined || taken.has(cityId)) return place
+    taken.add(cityId)
+    return { ...place, cityId }
+  })
 }
 
 function countedOf(stored: StoredException): PolicyException[] {

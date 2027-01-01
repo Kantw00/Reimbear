@@ -1,4 +1,5 @@
-import { LIMIT_UNITS, POLICY_LEVELS, TRAIN_CLASSES, TRAVEL_CLASSES } from '@reimbear/core'
+import { DISTANCE_UNITS, LIMIT_UNITS, POLICY_LEVELS, TRAIN_CLASSES, TRAVEL_CLASSES } from '@reimbear/core'
+import { LANGUAGES } from '@reimbear/places'
 import { refusal } from '../errors.ts'
 import { uuid } from '../id-schema.ts'
 import { amount, answer, closed, day, flag, listOf, MAX_AMOUNT, nullable, text } from '../settings/schemas.ts'
@@ -115,6 +116,15 @@ export const exception = answer({
 })
 const teamExceptions = answer({ id: text, name: text, exceptions: listOf(exception) })
 
+const language = { ...oneOf(LANGUAGES), description: 'That of the names. Without it, the one of the account' }
+export const policyQuery = closed({ language })
+const ask = {
+  ...nullable(answer({ manager: nullable(text), administrators: listOf(text) })),
+  description: 'The names of those who can help where a rule blocks. Null when none does',
+}
+const from = { ...nullable(text), description: 'The city of the company, in the language of the person' }
+const distanceUnit = { ...oneOf(DISTANCE_UNITS), description: 'In which the company writes distances' }
+
 export const policyAnswer = answer(
   {
     isSet: { ...flag, description: 'Whether the company has a policy. Without one, some rules can be in force' },
@@ -130,6 +140,7 @@ export const policyAnswer = answer(
     },
     categories: listOf(answer({ id: text, name: text, archived: flag })),
     team: { ...nullable(teamExceptions), description: 'What the team of the person has in place of the rules' },
+    ...{ from, distanceUnit, ask },
   },
   {
     version: { ...version, description: 'For whoever may change the policy' },
@@ -202,3 +213,97 @@ export const namedRefusal = (...codes: string[]): object => {
   }
   return { ...rest, properties: { ...properties, what } }
 }
+
+const namedPlace = {
+  country: { ...text, description: 'Its code of two letters' },
+  countryName: text,
+  city: { ...nullable(text), description: 'Null for a whole country' },
+  cityId: { ...nullable({ type: 'integer' }), description: 'Null for a country, and for a town that is in no list' },
+  region: { ...nullable(text), description: 'In English, where the country has another city of that name' },
+}
+export const placesQuery = closed({ q: { type: 'string', maxLength: 100 }, language })
+export const foundPlaces = answer({
+  currency: text,
+  places: listOf(
+    answer({
+      ...namedPlace,
+      night: {
+        ...nullable({ type: 'integer' }),
+        description: 'What a night may cost there. Null when nothing says it',
+      },
+    }),
+  ),
+  elsewhere: {
+    ...nullable({ type: 'integer' }),
+    description: 'The same for every place that the policy does not name',
+  },
+})
+
+export const tripQuery = closed({
+  city: { type: 'integer', minimum: 1, maximum: 2_147_483_647, description: 'Its number. Without a country' },
+  country,
+  town: { ...cityName, description: 'One that the policy names and that has no number. With its country' },
+  leavesOn: day,
+  language,
+})
+
+const by = ['city', 'country', 'everywhere']
+const isOfTeam = { ...flag, description: 'Whether it is that of the team, in place of the one for everybody' }
+const counted = { ...nullable(answer({ amount: { type: 'integer' }, by: oneOf(by), isOfTeam })) }
+const inForce = oneOf(POLICY_LEVELS)
+const nullableDays = nullable({ type: 'integer' })
+export const trip = answer({
+  isSet: { ...flag, description: 'Whether the company has a policy' },
+  currency: { ...text, description: 'That of the company. Every amount is in its smallest unit' },
+  place: {
+    ...nullable(answer({ ...namedPlace, distanceKm: nullable({ type: 'integer' }) })),
+    description: 'Null for everywhere else. The distance is a straight line from the city of the company',
+  },
+  ...{ from, distanceUnit },
+  team: { ...nullable(text), description: 'The name of the team of the person' },
+  isHome: { ...flag, description: 'Whether it is the city of the company' },
+  night: {
+    ...nullable(
+      answer({
+        level: inForce,
+        amount: { ...nullable({ type: 'integer' }), description: 'Null when the place has none' },
+        by: maybe(by),
+        isOfTeam,
+        about: {
+          ...nullable(
+            answer({
+              amount: { type: 'integer' },
+              currency: text,
+              rate: text,
+              day,
+              source: oneOf(['ecb', 'ec-monthly']),
+            }),
+          ),
+          description: 'About the same in the money of the place, by the last official rate',
+        },
+      }),
+    ),
+    description: 'A night in a hotel',
+  },
+  hotelDays: { ...nullableDays, description: 'How many days before the first night to book the hotel' },
+  train: { ...nullable(answer({ travelClass: maybe(TRAIN_CLASSES) })), description: 'For a trip within the country' },
+  flights: {
+    ...listOf(
+      answer({
+        length: oneOf(['short', 'long']),
+        level: oneOf(['inform', 'warn']),
+        days: { ...nullableDays, description: 'How many days before the departure to book' },
+        travelClass: maybe(TRAVEL_CLASSES),
+        isOfTeam,
+        lastDay: { ...nullable(day), description: 'The last day to book, for the departure that was asked for' },
+        hasPassed: nullable(flag),
+      }),
+    ),
+    description: 'Both the short and the long one when nobody knows how far it is',
+  },
+  meals: {
+    ...nullable(answer({ level: inForce, ...Object.fromEntries(MEAL_SUBJECTS.map((each) => [each, counted])) })),
+    description: 'For one person',
+  },
+  ask,
+})

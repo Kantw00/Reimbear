@@ -8,6 +8,7 @@ import type errors from './locales/en/errors.json'
 import type expenses from './locales/en/expenses.json'
 import type gallery from './locales/en/gallery.json'
 import type notices from './locales/en/notices.json'
+import type policy from './locales/en/policy.json'
 import type refusals from './locales/en/refusals.json'
 import type reports from './locales/en/reports.json'
 
@@ -21,6 +22,7 @@ type Messages = typeof common & {
   expenses: typeof expenses
   gallery: typeof gallery
   notices: typeof notices
+  policy: typeof policy
   refusals: typeof refusals
   reports: typeof reports
 }

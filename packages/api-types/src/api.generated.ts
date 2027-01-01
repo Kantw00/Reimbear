@@ -6742,7 +6742,10 @@ export interface paths {
         /** Reads the expense policy: the rules for everybody, and what the team of the person has instead */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -6911,6 +6914,18 @@ export interface paths {
                                     /** @enum {string|null} */
                                     travelClass: "economy" | "premium-economy" | "business" | "first" | null;
                                 }[];
+                            } | null;
+                            /** @description The city of the company, in the language of the person */
+                            from: string | null;
+                            /**
+                             * @description In which the company writes distances
+                             * @enum {string}
+                             */
+                            distanceUnit: "km" | "mile";
+                            /** @description The names of those who can help where a rule blocks. Null when none does */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
                             } | null;
                             /** @description For whoever may change the policy */
                             version?: number;
@@ -7238,6 +7253,18 @@ export interface paths {
                                     /** @enum {string|null} */
                                     travelClass: "economy" | "premium-economy" | "business" | "first" | null;
                                 }[];
+                            } | null;
+                            /** @description The city of the company, in the language of the person */
+                            from: string | null;
+                            /**
+                             * @description In which the company writes distances
+                             * @enum {string}
+                             */
+                            distanceUnit: "km" | "mile";
+                            /** @description The names of those who can help where a rule blocks. Null when none does */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
                             } | null;
                             /** @description For whoever may change the policy */
                             version?: number;
@@ -7965,6 +7992,264 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finds cities and countries by their name in any language, each with what a night may cost there
+         * @description Without a text, the places that the policy of the company names, at most eight, the nearest first. Nothing is stored of what was looked for.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            places: {
+                                /** @description Its code of two letters */
+                                country: string;
+                                countryName: string;
+                                /** @description Null for a whole country */
+                                city: string | null;
+                                /** @description Null for a country, and for a town that is in no list */
+                                cityId: number | null;
+                                /** @description In English, where the country has another city of that name */
+                                region: string | null;
+                                /** @description What a night may cost there. Null when nothing says it */
+                                night: number | null;
+                            }[];
+                            /** @description The same for every place that the policy does not name */
+                            elsewhere: number | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/trip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells what one may spend on a trip, and when to book it, by the policy as it counts for the person
+         * @description For a city of `/api/places`, a whole country, or a town that the company wrote. Without a place, for every place that the policy does not name. What is off is null or not there. Nothing is stored of what was asked.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Its number. Without a country */
+                    city?: number;
+                    country?: string;
+                    /** @description One that the policy names and that has no number. With its country */
+                    town?: string;
+                    leavesOn?: string;
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Whether the company has a policy */
+                            isSet: boolean;
+                            /** @description That of the company. Every amount is in its smallest unit */
+                            currency: string;
+                            /** @description Null for everywhere else. The distance is a straight line from the city of the company */
+                            place: {
+                                /** @description Its code of two letters */
+                                country: string;
+                                countryName: string;
+                                /** @description Null for a whole country */
+                                city: string | null;
+                                /** @description Null for a country, and for a town that is in no list */
+                                cityId: number | null;
+                                /** @description In English, where the country has another city of that name */
+                                region: string | null;
+                                distanceKm: number | null;
+                            } | null;
+                            /** @description The city of the company, in the language of the person */
+                            from: string | null;
+                            /**
+                             * @description In which the company writes distances
+                             * @enum {string}
+                             */
+                            distanceUnit: "km" | "mile";
+                            /** @description The name of the team of the person */
+                            team: string | null;
+                            /** @description Whether it is the city of the company */
+                            isHome: boolean;
+                            /** @description A night in a hotel */
+                            night: {
+                                /** @enum {string} */
+                                level: "inform" | "warn" | "block";
+                                /** @description Null when the place has none */
+                                amount: number | null;
+                                /** @enum {string|null} */
+                                by: "city" | "country" | "everywhere" | null;
+                                /** @description Whether it is that of the team, in place of the one for everybody */
+                                isOfTeam: boolean;
+                                /** @description About the same in the money of the place, by the last official rate */
+                                about: {
+                                    amount: number;
+                                    currency: string;
+                                    rate: string;
+                                    /** Format: date */
+                                    day: string;
+                                    /** @enum {string} */
+                                    source: "ecb" | "ec-monthly";
+                                } | null;
+                            } | null;
+                            /** @description How many days before the first night to book the hotel */
+                            hotelDays: number | null;
+                            /** @description For a trip within the country */
+                            train: {
+                                /** @enum {string|null} */
+                                travelClass: "second" | "first" | null;
+                            } | null;
+                            /** @description Both the short and the long one when nobody knows how far it is */
+                            flights: {
+                                /** @enum {string} */
+                                length: "short" | "long";
+                                /** @enum {string} */
+                                level: "inform" | "warn";
+                                /** @description How many days before the departure to book */
+                                days: number | null;
+                                /** @enum {string|null} */
+                                travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                /** @description Whether it is that of the team, in place of the one for everybody */
+                                isOfTeam: boolean;
+                                /**
+                                 * Format: date
+                                 * @description The last day to book, for the departure that was asked for
+                                 */
+                                lastDay: string | null;
+                                hasPassed: boolean | null;
+                            }[];
+                            /** @description For one person */
+                            meals: {
+                                /** @enum {string} */
+                                level: "inform" | "warn" | "block";
+                                breakfast: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                                lunch: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                                dinner: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                                day: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                            } | null;
+                            /** @description The names of those who can help where a rule blocks. Null when none does */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_PLACE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/receipts": {

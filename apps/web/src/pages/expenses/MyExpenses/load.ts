@@ -42,6 +42,8 @@ export type Home = {
   isReading: boolean
   /** Whether the company has to give a key and has not. Whoever can do nothing about it may not know. */
   isKeyMissing: boolean
+  /** Whether the company has an expense policy to read. */
+  hasPolicy: boolean
 }
 
 type Answer<Data> = { data?: Data | undefined; error?: unknown }
@@ -125,13 +127,14 @@ export async function loadHome(): Promise<Answer<Home>> {
       reportsIn('draft'),
       ...UNDER_WAY.map(reportsIn),
     ])
-    const [paid, recent, categories, account, reading, company] = await Promise.all([
+    const [paid, recent, categories, account, reading, company, policy] = await Promise.all([
       paidReports().then(given),
       api.GET('/api/expenses', { params: { query: { limit: MOST } } }),
       api.GET('/api/categories'),
       api.GET('/api/bank-account'),
       api.GET('/api/reading'),
       api.GET('/api/companies/current'),
+      api.GET('/api/policy'),
     ])
     const expenses = openPages.flatMap((page) => page.expenses)
     const loose = expenses.filter(({ reportId }) => reportId === null)
@@ -166,6 +169,7 @@ export async function loadHome(): Promise<Answer<Home>> {
         account: account.data ?? null,
         isReading: on,
         isKeyMissing: !on && keyOf === 'company' && keyEnd === null,
+        hasPolicy: policy.data?.isSet ?? false,
       },
     }
   } catch (error) {

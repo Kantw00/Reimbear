@@ -45,6 +45,10 @@ export const MENU: readonly Entry[] = [
     roles: ['admin', 'accountant', 'manager', 'employee'],
   },
   {
+    ...{ name: 'Expense policy', heading: 'Expense policy', path: '/policy' },
+    roles: ['admin', 'accountant', 'manager', 'employee'],
+  },
+  {
     ...{ name: 'Account', heading: 'Account', path: '/account' },
     roles: ['admin', 'accountant', 'manager', 'employee'],
   },

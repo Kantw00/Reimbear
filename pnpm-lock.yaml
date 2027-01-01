@@ -228,6 +228,9 @@ importers:
       '@reimbear/payments':
         specifier: workspace:*
         version: link:../../packages/payments
+      '@reimbear/places':
+        specifier: workspace:*
+        version: link:../../packages/places
       '@reimbear/reading':
         specifier: workspace:*
         version: link:../../packages/reading

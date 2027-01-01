@@ -74,6 +74,7 @@ const PAGES: readonly MenuPage[] = [
   // With its first save, an expense gets an address of its own.
   { ...expensePage('newExpense', <PhotoIcon />), also: EXPENSE_PATHS.expense },
   { ...expensePage('mileage', <MileageIcon />), also: EXPENSE_PATHS.trip },
+  expensePage('policy', <BookIcon />),
   { to: PATHS.account, name: 'account', icon: <AccountIcon />, needs: [] },
 ]
 

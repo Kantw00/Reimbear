@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { useCompany } from '../../../api/company.tsx'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Button } from '../../../components/index.ts'
+import { PolicyLink } from '../../../expenses/PolicyLink.tsx'
 import { ReceiptToRead } from '../../../expenses/reading/ReceiptToRead.tsx'
 import type { Reader } from '../../../expenses/reading/useReader.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
@@ -19,7 +20,7 @@ type StartProps = {
 }
 
 /** Before anything is known of an expense: its receipt, or the ways on without one. */
-export function Start({ formLists: { receiptRule, areRulesKnown }, reader, currency, onBegin }: StartProps) {
+export function Start({ formLists: { receiptRule, areRulesKnown, hasPolicy }, reader, currency, onBegin }: StartProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const navigate = useNavigate()
@@ -51,6 +52,7 @@ export function Start({ formLists: { receiptRule, areRulesKnown }, reader, curre
         <Button variant="secondary" onClick={() => void navigate({ pathname: EXPENSE_PATHS.mileage, search })}>
           {t('expenses.form.start.addTrip')}
         </Button>
+        {hasPolicy && <PolicyLink />}
       </div>
     </div>
   )

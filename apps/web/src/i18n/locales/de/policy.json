@@ -1,0 +1,168 @@
+{
+  "page": {
+    "none": {
+      "title": "Noch keine Spesenrichtlinie",
+      "text": "{{company}} hat noch keine Richtlinie geschrieben. Fragen Sie vor einem ungewöhnlichen Kauf Ihre vorgesetzte Person.",
+      "write": "Richtlinie schreiben"
+    },
+    "search": {
+      "label": "Wohin reisen Sie?",
+      "placeholder": "Stadt oder Land",
+      "clear": "Ort löschen",
+      "list": "Orte",
+      "country": "Das ganze Land",
+      "unknown": "{{typed}} ist nicht in der Liste. Stattdessen gilt:",
+      "unknownSaid": "Nicht in der Liste. Der Betrag für alle anderen Orte wird vorgeschlagen.",
+      "count_one": "{{count}} Ort",
+      "count_other": "{{count}} Orte"
+    },
+    "keys": "Hotelnächte, bis",
+    "elsewhere": "Überall sonst",
+    "everywhere": "Überall",
+    "waiting": "Hier kommt der Beleg für Ihre Reise heraus.",
+    "slip": {
+      "label": "Ihr Beleg für {{place}}",
+      "anywhere": "Jeder Ort, der nicht in der Liste ist",
+      "country": "Jede Stadt dort, die keinen eigenen Betrag hat",
+      "distance": "{{distance}} ab {{city}}",
+      "teamAmounts": "Mit den Beträgen Ihres Teams {{team}}",
+      "teamClass": "Mit der Reiseklasse Ihres Teams {{team}}",
+      "notListed": "{{city}} ist nicht in der Liste. Es gilt der Betrag für alle anderen Orte.",
+      "ofCountry": "{{city}} hat keinen eigenen Betrag. Es gilt der Betrag des Landes ({{country}}).",
+      "noAmount": "Für diesen Ort ist kein Betrag festgelegt.",
+      "leave": "Wann reisen Sie ab?",
+      "bookBy": "Buchen bis",
+      "bookToday": "Heute buchen",
+      "passed_one": "Der letzte Tag für eine rechtzeitige Buchung war der {{day}}. Sie können das Ticket trotzdem senden.",
+      "passed_other": "Die {{count}} Tage haben am {{day}} begonnen. Sie können das Ticket trotzdem senden.",
+      "unknown": "Diesen Ort kennen wir nicht. Wählen Sie einen anderen.",
+      "again": "Erneut versuchen",
+      "rate": {
+        "ecb": "{{amount}} zum Kurs der Europäischen Zentralbank vom {{day}}.",
+        "ec-monthly": "{{amount}} zum Kurs der Europäischen Kommission vom {{day}}."
+      }
+    },
+    "line": {
+      "hotel": "Hotel",
+      "meals": "Mahlzeiten",
+      "train": "Zug",
+      "flight": "Flug",
+      "short": "Kurzer Flug",
+      "long": "Langer Flug",
+      "upTo": "bis",
+      "night": "pro Nacht",
+      "nightAbout": "pro Nacht, rund {{amount}}",
+      "day": "pro Tag",
+      "book": "buchen",
+      "days_one": "Tag",
+      "days_other": "Tage",
+      "before": "vor der Abreise",
+      "beforeNight": "vor der ersten Nacht",
+      "bookHotel_one": "Buchen Sie {{count}} Tag vor der ersten Nacht.",
+      "bookHotel_other": "Buchen Sie {{count}} Tage vor der ersten Nacht.",
+      "breakfast": "Frühstück",
+      "lunch": "Mittag",
+      "dinner": "Abend",
+      "whole": "Ganzer Tag"
+    },
+    "classes": {
+      "economy": "Economy",
+      "premium-economy": "Premium Economy",
+      "business": "Business",
+      "first": "Erste Klasse"
+    },
+    "trains": {
+      "second": "Zweite Klasse",
+      "first": "Erste Klasse"
+    },
+    "forTeam": "{{what}}, für {{team}}",
+    "above": {
+      "both": {
+        "inform": "Diese Beträge dienen Ihrer Information. Sie können auch eine höhere Ausgabe senden.",
+        "warn": "Über diesen Beträgen können Sie die Ausgabe trotzdem senden. Sie werden nach dem Grund gefragt.",
+        "block": "Eine Ausgabe über diesen Beträgen kann nicht gesendet werden."
+      },
+      "night": {
+        "inform": "Der Betrag für eine Nacht dient Ihrer Information. Sie können auch eine höhere Ausgabe senden.",
+        "warn": "Über dem Betrag für eine Nacht können Sie die Ausgabe trotzdem senden. Sie werden nach dem Grund gefragt.",
+        "block": "Eine Hotelnacht über dem Betrag kann nicht gesendet werden."
+      },
+      "meals": {
+        "inform": "Die Beträge für Mahlzeiten dienen Ihrer Information. Sie können auch eine höhere Ausgabe senden.",
+        "warn": "Über den Beträgen für Mahlzeiten können Sie die Ausgabe trotzdem senden. Sie werden nach dem Grund gefragt.",
+        "block": "Eine Mahlzeit über diesen Beträgen kann nicht gesendet werden."
+      },
+      "noRoom": "Kein Hotel unter der Limite ist frei? Buchen Sie trotzdem, und sagen Sie warum.",
+      "flight": "Auch einen später gebuchten Flug können Sie senden. Sie werden nach dem Grund gefragt."
+    },
+    "ask": {
+      "both": "Wenden Sie sich an {{manager}}, Ihre vorgesetzte Person, oder an {{others}}.",
+      "manager": "Wenden Sie sich an {{manager}}, Ihre vorgesetzte Person.",
+      "others": "Wenden Sie sich an {{others}}."
+    },
+    "included": "Steuern und Trinkgeld sind im Betrag enthalten.",
+    "breakfastIncluded": "Ein Frühstück im Hotel gehört zur Nacht.",
+    "meals": {
+      "title": "Mahlzeiten",
+      "forOne": "In {{currency}}, für eine Person.",
+      "caption": "Mahlzeiten, bis",
+      "country": "Land",
+      "andElsewhere": "und überall sonst",
+      "noAmount": "Kein Betrag",
+      "guests": "Mit Gästen",
+      "atTable": "pro Person am Tisch",
+      "names": "Kundschaft oder Partner. Sie werden nach den Namen gefragt."
+    },
+    "travel": {
+      "title": "Flüge und Züge",
+      "titleWithHotels": "Flüge, Züge und Hotels",
+      "text": "Damit Sie rechtzeitig buchen. Auch ein später gebuchtes Ticket können Sie senden.",
+      "upTo": "Bis {{distance}}",
+      "upToAndEurope": "Bis {{distance}}, und in ganz Europa",
+      "moreThan": "Mehr als {{distance}} Luftlinie",
+      "moreThanFrom": "Mehr als {{distance}} ab {{city}}",
+      "asked": "Bei einer späteren Buchung werden Sie nach dem Grund gefragt."
+    },
+    "others": {
+      "title": "Weitere Ausgaben",
+      "unless": "Über der Limite werden Sie nach dem Grund gefragt, ausser die Zeile sagt etwas anderes.",
+      "per": {
+        "expense": "pro Ausgabe",
+        "person": "pro Person",
+        "day": "pro Tag",
+        "month": "pro Monat",
+        "year": "pro Jahr"
+      }
+    },
+    "limit": {
+      "inform": "Sie können auch eine höhere Ausgabe senden.",
+      "warn": "Darüber werden Sie nach dem Grund gefragt.",
+      "block": "Eine höhere Ausgabe kann nicht gesendet werden."
+    },
+    "every": {
+      "title": "Jede Ausgabe",
+      "text": "Ohne Beleg, oder später, werden Sie nach dem Grund gefragt.",
+      "receipt": "Beleg",
+      "above": "über",
+      "always": "immer",
+      "send": "Senden",
+      "within": "innert",
+      "days_one": "Tag",
+      "days_other": "Tagen",
+      "noReceipt": {
+        "inform": "Sie können eine Ausgabe auch ohne Beleg senden.",
+        "warn": "Ohne Beleg werden Sie nach dem Grund gefragt.",
+        "block": "Ohne Beleg kann die Ausgabe nicht gesendet werden."
+      },
+      "late": {
+        "inform": "Sie können sie auch später senden.",
+        "warn": "Später werden Sie nach dem Grund gefragt.",
+        "block": "Später kann sie nicht mehr gesendet werden."
+      }
+    },
+    "never": "Nie erstattet",
+    "words": "{{company}}, in eigenen Worten",
+    "changed": "Zuletzt geändert am {{day}}."
+  },
+  "link": "Was Hotel, Flug und Essen kosten dürfen"
+}

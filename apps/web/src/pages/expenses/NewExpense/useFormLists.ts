@@ -14,6 +14,7 @@ export function useFormLists() {
   const projects = useApi(() => api.GET('/api/projects'), [])
   // The form works without these.
   const rules = useApi(() => api.GET('/api/rules'), [])
+  const policy = useApi(() => api.GET('/api/policy'), [])
   const reports = useApi(draftReports, [])
   const recent = useApi(() => api.GET('/api/expenses', { params: { query: { limit: 20 } } }), [])
 
@@ -42,6 +43,7 @@ export function useFormLists() {
     reload: async () => void (await Promise.all(needed.map(({ reload }) => reload()))),
     receiptRule: rules.data?.rules.find(({ kind }) => kind === 'receipt-required') ?? null,
     areRulesKnown: rules.data !== null,
+    hasPolicy: policy.data?.isSet ?? false,
     reports: reports.data?.reports.filter(({ single }) => !single) ?? [],
     reportsCode: reports.code,
     recent: recent.data?.expenses ?? [],

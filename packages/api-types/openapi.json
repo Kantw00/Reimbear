@@ -13482,6 +13482,23 @@
     "/api/policy": {
       "get": {
         "summary": "Reads the expense policy: the rules for everybody, and what the team of the person has instead",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr",
+                "de",
+                "it"
+              ]
+            },
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "description": "That of the names. Without it, the one of the account"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -14145,6 +14162,46 @@
                       ],
                       "description": "What the team of the person has in place of the rules"
                     },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The city of the company, in the language of the person"
+                    },
+                    "distanceUnit": {
+                      "type": "string",
+                      "enum": [
+                        "km",
+                        "mile"
+                      ],
+                      "description": "In which the company writes distances"
+                    },
+                    "ask": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "manager": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "administrators": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "manager",
+                        "administrators"
+                      ],
+                      "description": "The names of those who can help where a rule blocks. Null when none does"
+                    },
                     "version": {
                       "type": "integer",
                       "minimum": 0,
@@ -14275,7 +14332,10 @@
                     "rules",
                     "nights",
                     "categories",
-                    "team"
+                    "team",
+                    "from",
+                    "distanceUnit",
+                    "ask"
                   ]
                 }
               }
@@ -15449,6 +15509,46 @@
                       ],
                       "description": "What the team of the person has in place of the rules"
                     },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The city of the company, in the language of the person"
+                    },
+                    "distanceUnit": {
+                      "type": "string",
+                      "enum": [
+                        "km",
+                        "mile"
+                      ],
+                      "description": "In which the company writes distances"
+                    },
+                    "ask": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "manager": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "administrators": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "manager",
+                        "administrators"
+                      ],
+                      "description": "The names of those who can help where a rule blocks. Null when none does"
+                    },
                     "version": {
                       "type": "integer",
                       "minimum": 0,
@@ -15579,7 +15679,10 @@
                     "rules",
                     "nights",
                     "categories",
-                    "team"
+                    "team",
+                    "from",
+                    "distanceUnit",
+                    "ask"
                   ]
                 }
               }
@@ -16991,6 +17094,705 @@
                       "type": "string",
                       "enum": [
                         "CHANGED_MEANWHILE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places": {
+      "get": {
+        "summary": "Finds cities and countries by their name in any language, each with what a night may cost there",
+        "description": "Without a text, the places that the policy of the company names, at most eight, the nearest first. Nothing is stored of what was looked for.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr",
+                "de",
+                "it"
+              ]
+            },
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "description": "That of the names. Without it, the one of the account"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "country": {
+                            "type": "string",
+                            "description": "Its code of two letters"
+                          },
+                          "countryName": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null for a whole country"
+                          },
+                          "cityId": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Null for a country, and for a town that is in no list"
+                          },
+                          "region": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "In English, where the country has another city of that name"
+                          },
+                          "night": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "What a night may cost there. Null when nothing says it"
+                          }
+                        },
+                        "required": [
+                          "country",
+                          "countryName",
+                          "city",
+                          "cityId",
+                          "region",
+                          "night"
+                        ]
+                      }
+                    },
+                    "elsewhere": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "The same for every place that the policy does not name"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "places",
+                    "elsewhere"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policy/trip": {
+      "get": {
+        "summary": "Tells what one may spend on a trip, and when to book it, by the policy as it counts for the person",
+        "description": "For a city of `/api/places`, a whole country, or a town that the company wrote. Without a place, for every place that the policy does not name. What is off is null or not there. Nothing is stored of what was asked.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "description": "Its number. Without a country"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "in": "query",
+            "name": "country",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "town",
+            "required": false,
+            "description": "One that the policy names and that has no number. With its country"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[12]"
+            },
+            "in": "query",
+            "name": "leavesOn",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr",
+                "de",
+                "it"
+              ]
+            },
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "description": "That of the names. Without it, the one of the account"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isSet": {
+                      "type": "boolean",
+                      "description": "Whether the company has a policy"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "That of the company. Every amount is in its smallest unit"
+                    },
+                    "place": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "country": {
+                          "type": "string",
+                          "description": "Its code of two letters"
+                        },
+                        "countryName": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Null for a whole country"
+                        },
+                        "cityId": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "Null for a country, and for a town that is in no list"
+                        },
+                        "region": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "In English, where the country has another city of that name"
+                        },
+                        "distanceKm": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "country",
+                        "countryName",
+                        "city",
+                        "cityId",
+                        "region",
+                        "distanceKm"
+                      ],
+                      "description": "Null for everywhere else. The distance is a straight line from the city of the company"
+                    },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The city of the company, in the language of the person"
+                    },
+                    "distanceUnit": {
+                      "type": "string",
+                      "enum": [
+                        "km",
+                        "mile"
+                      ],
+                      "description": "In which the company writes distances"
+                    },
+                    "team": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The name of the team of the person"
+                    },
+                    "isHome": {
+                      "type": "boolean",
+                      "description": "Whether it is the city of the company"
+                    },
+                    "night": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "inform",
+                            "warn",
+                            "block"
+                          ]
+                        },
+                        "amount": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "Null when the place has none"
+                        },
+                        "by": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "city",
+                            "country",
+                            "everywhere",
+                            null
+                          ]
+                        },
+                        "isOfTeam": {
+                          "type": "boolean",
+                          "description": "Whether it is that of the team, in place of the one for everybody"
+                        },
+                        "about": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "amount": {
+                              "type": "integer"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "rate": {
+                              "type": "string"
+                            },
+                            "day": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[12]"
+                            },
+                            "source": {
+                              "type": "string",
+                              "enum": [
+                                "ecb",
+                                "ec-monthly"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "currency",
+                            "rate",
+                            "day",
+                            "source"
+                          ],
+                          "description": "About the same in the money of the place, by the last official rate"
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "amount",
+                        "by",
+                        "isOfTeam",
+                        "about"
+                      ],
+                      "description": "A night in a hotel"
+                    },
+                    "hotelDays": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "How many days before the first night to book the hotel"
+                    },
+                    "train": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "travelClass": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "second",
+                            "first",
+                            null
+                          ]
+                        }
+                      },
+                      "required": [
+                        "travelClass"
+                      ],
+                      "description": "For a trip within the country"
+                    },
+                    "flights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "length": {
+                            "type": "string",
+                            "enum": [
+                              "short",
+                              "long"
+                            ]
+                          },
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "inform",
+                              "warn"
+                            ]
+                          },
+                          "days": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "How many days before the departure to book"
+                          },
+                          "travelClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "economy",
+                              "premium-economy",
+                              "business",
+                              "first",
+                              null
+                            ]
+                          },
+                          "isOfTeam": {
+                            "type": "boolean",
+                            "description": "Whether it is that of the team, in place of the one for everybody"
+                          },
+                          "lastDay": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date",
+                            "pattern": "^[12]",
+                            "description": "The last day to book, for the departure that was asked for"
+                          },
+                          "hasPassed": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "length",
+                          "level",
+                          "days",
+                          "travelClass",
+                          "isOfTeam",
+                          "lastDay",
+                          "hasPassed"
+                        ]
+                      },
+                      "description": "Both the short and the long one when nobody knows how far it is"
+                    },
+                    "meals": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "inform",
+                            "warn",
+                            "block"
+                          ]
+                        },
+                        "breakfast": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "amount": {
+                              "type": "integer"
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "city",
+                                "country",
+                                "everywhere"
+                              ]
+                            },
+                            "isOfTeam": {
+                              "type": "boolean",
+                              "description": "Whether it is that of the team, in place of the one for everybody"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "by",
+                            "isOfTeam"
+                          ]
+                        },
+                        "lunch": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "amount": {
+                              "type": "integer"
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "city",
+                                "country",
+                                "everywhere"
+                              ]
+                            },
+                            "isOfTeam": {
+                              "type": "boolean",
+                              "description": "Whether it is that of the team, in place of the one for everybody"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "by",
+                            "isOfTeam"
+                          ]
+                        },
+                        "dinner": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "amount": {
+                              "type": "integer"
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "city",
+                                "country",
+                                "everywhere"
+                              ]
+                            },
+                            "isOfTeam": {
+                              "type": "boolean",
+                              "description": "Whether it is that of the team, in place of the one for everybody"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "by",
+                            "isOfTeam"
+                          ]
+                        },
+                        "day": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "amount": {
+                              "type": "integer"
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "city",
+                                "country",
+                                "everywhere"
+                              ]
+                            },
+                            "isOfTeam": {
+                              "type": "boolean",
+                              "description": "Whether it is that of the team, in place of the one for everybody"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "by",
+                            "isOfTeam"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "breakfast",
+                        "lunch",
+                        "dinner",
+                        "day"
+                      ],
+                      "description": "For one person"
+                    },
+                    "ask": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "manager": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "administrators": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "manager",
+                        "administrators"
+                      ],
+                      "description": "The names of those who can help where a rule blocks. Null when none does"
+                    }
+                  },
+                  "required": [
+                    "isSet",
+                    "currency",
+                    "place",
+                    "from",
+                    "distanceUnit",
+                    "team",
+                    "isHome",
+                    "night",
+                    "hotelDays",
+                    "train",
+                    "flights",
+                    "meals",
+                    "ask"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNKNOWN_PLACE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
                       ]
                     }
                   }

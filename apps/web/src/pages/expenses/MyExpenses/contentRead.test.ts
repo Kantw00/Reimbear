@@ -18,6 +18,7 @@ const HOME: Home = {
   account: null,
   isReading: true,
   isKeyMissing: false,
+  hasPolicy: false,
 }
 
 type Case = {

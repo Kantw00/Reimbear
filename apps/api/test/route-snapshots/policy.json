@@ -2,6 +2,8 @@
   "GET /api/policy | member | -",
   "PUT /api/policy | settings.manage | - | 300/3600 person:settings",
   "GET /api/policy/places | member | -",
+  "GET /api/policy/trip | member | -",
+  "GET /api/places | member | -",
   "POST /api/policy/places | settings.manage | - | 300/3600 person:settings",
   "PUT /api/policy/places | settings.manage | - | 300/3600 person:settings",
   "PATCH /api/policy/places/:id | settings.manage | - | 300/3600 person:settings",

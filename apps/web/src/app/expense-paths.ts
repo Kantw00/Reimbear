@@ -8,6 +8,7 @@ export const EXPENSE_PATHS = {
   mileage: '/mileage/new',
   /** A trip that is not sent, by the id of its expense. */
   trip: '/mileage/:id',
+  policy: '/policy',
   report: '/reports/:id',
   approvals: '/approvals',
   review: '/review',
@@ -33,6 +34,7 @@ export const EXPENSE_NEEDS = {
   expense: ['expense.create'],
   mileage: ['expense.create'],
   trip: ['expense.create'],
+  policy: ['expense.create'],
   report: [],
   approvals: ['report.approve'],
   review: ['report.review'],

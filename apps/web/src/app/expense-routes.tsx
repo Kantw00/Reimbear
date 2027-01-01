@@ -12,6 +12,7 @@ import { NewExpense } from '../pages/expenses/NewExpense/NewExpense.tsx'
 import { Notices } from '../pages/expenses/Notices/Notices.tsx'
 import { Payments } from '../pages/expenses/Payments/Payments.tsx'
 import { People } from '../pages/expenses/People/People.tsx'
+import { Policy } from '../pages/expenses/Policy/Policy.tsx'
 import { ReceiptReading } from '../pages/expenses/ReceiptReading/ReceiptReading.tsx'
 import { Report } from '../pages/expenses/Report/Report.tsx'
 import { Review } from '../pages/expenses/Review/Review.tsx'
@@ -25,6 +26,7 @@ const PAGES = {
   expense: NewExpense,
   mileage: Mileage,
   trip: Mileage,
+  policy: Policy,
   report: Report,
   approvals: Approvals,
   review: Review,
