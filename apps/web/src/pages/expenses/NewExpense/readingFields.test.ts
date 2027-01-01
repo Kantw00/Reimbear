@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
+import { isFactField } from './facts.ts'
 import { blankForm, type Form, linesOf } from './form.ts'
-import { compare, type FillContext, type FormField, proposalOf } from './readingFields.ts'
+import type { PolicyFacts } from './policyUse.ts'
+import { compare, type FillContext, type FormField, proposalFor, proposalOf } from './readingFields.ts'
 
 const sure = <T>(value: T) => ({ value, certain: true })
 const MEAL = 'meal'
@@ -165,4 +167,85 @@ test('the rate that the form proposes by itself was not typed by anyone', () => 
   expect(compare(read, blank({ amount: 10810 }), context).taxes).toBe('empty')
   const typed = blank({ amount: 10810, lines: [{ key: 0, rate: 260, gross: null, vat: 'calculated' }] })
   expect(compare(read, typed, context).taxes).toBe('other')
+})
+
+test('a company that keeps its taxes as printed has them so from a receipt at home', () => {
+  const hands = { touched: new Set<FormField>(), filled: new Set<FormField>(), busy: null }
+  const american = { ...context, home: 'US', taxMode: 'printed' as const, companyCurrency: 'USD' }
+  const start = blankForm('US', 'USD')
+  const { patch } = proposalOf(NEW_YORK, start, hands, american)
+  expect(patch).not.toHaveProperty('lines')
+  expect(patch.taxes).toMatchObject([
+    { label: 'State tax', rate: '4', amount: 212 },
+    { label: 'City tax', rate: '', amount: 239 },
+  ])
+  expect(compare(NEW_YORK, { ...start, ...patch }, american).taxes).toBe('same')
+})
+
+const HOTEL = 'hotel'
+const TRAVEL = 'travel'
+const ofJourney = ['travelsBy', 'fromCity', 'toCity', 'bookedOn', 'departsOn'] as const
+const FACTS: PolicyFacts = { meal: ['meal'], hotel: ['city', 'nights'], journey: ofJourney }
+const withPolicy: FillContext = {
+  ...context,
+  categories: [
+    { id: MEAL, archived: false, kind: 'meal' },
+    { id: HOTEL, archived: false, kind: 'hotel' },
+    { id: TRAVEL, archived: false, kind: 'train' },
+  ],
+  facts: FACTS,
+}
+const fillFacts = (read: ReadingFields, form = blank(), more: Partial<FillContext> = {}, touched: FormField[] = []) =>
+  proposalOf(read, form, { touched: new Set(touched), filled: new Set(), busy: null }, { ...withPolicy, ...more })
+const zurich = { value: { name: 'Zurich', id: 2657896 }, certain: true }
+const A_STAY: ReadingFields = { ...BERN, categoryId: HOTEL, facts: { city: zurich, nights: sure(3) } }
+const DINNER: ReadingFields = { ...BERN, facts: { meal: sure('dinner'), city: zurich } }
+const A_FLIGHT: ReadingFields = {
+  ...BERN,
+  categoryId: TRAVEL,
+  facts: {
+    travelsBy: sure('flight'),
+    fromCity: sure({ name: 'Geneva', id: 2660646 }),
+    toCity: sure({ name: 'Zurichberg', id: null }),
+    bookedOn: sure('2026-02-20'),
+    departsOn: sure('2026-04-02'),
+  },
+}
+
+test('what the policy goes by is filled in with the rest, by the names of an expense', () => {
+  expect(fillFacts(A_STAY).patch).toMatchObject({ categoryId: HOTEL, city: 'Zurich', cityId: 2657896, nights: 3 })
+  expect(fillFacts(DINNER).patch).toMatchObject({ categoryId: MEAL, meal: 'dinner' })
+  // Its city counts only where a meal has another amount elsewhere.
+  expect(fillFacts(DINNER).patch).not.toHaveProperty('city')
+  const elsewhere = { facts: { ...FACTS, meal: ['meal', 'city'] } satisfies PolicyFacts }
+  expect(fillFacts(DINNER, blank(), elsewhere).patch).toMatchObject({ meal: 'dinner', city: 'Zurich', cityId: 2657896 })
+  expect(fillFacts(A_FLIGHT).patch).toMatchObject({
+    ...{ travelsBy: 'flight', fromCity: 'Geneva', fromCityId: 2660646, toCity: 'Zurichberg', toCityId: null },
+    ...{ bookedOn: '2026-02-20', departsOn: '2026-04-02' },
+  })
+})
+
+test('no fact is filled in that no rule goes by', () => {
+  const names = (facts: FillContext['facts']) =>
+    fillFacts(A_STAY, blank(), facts === undefined ? {} : { facts }).names.filter((name) => isFactField(name))
+  expect(names(undefined)).toEqual(['city', 'nights'])
+  expect(names({ ...FACTS, hotel: ['nights'] })).toEqual(['nights'])
+  expect(names({ ...FACTS, hotel: [] })).toEqual([])
+})
+
+test('a fact goes by the category that the person chose, and leaves alone what is there', () => {
+  const names = (form: Partial<Form>, touched: FormField[] = []) =>
+    fillFacts(A_STAY, blank(form), {}, touched).names.filter((name) => isFactField(name))
+  expect(names({ categoryId: MEAL }, ['kind'])).toEqual([])
+  expect(names({ categoryId: HOTEL }, ['kind'])).toEqual(['city', 'nights'])
+  expect(names({ city: 'Basel', cityId: 2661604 })).toEqual(['nights'])
+  expect(names({}, ['nights'])).toEqual(['city'])
+})
+
+test('a click on what was read of a city puts its number beside it', () => {
+  const form = blank({ categoryId: HOTEL, city: 'Basel', cityId: 2661604 })
+  expect(proposalFor('city', A_STAY, form, withPolicy)).toEqual({
+    patch: { city: 'Zurich', cityId: 2657896 },
+    names: ['city'],
+  })
 })

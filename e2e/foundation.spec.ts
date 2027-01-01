@@ -33,7 +33,8 @@ test('a company sets itself up, invites, changes roles and signs in through its 
   page,
   browser,
 }) => {
-  await setUpCompany(page, { company: 'Acme', name: 'Eve Admin', email: 'eve@acme.test', password: PASSWORD })
+  const answers = { country: 'France', name: 'Eve Admin', email: 'eve@acme.test', password: PASSWORD }
+  await setUpCompany(page, { company: 'Acme', ...answers })
   await enrolSecondFactor(page)
 
   await invite(page, 'nora@acme.test', ['Employee'])

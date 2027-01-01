@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest'
-import { type MileageRule, mileageAmount, withSupplement } from '../src/index.ts'
+import {
+  ANY_COUNTRY_CODES,
+  COUNTRY_CODES,
+  hasUnknownSteps,
+  type MileageRule,
+  metresIn,
+  mileageAmount,
+  withSupplement,
+} from '../src/index.ts'
 
 // The scale of the 2026 tax return for a car of 5 fiscal horsepower. It is for the kilometres of 2025, and has not changed
 // since:
@@ -123,6 +131,74 @@ describe('mileageAmount with the Irish scale', () => {
   })
 })
 
+describe('mileageAmount with a rate by the mile', () => {
+  // The standard mileage rate for business use from 1 January 2027, 76.5 cents a mile:
+  // https://www.irs.gov/newsroom/irs-sets-an-increase-in-the-business-standard-mileage-rate-to-765-cents-per-mile-for-2027
+  const IRS: MileageRule = { kind: 'rate', currency: 'USD', perMile: '0.765' }
+  const miles = (hundredthsOfMile: number) => ({
+    metres: metresIn(hundredthsOfMile),
+    hundredthsOfMile,
+    metresBefore: 0,
+  })
+
+  test('100 miles at USD 0.765 are exactly USD 76.50', () => {
+    expect(mileageAmount(IRS, miles(10_000))).toBe(7_650)
+  })
+
+  test.each([
+    // 12.34 × 0.765 = 9.4401
+    { hundredths: 1_234, amount: 944 },
+    // 0.1 × 0.765 = 0.0765
+    { hundredths: 10, amount: 8 },
+    // 30.2 × 0.765 = 23.103, and 30.25 × 0.765 = 23.14125
+    { hundredths: 3_025, amount: 2_314 },
+  ])('$hundredths hundredths of a mile', ({ hundredths, amount }) => {
+    expect(mileageAmount(IRS, miles(hundredths))).toBe(amount)
+    expect(mileageAmount(IRS, { ...miles(hundredths), metresBefore: 50_000_000 })).toBe(amount)
+  })
+
+  test('none of 2,000 distances is a cent wrong, as 248 would be by their metres', () => {
+    // From 0.1 to 200.0 miles, at the rate from January to June 2026, 72.5 cents a mile:
+    // https://www.irs.gov/tax-professionals/standard-mileage-rates
+    const rule: MileageRule = { kind: 'rate', currency: 'USD', perMile: '0.725' }
+    let wrong = 0
+    let wrongByMetres = 0
+    for (let tenths = 1; tenths <= 2_000; tenths += 1) {
+      // A tenth of a mile pays 7.25 cents, which are 725 hundredths of a cent.
+      const cents = Math.floor((tenths * 725 + 50) / 100)
+      const trip = miles(tenths * 10)
+      if (mileageAmount(rule, trip) !== cents) wrong += 1
+      if (mileageAmount(rule, { ...trip, hundredthsOfMile: null }) !== cents) wrongByMetres += 1
+    }
+    expect({ wrong, wrongByMetres }).toEqual({ wrong: 0, wrongByMetres: 248 })
+  })
+
+  test('pays a trip that has no miles by its metres', () => {
+    // 100 km / 1.609344 × 0.765 = 47.5349…
+    expect(mileageAmount(IRS, { metres: 100_000, metresBefore: 0 })).toBe(4_753)
+  })
+
+  test('rounds to the decimals of the currency', () => {
+    expect(mileageAmount({ ...IRS, currency: 'JPY', perMile: '25' }, miles(1_234))).toBe(309)
+    expect(mileageAmount({ ...IRS, currency: 'KWD', perMile: '0.1' }, miles(1_234))).toBe(1_234)
+  })
+
+  test('can be paid a supplement, and refuses what is no rate or no distance', () => {
+    expect(withSupplement(IRS, 20)).toEqual({ ...IRS, perMile: '0.918' })
+    expect(() => mileageAmount({ ...IRS, perMile: '-0.1' }, miles(100))).toThrow(RangeError)
+    expect(() => mileageAmount(IRS, { ...miles(100), hundredthsOfMile: 1.5 })).toThrow(RangeError)
+    expect(() => mileageAmount(IRS, { ...miles(100), hundredthsOfMile: -1 })).toThrow(RangeError)
+  })
+
+  test('a rate by the kilometre and a scale pay a trip in miles by its metres', () => {
+    // 160.934 km × 0.75 = 120.7005
+    expect(mileageAmount(SWISS_CAR, miles(10_000))).toBe(12_070)
+    expect(mileageAmount(FRENCH_CAR, miles(10_000))).toBe(
+      mileageAmount(FRENCH_CAR, { metres: 160_934, metresBefore: 0 }),
+    )
+  })
+})
+
 describe('mileageAmount', () => {
   test('a trip of no length pays nothing, even when the first band adds a fixed amount', () => {
     const rule: MileageRule = { kind: 'scale', currency: 'EUR', bands: [{ upToKm: null, perKm: '0.1', plus: '50' }] }
@@ -167,6 +243,11 @@ describe('mileageAmount', () => {
     const rule: MileageRule = { kind: 'scale', currency: 'EUR', bands }
     expect(() => mileageAmount(rule, { metres: 1, metresBefore: 0 })).toThrow(RangeError)
   })
+})
+
+test('the countries with steps that we do not calculate are none of those that we have rules for', () => {
+  expect(ANY_COUNTRY_CODES.filter(hasUnknownSteps)).toEqual(['CA', 'GB', 'IS', 'NZ'])
+  expect(COUNTRY_CODES.filter(hasUnknownSteps)).toEqual([])
 })
 
 describe('withSupplement', () => {

@@ -7,6 +7,7 @@ const REPOSITORY = join(import.meta.dirname, '..', '..')
 const SOURCES = [
   'apps/web/index.html',
   'apps/web/vite.config.ts',
+  'apps/web/public',
   'apps/web/src',
   ...['core', 'exports', 'payments', 'theme'].map((name) => `packages/${name}/src`),
 ]

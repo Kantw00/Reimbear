@@ -1,9 +1,19 @@
-import { isCurrencyCode, minorDigits } from '@reimbear/core'
+import { isAnyCountry, isCountry, isCurrencyCode, minorDigits, TRAVELS_BY } from '@reimbear/core'
 import { z } from 'zod'
-import { EXPENSE_KINDS, type Field, type ReceiptFields, type Tax } from './types.ts'
+import {
+  EXPENSE_KINDS,
+  type Field,
+  type Journey,
+  type ReadPlace,
+  type ReceiptFields,
+  type Stay,
+  type Tax,
+} from './types.ts'
 
 const MOST_TAXES = 10
-const LONGEST = { name: 200, date: 60, label: 60 } as const
+// The longest English name in our list of cities has 40 letters, and the code of its country takes four places.
+const LONGEST = { name: 200, date: 60, label: 60, place: 44 } as const
+const MOST_NIGHTS = 366
 
 const field = <T extends z.ZodType>(value: T) => z.strictObject({ value: value.nullable(), certain: z.boolean() })
 
@@ -42,12 +52,33 @@ export const answerSchema = z.strictObject({
   tip: field(decimal),
   kind: field(z.enum(EXPENSE_KINDS)),
   language: languageCode.nullable(),
+  // No union from here on: the provider takes 16 fields that can be of two types, and 13 are above. An empty text and a
+  // zero say that the document does not show it.
+  time: z.string().max(5),
+  stay: z.strictObject({
+    city: z.string().max(LONGEST.place),
+    nights: z.int().min(0).max(MOST_NIGHTS),
+    certain: z.boolean(),
+  }),
+  journey: z.strictObject({
+    by: z.enum(['none', ...TRAVELS_BY]),
+    from: z.string().max(LONGEST.place),
+    to: z.string().max(LONGEST.place),
+    departure: z.string().max(10),
+    booked: z.string().max(10),
+    certain: z.boolean(),
+  }),
 })
 
 /** A field that has to be there: without it, or in another form, there is nothing to propose. */
 const core = <T extends z.ZodType>(value: T) => z.object({ value: value.nullable(), certain: z.boolean() })
 /** A field that is worth less than the whole reading: in another form it has no value, and the rest stays. */
 const beside = <T extends z.ZodType>(value: T) => core(value).nullable().catch(null)
+/** The same for what has no union: it is then as empty as if the document did not show it. */
+const plainText = z.string().catch('')
+const plainCertain = z.boolean().catch(false)
+const NO_STAY = { city: '', nights: 0, certain: false }
+const NO_JOURNEY = { by: 'none', from: '', to: '', departure: '', booked: '', certain: false } as const
 
 /**
  * What we take of an answer. The company has paid for it, and the provider does not promise every limit of the schema,
@@ -70,7 +101,20 @@ const acceptedSchema = z.object({
   tip: beside(decimal),
   kind: beside(z.enum(EXPENSE_KINDS)),
   language: languageCode.nullable().catch(null),
+  time: plainText,
+  stay: z.object({ city: plainText, nights: z.number().catch(0), certain: plainCertain }).catch(NO_STAY),
+  journey: z
+    .object({
+      by: z.enum(['none', ...TRAVELS_BY]).catch('none'),
+      from: plainText,
+      to: plainText,
+      departure: plainText,
+      booked: plainText,
+      certain: plainCertain,
+    })
+    .catch(NO_JOURNEY),
 })
+type Accepted = z.infer<typeof acceptedSchema>
 
 type AcceptedTax = { label: string; rate?: string | null | undefined; amount: string }
 
@@ -98,8 +142,13 @@ export function parseAnswer(text: string): { isReceipt: boolean; fields: Receipt
   // doubted.
   const decimals = isKnown ? minorDigits(currency) : 2
   const amount = <T>(value: T | null, certain: boolean) => toField(value, certain && isKnown)
-  const taxes = toTaxes(taxLines.value, decimals)
+  // No country that we have rules for has a rate that we cannot keep, so there it was misread. Elsewhere it is usual.
+  const hasFineRates = isAnyCountry(country.value) && !isCountry(country.value)
+  const taxes = toTaxes(taxLines.value, decimals, hasFineRates)
   const monthDay = answer.date.value === null ? toMonthDay(answer.month_day) : null
+  const time = toTime(answer.time)
+  const stay = toStay(answer.stay)
+  const journey = toJourney(answer.journey)
 
   return {
     isReceipt: answer.is_receipt,
@@ -116,6 +165,9 @@ export function parseAnswer(text: string): { isReceipt: boolean; fields: Receipt
       tip: amount(toUnits(tip.value, decimals), tip.certain),
       kind: toField(kind.value, kind.certain),
       language: answer.language,
+      ...(time !== null && { time }),
+      ...(stay !== null && { stay }),
+      ...(journey !== null && { journey }),
     },
   }
 }
@@ -135,21 +187,59 @@ function toMonthDay(text: string | null): string | null {
   return z.iso.date().safeParse(`2000-${text}`).success ? text : null
 }
 
+/** `9:05` is `09:05`, and the seconds say nothing. */
+function toTime(text: string): string | null {
+  const [, hours = '', minutes] = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(text.trim()) ?? []
+  return minutes === undefined ? null : `${hours.padStart(2, '0')}:${minutes}`
+}
+
+/** What is there and cannot be true has no value, and makes the rest of the stay doubtful. */
+function toStay({ city: text, nights: count, certain }: Accepted['stay']): Stay | null {
+  const city = toPlace(text)
+  const nights = Number.isInteger(count) && count >= 1 && count <= MOST_NIGHTS ? count : null
+  if (city === null && nights === null) return null
+  return { city, nights, certain: certain && (nights !== null || count === 0) }
+}
+
+function toJourney({ by, from, to, departure, booked, certain }: Accepted['journey']): Journey | null {
+  if (by === 'none') return null
+  const [departsOn, bookedOn] = [toDay(departure), toDay(booked)]
+  const isMisread = [
+    [departure, departsOn],
+    [booked, bookedOn],
+  ].some(([text, day]) => text !== '' && day === null)
+  return { by, from: toPlace(from), to: toPlace(to), departsOn, bookedOn, certain: certain && !isMisread }
+}
+
+/** A day in this century or the last one. */
+const toDay = (text: string): string | null =>
+  /^(19|20)/.test(text) && z.iso.date().safeParse(text).success ? text : null
+
+/** `Geneva, CH` is the city and its country. */
+function toPlace(text: string): ReadPlace | null {
+  const [, name = text, country] = /^(.*\S)\s*,\s*([A-Z]{2})$/.exec(text.trim()) ?? []
+  const short = cut(name.trim(), LONGEST.place)
+  return short === '' ? null : { name: short, country: isAnyCountry(country) ? country : null }
+}
+
 /** The start of a text, without half of a character that takes two places. */
 function cut<T extends string | null>(text: T, length: number): T | string {
   if (text === null || text.length <= length) return text
   return text.slice(0, length).replace(/[\ud800-\udbff]$/, '')
 }
 
-/** A rate that cannot be kept leaves a doubt, but the amount beside it stays: it is what the accounts need. */
-function toTaxes(lines: AcceptedTax[] | null, decimals: number) {
+/**
+ * A rate that cannot be read leaves a doubt, and so does one that is finer than what we keep where no tax has such a
+ * rate. The amount beside it stays: it is what the accounts need.
+ */
+function toTaxes(lines: AcceptedTax[] | null, decimals: number, hasFineRates: boolean) {
   const taxes: Tax[] = []
   let certain = lines !== null && lines.length <= MOST_TAXES
   for (const { label, rate: percentage, amount: text } of lines?.slice(0, MOST_TAXES) ?? []) {
     const amount = toUnits(text, decimals)
     if (amount === null) return { value: null, certain: false }
     const rate = toUnits(percentage ?? null, 2)
-    if (rate === null && percentage !== null) certain = false
+    if (rate === null && percentage !== null && !(hasFineRates && percentage !== undefined)) certain = false
     taxes.push({ label: cut(label, LONGEST.label), rate, amount })
   }
   return { value: lines && taxes, certain }

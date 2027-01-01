@@ -333,8 +333,28 @@ test.each(['2026-1-1', '2026-02-29', '26/12/2026', '2026-12-26T00:00:00Z', ''])(
   expect(() => isKnownRate('FR', date, 0)).toThrow(RangeError)
 })
 
-test('a country that we do not cover is refused', () => {
-  expect(() => rulesOf('GB' as Country)).toThrow(RangeError)
+test('of a country without rules of ours nothing is known, and nothing is guessed', () => {
+  for (const country of ['GB', 'US', 'JP', 'KE', 'XK'] as const) {
+    expect(rulesOf(country)).toEqual({
+      country,
+      vat: [],
+      mileage: null,
+      electricSupplementPercent: null,
+      retentionYears: null,
+      checked: false,
+      sources: [],
+    })
+    expect(mileageOn(country, '2026-12-26')).toBeNull()
+    expect(electricSupplementOn(country, '2026-12-26')).toBeNull()
+    expect(retentionYears(country)).toBeNull()
+    // Not even that nothing is taxed at zero.
+    expect(() => vatRatesOn(country, '2026-12-26')).toThrow(RatesUnknown)
+    expect(() => isKnownRate(country, '2026-12-26', 0)).toThrow(RatesUnknown)
+  }
+})
+
+test('what is not the code of a country is refused', () => {
+  expect(() => rulesOf('UK' as Country)).toThrow(RangeError)
   expect(() => retentionYears('toString' as Country)).toThrow(RangeError)
-  expect(() => isKnownRate('GB' as Country, '2026-12-26', 0)).toThrow(RangeError)
+  expect(() => isKnownRate('ch' as Country, '2026-12-26', 0)).toThrow(RangeError)
 })

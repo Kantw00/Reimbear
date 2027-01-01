@@ -107,6 +107,8 @@
     "mileage-year-set-right": "Sets the year right",
     "distance-changed": "Distance changed",
     "distance-not-measured": "Distance not measured",
+    "policy-amount": "Above the limit",
+    "policy-booking": "Booked late",
     "other": "To check"
   },
   "missing": {
@@ -119,7 +121,11 @@
     "companyAmount": "No exchange rate",
     "lines": "No VAT",
     "attendees": "Who was there?",
-    "other": "Not complete"
+    "other": "Not complete",
+    "city": "Which city?",
+    "nights": "How many nights?",
+    "meal": "Which meal?",
+    "people": "Who was there?"
   },
   "facts": {
     "label": "Receipt and details",
@@ -150,7 +156,13 @@
     "wasRead": "Read on the receipt: {{value}}",
     "measured": "Measured: {{value}}",
     "notRead": "Not read on the receipt",
-    "corrected": "{{name}} in accounting changed this on {{day}}. Before: {{value}}"
+    "corrected": "{{name}} in accounting changed this on {{day}}. Before: {{value}}",
+    "city": "City",
+    "nights": "Nights",
+    "meal": "Meal",
+    "journey": "Journey",
+    "booked": "Booked on",
+    "departure": "Departure"
   },
   "noReceipt": {
     "purchase": "There is no receipt.",

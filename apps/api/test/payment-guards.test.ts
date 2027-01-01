@@ -309,6 +309,36 @@ describe('only an account that is confirmed at that moment pays or is paid', () 
     expect(await from(companyAccount)).toBe('ok')
   })
 
+  test('without an account of the company, a batch takes nobody who is paid to one', async () => {
+    const without = { accountId: null }
+    const paid = await toPay()
+    const accountId = await seedBankAccount(superDb, A, paid.personId)
+    expect(await tryInA((tx) => prepare(tx, [{ ...paid, accountId }], without))).toBe('RB016')
+    expect(await tryInA((tx) => prepare(tx, [paid], without))).toBe('ok')
+    // Nothing leaves the company when somebody owes as much as they get.
+    const nothing = async (tx: Tx) => {
+      const { id: batchId } = await prepare(tx, [], without)
+      await tx.insert(payment).values({ companyId: A, batchId, personId: paid.personId, amount: 0 })
+    }
+    expect(await tryInA(nothing)).toBe('ok')
+  })
+
+  test('only who is paid to an account is in the list beside the file', async () => {
+    const inList = async (given: { accountId?: string; byHand?: boolean }) => {
+      const personId = await newEmployee()
+      const accountId = given.accountId && (await seedBankAccount(superDb, A, personId))
+      return tryInA(async (tx) => {
+        const { id: batchId } = await prepare(tx, [], { fileKind: 'pain.001+csv' })
+        await tx
+          .insert(payment)
+          .values({ companyId: A, batchId, personId, amount: 0, inList: true, ...given, accountId: accountId ?? null })
+      })
+    }
+    expect(await inList({ accountId: 'own' })).toBe('ok')
+    expect(await inList({ accountId: 'own', byHand: true })).toBe('23514')
+    expect(await inList({})).toBe('23514')
+  })
+
   test('an account that another transaction is changing is judged on what it becomes', async () => {
     const payTo = (accountId: string, paid: PaymentInput) => (tx: Tx) => prepare(tx, [{ ...paid, accountId }])
     const replaced = await toPay()

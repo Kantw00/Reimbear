@@ -12,6 +12,7 @@
     "readyHelp": "Alle nötigen Belege sind da, und alle Beträge entsprechen den Regeln. Öffnen Sie eine Zeile, um sie anzusehen, oder markieren Sie mehrere und genehmigen Sie sie zusammen.",
     "flagged": "Vor dem Genehmigen ansehen",
     "flaggedHelp": "Hier ist etwas aufgefallen. Öffnen Sie jede Zeile, um zu entscheiden.",
+    "uncheckedHelp": "Hier ist etwas aufgefallen, oder eine Limite liess sich nicht prüfen. Öffnen Sie jede Zeile, um zu entscheiden.",
     "flaggedBelow": "Vor dem Genehmigen ansehen: {{what}}",
     "all": "Alle auswählen",
     "select": "{{name}} auswählen",
@@ -64,7 +65,10 @@
     "writeWhole": "Zur ganzen Spesenabrechnung schreiben",
     "left_one": "{{count}} auffällige Ausgabe noch nicht angesehen.",
     "left_other": "{{count}} auffällige Ausgaben noch nicht angesehen.",
-    "look": "Auffälliges zeigen"
+    "look": "Auffälliges zeigen",
+    "leftUnchecked_one": "{{count}} Ausgabe wurde nicht mit der Richtlinie verglichen. Sehen Sie sie zuerst an.",
+    "leftUnchecked_other": "{{count}} Ausgaben wurden nicht mit der Richtlinie verglichen. Sehen Sie sie zuerst an.",
+    "lookUnchecked": "Nicht Geprüftes zeigen"
   },
   "decision": {
     "correct": "Korrektur verlangen",
@@ -90,7 +94,7 @@
     "paid": {
       "plain": "Bezahlt: {{amount}}.",
       "ecb": "Bezahlt: {{amount}}, zum Kurs von {{rate}} der Europäischen Zentralbank vom {{day}}.",
-      "ec-monthly": "Bezahlt: {{amount}}, zum Monatskurs der Europäischen Kommission von {{rate}}.",
+      "ec-monthly": "Bezahlt: {{amount}}, zum Monatskurs der Europäischen Kommission für {{day}} von {{rate}}.",
       "card": "Bezahlt: {{amount}}. Es zählt der Betrag, mit dem die Karte belastet wurde.",
       "typed": "Bezahlt: {{amount}}, zu einem von Hand eingegebenen Kurs von {{rate}}."
     },
@@ -105,9 +109,14 @@
       "project": "Projekt",
       "attendees": "Teilnehmende",
       "distance": "Strecke",
-      "note": "Bemerkung"
+      "note": "Bemerkung",
+      "city": "Stadt",
+      "nights": "Nächte",
+      "meal": "Mahlzeit",
+      "journey": "Reise",
+      "booked": "Gebucht am",
+      "departure": "Abreise"
     },
-    "distance": "{{km}} km",
     "read": "Auf dem Beleg gelesen: {{value}}",
     "measured": "Gemessen: {{value}}",
     "nothingRead": "Hier wurde nichts gelesen",
@@ -148,6 +157,8 @@
     "rate-set-by-driver": "Eigener Kilometersatz",
     "mileage-year-set-right": "Gleicht das Jahr aus",
     "distance-changed": "Strecke geändert",
-    "distance-not-measured": "Strecke nicht gemessen"
+    "distance-not-measured": "Strecke nicht gemessen",
+    "policy-amount": "Über der Limite",
+    "policy-booking": "Spät gebucht"
   }
 }

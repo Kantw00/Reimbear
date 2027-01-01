@@ -1,0 +1,12 @@
+# The search for secrets of the checks (.github/workflows/ci.yml) reads this file.
+
+[extend]
+useDefault = true
+
+# The kept database of each released version, for the tests of the updates. Nobody in it exists, and what is secret in
+# it (second factors, keys of companies) is encrypted with the key of apps/api/test/valid-env.ts, which is public.
+# Encrypted text looks like a key to a search by chance. Nothing else is left out, and nothing of this folder but these
+# files.
+[[allowlists]]
+description = "The kept databases of released versions: invented people, encrypted with the public test key"
+paths = ['''apps/api/test/fixtures/v[0-9]+\.[0-9]+\.[0-9]+/database\.json$''']

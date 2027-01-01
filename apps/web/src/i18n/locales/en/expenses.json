@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Understood as {{amount}}",
       "unclear": "This is not an amount in {{currency}}. Type it like {{example}}.",
+      "negative": "An amount cannot be below zero here. Type it without the minus sign, like {{example}}.",
+      "which": "Which amount do you mean?",
+      "unanswered": "“{{text}}” can be read as two amounts. Choose the one that you mean.",
       "none": "No amount yet",
       "paid": "paid"
     },
@@ -12,6 +15,8 @@
     "drop": {
       "one": "Drop a receipt here",
       "several": "Drop receipts here",
+      "addOne": "Add a receipt",
+      "addSeveral": "Add receipts",
       "help": "A photo, a PDF or a screenshot, up to 20 MB, in any language.",
       "choose": "Choose a file",
       "photograph": "Take a photo",
@@ -43,13 +48,21 @@
       "reimbursed": "Reimbursed"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "The amount charged, or the rate typed, is more than {{most}} away from the rate of the European Central Bank for {{day}}. Compare it with the card statement.",
+        "ec-monthly": "The amount charged, or the rate typed, is more than {{most}} away from the monthly rate of the European Commission for {{day}}. Compare it with the card statement."
+      },
       "label": "What was found",
       "block": "To correct",
       "warn": "To check",
       "blockCount": "{{count}} to correct",
       "warnCount": "{{count}} to check",
       "other": "Something here is unusual. Compare the expense with the receipt.",
-      "explanation": "Explanation"
+      "explanation": "Explanation",
+      "inMiles": {
+        "new-vehicle": "This is a second vehicle of the same kind this year, so its mileage is counted from zero. Check the registration.",
+        "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right."
+      }
     },
     "closed": {
       "title": "This page is not open to you"
@@ -59,12 +72,35 @@
     "add": "Add an expense",
     "first": {
       "title": "No expenses yet",
-      "text": "Photograph your first receipt and the bear will wake up. You can also drop a file, or add a trip by car."
+      "text": "Photograph your first receipt and the bear will wake up. You can also choose a file, or add a trip by car."
     },
     "setUp": {
       "title": "Finish the set-up: add the AI key",
       "text": "Reimbear reads each receipt and fills in its expense. For that it needs the key of your company at Anthropic. Until it is there, receipts are kept and wait.",
-      "action": "Add the AI key"
+      "action": "Add the AI key",
+      "own": {
+        "title": "Finish the set-up",
+        "text": "Reimbear has no rules for {{country}}, and guesses nothing. This is still missing:",
+        "key": {
+          "name": "AI key",
+          "text": "Until it is there, people type the fields of each receipt."
+        },
+        "taxes": {
+          "name": "Tax rates",
+          "text": "Nothing is claimed back until an accountant enters them.",
+          "action": "Open the tax rates"
+        },
+        "mileage": {
+          "name": "Mileage rate",
+          "text": "Until there is one, nobody can enter a trip.",
+          "action": "Set a mileage rate"
+        },
+        "retention": {
+          "name": "Period for keeping receipts",
+          "text": "Nothing is erased until you enter it.",
+          "action": "Enter the period"
+        }
+      }
     },
     "lines": {
       "select": "Select {{name}}",
@@ -117,13 +153,19 @@
       "amount": "Amount missing",
       "companyAmount": "Exchange rate missing",
       "lines": "VAT missing",
-      "attendees": "Names of those present missing"
+      "attendees": "Names of those present missing",
+      "city": "Which city?",
+      "nights": "How many nights?",
+      "meal": "Which meal?",
+      "people": "Who was there?"
     },
     "rules": {
       "limit": "Above the limit",
       "receipt-required": "Receipt missing",
       "max-delay": "Late",
-      "duplicate": "Maybe twice"
+      "duplicate": "Maybe twice",
+      "policy-amount": "Above the limit",
+      "policy-booking": "Booked late"
     },
     "owed": {
       "title": "You get back",
@@ -242,17 +284,18 @@
       "ec-monthly": "{{rate}}, European Commission, {{day}}",
       "typed": "{{rate}}, the rate that you paid",
       "card": "From your card statement. This is what you get back.",
-      "none": "No official rate exists for {{currency}} on this day. Your card statement says what it cost, and accounting sees that nothing could be compared.",
+      "none": "Neither the European Central Bank nor the European Commission has a rate for {{currency}} on this day. Your card statement says what it cost, and accounting sees that nothing could be compared.",
       "working": "The amount is being worked out.",
       "later": "The rate is that of the day when you paid. Enter the date and the amount.",
       "useCard": "Use what my card was charged",
       "cardLabel": "What my card was charged, in {{currency}}",
       "cash": "Paid in cash? Type what the notes cost you at the exchange.",
-      "official": "Use the official rate"
+      "official": "Use the published rate"
     },
     "dropped": {
       "vat": "You changed the country, so the VAT was taken out: {{lines}}. Enter the taxes as they are printed.",
       "taxes": "You changed the country, so these taxes were taken out: {{taxes}}. Check the VAT rate.",
+      "byRate": "Your company now enters taxes by rate, so these taxes were taken out: {{taxes}}. Check the VAT rate.",
       "charged": "What your card was charged, {{amount}}, was taken out, because the amount or the currency changed. Enter it again if you need it."
     },
     "vat": {
@@ -313,6 +356,7 @@
       "none": "No report, send it on its own"
     },
     "problems": {
+      "twoAmounts": "One amount can be read in two ways. Choose the one that you mean.",
       "dateInFuture": "This date is in the future. Enter the day when the money was spent.",
       "linesUnfinished": "Choose a rate for each line, and type the amount paid at it.",
       "linesTooHigh": "The amounts of the rates are higher than the total. Correct them, or correct the total.",
@@ -327,7 +371,9 @@
       "nameTooLong": "This name is too long. Shorten it.",
       "yearUnclear": "This year cannot be right. Type all four digits, like 2026.",
       "amountTooHigh": "This amount is too high. Compare it with the receipt.",
-      "rateTooHigh": "No VAT rate is above {{most}}. Compare it with the receipt."
+      "rateTooHigh": "No VAT rate is above {{most}}. Compare it with the receipt.",
+      "nightsUnclear": "Type the number of nights as a whole number, from 1 to 366.",
+      "bookedInFuture": "This day is in the future. Enter the day of the booking."
     },
     "receipt": {
       "region": "Receipt",
@@ -358,7 +404,15 @@
         "currency": "Confirm the currency",
         "taxes": "Confirm the taxes",
         "tip": "Confirm the tip",
-        "kind": "Confirm the category"
+        "kind": "Confirm the category",
+        "meal": "Confirm the meal",
+        "city": "Confirm the city",
+        "nights": "Confirm the number of nights",
+        "travelsBy": "Confirm flight or train",
+        "fromCity": "Confirm the city of departure",
+        "toCity": "Confirm the destination",
+        "bookedOn": "Confirm the day of the booking",
+        "departsOn": "Confirm the day of departure"
       }
     },
     "waits": {
@@ -435,6 +489,7 @@
       "to": "To",
       "bothWays": "There and back",
       "distance": "Distance, in km",
+      "distanceInMiles": "Distance, in miles",
       "wholeWay": "The distance is the whole way, there and back.",
       "storedWay": "The distance is the whole way. For a return trip, it includes the way back.",
       "date": "Date",
@@ -474,10 +529,15 @@
         "stoppedLink": "Check the key"
       }
     },
+    "asked": {
+      "which": "Which distance do you mean?",
+      "unanswered": "“{{text}}” can be read as two distances. Choose the one that you mean."
+    },
     "needed": {
       "from": "Enter where the trip started.",
       "to": "Enter where the trip ended.",
       "distance": "Enter the distance in km, from {{least}} to {{most}}. For example 48 or {{example}}.",
+      "distanceInMiles": "Enter the distance in miles, from {{least}} to {{most}}. For example 30 or {{example}}.",
       "date": "Enter the day of the trip.",
       "vehicle": "Add the vehicle of this trip.",
       "category": "Choose a category."
@@ -528,6 +588,8 @@
       "way": "{{from}} to {{to}}",
       "wayBack": "{{from}} to {{to}} and back",
       "part": "{{distance}} at {{rate}}",
+      "perKm": "{{rate}} per km",
+      "perMile": "{{rate}} per mile",
       "step": "Step of the scale at {{distance}}",
       "setsRight": "To set the year right",
       "why": "Another trip of {{year}} was taken back or changed, so this one sets the year right: the scale gives {{scale}} for all {{distance}}, and {{paid}} was already paid for the other trips.",

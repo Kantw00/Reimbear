@@ -17,6 +17,7 @@ export type CountedTrip = {
   spentOn: string
   createdAt: Date
   metres: number
+  hundredthsOfMile: number | null
   metresBefore: number | null
   amount: number
   rule: FixedRule
@@ -66,12 +67,13 @@ export async function submittedTrips(
       ),
     )
   const trips = rows.map(({ trip, kind, spentOn, createdAt, amount }) => {
-    const { expenseId, ownerId, vehicleId, year, metres, metresBefore } = trip
+    const { expenseId, ownerId, vehicleId, year, metres, hundredthsOfMile, metresBefore } = trip
+    const distance = { metres, hundredthsOfMile, metresBefore }
     const rule = fixedRuleOf(trip)
     if (spentOn === null || amount === null || !rule) {
       throw new Error('A submitted trip lacks its day, its amount or its rule')
     }
-    return { expenseId, ownerId, vehicleId, kind, year, spentOn, createdAt, metres, metresBefore, amount, rule }
+    return { expenseId, ownerId, vehicleId, kind, year, spentOn, createdAt, ...distance, amount, rule }
   })
   return trips.sort(byDay)
 }

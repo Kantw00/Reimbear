@@ -1,4 +1,5 @@
 import { isCountry } from '@reimbear/core'
+import { accountEnd } from '@reimbear/payments'
 import { type FormEvent, useRef, useState } from 'react'
 import { keepForReturn } from '../../../api/after-sign-in.ts'
 import { api } from '../../../api/client.ts'
@@ -6,10 +7,13 @@ import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { PATHS } from '../../../app/paths.ts'
 import { Alert, Button, Select, TextField, useToast } from '../../../components/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { TextButton } from '../../expenses/Exports/TextButton.tsx'
 import { DRAFT, type Draft, requestOf, type Typed } from './address.ts'
 import styles from './BankAccount.module.css'
 import { IbanField } from './IbanField.tsx'
-import { bareIban, checkIban, groupIban } from './iban-check.ts'
+import { bareIban, checkIban, groupIban, isUsable } from './iban-check.ts'
+import { CONTROL_OF, NationalFields } from './NationalFields.tsx'
+import { emptyNational, wrongFields } from './national.ts'
 import { PaymentSlip } from './PaymentSlip.tsx'
 import { ProofDialog } from './ProofDialog.tsx'
 import { useCountryNames } from './useCountryNames.ts'
@@ -23,7 +27,10 @@ type EnterAccountProps = {
   owner: { userId: string; companyId: string }
   /** The name of the company, which pays. */
   company: string
-  currency: string
+  /** That of the company, where most accounts are. */
+  country: string
+  /** The currency of the file for the bank, or null where the company pays from a list. */
+  fileCurrency: string | null
   onSaved: () => Promise<void>
   /** For someone who has an account already, and can leave it as it is. */
   onCancel?: (() => void) | undefined
@@ -32,7 +39,16 @@ type EnterAccountProps = {
 type AddressField = Exclude<keyof Typed['address'], 'country'>
 
 /** The form for an account. What the bank receives stands beside it, and the password is asked at the end. */
-export function EnterAccount({ start, isBack, owner, company, currency, onSaved, onCancel }: EnterAccountProps) {
+export function EnterAccount({
+  start,
+  isBack,
+  owner,
+  company,
+  country,
+  fileCurrency,
+  onSaved,
+  onCancel,
+}: EnterAccountProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const toast = useToast()
@@ -40,13 +56,14 @@ export function EnterAccount({ start, isBack, owner, company, currency, onSaved,
   const [account, setAccount] = useState(start)
   const [asked, setAsked] = useState(false)
   const form = useRef<HTMLFormElement>(null)
-  const { name, iban, address } = account
-  const check = checkIban(iban, currency)
+  const { name, iban, national, address } = account
+  const check = checkIban(iban, fileCurrency)
+  const [wrongNumber] = national === null ? [] : wrongFields(national)
 
   const isMissing = {
     name: name.trim() === '',
     street: address.street.trim() === '',
-    // Not every country has postcodes, but those that Reimbear is made for do.
+    // Not every country has postcodes, but those that we have rules for do.
     postCode: address.postCode.trim() === '' && isCountry(address.country),
     town: address.town.trim() === '',
   }
@@ -67,11 +84,13 @@ export function EnterAccount({ start, isBack, owner, company, currency, onSaved,
     setAsked(true)
     const wrong = isMissing.name
       ? 'name'
-      : check.state !== 'good'
-        ? 'iban'
-        : (['street', 'postCode', 'town'] as const).find((field) => isMissing[field])
+      : wrongNumber !== undefined
+        ? CONTROL_OF[wrongNumber]
+        : national === null && !isUsable(check)
+          ? 'iban'
+          : (['street', 'postCode', 'town'] as const).find((field) => isMissing[field])
     if (wrong === undefined) void proof.start()
-    else form.current?.querySelector<HTMLInputElement>(`[name="${wrong}"]`)?.focus()
+    else form.current?.querySelector<HTMLElement>(`[name="${wrong}"]`)?.focus()
   }
 
   const addressField = (field: AddressField, label: string, autoComplete: string) => ({
@@ -87,7 +106,7 @@ export function EnterAccount({ start, isBack, owner, company, currency, onSaved,
     <>
       <div className={styles.columns}>
         <form ref={form} className={styles.form} onSubmit={onSubmit} noValidate>
-          {isBack && <Alert>{t('notices.bank.typeAgain')}</Alert>}
+          {isBack && <Alert>{t(national ? 'notices.bank.national.typeAgain' : 'notices.bank.typeAgain')}</Alert>}
           <TextField
             label={t('notices.bank.name')}
             name="name"
@@ -97,13 +116,31 @@ export function EnterAccount({ start, isBack, owner, company, currency, onSaved,
             error={missing('name')}
             onChange={(event) => setAccount({ ...account, name: event.target.value })}
           />
-          <IbanField
-            value={iban}
-            check={check}
-            asked={asked}
-            company={company}
-            onChange={(next) => setAccount({ ...account, iban: next })}
-          />
+          {national === null ? (
+            <IbanField
+              value={iban}
+              check={check}
+              asked={asked}
+              company={company}
+              onChange={(next) => setAccount({ ...account, iban: next })}
+            />
+          ) : (
+            <NationalFields
+              value={national}
+              asked={asked}
+              onChange={(next) => setAccount({ ...account, national: next })}
+            />
+          )}
+          <div>
+            <TextButton
+              onClick={() => {
+                setAsked(false)
+                setAccount({ ...account, national: national === null ? emptyNational(country) : null })
+              }}
+            >
+              {t(`notices.bank.national.${national === null ? 'without' : 'with'}`)}
+            </TextButton>
+          </div>
           <fieldset className={styles.address}>
             <legend>{t('notices.bank.address')}</legend>
             <p className={styles.quiet}>{t('notices.bank.addressWhy')}</p>
@@ -111,9 +148,10 @@ export function EnterAccount({ start, isBack, owner, company, currency, onSaved,
               <TextField {...addressField('street', t('notices.bank.street'), 'off')} error={missing('street')} />
               <TextField {...addressField('buildingNumber', t('notices.bank.number'), 'off')} optional />
             </div>
-            <div className={styles.town}>
+            <div className={styles.town} data-optional={!isCountry(address.country) || undefined}>
               <TextField
                 {...addressField('postCode', t('notices.bank.postCode'), 'postal-code')}
+                optional={!isCountry(address.country)}
                 error={missing('postCode')}
               />
               <TextField {...addressField('town', t('notices.bank.town'), 'address-level2')} error={missing('town')} />
@@ -147,19 +185,27 @@ export function EnterAccount({ start, isBack, owner, company, currency, onSaved,
           {/* An IBAN that is refused never gets as far as the bank. */}
           <PaymentSlip
             name={name}
-            iban={check.state === 'typing' || check.state === 'good' ? groupIban(iban) : ''}
+            iban={check.state === 'typing' || isUsable(check) ? groupIban(iban) : ''}
+            national={national}
             address={address}
             from={company}
           />
-          <WhoSeesIt />
+          <WhoSeesIt isWhole={national !== null} />
         </div>
       </div>
       <ProofDialog
         {...proof.dialog}
-        description={t('notices.bank.proof.text', { end: bareIban(iban).slice(-4) })}
+        description={t('notices.bank.proof.text', {
+          end: accountEnd(national === null ? { iban: bareIban(iban) } : { national }),
+        })}
         action={t('notices.bank.save')}
         returnTo={PATHS.account}
-        onLeave={() => keepForReturn(DRAFT, owner, { name, address } satisfies Draft)}
+        onLeave={() =>
+          keepForReturn(DRAFT, owner, {
+            ...{ name, address },
+            ...(national !== null && { bankCountry: national.country }),
+          } satisfies Draft)
+        }
       />
     </>
   )

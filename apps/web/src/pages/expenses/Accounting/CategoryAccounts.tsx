@@ -1,4 +1,4 @@
-import { Alert, Badge, Checkbox, Table, TextField } from '../../../components/index.ts'
+import { Alert, Badge, Checkbox, Table, type TableColumn, TextField } from '../../../components/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
 import { Clip } from '../configure/ArchivedList.tsx'
@@ -41,8 +41,10 @@ export function CategoryAccounts({
 }: CategoryAccountsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const { rows, vatRegistered } = draft
-  const vatAccounts = [...new Set(rows.map(({ vatAccount }) => vatAccount.trim()))].filter((one) => one !== '')
+  const { rows, vatRegistered, asPrinted } = draft
+  const vatAccounts = asPrinted
+    ? []
+    : [...new Set(rows.map(({ vatAccount }) => vatAccount.trim()))].filter((one) => one !== '')
   const [firstVatAccount] = vatAccounts
   const others = firstVatAccount === undefined ? [] : withoutVat(draft, firstVatAccount)
   const archived = rows.filter((row) => row.archived)
@@ -71,6 +73,37 @@ export function CategoryAccounts({
       onChange={(event) => onRow([row.id], { [field]: event.target.value })}
     />
   )
+
+  /** Where the VAT goes that is claimed back, and how much of it. */
+  const vatColumns: TableColumn<DraftRow>[] = [
+    {
+      id: 'vat',
+      header: t('configure.accounting.accounts.vat'),
+      cell: (row) =>
+        readOnly
+          ? row.vatAccount
+          : cell(
+              row,
+              'vatAccount',
+              t('configure.accounting.accounts.vatOf', { category: row.name }),
+              styles.number,
+              t('configure.accounting.accounts.number'),
+            ),
+    },
+    {
+      id: 'share',
+      header: t('configure.accounting.accounts.share'),
+      align: 'end',
+      cell: (row) =>
+        readOnly ? (
+          writePercent(Number(row.share) * 100, locale)
+        ) : (
+          <span className={styles.percent}>
+            {cell(row, 'share', t('configure.accounting.accounts.shareOf', { category: row.name }), styles.share)}%
+          </span>
+        ),
+    },
+  ]
 
   const accountsTable = (caption: string, shown: DraftRow[]) => (
     <Table
@@ -106,33 +139,7 @@ export function CategoryAccounts({
               </span>
             ),
         },
-        {
-          id: 'vat',
-          header: t('configure.accounting.accounts.vat'),
-          cell: (row) =>
-            readOnly
-              ? row.vatAccount
-              : cell(
-                  row,
-                  'vatAccount',
-                  t('configure.accounting.accounts.vatOf', { category: row.name }),
-                  styles.number,
-                  t('configure.accounting.accounts.number'),
-                ),
-        },
-        {
-          id: 'share',
-          header: t('configure.accounting.accounts.share'),
-          align: 'end',
-          cell: (row) =>
-            readOnly ? (
-              writePercent(Number(row.share) * 100, locale)
-            ) : (
-              <span className={styles.percent}>
-                {cell(row, 'share', t('configure.accounting.accounts.shareOf', { category: row.name }), styles.share)}%
-              </span>
-            ),
-        },
+        ...(asPrinted ? [] : vatColumns),
       ]}
     />
   )
@@ -141,7 +148,7 @@ export function CategoryAccounts({
     <Section
       id="accounts"
       title={t('configure.accounting.accounts.title')}
-      text={t('configure.accounting.accounts.text')}
+      text={t(asPrinted ? 'configure.accounting.accounts.textPrinted' : 'configure.accounting.accounts.text')}
     >
       {(wrong.emptied.length > 0 || wrong.shares.length > 0) && (
         <Alert kind="danger">
@@ -153,13 +160,15 @@ export function CategoryAccounts({
           )}
         </Alert>
       )}
-      <Checkbox
-        label={t('configure.accounting.accounts.registered')}
-        hint={t('configure.accounting.accounts.registeredHint')}
-        checked={vatRegistered}
-        disabled={readOnly}
-        onChange={(event) => onRegistered(event.target.checked)}
-      />
+      {!asPrinted && (
+        <Checkbox
+          label={t('configure.accounting.accounts.registered')}
+          hint={t('configure.accounting.accounts.registeredHint')}
+          checked={vatRegistered}
+          disabled={readOnly}
+          onChange={(event) => onRegistered(event.target.checked)}
+        />
+      )}
       {accountsTable(
         t('configure.accounting.accounts.title'),
         rows.filter((row) => !row.archived),

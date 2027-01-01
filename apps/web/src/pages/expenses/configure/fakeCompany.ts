@@ -1,5 +1,6 @@
 import type { Role } from '@reimbear/core'
 import { json, mockApi } from '../../../../test/api-mock.ts'
+import type { Example, HotelPlace, Policy, Rules } from '../PolicySettings/policyTypes.ts'
 import type {
   AccountingSettings,
   Category,
@@ -40,7 +41,87 @@ export type Company = {
   settings: AccountingSettings
   vatRates: VatRates
   mileage: MileageRates
+  policy: Policy
+  places: HotelPlace[]
 }
+
+const everywhere = { country: null, breakfast: 2_000, lunch: 3_000, dinner: 4_500, day: 8_000 }
+
+/** What a company says in its policy, in Swiss francs. */
+const RULES: Rules = {
+  meals: {
+    level: 'warn',
+    amounts: [everywhere, { country: 'PT', breakfast: 1_000, lunch: 2_000, dinner: 3_500, day: null }],
+  },
+  guests: { level: 'warn', amount: 8_000 },
+  hotels: { level: 'warn' },
+  hotelBooking: { level: null, days: null },
+  shortFlight: { level: 'inform', days: 7, travelClass: 'economy' },
+  longFlight: { level: 'inform', days: 30, travelClass: 'premium-economy' },
+  longFlightFromKm: 3_500,
+  city: { country: 'CH', city: 'Geneva', cityId: 2660646 },
+  train: { level: 'inform', travelClass: 'second' },
+  limits: [{ categoryId: idOf(1), unit: 'expense', amount: 3_000, level: 'warn' }],
+  receipt: { level: 'warn', above: 2_000 },
+  delay: { level: 'warn', days: 60 },
+  duplicate: { level: 'block' },
+  neverPaid: ['Fines', 'The minibar'],
+  words: 'Take the train when it needs less than four hours.',
+}
+
+/** Without a policy, only the rules for every expense are in force. */
+export const NO_RULES: Rules = {
+  ...RULES,
+  meals: { level: null, amounts: [{ country: null, breakfast: null, lunch: null, dinner: null, day: null }] },
+  guests: { level: null, amount: null },
+  hotels: { level: null },
+  shortFlight: { level: null, days: null, travelClass: null },
+  longFlight: { level: null, days: null, travelClass: null },
+  train: { level: null, travelClass: null },
+  ...{ city: null, neverPaid: [], words: null },
+}
+
+const SOURCE = {
+  ...{ publisher: 'Schweizerische Steuerkonferenz', title: 'Mustervorlagen Spesenreglemente', reference: null },
+  ...{ date: '2024-02-01', validFrom: '2027-01-01', url: 'https://tax.example/model' },
+}
+export const EXAMPLE: Example = {
+  currency: 'CHF',
+  rules: RULES,
+  nights: { elsewhere: 18_000 },
+  meals: { country: 'CH', isConverted: false, source: SOURCE, splitBy: null },
+  nightsFrom: { ...SOURCE, publisher: 'Bundesministerium der Finanzen', url: 'https://tax.example/nights' },
+}
+
+const NOTHING = {
+  country: null,
+  city: null,
+  cityId: null,
+  categoryId: null,
+  unit: null,
+  amount: null,
+  travelClass: null,
+}
+/** The team of the policy, and what it has in place of two rules. */
+export const MANAGEMENT = {
+  id: idOf(41),
+  name: 'Management',
+  exceptions: [
+    {
+      ...{ ...NOTHING, id: idOf(42), teamId: idOf(41), subject: 'night' as const, amount: 38_000 },
+      ...{ country: 'US', city: 'New York', cityId: 5128581 },
+    },
+    {
+      ...{ ...NOTHING, id: idOf(43), teamId: idOf(41), subject: 'long-flight' as const },
+      travelClass: 'business' as const,
+    },
+  ],
+}
+
+export const placeOf = (number: number, place: Partial<HotelPlace>): HotelPlace => ({
+  ...{ id: idOf(number), country: 'CH', city: null, cityId: null, amount: 20_000 },
+  ...place,
+})
 
 export function acme(): Company {
   return {
@@ -66,6 +147,9 @@ export function acme(): Company {
     settings: {
       country: 'CH',
       currency: 'CHF',
+      timeZone: 'Europe/Zurich',
+      distanceUnit: 'km',
+      taxMode: 'rates',
       vatRegistered: true,
       retentionYears: 10,
       secondApprovalAbove: null,
@@ -86,6 +170,22 @@ export function acme(): Company {
       exportFormat: null,
       siren: null,
     },
+    policy: {
+      ...{ isSet: true, changedOn: '2026-12-01', currency: 'CHF', version: 4, rules: RULES },
+      ...{
+        nights: { elsewhere: 18_000, places: 3 },
+        team: null,
+        teams: [MANAGEMENT, { id: idOf(44), name: 'Sales', exceptions: [] }],
+      },
+      ...{ from: 'Geneva', distanceUnit: 'km', ask: null },
+      categories: [{ id: idOf(1), name: 'Meals', archived: false }],
+    },
+    places: [
+      placeOf(50, { country: null, amount: 18_000 }),
+      placeOf(51, { city: 'Zurich', cityId: 2657896, amount: 22_000 }),
+      placeOf(52, { country: 'PT', amount: 16_000 }),
+      placeOf(53, { country: 'US', city: 'New York', cityId: 5128581, amount: 32_000 }),
+    ],
     vatRates: { country: { standard: 810, reduced: [380, 260] }, own: [], ownOnOtherDays: [] },
     mileage: {
       rates: [],
@@ -136,6 +236,26 @@ export function signInTo(company: Company, roles: Role[], answers: Answers = {})
     'GET /api/companies/current': () => json({}),
     'GET /api/categories': () => json({ categories: company.categories }),
     'GET /api/rules': () => json({ rules: company.rules }),
+    'GET /api/policy': () => json(company.policy),
+    'GET /api/policy/example': () => json(EXAMPLE),
+    'GET /api/policy/places': () => json({ currency: company.policy.currency, places: company.places }),
+    'GET /api/setting-changes': () => json({ changes: [], next: null }),
+    'PUT /api/policy': (body) => {
+      const { version, ...rules } = body as Rules & { version: number }
+      company.policy = { ...company.policy, isSet: true, changedOn: '2027-01-04', version: version + 1, rules }
+      return json(company.policy)
+    },
+    'POST /api/policy/places': (body) => {
+      const place = body as HotelPlace
+      company.places.push(place)
+      if (place.country === null) company.policy.nights.elsewhere = place.amount
+      return json({ id: place.id }, 201)
+    },
+    'PUT /api/policy/places': (body) => {
+      const { places } = body as { places: HotelPlace[] }
+      for (const { country, amount } of places) if (country === null) company.policy.nights.elsewhere = amount
+      return json({ added: places.length, changed: 0, unchanged: 0 })
+    },
     'GET /api/projects': () => json({ projects: company.projects }),
     'GET /api/accounting-settings': () => json(seesAccounts ? company.settings : open),
     'GET /api/vat-rates': () => json(company.vatRates),
@@ -165,16 +285,19 @@ export function signInTo(company: Company, roles: Role[], answers: Answers = {})
     },
     'PUT /api/mileage/rates': (body) => {
       const { rates, changes } = company.mileage
-      const rate = ownRate(90 + changes.length, { ...withoutSeen(body as object), setBy: ADA })
-      const { id, vehicleKind, fromDay, perKm: after, setBy: by, setAt: at } = rate
+      const rate = ownRate(90 + changes.length, { perKm: null, ...withoutSeen(body as object), setBy: ADA })
+      const { id, vehicleKind, fromDay, perKm, perMile, setBy: by, setAt: at } = rate
+      const after = perMile ?? perKm
       const same = rates.findIndex((one) => one.vehicleKind === vehicleKind && one.fromDay === fromDay)
       const [replaced] = same < 0 ? [] : rates.splice(same, 1)
       rates.push(rate)
-      changes.unshift({ id, vehicleKind, fromDay, before: replaced?.perKm ?? null, after, by, at })
+      const change = { id, vehicleKind, fromDay, before: replaced?.perKm ?? null, after, by, at }
+      changes.unshift(perMile === undefined ? change : { ...change, afterUnit: 'mile' })
       return json(rate)
     },
   }
   for (const { id } of company.categories) all[`PATCH /api/categories/${id}`] = changes(company.categories, id)
+  for (const { id } of company.places) all[`PATCH /api/policy/places/${id}`] = changes(company.places, id)
   for (const { id } of company.projects) all[`PATCH /api/projects/${id}`] = changes(company.projects, id)
   for (const { id } of company.rules) {
     all[`PATCH /api/rules/${id}`] = changes(company.rules, id)

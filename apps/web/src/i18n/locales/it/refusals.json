@@ -19,7 +19,16 @@
   "OWN_BANK_ACCOUNT": "Questo conto è Suo, oppure l’ha inserito Lei, quindi deve controllarlo un’altra persona. Si rivolga a un altro contabile o a un amministratore.",
   "RETENTION_TOO_SHORT": "I giustificativi devono essere conservati più a lungo. Inserisca almeno il numero di anni indicato per il Suo Paese.",
   "RULE_EXISTS": "La Sua azienda ha già questa regola. Modifichi quella esistente.",
+  "LIMIT_TWICE": "Lo stesso limite compare due volte. Ne rimuova uno, poi salvi di nuovo.",
+  "RULE_INCOMPLETE": "A una regola attiva manca ancora il numero. Lo inserisca o disattivi la regola, poi salvi di nuovo.",
+  "PLACE_EXISTS": "Questo luogo ha già un importo. Modifichi quello esistente.",
+  "PLACE_TWICE": "Lo stesso luogo compare due volte nel Suo elenco. Rimuova una delle due righe, poi riprovi.",
+  "AMOUNT_INVALID": "Uno degli importi non è valido. Lo corregga, poi riprovi.",
+  "PLACE_INVALID": "Il nome di una città non è leggibile, oppure manca il Paese. Corregga il dato, poi riprovi.",
+  "EXCEPTION_EXISTS": "Questo team ha già un’eccezione per questa regola. Modifichi quella esistente.",
+  "UNKNOWN_LIMIT": "Questo limite non esiste più. Ricarichi la pagina e ne scelga un altro.",
   "RATE_EXISTS": "La Sua azienda ha già questa aliquota per una parte di questi giorni. Scelga altri giorni o elimini prima l’aliquota esistente.",
+  "RATES_IN_USE": "Una spesa ha già un’aliquota IVA, quindi le imposte non si possono più tenere come stampate. Se la Sua azienda non recupera più nulla, un contabile toglie la spunta «L’azienda recupera l’IVA»: tutto fa allora parte del costo.",
   "NOTICE_NOT_OPTIONAL": "Questa e-mail protegge la Sua azienda, quindi non può essere disattivata. Può disattivare le altre.",
   "HEIC_NOT_SUPPORTED": "Reimbear non può aprire le foto in formato HEIC. Salvi la foto in JPEG e la aggiunga di nuovo.",
   "FILE_EMPTY": "Questo file è vuoto. Controlli che si apra sul Suo dispositivo e lo scelga di nuovo.",
@@ -35,12 +44,16 @@
   "TAXES_IN_WRONG_PLACE": "Le imposte si inseriscono in modo diverso nel Suo Paese e all’estero. Controlli il Paese dell’acquisto e inserisca di nuovo le imposte.",
   "DATE_IN_FUTURE": "Questa data è nel futuro. Inserisca il giorno della spesa o del viaggio.",
   "UNKNOWN_COUNTRY": "Questo Paese non è riconosciuto. Ne scelga uno dall’elenco.",
+  "UNKNOWN_CITY": "Questa città non è nell’elenco. La scelga di nuovo dall’elenco oppure scriva solo il suo nome.",
   "UNKNOWN_CURRENCY": "Questa valuta non è riconosciuta. Ne scelga una dall’elenco.",
+  "CURRENCY_REQUIRED": "Manca la valuta dell’azienda. Scelga quella in cui tiene i conti.",
+  "TIME_ZONE_REQUIRED": "Manca il fuso orario dell’azienda. Ne scelga uno: decide quale giorno conta.",
+  "UNKNOWN_TIME_ZONE": "Questo fuso orario non è riconosciuto. Ne scelga uno dall’elenco.",
   "UNKNOWN_CATEGORY": "Questa categoria non esiste più. Ricarichi la pagina e ne scelga un’altra.",
   "UNKNOWN_PROJECT": "Questo progetto non esiste più. Ricarichi la pagina e ne scelga un altro.",
   "UNKNOWN_REPORT": "Questa nota spese non esiste più, oppure non vi ha accesso. Ricarichi la pagina e ne scelga un’altra.",
   "UNKNOWN_EXPENSE": "Una di queste spese non esiste più. Ricarichi la pagina e scelga di nuovo.",
-  "RATE_UNKNOWN": "Per questa valuta non esiste un cambio ufficiale in quel giorno. Inserisca l’importo addebitato sulla Sua carta o il cambio che ha pagato.",
+  "RATE_UNKNOWN": "Né la Banca centrale europea né la Commissione europea ha un cambio per questa valuta in quel giorno. Inserisca l’importo addebitato sulla Sua carta o il cambio che ha pagato.",
   "UNKNOWN_VEHICLE": "Questo veicolo non esiste più. Ricarichi la pagina e ne scelga un altro o lo aggiunga.",
   "MILEAGE_OPTION_UNKNOWN": "Il Suo Paese non prevede questa classe per questo tipo di veicolo. Ne scelga una dall’elenco.",
   "MILEAGE_RATE_MISSING": "Per questo veicolo non c’è un’indennità chilometrica in quel giorno. Controlli il veicolo e la data, oppure chieda al Suo responsabile di definire un’indennità per la Sua azienda.",
@@ -79,12 +92,13 @@
   "ACCOUNTING_SETTINGS_MISSING": "Non si può ancora esportare nulla: manca il conto dei dipendenti, il giornale o uno dei loro nomi. Li inserisca nelle impostazioni contabili.",
   "FEC_ACCOUNT_INVALID": "In Francia un numero di conto inizia con tre cifre, e almeno un conto qui non lo fa. Corregga i conti nelle impostazioni, poi riprovi.",
   "FEC_ONLY_IN_FRANCE": "Il file FEC è solo per le aziende in Francia. Scarichi invece il file CSV.",
+  "FEC_ONLY_IN_EUROS": "Il file FEC è solo per una contabilità in euro, e quella della Sua azienda è in un’altra valuta. Scarichi invece il file CSV.",
   "SIREN_MISSING": "Il nome del file FEC inizia con il SIREN della Sua azienda, che manca. Inserisca le nove cifre nelle impostazioni contabili.",
   "CLOSING_DATE_MISSING": "Il file FEC richiede l’ultimo giorno dell’esercizio. Lo inserisca, poi scarichi di nuovo il file.",
   "ALREADY_IN_A_BATCH": "Una parte è già in un altro pagamento, e nulla viene pagato due volte. Ricarichi la pagina per vedere che cosa resta.",
   "BATCH_REFUSED": "Questo pagamento non può ancora essere preparato. Legga ciò che è segnalato, poi lo risolva o escluda la persona interessata.",
   "REVERSAL_LEFT_OUT": "Una persona deve ancora un importo, in seguito a uno storno o a un viaggio che pareggia un anno. Lo aggiunga al pagamento, così viene dedotto.",
-  "COMPANY_ACCOUNT_MISSING": "La Sua azienda non ha un conto confermato da cui pagare. Lo inserisca, poi lo faccia confermare da una seconda persona.",
+  "COMPANY_ACCOUNT_MISSING": "La Sua azienda non ha un conto confermato da cui pagare. Lo inserisca, poi lo faccia confermare da una seconda persona, oppure paghi tutti in altro modo.",
   "COMPANY_ACCOUNT_HELD": "Il conto della Sua azienda è sospeso, perché uno più recente è stato rifiutato. Una persona che non lo ha inserito dice che è ancora corretto, oppure ne viene inserito e confermato uno nuovo.",
   "BATCH_CLOSED": "Questo pagamento è già contrassegnato come rimborsato o annullato. Ricarichi la pagina per vederne lo stato.",
   "ACCOUNT_STOPPED": "Un conto usato da questo pagamento è stato sospeso o sostituito dopo la preparazione, quindi il suo file non può essere scaricato. Annulli il pagamento, poi lo prepari di nuovo.",
@@ -136,15 +150,19 @@
     "amount": "Manca l’importo. Inserisca il totale, imposte comprese.",
     "companyAmount": "Manca l’importo nella valuta della Sua azienda, perché nessun cambio permette di calcolarlo. Inserisca l’importo addebitato sulla Sua carta o il cambio.",
     "lines": "Manca l’IVA. Scelga l’aliquota stampata sul giustificativo, oppure {{none}} se non è indicata.",
-    "attendees": "Mancano i nomi dei partecipanti, e questa categoria li richiede. Aggiunga almeno una persona."
+    "attendees": "Mancano i nomi dei partecipanti, e questa categoria li richiede. Aggiunga almeno una persona.",
+    "city": "Quale città? La Sua azienda lo verifica prima che la spesa possa essere inviata.",
+    "nights": "Quante notti? La Sua azienda lo verifica prima che la spesa possa essere inviata.",
+    "meal": "Quale pasto era? La Sua azienda lo verifica prima che la spesa possa essere inviata.",
+    "people": "Chi c’era? La Sua azienda lo verifica prima che la spesa possa essere inviata."
   },
   "findings": {
     "limit": "L’importo supera il limite dell’azienda per questa categoria. Controlli l’importo, la categoria e il motivo indicato.",
     "receipt-required": "Manca il giustificativo, e l’azienda ne richiede uno per un importo simile. Va aggiunto, oppure va spiegata la sua assenza.",
     "max-delay": "Questa spesa è più vecchia di quanto l’azienda consenta. Controlli la data e il motivo del ritardo.",
     "duplicate": "Un’altra spesa ha lo stesso giustificativo, oppure la stessa data e lo stesso importo. Si assicuri che questa non sia stata inserita due volte.",
-    "charged-far-from-rate": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio ufficiale. Lo confronti con l’estratto conto della carta.",
-    "rate-not-verified": "Non c’era un cambio ufficiale con cui fare il confronto. Verifichi l’importo con l’estratto conto della carta.",
+    "charged-far-from-rate": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio ufficiale della Banca centrale europea o della Commissione europea. Lo confronti con l’estratto conto della carta.",
+    "rate-not-verified": "Né la Banca centrale europea né la Commissione europea aveva un cambio con cui fare il confronto. Verifichi l’importo con l’estratto conto della carta.",
     "vat-differs": "L’IVA non corrisponde all’aliquota e all’importo. Confronti tutti e tre con il giustificativo.",
     "unusual-rate": "Questa aliquota IVA non esisteva nel Paese in quel giorno. Confronti l’aliquota e la data con il giustificativo.",
     "rates-unknown": "Reimbear non conosce le aliquote IVA di quel giorno, quindi non ha potuto verificare questa. Confronti l’aliquota e la data con il giustificativo.",
@@ -158,7 +176,9 @@
     "rate-set-by-driver": "Chi ha fatto questo viaggio ne ha anche scelto l’indennità chilometrica: l’ha definita o ha eliminato quella che valeva. Controlli che l’indennità sia corretta.",
     "mileage-year-set-right": "Un viaggio di questo veicolo è stato stornato o modificato dopo che altri erano stati pagati. Questo riceve quindi ciò che la tabella dà per tutto l’anno, meno quanto pagato per gli altri: lontano da ciò che vale da solo, o perfino meno di zero. Controlli che riguardi questo veicolo e quest’anno.",
     "distance-changed": "La distanza non è quella misurata tra i due indirizzi. Confronti le due e cerchi un motivo, per esempio una deviazione.",
-    "distance-not-measured": "Questa distanza è stata inserita a mano e non misurata. Controlli che corrisponda ai due luoghi."
+    "distance-not-measured": "Questa distanza è stata inserita a mano e non misurata. Controlli che corrisponda ai due luoghi.",
+    "policy-amount": "L’importo supera il limite della politica di spesa. Controlli l’importo e il motivo indicato.",
+    "policy-booking": "Il volo è stato prenotato più tardi di quanto chiede la politica di spesa. Controlli il motivo indicato."
   },
   "places": {
     "proof": {
@@ -194,8 +214,20 @@
     },
     "payment": {
       "TOO_MANY": "È troppo per un solo pagamento: comprende al massimo {{reports}} note spese. Scelga meno persone, poi faccia un secondo pagamento."
+    },
+    "policy": {
+      "LIMIT_REACHED": "Possono essere al massimo 2000. Tolga ciò che non Le serve più, poi riprovi.",
+      "CHANGED_MEANWHILE": "Nel frattempo qualcun altro l’ha modificato. Guardi che cosa c’è ora, poi riprovi."
     }
   },
   "RATE_IN_THE_PAST": "Solo un amministratore può definire un’indennità per un giorno passato. Scelga oggi o un giorno successivo, oppure si rivolga a un amministratore.",
-  "PREVIEW_UNAVAILABLE": "Al momento non è stato possibile aprire l’immagine. Non è stata salvata: attenda qualche minuto, poi la scelga di nuovo."
+  "PREVIEW_UNAVAILABLE": "Al momento non è stato possibile aprire l’immagine. Non è stata salvata: attenda qualche minuto, poi la scelga di nuovo.",
+  "IBAN_NEEDED": "I conti di questo Paese hanno un IBAN. Lo inserisca al posto degli altri numeri.",
+  "BANK_CODE_INVALID": "Il codice della banca non è corretto. Lo confronti con un estratto conto, poi lo inserisca di nuovo.",
+  "BRANCH_CODE_INVALID": "Il codice della filiale non è corretto. Lo confronti con un estratto conto, poi lo inserisca di nuovo.",
+  "ACCOUNT_NUMBER_INVALID": "Il numero di conto non è corretto. Lo confronti con un estratto conto, poi lo inserisca di nuovo.",
+  "ACCOUNT_TYPE_INVALID": "Questo tipo di conto non esiste nel Paese della banca. Ne scelga un altro.",
+  "BANK_NAME_INVALID": "Il nome della banca manca o è troppo lungo. Lo inserisca con al massimo 70 caratteri.",
+  "invalid-account": "I numeri del conto non sono corretti. Chieda a questa persona di inserire di nuovo il suo conto, confrontandolo con un estratto conto.",
+  "debtor-invalid-account": "I numeri del conto non sono corretti. Inserisca di nuovo il conto della Sua azienda, confrontandolo con un estratto conto."
 }

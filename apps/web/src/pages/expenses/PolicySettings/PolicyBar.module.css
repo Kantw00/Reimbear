@@ -1,0 +1,31 @@
+/* The negative margin is the padding of the main part of the app, so that the bar reaches both edges of a phone. */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--rb-space-2) var(--rb-space-3);
+  align-items: center;
+  margin-inline: calc(var(--rb-space-4) * -1);
+  padding: var(--rb-space-3) var(--rb-space-4);
+  border-top: 2px solid var(--rb-text);
+  background: var(--rb-background);
+}
+
+.bar p {
+  grid-column: 1 / -1;
+  font-weight: 500;
+}
+
+@media (min-width: 45rem) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .bar p {
+    grid-column: auto;
+  }
+}

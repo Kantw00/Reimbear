@@ -70,6 +70,7 @@
   padding: var(--rb-space-5);
   border-radius: var(--rb-radius);
   background: var(--rb-highlight);
+  container-type: inline-size;
 }
 
 /* It takes the focus when the button that was pressed is gone. It is not a control, so it shows no ring. */
@@ -84,7 +85,8 @@
 }
 
 .sum {
-  font-size: 2.375rem;
+  /* A character is about half as wide as it is high. */
+  font-size: min(2.375rem, 100cqi / (var(--characters) * 0.5));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;

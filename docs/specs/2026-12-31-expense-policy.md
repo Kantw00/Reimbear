@@ -36,7 +36,7 @@ A limit is a line above which one explains, and not one above which one pays one
 
 ## How an expense is judged
 
-- **A missing fact is asked for, and never held against anybody.** Without the city or the number of nights there is no "above the limit". Whoever approves reads that the limit was not checked, without a mark.
+- **A missing fact is asked for, and never held against anybody.** Without the city or the number of nights there is no "above the limit". Whoever approves reads that the limit was not checked, without a mark. One exception, so that a rule which blocks cannot be passed by leaving a field empty: where a rule blocks, the facts that it needs are asked for before the expense can be sent, and the refusal names them. An expense whose limit was not checked never counts as within the policy, so it is not approved with many others at once.
 - **Sums** over a day, a month or a year count what the person has sent and what was not refused, taken back, withdrawn or reversed, in whichever report it is. The expense that goes above the limit is the one that is asked about, not the ones before it. A meal with guests has its own limit and does not count for the day.
 - **What was sent keeps the rules of its day.** A new amount changes nothing that is sent already.
 - **The employee sees how a sum is made.** Whoever approves sees the sum and the limit, not the other expenses behind it.

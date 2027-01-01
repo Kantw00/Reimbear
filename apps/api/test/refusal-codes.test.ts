@@ -8,10 +8,15 @@ import openapi from '../../../packages/api-types/openapi.json' with { type: 'jso
 
 const EXPENSE = [
   ...['LINES_DO_NOT_ADD_UP', 'TAXES_TOO_HIGH', 'TAXES_IN_WRONG_PLACE', 'DATE_IN_FUTURE', 'UNKNOWN_COUNTRY'],
+  'UNKNOWN_CITY',
   ...['UNKNOWN_CURRENCY', 'UNKNOWN_CATEGORY', 'UNKNOWN_PROJECT', 'UNKNOWN_RECEIPT', 'UNKNOWN_REPORT'],
 ]
 const UNSENT = ['EXPENSES_INCOMPLETE', 'UNCONFIRMED_FIELDS', 'RULE_BLOCKS']
 const MAPS_KEY = ['MAPS_KEY_REFUSED', 'MAPS_DOWN', 'MAPS_LIMIT', 'MAPS_KEY_OF_INSTALLATION']
+const BANK_ACCOUNT = [
+  ...['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN', 'IBAN_NEEDED', 'BANK_CODE_INVALID'],
+  ...['BRANCH_CODE_INVALID', 'ACCOUNT_NUMBER_INVALID', 'ACCOUNT_TYPE_INVALID', 'BANK_NAME_INVALID'],
+]
 const KEY = ['KEY_REFUSED', 'NO_CREDIT', 'PROVIDER_DOWN']
 
 /** The refusals that belong to each route, beside those of the guard. */
@@ -21,13 +26,13 @@ const REFUSALS: Record<string, readonly string[]> = {
   'PATCH /teams/{id}': ['NAME_TAKEN', 'TEAM_NOT_EMPTY', 'MANAGER_NOT_ALLOWED'],
   'PUT /teams/{id}/members': ['UNKNOWN_PERSON'],
   'PUT /people/me/substitute': ['SUBSTITUTE_NOT_ALLOWED'],
-  'PUT /bank-account': ['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN'],
-  'PUT /company-account': ['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN'],
+  'PUT /bank-account': BANK_ACCOUNT,
+  'PUT /company-account': BANK_ACCOUNT,
   'POST /bank-accounts/{id}/confirm': [
     ...['FORBIDDEN', 'PROOF_NEEDED', 'INVALID_CREDENTIALS', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
   ],
   'POST /bank-accounts/{id}/refuse': ['FORBIDDEN', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
-  'PATCH /accounting-settings': ['APPROVER_NOT_ALLOWED', 'RETENTION_TOO_SHORT'],
+  'PATCH /accounting-settings': ['APPROVER_NOT_ALLOWED', 'RETENTION_TOO_SHORT', 'RATES_IN_USE'],
   'POST /categories': ['NAME_TAKEN', 'LIMIT_REACHED'],
   'PATCH /categories/{id}': ['NAME_TAKEN'],
   'POST /projects': ['NAME_TAKEN', 'LIMIT_REACHED'],
@@ -52,6 +57,21 @@ const REFUSALS: Record<string, readonly string[]> = {
   'DELETE /mileage/rates/{id}': ['RATE_IN_THE_PAST', 'CHANGED_MEANWHILE'],
   'PATCH /rules/{id}': ['CHANGED_MEANWHILE'],
   'DELETE /rules/{id}': ['CHANGED_MEANWHILE'],
+  'PUT /policy': [
+    ...['CHANGED_MEANWHILE', 'UNKNOWN_CATEGORY', 'UNKNOWN_COUNTRY', 'LIMIT_TWICE', 'RULE_INCOMPLETE'],
+    ...['AMOUNT_INVALID', 'PLACE_INVALID', 'PLACE_TWICE'],
+  ],
+  'POST /policy/places': ['PLACE_EXISTS', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY'],
+  'PUT /policy/places': [
+    ...['CHANGED_MEANWHILE', 'PLACE_TWICE', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY', 'AMOUNT_INVALID', 'PLACE_INVALID'],
+  ],
+  'PATCH /policy/places/{id}': ['CHANGED_MEANWHILE'],
+  'DELETE /policy/places/{id}': ['CHANGED_MEANWHILE'],
+  'POST /policy/exceptions': [
+    ...['EXCEPTION_EXISTS', 'LIMIT_REACHED', 'UNKNOWN_TEAM', 'UNKNOWN_COUNTRY', 'UNKNOWN_CATEGORY', 'UNKNOWN_LIMIT'],
+  ],
+  'PATCH /policy/exceptions/{id}': ['CHANGED_MEANWHILE'],
+  'DELETE /policy/exceptions/{id}': ['CHANGED_MEANWHILE'],
   'POST /reports': ['EXPENSE_IN_REPORT', 'UNKNOWN_EXPENSE', 'REPORT_FULL'],
   'PATCH /reports/{id}': ['REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE', 'UNKNOWN_EXPENSE', 'REPORT_FULL'],
   'DELETE /reports/{id}': ['REPORT_NOT_DRAFT', 'REPORT_WAS_SUBMITTED', 'REPORT_IS_SINGLE'],
@@ -71,7 +91,13 @@ const REFUSALS: Record<string, readonly string[]> = {
   'POST /exports': [
     ...['ALREADY_EXPORTED', 'NOT_REVIEWED', 'TOO_MANY', 'ACCOUNTING_SETTINGS_MISSING', 'FEC_ACCOUNT_INVALID'],
   ],
-  'GET /exports/{id}/file': ['FEC_ONLY_IN_FRANCE', 'FEC_ACCOUNT_INVALID', 'SIREN_MISSING', 'CLOSING_DATE_MISSING'],
+  'GET /exports/{id}/file': [
+    'FEC_ONLY_IN_FRANCE',
+    'FEC_ONLY_IN_EUROS',
+    'FEC_ACCOUNT_INVALID',
+    'SIREN_MISSING',
+    'CLOSING_DATE_MISSING',
+  ],
   'POST /payments': [
     ...['ALREADY_IN_A_BATCH', 'BATCH_REFUSED', 'REVERSAL_LEFT_OUT', 'COMPANY_ACCOUNT_MISSING', 'COMPANY_ACCOUNT_HELD'],
     'TOO_MANY',

@@ -1,4 +1,4 @@
-import type { Currency, MileageBand, MileageRule } from '@reimbear/core'
+import type { Currency, KilometreRule, MileageBand } from '@reimbear/core'
 import type { MileageOption } from './types.ts'
 
 type Vehicle = MileageOption['vehicle']
@@ -36,7 +36,7 @@ export function scale(
 function option(
   vehicle: Vehicle,
   variant: string | null,
-  rule: MileageRule,
+  rule: KilometreRule,
   { limits, ...conditions }: Conditions,
 ): MileageOption {
   const { system = null, purpose = 'any', includesFuel = true } = conditions

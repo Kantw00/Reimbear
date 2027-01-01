@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import type { EmailMessage, EmailTemplate, Locale } from '../src/jobs/email.ts'
 import { renderEmail } from '../src/jobs/render.ts'
+import { taxName } from '../src/jobs/tax-name.ts'
 import { de } from '../src/jobs/templates/de.ts'
 import { en, type Templates } from '../src/jobs/templates/en.ts'
 import { fr } from '../src/jobs/templates/fr.ts'
@@ -29,6 +30,7 @@ const noticeData = {
   titles: 'Geneva in December, Café du Port',
   percent: '80',
   count: '12',
+  tax: 'VAT',
 }
 
 function placeholders(text: string): string[] {
@@ -90,7 +92,7 @@ test('each template takes the values that are given to it, and no other', () => 
     'report-returned': ['actorName', 'amount', 'link', 'reason', 'title'],
     'approved-report-returned': ['actorName', 'amount', 'link', 'ownerName', 'reason', 'title'],
     'report-to-review': ['amount', 'link', 'ownerName', 'title'],
-    'report-corrected': ['amount', 'link', 'title'],
+    'report-corrected': ['amount', 'link', 'tax', 'title'],
     'report-reversed': ['actorName', 'amount', 'link', 'reason', 'title'],
     'report-reimbursed': ['amount', 'link', 'title'],
     'report-submitted-single': ['amount', 'link', 'ownerName', 'title'],
@@ -99,7 +101,7 @@ test('each template takes the values that are given to it, and no other', () => 
     'report-approved-single': ['actorName', 'amount', 'link', 'title'],
     'report-returned-single': ['actorName', 'amount', 'link', 'reason', 'title'],
     'report-to-review-single': ['amount', 'link', 'ownerName', 'title'],
-    'report-corrected-single': ['amount', 'link', 'title'],
+    'report-corrected-single': ['amount', 'link', 'tax', 'title'],
     'report-reversed-single': ['actorName', 'amount', 'link', 'reason', 'title'],
     'report-reimbursed-single': ['amount', 'link', 'title'],
     'comment-added-single': ['actorName', 'link', 'title'],
@@ -197,6 +199,35 @@ test('an expense that was sent on its own is called a report in no language', ()
       expect(`${subject} ${text}`, `${locale} ${name}`).not.toMatch(report[locale])
     }
   }
+})
+
+describe('the name of the tax in the emails about a correction', () => {
+  const VAT = /\b(?:VAT|TVA|IVA|MWST|MwSt|Mehrwert\p{L}*)\b/u
+
+  test.each([
+    ['en', 'the VAT', 'the tax'],
+    ['fr', 'la TVA', 'la taxe'],
+    ['de', 'die MWST', 'die Steuer'],
+    ['it', 'l’IVA', 'l’imposta'],
+  ] as const)('is the one of the country, or the general word where we have no rules (%s)', (locale, vat, tax) => {
+    for (const template of ['report-corrected', 'report-corrected-single'] as const) {
+      const write = (values: Record<string, string>) => {
+        const data = { title: 'Geneva', amount: 'CHF 46.50', link: 'https://reimbear.example/reports/1', ...values }
+        return renderEmail({ ...invitation, locale, template, data }).text
+      }
+      expect(write({ tax: taxName(locale, 'CH') })).toContain(` ${vat}. `)
+      expect(write({ tax: taxName(locale, 'KE') })).toContain(` ${tax}. `)
+      expect(write({ tax: taxName(locale, 'KE') })).not.toMatch(VAT)
+      // It was written before an update, and is sent after it.
+      expect(write({})).toBe(write({ tax: taxName(locale, 'CH') }))
+    }
+  })
+
+  test('is written in no template itself', () => {
+    for (const templates of Object.values(languages)) {
+      expect(flatten(templates).filter(([, text]) => VAT.test(text))).toEqual([])
+    }
+  })
 })
 
 test('a report or an expense is sent, and never submitted, in the four languages', () => {

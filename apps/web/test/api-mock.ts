@@ -40,6 +40,7 @@ const QUIET: Record<string, Answer> = {
   'GET /api/categories': () => json({ categories: [] }),
   'GET /api/projects': () => json({ projects: [] }),
   'GET /api/rules': () => json({ rules: [] }),
+  'GET /api/policy': () => json({ isSet: false }),
   'GET /api/vat-rates': () => json({ country: null, own: [], ownOnOtherDays: [] }),
   'GET /api/account/sessions': () => json({ sessions: [] }),
   'GET /api/about': () => json({ version: '1.0.0', sourceUrl: 'https://code.example.com/reimbear' }),

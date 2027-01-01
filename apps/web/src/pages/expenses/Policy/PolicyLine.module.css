@@ -1,0 +1,80 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-3);
+  align-items: baseline;
+  padding-block: var(--rb-policy-line-space, var(--rb-space-3));
+  border-top: 1px dashed var(--rb-text-muted);
+}
+
+.line dt,
+.line dd {
+  margin: 0;
+}
+
+/*
+ * Both begin as narrow as their longest word, or the whole figure. Where that is too wide, the figure takes a line of its
+ * own. What is left goes to the words of the figure first, and then to the name.
+ */
+.line dt {
+  flex: 1 1 auto;
+  width: min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.name {
+  display: block;
+  font-size: var(--rb-font-size-card-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.detail {
+  display: block;
+  line-height: 1.35;
+}
+
+.small {
+  display: block;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  line-height: 1.35;
+}
+
+.line dd {
+  flex: 1000 1 auto;
+  width: min-content;
+  max-width: max-content;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.main {
+  display: block;
+  white-space: nowrap;
+}
+
+.figure {
+  font-size: var(--rb-policy-figure, 2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.figure small {
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+
+/* Where a million is an everyday amount, the figure is as large as the width allows, and has all of it on a phone. */
+.figure[data-long] {
+  font-size: min(var(--rb-policy-figure, 2rem), calc((100cqi - 7rem) / (var(--rb-policy-length) * 0.56)));
+}
+
+.line .below {
+  flex: 1 1 100%;
+  max-width: none;
+  text-align: start;
+}

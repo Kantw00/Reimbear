@@ -1,4 +1,16 @@
-import type { ReportAction, ReportState, Role } from '@reimbear/core'
+import {
+  AMOUNT_SUBJECTS,
+  LIMIT_UNITS,
+  LONG_FLIGHT_KM,
+  MEALS,
+  POLICY_LEVELS,
+  type ReportAction,
+  type ReportState,
+  type Role,
+  TRAIN_CLASSES,
+  TRAVEL_CLASSES,
+  TRAVELS_BY,
+} from '@reimbear/core'
 import type { ExpenseKind } from '@reimbear/reading'
 import {
   bigint,
@@ -16,6 +28,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
+import type { PolicyAnswers } from '../policy/answers.ts'
 
 // The tables of the expense workflow, reached by the role reimbear_app. As in ./schema.ts, these declarations give
 // queries their types and nothing else: the constraints, the grants, the policies and the triggers are in ./migrations.
@@ -246,6 +259,64 @@ export const expenseRule = app.table(
   (table) => [primaryKey({ columns: [table.companyId, table.id] })],
 )
 
+/** What exists once in the policy of a company. A rule whose level is null is off. */
+export const policy = app.table('policy', {
+  companyId: uuid('company_id').primaryKey(),
+  /** False while nobody has saved a policy, and the row only counts the changes of the rules of `expenseRule`. */
+  isSet: boolean('is_set').notNull().default(true),
+  version: integer('version').notNull().default(1),
+  changedAt: time('changed_at').notNull().defaultNow(),
+  mealsLevel: text('meals_level', { enum: POLICY_LEVELS }),
+  guestsLevel: text('guests_level', { enum: POLICY_LEVELS }),
+  hotelsLevel: text('hotels_level', { enum: POLICY_LEVELS }),
+  hotelBookingLevel: text('hotel_booking_level', { enum: ['inform'] }),
+  hotelBookingDays: integer('hotel_booking_days'),
+  shortFlightLevel: text('short_flight_level', { enum: ['inform', 'warn'] }),
+  shortFlightDays: integer('short_flight_days'),
+  shortFlightClass: text('short_flight_class', { enum: TRAVEL_CLASSES }),
+  longFlightLevel: text('long_flight_level', { enum: ['inform', 'warn'] }),
+  longFlightDays: integer('long_flight_days'),
+  longFlightClass: text('long_flight_class', { enum: TRAVEL_CLASSES }),
+  longFlightFromKm: integer('long_flight_from_km').notNull().default(LONG_FLIGHT_KM),
+  trainLevel: text('train_level', { enum: ['inform'] }),
+  trainClass: text('train_class', { enum: TRAIN_CLASSES }),
+  city: text('city'),
+  cityCountry: text('city_country'),
+  cityId: integer('city_id'),
+  neverPaid: texts('never_paid'),
+  words: text('words'),
+  /** This rule and the next two are here when they inform or are off, and in `expenseRule` when they warn or block. */
+  receiptLevel: text('receipt_level', { enum: ['inform'] }),
+  receiptAbove: money('receipt_above'),
+  delayLevel: text('delay_level', { enum: ['inform'] }),
+  delayDays: integer('delay_days'),
+  duplicateLevel: text('duplicate_level', { enum: ['inform'] }),
+})
+
+/** An amount of the policy, for everybody or for a team, or the class of a flight for a team. */
+export const policyAmount = app.table(
+  'policy_amount',
+  {
+    id: id(),
+    companyId: companyId(),
+    subject: text('subject', { enum: [...AMOUNT_SUBJECTS, 'limit', 'short-flight', 'long-flight'] }).notNull(),
+    teamId: uuid('team_id'),
+    country: text('country'),
+    city: text('city'),
+    /** The city as `plainMerchant` writes it. */
+    cityKey: text('city_key'),
+    cityId: integer('city_id'),
+    categoryId: uuid('category_id'),
+    unit: text('unit', { enum: LIMIT_UNITS }),
+    /** Of a limit for everybody only. */
+    level: text('level', { enum: POLICY_LEVELS }),
+    amount: money('amount'),
+    travelClass: text('travel_class', { enum: TRAVEL_CLASSES }),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.companyId, table.id] })],
+)
+
 /** Written only through `nextNumber`. */
 export const counter = app.table(
   'counter',
@@ -443,6 +514,22 @@ export const expense = app.table(
     readingId: uuid('reading_id'),
     confirmedFields: texts('confirmed_fields'),
     attendees: texts('attendees'),
+    // What the policy asks for, null as long as nobody said it: see `ExpenseFacts`.
+    meal: text('meal', { enum: MEALS }),
+    people: smallint('people'),
+    nights: smallint('nights'),
+    city: text('city'),
+    cityId: integer('city_id'),
+    travelsBy: text('travels_by', { enum: TRAVELS_BY }),
+    fromCity: text('from_city'),
+    fromCityId: integer('from_city_id'),
+    toCity: text('to_city'),
+    toCityId: integer('to_city_id'),
+    bookedOn: day('booked_on'),
+    departsOn: day('departs_on'),
+    distanceKm: integer('distance_km'),
+    /** What the policy said when it was last sent. See ../policy/answers.ts. */
+    policyAnswers: jsonb('policy_answers').$type<PolicyAnswers>(),
     reversesId: uuid('reverses_id'),
     /** The first submission. */
     lockedAt: time('locked_at'),
@@ -525,6 +612,8 @@ export const ruleFinding = app.table(
         'mileage-year-set-right',
         'distance-changed',
         'distance-not-measured',
+        'policy-amount',
+        'policy-booking',
       ],
     }).notNull(),
     level: text('level', { enum: LEVELS }).notNull(),
@@ -580,6 +669,8 @@ export const mileageTrip = app.table(
     fromPlace: text('from_place').notNull(),
     toPlace: text('to_place').notNull(),
     metres: integer('metres').notNull(),
+    /** The miles as they were typed, for a trip in miles. The metres are then rounded. */
+    hundredthsOfMile: integer('hundredths_of_mile'),
     year: smallint('year').notNull(),
     metresBefore: bigint('metres_before', { mode: 'number' }),
     rule: jsonb('rule').$type<unknown>(),
@@ -651,6 +742,7 @@ export const mileageRate = app.table(
     fromDay: day('from_day').notNull(),
     /** Null where the company goes back to the official rate from this day on. */
     perKm: text('per_km'),
+    perMile: text('per_mile'),
     createdAt: createdAt(),
   },
   (table) => [primaryKey({ columns: [table.companyId, table.id] })],

@@ -7,9 +7,9 @@ export function countryName(country: string, locale: RegionalLocale): string {
   return new Intl.DisplayNames(locale, { type: 'region' }).of(country) ?? country
 }
 
-/** The decimal text of a rate per kilometre, with its currency: `CHF 0.75`. Two decimals at least, and four at most. */
-export function ratePerKm(perKm: string, currency: string, locale: RegionalLocale): string {
-  return formatPriceIn(perKm, currency, locale, { least: 2, most: 4 })
+/** The decimal text of a mileage rate, with its currency: `CHF 0.75`. Two decimals at least, and four at most. */
+export function writeRate(amount: string, currency: string, locale: RegionalLocale): string {
+  return formatPriceIn(amount, currency, locale, { least: 2, most: 4 })
 }
 
 /** An amount as a person types it, without its currency nor decimals that are zero: 2000 is `20`, 2050 is `20.50`. */

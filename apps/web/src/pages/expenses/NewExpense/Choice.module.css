@@ -1,0 +1,65 @@
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: var(--rb-space-2);
+  padding: 0;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.parts {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  min-height: var(--rb-control-height);
+  padding: 2px;
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-control);
+}
+
+.parts[data-wrong] {
+  border-color: var(--rb-danger);
+}
+
+.parts label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--rb-target-size);
+  padding-inline: var(--rb-space-1);
+  border-radius: calc(var(--rb-radius-control) - 4px);
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.parts label:hover {
+  background: var(--rb-highlight);
+}
+
+.parts label:has(:checked) {
+  background: var(--rb-primary);
+  color: var(--rb-on-primary);
+}
+
+.parts label:has(:focus-visible) {
+  outline: var(--rb-focus-ring);
+  outline-offset: var(--rb-focus-offset);
+}
+
+.parts input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

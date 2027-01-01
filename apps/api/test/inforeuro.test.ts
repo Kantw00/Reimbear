@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isCurrencyInForce } from '@reimbear/core'
 import { expect, test } from 'vitest'
 import { parseInforEuro } from '../src/rates/inforeuro.ts'
 import { RatesUnreadable } from '../src/rates/rates.ts'
@@ -80,4 +81,23 @@ test.each<[string, string]>([
   ['a euro too large to store', rows(['EUR', 1e21], ['USD', 1])],
 ])('a file with %s is refused whole', (_what, json) => {
   expect(() => parseInforEuro(json, '2026-12')).toThrow(RatesUnreadable)
+})
+
+test('every name of the file is a currency of ISO 4217 in force, and ZIG is the one that it calls ZWG', () => {
+  const all = read('2026-12-all.json')
+  const names = (JSON.parse(all) as { isoA3Code: string }[]).map(({ isoA3Code }) => isoA3Code)
+  expect(names).toHaveLength(152)
+  expect(names.filter((name) => !isCurrencyInForce(name))).toEqual(['ZIG'])
+
+  const rates = parseInforEuro(all, '2026-12')[0]?.rates ?? []
+  // Without the euro itself.
+  expect(rates).toHaveLength(151)
+  expect(rates.filter(({ currency }) => !isCurrencyInForce(currency))).toEqual([])
+  expect(rates).toContainEqual({ currency: 'ZWG', perEuro: '29.26653' })
+})
+
+test('a currency with both of its names counts once, and only if they agree', () => {
+  const [month] = parseInforEuro(rows(['ZIG', 29.26653], ['ZWG', 29.26653]), '2026-12')
+  expect(month?.rates).toEqual([{ currency: 'ZWG', perEuro: '29.26653' }])
+  expect(() => parseInforEuro(rows(['ZIG', 29.26653], ['ZWG', 30]), '2026-12')).toThrow(RatesUnreadable)
 })

@@ -10,13 +10,21 @@ import { LinesOnTheirWay } from './LinesOnTheirWay.tsx'
 import { focusLine } from './listKeys.ts'
 import { OpenReport } from './OpenReport.tsx'
 import { addressOf, type Failure, Queue, useAbout } from './Queue.tsx'
-import { type Decided, type Decision, everyWaiting, isSameVersion, type Version, type Waiting } from './reports.ts'
+import {
+  type Decided,
+  type Decision,
+  everyWaiting,
+  isSameVersion,
+  needsLook,
+  type Version,
+  type Waiting,
+} from './reports.ts'
 import { useWriting } from './writing.ts'
 
 /** What waits, in the order in which it is shown. */
 const inOrder = (reports: readonly Waiting[]) => [
-  ...reports.filter(({ flagged }) => !flagged),
-  ...reports.filter(({ flagged }) => flagged),
+  ...reports.filter((report) => !needsLook(report)),
+  ...reports.filter(needsLook),
 ]
 
 /** What waits for the decision of a manager: the list, and the one that the address names, open. */

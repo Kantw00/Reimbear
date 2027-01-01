@@ -101,6 +101,11 @@
   padding: 0.0625rem 0.5rem;
 }
 
+.unchecked {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
 /* A long name leaves room for what was found. */
 .marks .acting {
   display: block;

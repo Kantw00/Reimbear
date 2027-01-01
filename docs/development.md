@@ -86,6 +86,54 @@ A test fails when they are out of date. Another one fails when a refusal has a n
 
 They are written as in the country of the company, in the language of the person: `localeOf` of `@reimbear/core` decides how. In the web app, take the locale from `useLocale`, and write a day with `writeDay` and several with `writeDays`. The numbers that `t` is given, such as a `count`, are written so by themselves; those that only name something, such as the number of a payment, are listed in `apps/web/src/i18n/numbers.ts` and stay as they are. Never give the language alone to `Intl` or to `formatAmount`: a test fails when a file does.
 
+## The cities, and the official nights
+
+`packages/places` holds the cities of the world, by which an expense policy finds a place, and an official list of amounts for hotel nights. The server reads both from files of the package and asks nobody.
+
+The cities come from [GeoNames](https://www.geonames.org/) and the codes of their airports from [OurAirports](https://ourairports.com/data/). Make the list again before a release, from files of the same day. They take about 1 GB, so keep them outside the repository:
+
+```sh
+folder=$(mktemp -d)
+for file in cities500.zip alternateNamesV2.zip countryInfo.txt admin1CodesASCII.txt admin2Codes.txt; do
+  curl --fail --location --output "$folder/$file" "https://download.geonames.org/export/dump/$file"
+done
+curl --fail --location --output "$folder/airports.csv" https://davidmegginson.github.io/ourairports-data/airports.csv
+unzip -d "$folder" "$folder/cities500.zip"
+unzip -o -d "$folder" "$folder/alternateNamesV2.zip"
+pnpm --filter @reimbear/places make-cities "$folder" "$(date +%F)"
+pnpm --filter @reimbear/places test
+```
+
+It writes `data/cities.tsv` and `data/regions.tsv`. Look at the difference before you commit it: a policy keeps the identifiers of its cities, so a city that goes is one that somebody may have chosen. The script stops when a correction in `scripts/by-hand.ts` no longer fits. It names the large airports that are near no city, and every airport that is more than 45 km from the city that it was given: look at each new one, and correct it by hand when it is for another city.
+
+`data/official-nights-2026.tsv` is the list of the German Finance Ministry for 2026, in the order of its letter and in its words. For the letter of another year, write a new file in the same form, compare it row by row with the one before, and change its source in `src/official-nights.ts` and the count in the test. The amounts stay as they are printed. Do not take a list whose terms do not allow it to be passed on.
+
+## An update brings the data along
+
+A company that runs a released version updates with one command, and finds every expense, amount, receipt and setting as it left them. Nobody is ever asked to start again, or to export and import by hand. This holds for every version that was released, not only for the last one: an installation can be several versions behind.
+
+So, for every change:
+
+- **A migration that was released never changes.** What is stored differently from now on gets a new migration, which also carries over what is there already: it fills the new column from the old one, converts the old values, moves the rows. It runs as a whole or not at all.
+- **The same goes for what is stored outside the tables:** the files of the receipts, each version of a report that was sent, the secrets, the settings in `.env`. A new form reads the old one, or the update converts it.
+- **What was sent keeps the rules of its day.** An update never judges, prices or books again what a person has sent, approved or paid.
+- **The API keeps answering older clients.** New fields are optional in requests, and answers only gain fields: an app on a phone is updated later than its server, or earlier.
+- **Where a value cannot be carried over,** the version is not ready. If there is truly no way, the notes of the release say what is lost before anybody updates, and the update refuses to run until an administrator has said yes.
+
+A test holds this. `apps/api/test/fixtures/` has, for each released version, a database as that version left it, with companies, expenses, reports and payments in it, and every answer that the version gave about them. `apps/api/test/update-from-<version>.test.ts` brings it to the code of today and compares each answer, export and file for the bank: nothing may differ but new fields. `SOURCE.md` beside each database says how it was made. When a version is released, its database is added there, and the tests of the earlier versions stay.
+
+While a version is not released, its own migrations can still change. From the day of the release they cannot.
+
+## The reading of receipts
+
+The tests play the provider, and cannot tell whether the real one takes our instructions and understands them. After a change of `packages/reading/src/claude.ts` or `schema.ts`, have the invented papers in `packages/reading/examples` read for real, with a key of your own. It costs less than a cent:
+
+```sh
+ANTHROPIC_API_KEY=... pnpm --filter @reimbear/reading try-examples
+```
+
+It names what came out otherwise than it has to, and ends with an error then. `try <picture>` shows all that is read on a receipt of yours. After a change of a paper, `draw-examples` draws the pictures again, with the browser of the [browser tests](#the-browser-tests).
+
 ## Checks
 
 ```sh
@@ -109,12 +157,13 @@ pnpm e2e
 
 The first command is needed once, and again when the version of Playwright changes. Build again after each change to the web app: the tests refuse to start on a build that is missing or older than its source, and name the file that is newer. All of them take about three minutes.
 
-Each file has a server and an empty database of its own, on the ports 43117 and 43118, which have to be free. The tests of a file follow each other in one company, so run a file as a whole:
+Each file has a server and an empty database of its own, on the ports 43117, 43118 and 43119, which have to be free. The tests of a file follow each other in one company, so run a file as a whole:
 
 | Command | What it goes through |
 |---|---|
 | `pnpm e2e --project foundation` | From the set-up to single sign-on: accounts, invitations, roles |
 | `pnpm e2e --project expenses` | From the photo of a receipt to the payment file, every page of each role, and what nobody may see |
+| `pnpm e2e --project anywhere` | A company in Los Angeles and one in Tokyo, from the set-up to "paid" |
 | `pnpm e2e --project runner` | What the tests say when something breaks |
 
 A test that fails says at which address and under which heading each open page was. A test also fails when a page had an error that nothing caught, when the browser refused something that the page asked for, or when an answer came without its Content-Security-Policy. `e2e/test-results` then holds a trace of every step: open it with `pnpm --filter @reimbear/e2e exec playwright show-trace <file>`.

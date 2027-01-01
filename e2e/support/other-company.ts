@@ -28,7 +28,15 @@ const TABLES = {
   report: 'app.report',
   export: 'app.export',
   payment: 'app.payment_batch',
+  place: 'app.policy_amount',
+  exception: 'app.policy_amount',
 } as const
+
+/** Where one table holds two kinds: which of its rows are meant. */
+const ONLY: Partial<Record<keyof typeof TABLES, string>> = {
+  place: "team_id is null and subject = 'night'",
+  exception: 'team_id is not null',
+}
 
 export type Kind = keyof typeof TABLES | 'person'
 
@@ -101,6 +109,10 @@ export const REQUESTS: readonly Request[] = [
   },
   // It answers as for somebody whom nobody knows.
   { method: 'POST', path: '/api/privacy/leavers/{userId}/export', of: 'person', body: PROOF, status: 422 },
+  { method: 'PATCH', path: '/api/policy/places/{id}', of: 'place', body: { amount: 21000 } },
+  { method: 'DELETE', path: '/api/policy/places/{id}', of: 'place' },
+  { method: 'PATCH', path: '/api/policy/exceptions/{id}', of: 'exception', body: { amount: 12000 } },
+  { method: 'DELETE', path: '/api/policy/exceptions/{id}', of: 'exception' },
 ]
 
 /** The address of a request, with the ids that it needs. */
@@ -138,7 +150,11 @@ export async function requestsOfApi(): Promise<string[]> {
 /** Makes one of each object that nothing else in the tests makes. */
 export async function makeTheRest(administrator: Person, accountant: Person, picture: Buffer): Promise<void> {
   const { ask } = administrator
-  await answerOf(ask('POST', '/api/teams', { id: newId(), name: 'Sales' }))
+  const team = newId()
+  await answerOf(ask('POST', '/api/teams', { id: team, name: 'Sales' }))
+  const night = { id: newId(), country: 'PT', city: null, cityId: null, amount: 18000 }
+  await answerOf(ask('POST', '/api/policy/places', night))
+  await answerOf(ask('POST', '/api/policy/exceptions', { id: newId(), teamId: team, subject: 'guests', amount: 9000 }))
   await answerOf(ask('POST', '/api/projects', { id: newId(), name: 'Trade fair' }))
   await answerOf(ask('POST', '/api/invitations', { email: 'later@boreal.test', roles: ['employee'] }))
   await answerOf(ask('PUT', '/api/mileage/rates', { vehicleKind: 'bicycle', fromDay: daysAgo(-1), perKm: '0.25' }))
@@ -160,9 +176,11 @@ export async function objectsOf(companyId: string): Promise<Record<Kind, string>
     const found: [string, string][] = []
     for (const [kind, table] of Object.entries(TABLES)) {
       const column = kind === 'trip' ? 'expense_id' : 'id'
-      const { rows } = await client.query(`select ${column} as id from ${table} where company_id = $1 limit 1`, [
-        companyId,
-      ])
+      const only = ONLY[kind as keyof typeof TABLES] ?? 'true'
+      const { rows } = await client.query(
+        `select ${column} as id from ${table} where company_id = $1 and ${only} limit 1`,
+        [companyId],
+      )
       if (!rows[0]) throw new Error(`The company has no ${kind}`)
       found.push([kind, rows[0].id])
     }

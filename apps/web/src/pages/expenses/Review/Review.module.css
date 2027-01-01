@@ -393,6 +393,11 @@
   white-space: nowrap;
 }
 
+/* The rate itself is never cut: 1… is no shorter 19%. */
+:is(.value, .rate, .vat) > span:has(+ small) {
+  flex: none;
+}
+
 :is(.value, .rate, .vat) > small {
   flex: 0 1 auto;
   overflow: hidden;
@@ -434,21 +439,47 @@
   border-color: var(--rb-danger);
 }
 
-/* It lies over the next line, so that no line moves while something is typed. */
-.wrong {
+/*
+ * It lies over the next line, so that no line moves while something is typed. Above the field, where the bar leaves no
+ * room under it. The question is the nearer one to the field: what is wrong appears beyond it, and moves no answer.
+ */
+.beside {
   position: absolute;
   inset-block-start: calc(100% + 0.25rem);
   inset-inline-end: 0;
   z-index: 2;
-  width: 13rem;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  align-items: flex-end;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  text-align: start;
+  white-space: normal;
+}
+
+.beside[data-above] {
+  inset-block: auto calc(100% + 0.25rem);
+  flex-direction: column;
+}
+
+.wrong {
+  max-width: 13rem;
   padding: var(--rb-space-2);
   border: 1px solid var(--rb-danger);
   border-radius: 0.375rem;
   background: var(--rb-background);
   color: var(--rb-danger);
   font-size: var(--rb-font-size-small);
-  text-align: start;
-  white-space: normal;
+}
+
+/* The class of the question itself comes from another file, which may be read after this one. */
+.beside .asks {
+  margin: 0;
+  padding: var(--rb-space-3);
+  border: 1px solid var(--rb-text);
+  border-radius: 0.375rem;
+  background: var(--rb-background);
 }
 
 .stacked {

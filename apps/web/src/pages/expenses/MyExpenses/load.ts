@@ -1,7 +1,8 @@
 import type { paths } from '@reimbear/api-types'
-import type { ReportState } from '@reimbear/core'
+import type { ReportState, TaxMode } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
+import { EVERY_FACT, factsOfPolicy, type PolicyFacts } from '../NewExpense/policyUse.ts'
 
 type Answered<Path extends keyof paths> = paths[Path] extends {
   get: { responses: { 200: { content: { 'application/json': infer Body } } } }
@@ -35,11 +36,17 @@ export type Home = {
   categories: ReadonlyMap<string, Category>
   /** The country of the company, which says what becomes of the taxes of a receipt that was read. */
   country: string | null
+  /** How it writes down the taxes at home. */
+  taxMode?: TaxMode | undefined
   account: Answered<'/api/bank-account'> | null
   /** Whether receipts are read at all. */
   isReading: boolean
   /** Whether the company has to give a key and has not. Whoever can do nothing about it may not know. */
   isKeyMissing: boolean
+  /** Whether the company has an expense policy to read. */
+  hasPolicy: boolean
+  /** The facts that a receipt fills in for it. */
+  policyFacts: PolicyFacts
 }
 
 type Answer<Data> = { data?: Data | undefined; error?: unknown }
@@ -123,13 +130,14 @@ export async function loadHome(): Promise<Answer<Home>> {
       reportsIn('draft'),
       ...UNDER_WAY.map(reportsIn),
     ])
-    const [paid, recent, categories, account, reading, company] = await Promise.all([
+    const [paid, recent, categories, account, reading, company, policy] = await Promise.all([
       paidReports().then(given),
       api.GET('/api/expenses', { params: { query: { limit: MOST } } }),
       api.GET('/api/categories'),
       api.GET('/api/bank-account'),
       api.GET('/api/reading'),
       api.GET('/api/companies/current'),
+      api.GET('/api/policy'),
     ])
     const expenses = openPages.flatMap((page) => page.expenses)
     const loose = expenses.filter(({ reportId }) => reportId === null)
@@ -160,9 +168,12 @@ export async function loadHome(): Promise<Answer<Home>> {
         receipts,
         categories: new Map((categories.data?.categories ?? []).map((category) => [category.id, category])),
         country: company.data?.country ?? null,
+        taxMode: company.data?.taxMode,
         account: account.data ?? null,
         isReading: on,
         isKeyMissing: !on && keyOf === 'company' && keyEnd === null,
+        hasPolicy: policy.data?.isSet ?? false,
+        policyFacts: policy.data ? factsOfPolicy(policy.data) : EVERY_FACT,
       },
     }
   } catch (error) {

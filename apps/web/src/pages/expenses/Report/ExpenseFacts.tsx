@@ -1,6 +1,8 @@
-import { formatPriceIn } from '@reimbear/core'
+import { formatNumber, formatPriceIn } from '@reimbear/core'
 import type { ReactNode } from 'react'
 import { Badge } from '../../../components/index.ts'
+import { useFactWords } from '../../../expenses/policy/useFactWords.ts'
+import { writeRateDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { handFields, readAmount, readTaxes } from './changedFields.ts'
 import styles from './ExpenseFacts.module.css'
@@ -15,6 +17,8 @@ type ExpenseFactsProps = {
   names: Names
   /** The currency of the company. */
   currency: string
+  /** Whether its reader is the one who spent it. */
+  isOwn?: boolean
 }
 
 type Fact = {
@@ -31,10 +35,11 @@ type Corrected = NonNullable<ReportExpense['corrected']>
  * What an expense says, one line for each thing. A field that a person changed or typed is marked as such, for whoever
  * approves it, with what was read on the receipt below it.
  */
-export function ExpenseFacts({ expense, names, currency: companyCurrency }: ExpenseFactsProps) {
+export function ExpenseFacts({ expense, names, currency: companyCurrency, isOwn = false }: ExpenseFactsProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const words = useWords()
+  const inPolicy = useFactWords()
   const hand = handFields(expense)
   const { currency, amount, trip, lines, taxes, tip, rate, rateSource, rateDay } = expense
 
@@ -56,13 +61,14 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
     if (field === 'spentOn') return words.dayOf(read)
     if (field === 'country') return words.country(read)
     if (field === 'amount') return readAmount(read, readCurrency, locale)
-    if (field !== 'taxes') return read
+    if (field !== 'taxes') return inPolicy.write(field, read) ?? read
     return taxList(readTaxes(read).map((tax) => ({ ...tax, amount: readAmount(tax.amount, readCurrency, locale) })))
   }
 
   function rateText(): string | null {
     if (rate === null || currency === null || rateSource === null || rateSource === 'same') return null
-    const day = rateDay === null ? '' : words.dayOf(rateDay)
+    const day =
+      rateDay === null ? '' : writeRateDay({ source: rateSource, day: rateDay }, locale, { year: 'unless-this-one' })
     const price = (value: string, of: string) => formatPriceIn(value, of, locale, { least: 0, most: 10 })
     return t('reports.facts.rateOf', {
       from: price('1', currency),
@@ -81,6 +87,9 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
   const taxValue = isAbroad ? taxList(taxes.map((tax) => ({ ...tax, amount: paid(tax.amount) }))) : vatOf(lines)
 
   const isPurchase = trip === null
+  // Whether it was a flight or a train is only said where that is not what was read.
+  const by = hand.has('travelsBy') && expense.travelsBy
+  const way = [expense.fromCity, expense.toCity].filter(Boolean).join(' – ')
   const facts: (Fact | null)[] = [
     isPurchase ? { name: t('reports.facts.merchant'), value: expense.merchant, fields: ['merchant'] } : null,
     isPurchase
@@ -91,7 +100,7 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
         }
       : null,
     trip && { name: t('reports.facts.way'), value: `${trip.from} – ${trip.to}` },
-    trip && { name: t('reports.facts.distance'), value: words.kilometres(trip.metres), fields: ['distance'] },
+    trip && { name: t('reports.facts.distance'), value: words.distance(trip), fields: ['distance'] },
     { name: t('reports.facts.date'), value: expense.spentOn && words.dayOf(expense.spentOn), fields: ['spentOn'] },
     {
       name: t('reports.facts.category'),
@@ -110,6 +119,29 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
           fields: ['country'],
         }
       : null,
+    { name: t('reports.facts.city'), value: expense.city, fields: ['city'] },
+    {
+      name: t('reports.facts.nights'),
+      value: expense.nights !== null && formatNumber(expense.nights, locale),
+      fields: ['nights'],
+    },
+    { name: t('reports.facts.meal'), value: expense.meal && t(`policy.sum.parts.${expense.meal}`), fields: ['meal'] },
+    {
+      name: t('reports.facts.journey'),
+      value: [by && inPolicy.write('travelsBy', by), way].filter(Boolean).join(': '),
+      fields: ['travelsBy', 'fromCity', 'toCity'],
+    },
+    {
+      name: t('reports.facts.booked'),
+      // One rule asks for it. Where that only informs, nobody else is told of it.
+      value: (isOwn || expense.policy?.booking) && expense.bookedOn && words.dayOf(expense.bookedOn),
+      fields: ['bookedOn'],
+    },
+    {
+      name: t('reports.facts.departure'),
+      value: expense.departsOn && words.dayOf(expense.departsOn),
+      fields: ['departsOn'],
+    },
     isPurchase
       ? { name: t('reports.facts.paid'), value: amount !== null && paid(amount), fields: ['amount', 'currency'] }
       : null,
@@ -130,33 +162,37 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
   return (
     <dl className={styles.facts}>
       {facts.map((fact) => {
-        // What accounting took away is said too.
-        if (!fact || !(fact.value || fact.corrected)) return null
-        const { corrected } = fact
-        const marks = (fact.fields ?? []).flatMap((field) => {
+        const marks = (fact?.fields ?? []).flatMap((field) => {
           const mark = hand.get(field)
           return mark ? [{ field, ...mark }] : []
         })
+        const emptied = marks.find(({ sent }) => sent === '')
+        // What accounting took away is said too, and a fact that the person took out.
+        if (!fact || !(fact.value || fact.corrected || emptied)) return null
+        const { corrected } = fact
         const kinds = [...new Set(marks.map(({ kind }) => kind))]
-        // The first field is enough: an amount says its currency.
-        const changed = marks.find(({ kind }) => kind === 'differs-from-reading')
+        const isChanged = marks.filter(({ kind }) => kind === 'differs-from-reading')
+        // An amount says its currency.
+        const changed = isChanged.filter(({ field }) => field !== 'currency' || isChanged.length === 1)
         const measured = marks.find(({ kind }) => kind === 'distance-changed')?.read
         return (
           <div key={fact.name}>
             <dt>{fact.name}</dt>
             <dd>
               <span className={styles.value}>
-                {fact.value || t('reports.facts.none')}
+                {fact.value || (emptied && inPolicy.write(emptied.field, '')) || t('reports.facts.none')}
                 {kinds.map((kind) => (
                   <Badge key={kind} tone="warning" className={styles.mark}>
                     {t(`reports.flags.${kind}`)}
                   </Badge>
                 ))}
               </span>
-              {changed && (
-                <small>{t('reports.facts.wasRead', { value: writeRead(changed.field, changed.read ?? '') })}</small>
+              {changed.map(({ field, read }) => (
+                <small key={field}>{t('reports.facts.wasRead', { value: writeRead(field, read ?? '') })}</small>
+              ))}
+              {expense.trip && measured && (
+                <small>{t('reports.facts.measured', { value: words.distance(expense.trip, Number(measured)) })}</small>
               )}
-              {measured && <small>{t('reports.facts.measured', { value: words.kilometres(measured) })}</small>}
               {corrected && (
                 <small>
                   {t('reports.facts.corrected', {

@@ -2,6 +2,7 @@ import type { Role } from '@reimbear/core'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
+import { ABOVE_IN_ZURICH, ACME_POLICY, judgedBy, policyWith, ZURICH } from '../../../../test/acme-policy.ts'
 import { held, json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { homeAnswers } from '../../../../test/home-answers.ts'
@@ -23,6 +24,7 @@ const ACCOUNT = {
   id: newId(),
   name: LUC.name,
   ibanEnd: '2957',
+  national: null,
   address: { postCode: '8000', town: 'Zurich', country: 'CH' },
 }
 
@@ -572,6 +574,136 @@ describe('a report whose sending got no answer', () => {
   })
 })
 
+test('an expense above a limit of the policy says by how much, and its reason goes along again', async () => {
+  const { rule: _, ...finding } = { ...ABOVE_IN_ZURICH, explanation: 'Trade fair week.' }
+  const hotel = expenseOf({ merchant: 'Hotel Seeblick', findings: [finding] })
+  const flight = expenseOf({ merchant: 'Nordair', findings: [{ ...finding, kind: 'policy-booking' }] })
+  const { calls } = open(
+    { loose: [hotel, flight] },
+    { more: { 'POST /api/expenses/submit': () => json({ results: [] }) } },
+  )
+  expect(await line(UNSENT, 'Hotel Seeblick')).toHaveTextContent(/Above the limit: CHF.38(?!\.)/)
+  expect(await line(UNSENT, 'Nordair')).toHaveTextContent('Booked late')
+  fireEvent.click(screen.getByRole('button', { name: 'Send: Hotel Seeblick' }))
+  const sent = () => calls.find(({ key }) => key === 'POST /api/expenses/submit')?.body
+  await waitFor(() =>
+    expect(sent()).toMatchObject({ explanations: [{ kind: 'policy-amount', text: 'Trade fair week.' }] }),
+  )
+})
+
+describe('above the policy, and nobody asked why yet', () => {
+  const { rule: _, ...found } = ABOVE_IN_ZURICH
+  const night = { spentOn: '2026-03-04', country: 'CH', city: 'Zurich', cityId: ZURICH, nights: 1, categoryId: newId() }
+  const facts = { ...night, companyAmount: 25_800, meal: null, people: null }
+  const journey = { travelsBy: null, fromCity: null, toCity: null, bookedOn: null, departsOn: null }
+  const policy = judgedBy(ACME_POLICY, { ...facts, ...journey, id: newId() }, 'hotel')
+  const hotelOf = (merchant: string) => expenseOf({ merchant, findings: [found], policy })
+  const dialog = () => screen.findByRole('dialog', { name: 'Explain before you send' })
+  const SUBMIT = 'POST /api/expenses/submit'
+
+  test('an expense asks before it leaves its line, and gets the reason', async () => {
+    const hotel = hotelOf('Hotel Seeblick')
+    const home: Home = { loose: [hotel, expenseOf({ merchant: 'Alpenbahn' })] }
+    const { calls } = open(home, { more: sendingFrom(home) })
+    const user = userEvent.setup()
+    const press = await screen.findByRole('button', { name: 'Send: Hotel Seeblick' })
+    await user.click(press)
+    // The list names no rule, and what the policy says of the expense does.
+    expect(await dialog()).toHaveTextContent(
+      /CHF.38\.00 above the limit \(17%\)\. It comes to CHF.258\.00, and the limit is CHF.220\.00 for a night in Zurich\./,
+    )
+    expect(await axeViolations(await dialog())).toEqual([])
+    await user.keyboard('{Escape}')
+    expect(press).toHaveFocus()
+    expect(calls.filter(({ key }) => key === SUBMIT)).toEqual([])
+
+    await user.click(press)
+    await user.type(within(await dialog()).getByLabelText(/^Hotel Seeblick: Above the limit/), ' Trade fair week. ')
+    await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Alpenbahn' })).toHaveFocus())
+    expect(calls.filter(({ key }) => key === SUBMIT).map(({ body }) => body)).toEqual([
+      {
+        expenses: [{ id: hotel.id, version: hotel.version }],
+        explanations: [{ expenseId: hotel.id, kind: 'policy-amount', text: 'Trade fair week.' }],
+      },
+    ])
+  })
+
+  test('two limits that are exceeded by the same amount are each named by their own', async () => {
+    const twoNights = {
+      ...facts,
+      ...journey,
+      id: newId(),
+      city: 'Bern',
+      cityId: null,
+      nights: 2,
+      companyAmount: 43_800,
+    }
+    const limit = { categoryId: night.categoryId, unit: 'expense', amount: 36_000, level: 'warn' } as const
+    const both = policyWith({ hotels: { level: 'warn' }, limits: [limit] }, { nights: ACME_POLICY.nights })
+    // A finding has the city of the expense, also where the amount is the one for everywhere.
+    const same = { city: 'Bern', limit: 36_000, counted: 43_800, excess: 7_800, percent: 22, others: 0 }
+    const findings = [1, 2].map((times) => ({ ...found, detail: { fields: [], policy: { ...same, times } } }))
+    open({ loose: [expenseOf({ merchant: 'Hotel Krone', findings, policy: judgedBy(both, twoNights, 'hotel') })] })
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Send: Hotel Krone' }))
+    expect(await dialog()).toHaveTextContent(/CHF.360\.00 for an expense\..*CHF.360\.00 for 2 nights in Bern\./)
+  })
+
+  test('ticked expenses ask for each of them at once, and leave without an answer too', async () => {
+    const [one, two] = [hotelOf('Hotel Seeblick'), hotelOf('Hotel Krone')]
+    const late = { ...found, kind: 'policy-booking' as const, explanation: 'The customer moved the day.' }
+    const flight = expenseOf({ merchant: 'Nordair', findings: [late] })
+    const home: Home = { loose: [one, two, flight] }
+    const { calls } = open(home, { more: sendingFrom(home) })
+    const user = userEvent.setup()
+    for (const name of ['Hotel Seeblick', 'Hotel Krone', 'Nordair']) {
+      await user.click(await screen.findByRole('checkbox', { name: `Select ${name}` }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    const fields = within(await dialog()).getAllByRole('textbox')
+    // What was said of the flight the last time is not asked again.
+    expect(fields).toHaveLength(2)
+    await user.type(fields[1] as HTMLElement, 'The others were full.')
+    await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(calls.filter(({ key }) => key === SUBMIT)).toHaveLength(1))
+    expect(calls.find(({ key }) => key === SUBMIT)?.body).toMatchObject({
+      expenses: [{ id: one.id }, { id: two.id }, { id: flight.id }],
+      explanations: [
+        { expenseId: flight.id, kind: 'policy-booking', text: 'The customer moved the day.' },
+        { expenseId: two.id, kind: 'policy-amount', text: 'The others were full.' },
+      ],
+    })
+  })
+
+  test('a report asks for what is in it, and keeps what was written when it could not be sent', async () => {
+    const hotel = hotelOf('Hotel Seeblick')
+    const bern = reportOf({ title: 'Bern', version: 2, expenses: [expenseOf(), hotel] })
+    const key = `POST /api/reports/${bern.id}/submit`
+    const { calls } = open({ reports: [bern] }, { more: { [key]: () => json({ code: 'CHANGED_MEANWHILE' }, 409) } })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Send: Bern' }))
+    await user.type(within(await dialog()).getByRole('textbox'), 'Trade fair week.')
+    await user.click(within(await dialog()).getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Bern stays here'))
+    expect(calls.find((call) => call.key === key)?.body).toEqual({
+      version: 2,
+      explanations: [{ expenseId: hotel.id, kind: 'policy-amount', text: 'Trade fair week.' }],
+    })
+    await user.click(screen.getByRole('button', { name: 'Send: Bern' }))
+    expect(within(await dialog()).getByRole('textbox')).toHaveValue('Trade fair week.')
+  })
+})
+
+test.each([
+  ['nights', 'How many nights?'],
+  ['city', 'Which city?'],
+  ['meal', 'Which meal?'],
+  ['people', 'Who was there?'],
+])('a fact that a rule of the policy needs is asked for (%s)', async (missing, question) => {
+  open({ loose: [expenseOf({ merchant: 'Hotel Seeblick', missing: [missing] })] })
+  expect(await line('What waits for you', 'Hotel Seeblick')).toHaveTextContent(question)
+})
+
 test('what was said the last time goes along when something is sent again from its line', async () => {
   const said = (explanation: string | null, otherExpenseId: string | null = null) => ({
     ...{ kind: otherExpenseId ? ('duplicate' as const) : ('receipt-required' as const), level: 'warn' as const },
@@ -710,11 +842,25 @@ test('after expenses are put in a report, the focus is on the line of that repor
   await waitFor(() => expect(screen.getByRole('link', { name: 'Vienna' })).toHaveFocus())
 })
 
+const HOTELS = { ...PARKING, id: newId(), name: 'Hotels', kind: 'hotel' as const }
+const OFF = { level: null, days: null, travelClass: null }
+/** A policy with an amount for a night, and nothing else. */
+const WITH_HOTELS = {
+  ...{ isSet: true, changedOn: null, currency: 'CHF', categories: [], team: null },
+  rules: {
+    ...{ meals: { level: null, amounts: [] }, guests: { level: null, amount: null }, hotels: { level: 'warn' } },
+    ...{ shortFlight: OFF, longFlight: OFF },
+  },
+  nights: { elsewhere: 18_000, places: 0 },
+}
+
 test('a report with a field to confirm is opened, and one with a receipt being read waits for it', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   try {
     const doubtful = receiptOf({}, ['date', 'total'])
     const read = receiptOf()
+    const unsure = (value: unknown) => ({ value, certain: false })
+    const stay = receiptOf({}, [], { facts: { city: unsure({ name: 'Zug', id: null }), nights: unsure(3) } })
     // What the server says of an expense whose receipt is not read yet.
     const byHand = { kind: 'typed-by-hand', level: 'warn', otherExpenseId: null, explanation: null } as const
     const running = receiptOf({ reading: { state: 'running', reason: null, fields: null } })
@@ -729,15 +875,29 @@ test('a report with a field to confirm is opened, and one with a receipt being r
           title: 'Osaka',
           expenses: [expenseOf({ receiptId: doubtful.id, confirmedFields: ['date', 'total'] })],
         }),
+        // What was read for the policy is only asked about where the expense says it, and where the policy uses it.
+        reportOf({
+          title: 'Zug',
+          expenses: [
+            expenseOf({
+              ...{ receiptId: stay.id, categoryId: HOTELS.id, city: 'Zug', nights: 3 },
+              confirmedFields: ['city'],
+            }),
+            expenseOf({ receiptId: stay.id, categoryId: HOTELS.id }),
+            expenseOf({ receiptId: stay.id, categoryId: PARKING.id, city: 'Zug', nights: 3 }),
+          ],
+        }),
       ],
-      receipts: [doubtful, read, running],
+      receipts: [doubtful, read, running, stay],
+      categories: [PARKING, HOTELS],
     }
-    open(home)
+    open(home, { more: { 'GET /api/policy': () => json(WITH_HOTELS) } })
     const bern = await line(UNSENT, 'Bern')
     expect(bern).toHaveTextContent('2 fields to confirm')
     expect(bern).not.toHaveTextContent('ready to send')
     expect(within(bern).getByRole('link', { name: 'Open: Bern' })).toBeInTheDocument()
     expect(within(bern).queryByRole('button')).not.toBeInTheDocument()
+    expect(await line(UNSENT, 'Zug')).toHaveTextContent('1 field to confirm')
     const lyon = await line(UNSENT, 'Lyon')
     expect(lyon).toHaveTextContent('Being read')
     expect(within(lyon).queryByRole('button')).not.toBeInTheDocument()
@@ -801,6 +961,20 @@ test('a receipt that was read without a doubt is saved from its line, with what 
       taxes: [{ label: 'USt', rate: 2000, amount: 300 }],
     },
   ])
+})
+
+test('what was read for the policy is saved too while the policy cannot be asked for', async () => {
+  const facts = { city: { value: { name: 'Zug', id: null }, certain: true }, nights: { value: 3, certain: true } }
+  const receipt = receiptOf({}, [], { categoryId: HOTELS.id, facts })
+  const stay = untouchedOf(receipt.id)
+  const home: Home = { loose: [stay], receipts: [receipt], categories: [HOTELS] }
+  const isDown = { 'GET /api/policy': () => json({ code: 'INTERNAL' }, 500) }
+  const { calls } = open(home, { more: { ...AT_HOME, ...isDown, ...savingIn(home, stay) } })
+  const item = await line(WAITING, 'Parkhaus Steinbrücke')
+  await userEvent.setup().click(within(item).getByRole('button', { name: 'Save: Parkhaus Steinbrücke' }))
+  await waitFor(() =>
+    expect(calls.find(({ key }) => key.startsWith('PATCH'))?.body).toMatchObject({ city: 'Zug', nights: 3 }),
+  )
 })
 
 test('all that were read without a doubt are saved at once; one that is refused stays with its reason', async () => {
@@ -962,6 +1136,78 @@ test.each<[string, Role[], Home['reading']]>([
   expect(screen.queryByText(SET_UP)).not.toBeInTheDocument()
 })
 
+const SET_UP_OWN = 'Finish the set-up'
+
+/** What the server says to an administrator of a company in a country, with what it has entered. */
+function companyIn(country: string, entered: { taxMode?: string; years?: number; vat?: object[]; mileage?: object[] }) {
+  const { taxMode = 'rates', years = null, vat = [], mileage = [] } = entered
+  const place = { country, currency: 'KES', timeZone: 'Africa/Nairobi' }
+  return {
+    'GET /api/companies/current': () => json(place),
+    'GET /api/accounting-settings': () => json({ ...place, taxMode, retentionYears: years }),
+    'GET /api/vat-rates': () => json({ country: null, own: vat, ownOnOtherDays: [] }),
+    'GET /api/mileage/rates': () => json({ rates: mileage, changes: [], country: { options: [], checked: false } }),
+  } satisfies Answers
+}
+const missing = () =>
+  within(screen.getByRole('region', { name: SET_UP_OWN }))
+    .getAllByRole('link')
+    .map((link) => [link.textContent, link.getAttribute('href')])
+const TAXES = ['Open the tax rates', '/settings/accounting#vat-rates']
+const MILEAGE = ['Set a mileage rate', '/settings/mileage']
+const PERIOD = ['Enter the period', '/settings/rules#retention']
+
+test('an administrator in Kenya is told all that nobody has entered, with the way to each', async () => {
+  open({ reading: NO_KEY }, { roles: ['admin'], more: companyIn('KE', {}) })
+  const part = await screen.findByRole('region', { name: SET_UP_OWN })
+  expect(part).toHaveTextContent('Reimbear has no rules for Kenya, and guesses nothing.')
+  expect(part).toHaveTextContent('Tax rates Nothing is claimed back until an accountant enters them.')
+  expect(part).toHaveTextContent('Period for keeping receipts Nothing is erased until you enter it.')
+  expect(missing()).toEqual([['Add the AI key', '/settings/reading'], TAXES, MILEAGE, PERIOD])
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+const RATE = { id: newId(), vehicleKind: 'car', fromDay: '2026-01-01', perKm: '45' }
+const VAT = { id: newId(), label: 'VAT', rate: 1600, from: '2026-01-01', until: null }
+
+test.each([
+  ['its taxes are as printed', { taxMode: 'printed' }, [MILEAGE, PERIOD]],
+  ['its rates are entered', { vat: [VAT] }, [MILEAGE, PERIOD]],
+  ['a mileage rate is set', { mileage: [RATE] }, [TAXES, PERIOD]],
+  [
+    'a mileage rate was taken back',
+    { mileage: [RATE, { ...RATE, fromDay: '2026-01-02', perKm: null }], years: 7 },
+    [TAXES, MILEAGE],
+  ],
+])('a company in Kenya is asked only for what is still missing when %s', async (_when, entered, left) => {
+  open({}, { roles: ['admin'], more: companyIn('KE', entered) })
+  await screen.findByRole('region', { name: SET_UP_OWN })
+  expect(missing()).toEqual(left)
+})
+
+test.each<{ when: string; roles: Role[]; answers: Answers; isAsked: boolean }>([
+  {
+    when: 'all is entered in Kenya',
+    roles: ['admin'],
+    answers: companyIn('KE', { vat: [VAT], mileage: [RATE], years: 7 }),
+    isAsked: true,
+  },
+  { when: 'the person is an employee in Kenya', roles: ['employee'], answers: companyIn('KE', {}), isAsked: false },
+  { when: 'the company is in Switzerland', roles: ['admin'], answers: companyIn('CH', {}), isAsked: false },
+])('nothing is said to be missing when $when', async ({ roles, answers, isAsked }) => {
+  const { calls } = open({}, { roles, more: answers })
+  expect(await screen.findByText('No expenses yet')).toBeInTheDocument()
+  await waitFor(() => expect(calls.some(({ key }) => key === 'GET /api/vat-rates')).toBe(isAsked))
+  expect(screen.queryByRole('region', { name: SET_UP_OWN })).not.toBeInTheDocument()
+})
+
+test('a company in Switzerland without the AI key is told of the key alone, as before', async () => {
+  const { calls } = open({ reading: NO_KEY }, { roles: ['admin'], more: companyIn('CH', {}) })
+  expect(await screen.findByRole('region', { name: SET_UP })).toBeInTheDocument()
+  expect(screen.queryByText(SET_UP_OWN)).not.toBeInTheDocument()
+  expect(calls.map(({ key }) => key)).not.toContain('GET /api/mileage/rates')
+})
+
 test('what a person gets back says where it goes, what is taken off and what comes later', async () => {
   const taken = reportOf({
     title: 'Taxi Morgenrot',
@@ -1029,6 +1275,31 @@ test('what is on its way comes in the order of the way, with what was paid in an
   expect(items[1]).toHaveTextContent('incl. JPY 97,400')
   expect(items[1]).toHaveTextContent('5 March, 2 expenses')
   expect(items[2]).toHaveTextContent('Reimbursed')
+})
+
+test('an amount has a line of its own on a phone when it is long, also one that was paid in another currency', async () => {
+  const alone = (title: string, input: object) =>
+    reportOf({ title, single: true, state: 'submitted', expenses: [expenseOf({ merchant: title, ...input })] })
+  const inYen = { currency: 'JPY', currencyDigits: 0, amount: 97_400, companyAmount: 51_000 }
+  const inRupiah = { currency: 'IDR', amount: 1_234_567_890_100, companyAmount: 61_728_400 }
+  const inBoth = [expenseOf(inYen), expenseOf({ currency: 'USD', amount: 1_234_56, companyAmount: 1_100_00 })]
+  open({
+    reports: [
+      alone('Short', { amount: 2350 }),
+      alone('Yen', inYen),
+      alone('Rupiah', inRupiah),
+      reportOf({ title: 'Two currencies', state: 'submitted', expenses: inBoth }),
+      alone('Much at home', { amount: 1_234_567_800 }),
+    ],
+  })
+  const items = await lines(SENT)
+  const isLong = Object.fromEntries(
+    items.map((item) => [within(item).getByRole('link').textContent, item.dataset.long !== undefined]),
+  )
+  expect(isLong).toEqual({
+    ...{ Short: false, Yen: false },
+    ...{ Rupiah: true, 'Two currencies': true, 'Much at home': true },
+  })
 })
 
 test('while nothing is owed, no amount stands in large: a sentence says what is on its way', async () => {

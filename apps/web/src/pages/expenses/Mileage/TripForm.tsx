@@ -1,8 +1,8 @@
-import { type Country, todayIn } from '@reimbear/core'
 import { type SubmitEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../../api/client.ts'
+import { companyDay } from '../../../api/companyTime.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
@@ -13,9 +13,12 @@ import { DateField, Findings } from '../../../expenses/index.ts'
 import type { AfterDeletion } from '../../../expenses/lastList.ts'
 import type { MapsStatus } from '../../../expenses/maps/mapsRoutes.ts'
 import { isSentBack } from '../../../expenses/SentBack/SentBackBefore.tsx'
+import type { Explanation } from '../../../expenses/saidBefore.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { useExplainFirst } from '../Report/useExplainFirst.tsx'
 import { Calculation } from './Calculation.tsx'
-import { EXAMPLE, kilometresText, LONGEST, SHORTEST } from './distance.ts'
+import { DistanceField } from './DistanceField.tsx'
+import { distanceText, LIMITS } from './distance.ts'
 import { MeasuredDistance, SetUpDistance, WhereAddressesGo } from './MeasuredDistance.tsx'
 import { reportPath } from './Outcome.tsx'
 import { PlaceField } from './PlaceField.tsx'
@@ -73,13 +76,14 @@ export function TripForm(props: TripFormProps) {
   const toast = useToast()
   const navigate = useNavigate()
 
-  // As the server has it: the day of the country of the company, wherever the person is.
-  const today = () => todayIn(settings.country as Country, new Date())
+  // As the server has it: the day where the company is, wherever the person is.
+  const today = () => companyDay(settings)
 
   const isMeasuring = maps?.on === true
-  const trip = useDistance({ stored, isOn: isMeasuring, kind: vehicle?.kind, locale })
-  const { from, to, distance, metres, bothWays, measure } = trip
-  const isOther = measure?.is === 'known' && !measure.isUsed && metres !== null
+  const unit = settings.distanceUnit === 'mile' ? 'mile' : 'km'
+  const trip = useDistance({ stored, isOn: isMeasuring, kind: vehicle?.kind, unit, locale })
+  const { from, to, distance, bothWays, measure } = trip
+  const isOther = measure?.is === 'known' && !measure.isUsed && distance !== null
   /** The person is in the field of a place, and may still choose an address. */
   const [isChoosing, setChoosing] = useState(false)
   const distanceField = useRef<HTMLInputElement>(null)
@@ -99,11 +103,12 @@ export function TripForm(props: TripFormProps) {
   const [known, setKnown] = useState(stored)
   const [isDeleting, setDeleting] = useState(false)
   const form = useRef<HTMLFormElement>(null)
+  const { explainFirst, dialog: why } = useExplainFirst(t('expenses.mileage.actions.send'))
 
   const day = spentOn ?? today()
   const options =
     useApi(() => api.GET('/api/mileage/options', { params: { query: { day } } }), [day]).data?.options ?? []
-  const estimate = useEstimate({ expenseId: stored?.id, vehicle, spentOn, metres })
+  const estimate = useEstimate({ expenseId: stored?.id, vehicle, spentOn, distance: trip.sent })
   const isInFuture = estimate.code === 'DATE_IN_FUTURE'
 
   const draft = drafts?.find((report) => report.id === draftId)
@@ -113,26 +118,27 @@ export function TripForm(props: TripFormProps) {
   const needed = {
     from: from.text.trim() === '',
     to: to.text.trim() === '',
-    distance: metres === null,
+    distance: distance === null,
     date: spentOn === null,
     vehicle: vehicle === undefined,
     category: categoryId === '',
   }
   const errorOf = (field: keyof typeof needed) =>
     isChecked && needed[field]
-      ? t(`expenses.mileage.needed.${field}`, {
+      ? t(`expenses.mileage.needed.${field === 'distance' && unit === 'mile' ? 'distanceInMiles' : field}`, {
           // As the field reads them: it takes the point of 20.000 for a decimal mark.
-          least: kilometresText(SHORTEST, locale),
-          most: kilometresText(LONGEST, locale),
-          example: kilometresText(EXAMPLE, locale),
+          least: distanceText(LIMITS[unit].least, locale),
+          most: distanceText(LIMITS[unit].most, locale),
+          example: distanceText(LIMITS[unit].example, locale),
         })
       : undefined
 
   function content(): TripContent | null {
-    if (metres === null || spentOn === null || !vehicle || isInFuture) return null
+    if (trip.sent === null || spentOn === null || !vehicle || isInFuture) return null
     if (Object.values(needed).some(Boolean)) return null
     const reportId = draftId || (single?.id ?? null)
-    return { ...trip.way, note: note.trim() || null, spentOn, vehicleId: vehicle.id, metres, categoryId, reportId }
+    const about = { note: note.trim() || null, spentOn, vehicleId: vehicle.id, categoryId, reportId }
+    return { ...trip.way, ...trip.sent, ...about }
   }
 
   /** From where to where, with words in the place of what is not typed yet. */
@@ -164,7 +170,19 @@ export function TripForm(props: TripFormProps) {
     if (doing === 'keep' || isInDraft) return keep(await placeToKeep())
     if (draft) return onGone({ to: 'report', report: draft })
 
-    const { code, reportId, findings = [] } = await sendTrip(saved, stored?.said)
+    const { findings = [], from, to } = saved
+    const said = stored?.said ?? []
+    const about = { id, merchant: null, merchantLatin: null, trip: { from, to }, findings }
+    explainFirst(
+      [about],
+      said,
+      (more) => void sendNow(saved, [...said, ...more]),
+      () => setBusy(null),
+    )
+  }
+
+  async function sendNow(saved: StoredTrip, explanations: Explanation[]) {
+    const { code, reportId, findings = [] } = await sendTrip(saved, explanations)
     if (code === null && reportId !== null) return onGone({ to: 'approval', reportId, way: way() })
     setRefusal({ at: 'send', code: code ?? 'UNKNOWN', findings })
     setBusy(null)
@@ -252,14 +270,18 @@ export function TripForm(props: TripFormProps) {
             <p className={styles.wholeWay}>{t('expenses.mileage.fields.storedWay')}</p>
           )}
           <div className={styles.pair}>
-            <TextField
+            <DistanceField
               ref={distanceField}
-              label={t('expenses.mileage.fields.distance')}
+              unit={unit}
+              text={trip.text}
+              onType={trip.typeDistance}
+              between={trip.between}
+              onAnswer={(chosen) => {
+                trip.answer(chosen)
+                // The answers leave the page, and the focus with them.
+                distanceField.current?.focus()
+              }}
               error={errorOf('distance')}
-              inputMode="decimal"
-              autoComplete="off"
-              value={distance}
-              onChange={(event) => trip.typeDistance(event.target.value)}
             />
             <SetUpDistance maps={maps} />
             {(isMeasuring || measure !== null) && (
@@ -267,7 +289,8 @@ export function TripForm(props: TripFormProps) {
                 // That an address is still to be chosen is said once the person has left the places.
                 measure={isChoosing && !(from.chosen && to.chosen) && measure?.is === 'missing' ? null : measure}
                 bothWays={bothWays}
-                metres={metres}
+                distance={distance}
+                unit={unit}
                 onTake={() => {
                   trip.takeMeasured()
                   // The button leaves the page.
@@ -331,7 +354,7 @@ export function TripForm(props: TripFormProps) {
           </Select>
         </div>
         <Calculation
-          {...{ ...estimate, metres, spentOn, vehicle, settings }}
+          {...{ ...estimate, distance, spentOn, vehicle, settings }}
           code={isInFuture ? null : estimate.code}
           way={way()}
           option={vehicle && optionOf(options, vehicle)}
@@ -364,6 +387,7 @@ export function TripForm(props: TripFormProps) {
         </div>
       </form>
       {/* Beside the form: what is sent in the dialog would send the trip too. */}
+      {why}
       {isDeleting && known && (
         <DeleteExpenses
           expenses={[{ id, receiptId: null, wasSent: stored?.wasSent ?? false }]}

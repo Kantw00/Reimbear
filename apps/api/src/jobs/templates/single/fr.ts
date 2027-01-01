@@ -57,7 +57,7 @@ La dépense «\u00a0{{title}}\u00a0» de {{ownerName}}, d’un montant de {{amou
     subject: 'La comptabilité a modifié un élément de votre dépense',
     text: `Bonjour,
 
-La comptabilité a modifié la façon dont votre dépense «\u00a0{{title}}\u00a0», d’un montant de {{amount}}, est comptabilisée\u00a0: la catégorie, le projet ou la TVA. Le montant reste le même.
+La comptabilité a modifié la façon dont votre dépense «\u00a0{{title}}\u00a0», d’un montant de {{amount}}, est comptabilisée\u00a0: la catégorie, le projet ou la {{tax}}. Le montant reste le même.
 
 Vous n’avez rien à faire. Ouvrez la dépense pour voir ce qui a été modifié, et par qui\u00a0:
 

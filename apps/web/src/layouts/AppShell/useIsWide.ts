@@ -1,21 +1,13 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useMedia } from '../../components/useMedia.ts'
 
-function useMinWidth(width: string): boolean {
-  const query = `(min-width: ${width})`
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const media = window.matchMedia(query)
-      media.addEventListener('change', onChange)
-      return () => media.removeEventListener('change', onChange)
-    },
-    [query],
-  )
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
+/** Whether the screen is at least so wide. */
+export function useMinWidth(width: string): boolean {
+  return useMedia(`(min-width: ${width})`)
 }
 
 /** From 720 px the shell shows its navigation beside the page; under it, the navigation waits in a drawer. */
 export function useIsWide(): boolean {
-  return useMinWidth('45rem')
+  return useMedia('(min-width: 45rem)')
 }
 
 /**
@@ -23,5 +15,5 @@ export function useIsWide(): boolean {
  * Under it they stand below the navigation, so that the company keeps its width.
  */
 export function useBannerHasRoom(): boolean {
-  return useMinWidth('64rem')
+  return useMedia('(min-width: 64rem)')
 }

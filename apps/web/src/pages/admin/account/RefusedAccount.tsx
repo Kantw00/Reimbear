@@ -43,10 +43,11 @@ export function RefusedAccount({ account, held, company, onEnter }: RefusedAccou
         <PaymentSlip
           name={account.name}
           iban={t('notices.bank.slip.endsIn', { end: account.ibanEnd })}
+          national={account.national}
           address={account.address}
           from={company}
         />
-        <WhoSeesIt />
+        <WhoSeesIt isWhole={account.national !== null} />
       </div>
     </div>
   )

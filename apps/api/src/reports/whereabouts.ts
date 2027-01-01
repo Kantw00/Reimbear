@@ -37,7 +37,7 @@ export async function whereaboutsOf(
 
 async function approversNow(
   tx: Tx,
-  { companyId, country, secondApproverId }: AccountingSettings,
+  { companyId, timeZone, secondApproverId }: AccountingSettings,
   reports: readonly ReportRow[],
 ): Promise<Map<string, string[]>> {
   if (reports.length === 0) return new Map()
@@ -60,7 +60,7 @@ async function approversNow(
     .from(memberView)
     .where(eq(memberView.companyId, companyId))
   const nameOf = new Map(people.map(({ userId, name }) => [userId, name]))
-  const today = todayIn(country, new Date())
+  const today = todayIn(timeZone, new Date())
   return new Map(
     reports.map(({ id, ownerId, level, round }) => {
       const other = approvals.find((each) => each.reportId === id && each.round === round && each.level !== level)

@@ -254,3 +254,12 @@ test('the same expense twice is refused, because it would be booked twice', () =
 test.each([0, -1, 1.5])('%d is not a first number', (firstNumber) => {
   expect(() => entriesOf([], { ...OPTIONS, firstNumber })).toThrow(/first number/)
 })
+
+test('a line whose rate nobody knows has none, and is balanced all the same', () => {
+  const noAccount = { vatAccount: null, vatAccountName: null }
+  const [entry] = entriesWith({ lines: [{ ...MEAL_LINE, ...noAccount, vatRate: null, net: 4650, vat: 0 }] })
+  expect(entry?.lines.map(({ vatRate, debit, credit }) => [vatRate, debit, credit])).toEqual([
+    [null, 4650, 0],
+    [null, 0, 4650],
+  ])
+})

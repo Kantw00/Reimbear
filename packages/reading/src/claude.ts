@@ -44,8 +44,8 @@ const SENT_HEADERS = ['accept', 'anthropic-version', 'authorization', 'content-t
 /**
  * The most tokens of an answer: the longest that the schema accepts, with texts in a script that takes a token for each
  * byte, three for a letter. That is 800 tokens for the two names of the merchant, 180 for the printed date, 10 taxes of
- * 220 with a label of 60 letters, and 250 for the rest. An ordinary answer takes about 250, and only
- * what is written is billed.
+ * 220 with a label of 60 letters, 400 for three cities, and 350 for the rest. An ordinary answer takes about 320, and
+ * only what is written is billed.
  */
 export const MAX_ANSWER_TOKENS = 4096
 
@@ -118,6 +118,14 @@ Fields:
 - kind: what the purchase is, one of these words. Null when the document does not tell what was bought.
 ${KIND_LIST}
 - language: the ISO 639-1 code of the main language of the document, or null.
+
+The last three hold plain texts, never null. What the document does not show is "", 0 or "none" there, also when is_receipt is false.
+- time: the time of the purchase as it is printed with its date, as HH:MM in 24 hours, such as "19:42". Never opening hours, nor the time of a check-in or a departure.
+- stay: city is where the hotel or the restaurant itself stands, not the seat of its company, a booking site or the guest. nights is for a lodging only: how many nights are paid, printed or from the day of arrival to that of departure, so 14 to 17 March are 3.
+- journey: for a plane or a train ticket, its confirmation or its invoice. by is "none" for anything else, also for a seat, a bag or a change that was bought alone. from is where the journey starts and to is its destination, never a place where one only changes. With a return, both are those of the way out. departure is the day on which the way out starts, as YYYY-MM-DD; when its year is not printed, the first such day after the purchase. booked is the day that the document gives as that of the booking, the order, the purchase or the issue of the ticket, as YYYY-MM-DD, never the date of an invoice, an email or a printout: when only such a date is there, booked is "".
+- city, from and to: the name in English and the code of the country, such as "Geneva, CH". For an airport whose three letters are printed, these alone, such as "GVA".
+
+Never write in any field the name of a traveller or a guest, the number of a ticket, a booking, a loyalty card, a passport, a seat or a room, the class, or a meal ordered on board.
 
 Never guess a value: it is null when the document does not show it. Set certain to false when a value is hard to read, was deduced from little, or could be read in another way. When a part cannot be read, return the rest all the same.`
 

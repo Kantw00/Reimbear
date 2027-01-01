@@ -8,12 +8,12 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { isStopped } from '../people/bank-accounts.ts'
 import type { Named } from '../people/service.ts'
-import { isTransfer } from './plan.ts'
+import { isTransfer, type Way } from './plan.ts'
 
 /** A batch as the accountants see it. */
 export type ShownBatch = Pick<
   PaymentBatchRow,
-  'id' | 'number' | 'state' | 'currency' | 'executeOn' | 'fileKind' | 'cancelReason'
+  'id' | 'number' | 'state' | 'currency' | 'executeOn' | 'fileKind' | 'hasApostrophes' | 'cancelReason'
 > & {
   /** Without a transfer, there is nothing to send to the bank. After the legal period, the file is erased. */
   hasFile: boolean
@@ -33,6 +33,8 @@ type ShownPayment = {
   person: Named
   amount: number
   byHand: boolean
+  /** How this person is paid: by the file for the bank, from the list, or another way. Null without a payment. */
+  way: Way | 'hand' | null
   /** Of the account that is paid, null when there is no transfer. */
   ibanEnd: string | null
   /** Whether that account was held or replaced since the batch was prepared. False once the batch is closed. */
@@ -79,18 +81,19 @@ const FROM_THE_LATEST: SQL[] = [desc(paymentBatch.createdAt), desc(paymentBatch.
 /** These batches with what each person gets, from the latest. */
 export async function showBatches(tx: Tx, companyId: string, ids: readonly string[]): Promise<ShownBatch[]> {
   if (ids.length === 0) return []
-  const { id, number, state, currency, executeOn, fileKind, cancelReason } = paymentBatch
+  const { id, number, state, currency, executeOn, fileKind, hasApostrophes, cancelReason } = paymentBatch
   const { createdBy, createdAt, downloadedBy, firstDownloadedAt, closedBy, closedAt } = paymentBatch
   const batches = await tx
     .select({
       // Never the file, which can be large.
-      shown: { id, number, state, currency, executeOn, fileKind, cancelReason },
+      shown: { id, number, state, currency, executeOn, fileKind, hasApostrophes, cancelReason },
       ...{ createdBy, createdAt, downloadedBy, firstDownloadedAt, closedBy, closedAt },
       isErased: sql<boolean>`octet_length(${paymentBatch.fileEncrypted}) = 0`,
       payer: { state: bankAccount.state, heldAt: bankAccount.heldAt },
     })
     .from(paymentBatch)
-    .innerJoin(
+    // There is none when everybody is paid another way.
+    .leftJoin(
       bankAccount,
       and(eq(bankAccount.companyId, paymentBatch.companyId), eq(bankAccount.id, paymentBatch.accountId)),
     )
@@ -104,7 +107,8 @@ export async function showBatches(tx: Tx, companyId: string, ids: readonly strin
     return {
       ...batch.shown,
       hasFile,
-      companyAccountStopped: hasFile && batch.shown.state === 'prepared' && isStopped(batch.payer),
+      companyAccountStopped:
+        hasFile && batch.shown.state === 'prepared' && batch.payer !== null && isStopped(batch.payer),
       total: own.reduce((sum, { amount }) => sum + amount, 0),
       payments: own,
       createdBy: named(batch.createdBy),
@@ -128,6 +132,7 @@ async function paymentsOf(
     .select({
       payment,
       batchState: paymentBatch.state,
+      fileKind: paymentBatch.fileKind,
       account: { ibanEnd: bankAccount.ibanEnd, state: bankAccount.state, heldAt: bankAccount.heldAt },
       report: { id: report.id, number: report.number, amount: paymentItem.amount },
     })
@@ -141,11 +146,13 @@ async function paymentsOf(
   const byBatch = new Map<string, ShownPayment[]>()
   for (const [first, ...others] of Map.groupBy(rows, (row) => row.payment.id).values()) {
     if (!first) continue
-    const { batchId, personId, amount, byHand } = first.payment
+    const { batchId, personId, amount, byHand, inList } = first.payment
     const reports = [first, ...others].map((row) => row.report)
-    const { batchState, account } = first
+    const { batchState, fileKind, account } = first
+    const way: Way = inList || fileKind === 'csv' ? 'list' : 'file'
     const shown = {
       ...{ person: named(personId), amount, byHand, ibanEnd: account?.ibanEnd ?? null },
+      way: amount === 0 ? null : byHand ? ('hand' as const) : way,
       accountStopped:
         batchState === 'prepared' && isTransfer({ amount, byHand }) && account !== null && isStopped(account),
       reports,

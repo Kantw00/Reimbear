@@ -1,4 +1,4 @@
-import { formatAmount, formatFigures } from '@reimbear/core'
+import { formatAmount, formatFigures, keepsTaxesAsPrinted, type TaxMode } from '@reimbear/core'
 import { type ReactNode, useState } from 'react'
 import { VisuallyHidden } from '../../../components/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
@@ -13,6 +13,7 @@ import {
   type Change,
   type Expense,
   isFlagged,
+  isUnasked,
   withCategory,
   withRate,
   withVat,
@@ -49,13 +50,15 @@ type ExpenseRowsProps = {
   rates: readonly number[] | undefined
   /** Asks for them. */
   onRates: () => void
-  /** The country of the company. Null while it is not known. */
-  home: string | null
+  /** The country of the company, and how it writes down the taxes there. Null while it is not known. */
+  home: Home | null
   onCorrect: (change: Change) => void
   onOpen: () => void
   talking: boolean
   onTalk: () => void
 }
+
+export type Home = { country: string; taxMode?: TaxMode | undefined }
 
 /** An expense: one row, and one more for each further rate of its VAT. */
 export function ExpenseRows(props: ExpenseRowsProps) {
@@ -89,7 +92,7 @@ export function ExpenseRows(props: ExpenseRowsProps) {
             <button type="button" data-stop="text" tabIndex={-1} className={styles.name} title={name} onClick={onOpen}>
               {name}
             </button>
-            {isFlagged(expense) && <Finding words={flagWords(expense)} isChecked={isChecked} />}
+            {isFlagged(expense) && <Finding words={flagWords(expense, currency)} isChecked={isChecked} />}
           </th>
         ) : (
           <td className={styles.text} />
@@ -232,9 +235,12 @@ function AccountCell({ expense, name, line, editable, saving, categories, onCorr
   )
 }
 
-/** What was paid to another country stays in the cost: its lines have no rate of the company's country to choose. */
-const isForeign = ({ taxes, country }: Expense, home: string | null) =>
-  home === null ? taxes.length > 0 : country !== null && country !== home
+/**
+ * Taxes as printed stay in the cost, those of another country and those that the company keeps so: their lines have no
+ * rate to choose.
+ */
+const isForeign = ({ taxes, country }: Expense, home: Home | null) =>
+  taxes.length > 0 || (home !== null && country !== null && keepsTaxesAsPrinted(country, home))
 
 function RateCell(props: CellProps) {
   const { expense, name, line, editable, saving, rates, onRates, onCorrect, home } = props
@@ -246,7 +252,6 @@ function RateCell(props: CellProps) {
       ? t('accounting.review.onPart', { amount: formatFigures(line.gross, currency, locale) })
       : null
   const part = onPart && <small>{onPart}</small>
-  const written = (rate: number) => (rate === 0 ? t('accounting.review.noVat') : writePercent(rate, locale))
   if (isForeign(expense, home)) {
     const printed = taxes.map(({ label, rate }) => (rate === null ? label : `${label} ${writePercent(rate, locale)}`))
     return (
@@ -256,6 +261,8 @@ function RateCell(props: CellProps) {
       </PlainCell>
     )
   }
+  const none = isUnasked(expense, line) ? t('accounting.review.rateUnknown') : t('accounting.review.noVat')
+  const written = (rate: number) => (rate === 0 ? none : writePercent(rate, locale))
   const words = written(line.vatRate)
   if (!editable) {
     return (

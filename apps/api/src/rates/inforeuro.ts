@@ -1,5 +1,11 @@
 import { isStorableRate, type PublishedRates, RatesUnreadable } from './rates.ts'
 
+/**
+ * Names in the file that are not the code of ISO 4217. The file says of the only one: "ZIG is a currency used locally
+ * while the official ISO code is ZWG. The rate for ZIG and ZWG is the same."
+ */
+export const RENAMED: Readonly<Record<string, string>> = { ZIG: 'ZWG' }
+
 /** A decimal with at most this many digits goes through a number of JavaScript and back without a change. */
 const EXACT_DIGITS = 15
 
@@ -15,8 +21,9 @@ export function parseInforEuro(json: string, month: string): PublishedRates[] {
   for (const [index, row] of rowsOf(json).entries()) {
     const unreadable = () => new RatesUnreadable(`Row ${index + 1} of the rates of ${month} is not as expected`)
     if (typeof row !== 'object' || row === null) throw unreadable()
-    const { isoA3Code: currency, value } = row as { isoA3Code?: unknown; value?: unknown }
-    if (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) throw unreadable()
+    const { isoA3Code: name, value } = row as { isoA3Code?: unknown; value?: unknown }
+    if (typeof name !== 'string' || !/^[A-Z]{3}$/.test(name)) throw unreadable()
+    const currency = RENAMED[name] ?? name
     if (value === null) continue
     if (typeof value !== 'number' || !(value > 0)) throw unreadable()
     if ((values.get(currency) ?? value) !== value) throw unreadable()

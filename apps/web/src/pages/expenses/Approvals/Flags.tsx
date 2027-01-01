@@ -18,6 +18,12 @@ export function useFlagWord(): (kind: string) => string {
   return (kind) => (isKnown(kind) ? t(`approvals.flags.${kind}`) : t('expenses.parts.findings.warn'))
 }
 
+/** That a limit could not be checked, in quiet type: it is held against nobody, so it is no mark. */
+export function NotChecked() {
+  const { t } = useTranslation()
+  return <small className={styles.unchecked}>{t('policy.approval.uncheckedLine')}</small>
+}
+
 /** What was found, in a word or two each, on the line of a list. Opening the line says more. */
 export function Flags({ found, shown = 2 }: FlagsProps) {
   const wordOf = useFlagWord()

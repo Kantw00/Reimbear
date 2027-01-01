@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import type { Country, Currency, ReportState, Role } from '@reimbear/core'
+import type { AnyCountry, ReportState, Role, TimeZone } from '@reimbear/core'
+import type { NationalAccount } from '@reimbear/payments'
 import { and, eq, sql } from 'drizzle-orm'
 import { bankAccount, payment, paymentBatch, paymentItem } from '../../src/db/accounting-schema.ts'
 import { membership } from '../../src/db/auth-schema.ts'
@@ -44,11 +45,14 @@ export async function paymentTeam<N extends string = never>(
   superDb: Db,
   server: { call: Call },
   people: Partial<Record<N, Role[]>> = {},
-  { country = 'CH', currency = 'CHF' }: { country?: Country; currency?: Currency } = {},
+  { country = 'CH', currency = 'CHF', timeZone }: { country?: AnyCountry; currency?: string; timeZone?: TimeZone } = {},
 ) {
   type Name = N | Staff
   const { id: company } = await seedCompany(superDb)
-  await superDb.update(companySettings).set({ country, currency }).where(eq(companySettings.companyId, company))
+  await superDb
+    .update(companySettings)
+    .set({ country, currency, ...(timeZone && { timeZone }) })
+    .where(eq(companySettings.companyId, company))
   const roles = { nora: ['accountant'], omar: ['accountant'], ...people } as Record<Name, Role[]>
   const ids = {} as Record<Name, string>
   const cookies = {} as Record<Name, string>
@@ -75,6 +79,10 @@ export async function paymentTeam<N extends string = never>(
       ...input,
       details: { name: who ?? 'Acme', iban, ...input.details },
     })
+
+  /** The same for an account without an IBAN. */
+  const nationalAccount = (who: Name | null, national: NationalAccount, input: BankAccountInput = {}) =>
+    account(who, '', { ...input, national })
 
   /** Adds a report of this amount, exported unless said. */
   const owes = async (who: Name, amount: number, state: ReportState = 'exported'): Promise<SeededPay> => {
@@ -186,7 +194,7 @@ export async function paymentTeam<N extends string = never>(
       .where(and(eq(membership.companyId, company), eq(membership.userId, ids[who])))
 
   return {
-    ...{ company, ids, cookies, request, send, account, owes, takeBack, bodyOf, prepare, prepared },
+    ...{ company, ids, cookies, request, send, account, nationalAccount, owes, takeBack, bodyOf, prepare, prepared },
     ...{ download, close, ready, stored, stateOf, told, setMember },
   }
 }

@@ -248,7 +248,7 @@ describe('to complete the review', () => {
     const until = async ({ receiptId }: { receiptId: string }) =>
       (await superDb.select().from(receipt).where(eq(receipt.id, receiptId)))[0]?.retainUntil
     // Ten years in Switzerland, from the end of this one.
-    expect(await until(short)).toBe(`${Number(todayIn('CH', new Date()).slice(0, 4)) + 10}-12-31`)
+    expect(await until(short)).toBe(`${Number(todayIn('Europe/Zurich', new Date()).slice(0, 4)) + 10}-12-31`)
     expect(await until(long)).toBe('2099-12-31')
   })
 
@@ -608,6 +608,7 @@ describe('the table', () => {
           rateDay: null,
           receiptId: read.receiptId,
           category: { id: categoryId, name: 'Lunch' },
+          policy: null,
           project: null,
           taxes: [],
           findings: [

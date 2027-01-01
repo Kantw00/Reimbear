@@ -13,3 +13,12 @@ export function applyTheme(theme: Theme): void {
   }
   styleSheet.replaceSync(themeToCss(theme))
 }
+
+/**
+ * Tells the system the ground of the page, which it gives to its own bar above it. Until now that was the ground of
+ * Reimbear, which `first-paint.js` put on the page before the app was there: the theme takes its place.
+ */
+export function paintScreen(ground: string): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground)
+  document.documentElement.style.removeProperty('background-color')
+}

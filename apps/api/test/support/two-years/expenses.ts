@@ -26,8 +26,9 @@ export const REPORTS = `
   )
   select company_id, teams, n, pg_temp.id('report', company_id, n) as id, owner_n, state, at, single, false as plain,
     state = 'draft' and n % 3 = 0 as returned, is_large and n % 20 = 1 and state <> 'submitted' as second,
-    -- Five long ones, in five states, take what the others leave.
+    -- Five long ones, in five states, take what the others leave. None of them is single.
     least + case when expenses is not null and rank in (101, 750, 801, 850, 890)
+        and n % greatest(reports / 900, 1) = 1 % greatest(reports / 900, 1)
       then (expenses - sum(least) over (partition by company_id)) / 5 + case rank when 101
         then (expenses - sum(least) over (partition by company_id)) % 5 else 0 end
       else 0 end as size
@@ -45,6 +46,19 @@ export const MORE_REPORTS = `
   cross join lateral (
     select o.place + max(p.number) as n from app.report p where p.company_id = c.company_id
   ) as last`
+
+const PART = "jsonb_build_object('id', id, 'spentOn', day, 'meal', null, 'amount', company_price)"
+/** What the policy said of an expense when it was sent: one rule, with the sum of a day, a month or a year. */
+const ANSWERS = `jsonb_build_object('currency', 'CHF', 'booking', null, 'amounts', jsonb_build_array(jsonb_build_object(
+  'rule', case category_n when 1 then 'meals' when 2 then 'hotels' else 'limit' end, 'level', 'warn',
+  'missing', '[]'::jsonb, 'above', null,
+  'category', case when category_n > 2 then pg_temp.id('category', company_id, category_n) end,
+  'allowed', jsonb_build_array(jsonb_build_object(
+    'unit', case category_n when 1 then 'day' when 2 then 'night' when 10 then 'year' else 'month' end, 'meal', null,
+    'amount', 50000, 'times', 1, 'limit', 50000, 'by', 'everywhere', 'country', null, 'isOfTeam', false,
+    'counted', company_price * 5, 'parts', jsonb_build_array(${Array(5).fill(PART).join(', ')})
+  ))
+)))`
 
 /** Where each expense is. Those in no report are whole, without a category, or only a receipt that was read. */
 export const PLACES = `
@@ -138,7 +152,8 @@ export const EXPENSES = `
   insert into app.expense (
     id, company_id, owner_id, report_id, kind, spent_on, date_printed, merchant, merchant_sha256, note, category_id,
     project_id, country, currency, amount, currency_digits, company_amount, rate, rate_source, rate_day, receipt_id, reading_id, locked_at,
-    version, created_at, updated_at
+    version, created_at, updated_at, meal, people, nights, city, city_id, travels_by, from_city, from_city_id, to_city,
+    to_city_id, distance_km, booked_on, departs_on, policy_answers
   )
   select id, company_id, owner_id, report_id, case when is_trip then 'mileage' else 'purchase' end,
     case when part <> 'receipt' then day end, case when is_read and part <> 'receipt' then to_char(day, 'DD.MM.YYYY') end,
@@ -152,8 +167,15 @@ export const EXPENSES = `
     case when part = 'receipt' then null when is_foreign then '0.93' else '1' end,
     case when part = 'receipt' then null when is_foreign then 'ecb' else 'same' end, case when is_foreign then day end,
     case when has_receipt then receipt_id end, case when is_read and was_sent then reading_id end,
-    case when was_sent then at end, 2, at - interval '3 days' + k * interval '1 millisecond', at
-  from x;
+    case when was_sent then at end, 2, at - interval '3 days' + k * interval '1 millisecond', at,
+    case when category_n = 1 then (array['breakfast', 'lunch', 'dinner'])[1 + k % 3] end,
+    case when category_n = 1 then case when k % 70 = 0 then 3 else 1 end end, case when category_n = 2 then 1 + k % 3 end,
+    case when category_n = 2 then 'Zurich' end, case when category_n = 2 then 2657896 end,
+    case when is_flight then 'flight' when category_n = 3 then 'train' end, case when is_flight then 'Geneva' end,
+    case when is_flight then 2660646 end, case when is_flight then 'New York' end, case when is_flight then 5128581 end,
+    case when is_flight then 6218 end, case when is_flight then day - 20 end, case when is_flight then day + 20 end,
+    case when was_sent and category_n in (1, 2, 4, 9, 10) then ${ANSWERS} end
+  from x cross join lateral (select category_n = 3 and k % 4 < 2 as is_flight) as f;
   insert into app.expense_line (
     id, company_id, expense_id, position, vat_rate, gross, vat, booked_gross, booked_vat, booked_recoverable,
     booked_percent, booked_account, booked_account_name, booked_vat_account, booked_vat_account_name

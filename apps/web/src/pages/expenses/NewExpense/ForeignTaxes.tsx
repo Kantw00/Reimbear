@@ -21,7 +21,10 @@ type ForeignTaxesProps = {
   tipError: string | undefined
 }
 
-/** The taxes of another country, as they are printed. Nobody claims them back: they are part of the cost. */
+/**
+ * The taxes of another country, or of any for a company that keeps them so, as they are printed. Nobody claims them back:
+ * they are part of the cost.
+ */
 export function ForeignTaxes({ form, context, reading, error, tipError }: ForeignTaxesProps) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -66,6 +69,7 @@ export function ForeignTaxes({ form, context, reading, error, tipError }: Foreig
               currency={currency}
               value={amount}
               onChange={(next) => changeTax(key, { amount: next })}
+              onAsk={(isAsking) => reading.ask('taxes', `${key}`, isAsking)}
             />
             {(isUsed || form.taxes.length > 1) && (
               <button

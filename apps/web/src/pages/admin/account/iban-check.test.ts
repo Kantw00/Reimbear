@@ -23,6 +23,8 @@ test.each([
   ['CH93 0076 2011 6238 5295 7', 'EUR', 'good'],
   ['BR15 0000 0000 0000 1093 2840 814 P2', 'EUR', 'unreachable'],
   ['BR15 0000 0000 0000 1093 2840 814 P2', 'PLN', 'good'],
+  // Of any other currency no limit is known either.
+  ['BR15 0000 0000 0000 1093 2840 814 P2', 'BRL', 'good'],
   ['US12 3456', 'EUR', 'country'],
   ['12', 'EUR', 'country'],
 ])('%s, for a company that pays in %s, is %s', (iban, currency, state) => {

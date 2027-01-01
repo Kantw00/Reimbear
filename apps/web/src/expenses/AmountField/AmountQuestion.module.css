@@ -1,0 +1,37 @@
+/* While it is empty it takes no room, and no gap between its neighbours. */
+.place:empty {
+  position: absolute;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  margin-top: var(--rb-space-2);
+  color: var(--rb-text);
+  font-size: var(--rb-font-size-small);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2);
+}
+
+.answers button {
+  min-height: var(--rb-target-size);
+  padding: 0 var(--rb-space-3);
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: var(--rb-radius-small);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.answers button:hover {
+  text-decoration: underline;
+}

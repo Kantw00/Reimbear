@@ -15,6 +15,7 @@
     "usedAgain": "On peut de nouveau choisir : {{name}}.",
     "levels": {
       "off": "Inactive",
+      "inform": "Informe",
       "warn": "Avertit",
       "block": "Bloque"
     },
@@ -75,7 +76,13 @@
     "missingText": "La vérification s’arrête à une dépense d’une telle catégorie. Un comptable donne à chacune un numéro et un nom.",
     "noAccount": "Pas encore de compte",
     "noLimit": "Sans limite",
-    "limit": "{{amount}} par dépense",
+    "limit": {
+      "expense": "{{amount}} par dépense",
+      "person": "{{amount}} par personne",
+      "day": "{{amount}} par jour",
+      "month": "{{amount}} par mois",
+      "year": "{{amount}} par an"
+    },
     "empty": "Il n’y a pas encore de catégorie. Il en faut au moins une pour envoyer une dépense.",
     "form": {
       "name": "Nom",
@@ -83,9 +90,6 @@
       "kind": "Type de justificatif",
       "kindHint": "Cette catégorie est proposée à la lecture d’un justificatif de ce type.",
       "kindNone": "Aucun : on la choisit soi-même",
-      "limit": "Limite pour une dépense",
-      "limitWrong": "Ce n’est pas un montant. Corrigez-le, ou laissez le champ vide pour ne pas fixer de limite.",
-      "level": "Au-dessus de la limite",
       "attendees": "Demander qui était présent",
       "attendeesHint": "Une dépense de cette catégorie ne peut pas être envoyée sans les noms.",
       "accounts": "Pour la comptabilité",
@@ -97,9 +101,7 @@
       "vatAccountName": "Nom du compte de TVA",
       "vatMissing": "La TVA est récupérée, mais le compte de TVA ou son nom est vide. Saisissez les deux, ou mettez la part à 0.",
       "recovery": "TVA récupérée, en pour cent",
-      "recoveryWrong": "Saisissez un nombre entier de 0 à 100.",
-      "limitNotSaved": "La catégorie est enregistrée, mais pas sa limite.",
-      "limitShut": "Plus personne ne peut envoyer une dépense de la catégorie {{name}} : sa limite est 0, et elle bloque. Pour ne pas avoir de limite, laissez le champ vide."
+      "recoveryWrong": "Saisissez un nombre entier de 0 à 100."
     },
     "kinds": {
       "meal": "Repas",
@@ -133,29 +135,18 @@
       "codeHint": "Tel que votre logiciel comptable le connaît.",
       "nameMissing": "Saisissez le nom du projet.",
       "saved": "Projet enregistré : {{name}}."
-    }
+    },
+    "limitWhere": "La limite d’une catégorie fait partie de la politique, sous « Autres limites ».",
+    "limitLink": "Ouvrir la politique"
   },
   "rules": {
-    "intro": "Ce que Reimbear vérifie pour chaque dépense. Ce qui est déjà envoyé garde les règles de son jour.",
-    "title": "Règles pour chaque dépense",
-    "explain": "Toute dépense peut être enregistrée. Une règle qui avertit la laisse passer et la signale au responsable. Une règle qui bloque retient la dépense : tant qu’elle n’est pas corrigée, elle ne peut pas être envoyée, ni seule ni dans une note de frais.",
     "readOnly": "Un administrateur fixe ces règles.",
-    "limits": "La limite d’une catégorie se fixe avec la catégorie elle-même.",
-    "limitsLink": "Ouvrir les catégories",
-    "more": "Détails",
-    "moreOf": "{{action}} : {{rule}}",
     "receipt": {
       "name": "Justificatif manquant",
-      "text": "Au-delà de {{currency}} <amount/>, il faut un justificatif.",
-      "more": "Un trajet en voiture n’exige jamais de justificatif. Qui en a perdu un explique comment, et l’approbateur décide.",
-      "amount": "Montant à partir duquel un justificatif est exigé",
-      "wrong": "Saisissez un montant, par exemple 20 ou 0."
+      "more": "Un trajet en voiture n’exige jamais de justificatif. Qui en a perdu un explique comment, et l’approbateur décide."
     },
     "late": {
       "name": "Dépense tardive",
-      "text": "Une dépense est tardive après <days/> jours.",
-      "days": "Nombre de jours avant qu’une dépense soit tardive",
-      "wrong": "Saisissez un nombre de jours de 1 à 366.",
       "count_one": "{{count}} jour",
       "count_other": "{{count}} jours",
       "few_one": "Plus personne ne peut envoyer une dépense qui a plus de {{count}} jour. La personne n’est alors pas remboursée tant qu’un administrateur n’a pas changé cette règle.",
@@ -163,35 +154,68 @@
     },
     "duplicate": {
       "name": "Doublon probable",
-      "text": "Deux dépenses sont probablement la même.",
       "more": "Le même fichier est déjà dans une dépense de l’entreprise, ou la même personne a une autre dépense à la même date, du même montant et chez le même commerçant."
     },
-    "unsaved": "Vos modifications des règles ne sont pas encore enregistrées.",
-    "save": "Enregistrer les règles",
-    "saved": "Règles enregistrées. Elles valent pour tout ce qui n’est pas encore envoyé.",
     "country": {
-      "title": "Pays",
+      "title": "Ce que Reimbear sait de votre pays",
       "fixed": "Fixé à la création de l’entreprise. Il ne peut pas être modifié.",
       "checked": "Un comptable de ce pays a vérifié ces règles.",
       "unchecked": "Aucun comptable du pays n’a encore vérifié ces règles. Passez-les en revue avec votre comptable.",
+      "none": "Reimbear n’a pas de règles pour ce pays. Ce que votre entreprise saisit compte, et ce que personne n’a saisi n’est jamais deviné.",
       "abroad": "On peut toujours ajouter des justificatifs de n’importe quel pays et dans n’importe quelle monnaie. Une dépense utilise le taux de son propre jour.",
-      "vat": "TVA : {{country}}",
-      "vatOther": "Un taux qui manque ici est ajouté par un comptable, dans les paramètres de comptabilité.",
-      "vatLink": "Ouvrir les paramètres de comptabilité",
-      "mileage": "Trajets avec son propre véhicule",
-      "mileageText": "L’indemnité par kilomètre a sa propre page. Les comptables et les responsables peuvent aussi la modifier.",
-      "mileageLink": "Ouvrir les indemnités kilométriques",
-      "sources": "D’où viennent ces règles"
+      "state": {
+        "ours": "De Reimbear",
+        "yours": "Votre entreprise",
+        "missing": "Manquant"
+      },
+      "taxes": {
+        "name": "Taxes",
+        "ours": "Ce sont les taux d’aujourd’hui. Un comptable ajoute celui qui manque.",
+        "printed": "Gardées telles qu’elles figurent sur chaque justificatif, et comprises dans le coût. Votre comptable peut vous dire ce que vous pouvez récupérer.",
+        "yours": "Votre comptabilité a saisi ces taux : {{rates}}.",
+        "missing": "Votre entreprise récupère la taxe, et personne n’a encore saisi ses taux. Rien n’est récupéré tant qu’un comptable ne l’a pas fait.",
+        "action": "Ouvrir les taux de taxe"
+      },
+      "mileage": {
+        "name": "Kilomètres",
+        "ours": "Les indemnités officielles du pays. Les comptables et les responsables peuvent en fixer d’autres.",
+        "yours": "Votre entreprise a fixé ses propres indemnités.",
+        "missing": "Personne n’a encore fixé d’indemnité. Tant qu’il n’y en a pas, personne ne peut saisir de trajet.",
+        "action": "Ouvrir les indemnités kilométriques"
+      },
+      "retention": {
+        "name": "Conservation des justificatifs",
+        "ours_one": "La loi demande au moins {{count}} an.",
+        "ours_other": "La loi demande au moins {{count}} ans.",
+        "unconfirmed_one": "Nous n’avons pas pu confirmer ce que la loi demande : Reimbear compte donc au moins {{count}} an.",
+        "unconfirmed_other": "Nous n’avons pas pu confirmer ce que la loi demande : Reimbear compte donc au moins {{count}} ans.",
+        "yours_one": "Votre entreprise les conserve {{count}} an.",
+        "yours_other": "Votre entreprise les conserve {{count}} ans.",
+        "missing": "Personne n’a saisi de durée. Rien n’est effacé tant qu’un administrateur ne l’a pas fait.",
+        "action": "Aller à la durée"
+      },
+      "bank": {
+        "name": "Fichiers pour la banque",
+        "file": "Un fichier de paiement au format pain.001, que les banques acceptent, en {{currency}}.",
+        "list": "Pas de fichier pour votre banque. Vous recevez une liste à recopier, avec le nom, le compte, le montant et la référence."
+      }
     },
     "retention": {
       "title": "Durée de conservation des justificatifs",
-      "text": "{{years}} ans, comptés dès la fin de l’année de leur envoi.",
-      "minimum": "Le minimum pour votre pays est de {{minimum}} ans. Après le passage à une durée plus courte, les justificatifs déjà envoyés gardent la plus longue.",
+      "text_one": "{{count}} an, compté dès la fin de l’année de leur envoi.",
+      "text_other": "{{count}} ans, comptés dès la fin de l’année de leur envoi.",
+      "minimum_one": "Le minimum pour votre pays est de {{count}} an. Après le passage à une durée plus courte, les justificatifs déjà envoyés gardent la plus longue.",
+      "minimum_other": "Le minimum pour votre pays est de {{count}} ans. Après le passage à une durée plus courte, les justificatifs déjà envoyés gardent la plus longue.",
       "years": "Nombre d’années",
       "wrong": "Saisissez un nombre entier de {{minimum}} à 30.",
       "hint": "Au moins {{minimum}} pour votre pays. Une durée plus longue vaut aussi pour les justificatifs déjà envoyés. Une durée plus courte ne vaut que pour ceux envoyés dès maintenant : les autres gardent la plus longue.",
-      "saved": "Enregistré. Les justificatifs sont conservés {{years}} ans.",
-      "savedShorter": "Enregistré. Les justificatifs envoyés dès maintenant sont conservés {{years}} ans. Ceux déjà envoyés gardent la durée plus longue."
+      "saved_one": "Enregistré. Les justificatifs sont conservés {{count}} an.",
+      "saved_other": "Enregistré. Les justificatifs sont conservés {{count}} ans.",
+      "savedShorter_one": "Enregistré. Les justificatifs envoyés dès maintenant sont conservés {{count}} an. Ceux déjà envoyés gardent la durée plus longue.",
+      "savedShorter_other": "Enregistré. Les justificatifs envoyés dès maintenant sont conservés {{count}} ans. Ceux déjà envoyés gardent la durée plus longue.",
+      "none": "Rien n’est effacé tant que vous n’avez pas indiqué combien de temps votre entreprise conserve les justificatifs.",
+      "noMinimum": "Reimbear n’a pas de règles pour votre pays. Votre comptable peut vous dire combien de temps la loi demande. Après le passage à une durée plus courte, les justificatifs déjà envoyés gardent la plus longue.",
+      "hintNoMinimum": "Reimbear n’a pas de règles pour votre pays : demandez à votre comptable. Les années se comptent dès la fin de l’année civile. Choisissez un an de plus si vos comptes se clôturent un autre jour, et encore un si la loi compte dès l’échéance de la déclaration fiscale. Une durée plus longue vaut aussi pour les justificatifs déjà envoyés, une plus courte seulement pour ceux envoyés dès maintenant."
     }
   },
   "accounting": {
@@ -209,6 +233,7 @@
     "accounts": {
       "title": "Comptes des catégories",
       "text": "Les comptes, les parts et la case ci-dessous valent pour toute dépense pas encore vérifiée, approuvée ou non. Une dépense vérifiée garde ce avec quoi elle a été comptabilisée, même dans le prochain export. La part est celle de la TVA que vous récupérez. Le reste est comptabilisé avec la dépense. La TVA d’un autre pays n’est jamais récupérée. Vérifiez une fois les parts proposées pour votre entreprise.",
+      "textPrinted": "Les comptes ci-dessous valent pour toute dépense pas encore vérifiée, approuvée ou non. Une dépense vérifiée garde ce avec quoi elle a été comptabilisée, même dans le prochain export.",
       "registered": "L’entreprise récupère la TVA",
       "registeredHint": "Décochez si elle n’est pas assujettie à la TVA. Rien n’est alors récupéré, quelles que soient les parts.",
       "archivedText": "On ne peut plus les choisir, mais une dépense envoyée auparavant doit encore être comptabilisée.",
@@ -230,6 +255,19 @@
       "frenchText": "{{accounts}} : en France, un numéro de compte commence par trois chiffres. La vérification s’arrête à un tel compte.",
       "inUse": "{{categories}} : saisissez le numéro et le nom du compte. Il est déjà utilisé : il peut être remplacé, mais pas laissé vide.",
       "shareWrong": "{{categories}} : saisissez une part de 0 à 100."
+    },
+    "taxes": {
+      "title": "Comment les taxes sont notées",
+      "printed": "Telles qu’elles figurent sur le justificatif, avec leur nom et leur montant. Elles restent dans le coût, et rien n’est récupéré. Ce que votre entreprise peut récupérer, elle le demande en dehors de Reimbear.",
+      "rates": "Par taux : une taxe sur chaque ligne d’une dépense. Les parts ci-dessous disent combien en est récupéré.",
+      "toRates": "Saisir les taxes par taux",
+      "toPrinted": "Garder les taxes telles qu’imprimées",
+      "toRatesTitle": "Saisir désormais les taxes par taux ?",
+      "toRatesText": "C’est pour une entreprise qui récupère la taxe, dans un pays où chaque article en porte une seule. Ce qui est déjà envoyé reste tel quel. Pour une dépense pas encore envoyée, ou qui revient, son auteur vérifie à nouveau le taux. Saisissez ensuite vos taux et vérifiez la part que vous récupérez pour chaque catégorie. Elle est de 0, sauf si votre entreprise en a déjà saisi une.",
+      "toPrintedTitle": "Garder désormais les taxes telles qu’imprimées ?",
+      "toPrintedText": "On saisit alors les taxes telles qu’elles figurent sur le justificatif, et toutes restent dans le coût. Ce n’est possible que tant qu’aucune dépense n’a de taux.",
+      "nowRates": "Les taxes se saisissent désormais par taux. Ajoutez maintenant vos taux.",
+      "nowPrinted": "Les taxes sont désormais gardées telles qu’imprimées."
     },
     "vat": {
       "title": "Taux de TVA",
@@ -255,7 +293,7 @@
       "nameHint": "On le voit à côté du taux.",
       "nameMissing": "Donnez un nom au taux.",
       "rate": "Taux, en pour cent",
-      "rateWrong": "Saisissez un taux entre 0 et 30.",
+      "rateWrong": "Saisissez un taux entre 0 et {{most}}.",
       "from": "Premier jour",
       "fromMissing": "Saisissez le premier jour.",
       "until": "Dernier jour",
@@ -343,8 +381,12 @@
     "introCountry": "Pays de l’entreprise : {{country}}. Les règles de ce pays valent pour tous.",
     "fromToday": "Vous pouvez fixer une indemnité dès aujourd’hui. Un administrateur peut aussi en fixer une pour un jour passé.",
     "noOfficial": {
-      "title": "Il n’y a pas d’indemnité officielle pour votre pays",
-      "text": "Les trajets ne peuvent pas être payés tant que vous n’avez pas fixé d’indemnité pour le véhicule. On peut tout de même les enregistrer."
+      "title": "Il n’y a pas d’indemnité officielle pour votre entreprise",
+      "text": "Saisissez ce que paie votre entreprise. Tant qu’un véhicule n’a pas d’indemnité, personne ne peut saisir de trajet avec lui."
+    },
+    "noRules": {
+      "title": "Reimbear ne connaît pas d’indemnité officielle pour votre pays",
+      "text": "Saisissez ce que paie votre entreprise. Tant qu’un véhicule n’a pas d’indemnité, personne ne peut saisir de trajet avec lui."
     },
     "today": "Aujourd’hui",
     "unchecked": "Aucun comptable du pays n’a encore vérifié les indemnités officielles.",
@@ -356,11 +398,16 @@
       "bicycle": "Vélo"
     },
     "perKm": "{{amount}} par km",
+    "perMile": "{{amount}} par mile",
     "scale": "Barème annuel officiel",
     "classes": "Indemnités officielles par classe",
     "none": "Pas d’indemnité",
     "official": "Indemnité officielle",
     "own": "Notre indemnité",
+    "steps": {
+      "km": "Reimbear paie votre indemnité pour chaque kilomètre. Si votre pays en prévoit une autre à partir d’un certain nombre de kilomètres, changez-la quand ce nombre est atteint : la nouvelle vaut alors pour tous.",
+      "mile": "Reimbear paie votre indemnité pour chaque mile. Si votre pays en prévoit une autre à partir d’un certain nombre de miles, changez-la quand ce nombre est atteint : la nouvelle vaut alors pour tous."
+    },
     "setBy": "Par {{name}}, dès le {{day}}",
     "insteadOf": "Officiel : {{rate}}",
     "later": "Dès le {{day}} : {{rate}}, fixée par {{name}}",
@@ -392,6 +439,8 @@
     "decisions": {
       "title": "Nos propres indemnités",
       "rate": "Par km",
+      "rateByMile": "Par mile",
+      "rateOfAny": "Indemnité",
       "state": "État",
       "current": "Valable aujourd’hui",
       "later": "Commence plus tard",
@@ -413,6 +462,7 @@
       "title": "Notre propre indemnité : {{vehicle}}",
       "titleBack": "Revenir à l’indemnité officielle : {{vehicle}}",
       "amount": "Montant par km, en {{currency}}",
+      "amountByMile": "Montant par mile, en {{currency}}",
       "amountWrong": "Saisissez un montant supérieur à zéro, avec quatre décimales au plus.",
       "from": "Premier jour",
       "fromMissing": "Saisissez le premier jour.",

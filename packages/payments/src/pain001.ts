@@ -1,4 +1,4 @@
-import { type Currency, isCountryCode } from '@reimbear/core'
+import { isAnyCountry } from '@reimbear/core'
 import { accountProblem } from './account.ts'
 import {
   checkBatch,
@@ -15,9 +15,9 @@ import { basicLatinText, swissText } from './text.ts'
 
 /** The banks have no common file for the currency. `buildPaymentList` writes these batches. */
 export class UnsupportedCurrency extends Error {
-  readonly currency: Currency
+  readonly currency: string
 
-  constructor(currency: Currency) {
+  constructor(currency: string) {
     super(`There is no credit transfer file for ${currency}`)
     this.name = 'UnsupportedCurrency'
     this.currency = currency
@@ -70,7 +70,7 @@ const SWISS: Standard = {
   ],
 }
 
-const STANDARDS: Partial<Record<Currency, Standard>> = { EUR: SEPA, CHF: SWISS }
+const STANDARDS: Partial<Record<string, Standard>> = { EUR: SEPA, CHF: SWISS }
 
 /**
  * Writes the file that asks a bank to pay a batch: a Customer Credit Transfer Initiation, `pain.001.001.09`. The same
@@ -128,7 +128,7 @@ export function buildPain001(batch: PaymentBatch): string {
   )
 }
 
-function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: Currency): FileRules {
+function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: string): FileRules<{ iban: string }> {
   const isTooLong = (value: string) => text(value, Number.POSITIVE_INFINITY).length > 16
   return {
     highestAmount,
@@ -137,7 +137,7 @@ function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: Curr
     partyProblems: ({ iban, address }) => [
       ...(accountProblem(iban, currency)?.startsWith('outside-') ? (['iban-outside-scheme'] as const) : []),
       ...(isBlank(address.town, { text }) ? (['town-missing'] as const) : []),
-      ...(isCountryCode(address.country) ? [] : (['invalid-country'] as const)),
+      ...(isAnyCountry(address.country) ? [] : (['invalid-country'] as const)),
       // A name can be cut, but half a post code or half a number is a wrong one.
       ...(isTooLong(address.postCode) ? (['post-code-too-long'] as const) : []),
       ...(isTooLong(address.buildingNumber ?? '') ? (['building-number-too-long'] as const) : []),
@@ -145,7 +145,7 @@ function rulesOf({ text, highestAmount, mostPayments }: Standard, currency: Curr
   }
 }
 
-function transfer({ id, creditor, amount, text }: Payment, currency: Currency, standard: Standard): Element {
+function transfer({ id, creditor, amount, text }: Payment, currency: string, standard: Standard): Element {
   return [
     'CdtTrfTxInf',
     [

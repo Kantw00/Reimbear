@@ -15,6 +15,7 @@
     "usedAgain": "Di nuovo disponibile: {{name}}.",
     "levels": {
       "off": "Non attiva",
+      "inform": "Informa",
       "warn": "Avvisa",
       "block": "Blocca"
     },
@@ -75,7 +76,13 @@
     "missingText": "La verifica si ferma a una spesa di una di queste categorie. Un contabile dà a ciascuna un numero e un nome.",
     "noAccount": "Ancora nessun conto",
     "noLimit": "Nessun limite",
-    "limit": "{{amount}} per spesa",
+    "limit": {
+      "expense": "{{amount}} per spesa",
+      "person": "{{amount}} a persona",
+      "day": "{{amount}} al giorno",
+      "month": "{{amount}} al mese",
+      "year": "{{amount}} all’anno"
+    },
     "empty": "Non c’è ancora nessuna categoria. Ne serve almeno una per inviare una spesa.",
     "form": {
       "name": "Nome",
@@ -83,9 +90,6 @@
       "kind": "Tipo di giustificativo",
       "kindHint": "Questa categoria è proposta quando si legge un giustificativo di questo tipo.",
       "kindNone": "Nessuno: si sceglie da sé",
-      "limit": "Limite per una spesa",
-      "limitWrong": "Questo non è un importo. Lo corregga, oppure lasci il campo vuoto per non avere limiti.",
-      "level": "Oltre il limite",
       "attendees": "Chiedere chi era presente",
       "attendeesHint": "Una spesa di questa categoria non si può inviare senza i nomi.",
       "accounts": "Per la contabilità",
@@ -97,9 +101,7 @@
       "vatAccountName": "Nome del conto IVA",
       "vatMissing": "L’IVA si recupera, ma il conto IVA o il suo nome è vuoto. Inserisca entrambi, oppure metta la quota a 0.",
       "recovery": "IVA recuperata, in percentuale",
-      "recoveryWrong": "Inserisca un numero intero da 0 a 100.",
-      "limitNotSaved": "La categoria è salvata, ma il suo limite no.",
-      "limitShut": "Nessuno può più inviare una spesa della categoria {{name}}: il suo limite è 0, e blocca. Per non avere un limite, lasci vuoto il campo."
+      "recoveryWrong": "Inserisca un numero intero da 0 a 100."
     },
     "kinds": {
       "meal": "Pasto",
@@ -133,29 +135,18 @@
       "codeHint": "Come lo conosce il Suo software contabile.",
       "nameMissing": "Inserisca il nome del progetto.",
       "saved": "Progetto salvato: {{name}}."
-    }
+    },
+    "limitWhere": "Il limite di una categoria fa parte della politica, sotto «Altri limiti».",
+    "limitLink": "Aprire la politica"
   },
   "rules": {
-    "intro": "Ciò che Reimbear controlla per ogni spesa. Ciò che è già inviato mantiene le regole del suo giorno.",
-    "title": "Regole per ogni spesa",
-    "explain": "Ogni spesa si può salvare. Una regola che avvisa la lascia passare e la segnala al responsabile. Una regola che blocca trattiene la spesa: finché non è corretta non si può inviare, né da sola né in una nota spese.",
     "readOnly": "Un amministratore stabilisce queste regole.",
-    "limits": "Il limite di una categoria si stabilisce con la categoria stessa.",
-    "limitsLink": "Aprire le categorie",
-    "more": "Dettagli",
-    "moreOf": "{{action}}: {{rule}}",
     "receipt": {
       "name": "Giustificativo mancante",
-      "text": "Oltre {{currency}} <amount/> serve un giustificativo.",
-      "more": "Un viaggio in auto non richiede mai un giustificativo. Chi lo ha perso spiega come, e chi approva decide.",
-      "amount": "Importo da cui serve un giustificativo",
-      "wrong": "Inserisca un importo, per esempio 20 o 0."
+      "more": "Un viaggio in auto non richiede mai un giustificativo. Chi lo ha perso spiega come, e chi approva decide."
     },
     "late": {
       "name": "Spesa in ritardo",
-      "text": "Una spesa è in ritardo dopo <days/> giorni.",
-      "days": "Giorni prima che una spesa sia in ritardo",
-      "wrong": "Inserisca un numero di giorni da 1 a 366.",
       "count_one": "{{count}} giorno",
       "count_other": "{{count}} giorni",
       "few_one": "Nessuno può più inviare una spesa di oltre {{count}} giorno fa. Chi l’ha pagata non viene rimborsato finché un amministratore non modifica questa regola.",
@@ -163,35 +154,68 @@
     },
     "duplicate": {
       "name": "Probabile doppione",
-      "text": "Due spese sono probabilmente la stessa.",
       "more": "Lo stesso file è già in una spesa dell’azienda, oppure la stessa persona ha un’altra spesa con la stessa data, lo stesso importo e lo stesso esercente."
     },
-    "unsaved": "Le Sue modifiche alle regole non sono ancora salvate.",
-    "save": "Salvare le regole",
-    "saved": "Regole salvate. Valgono per tutto ciò che non è ancora inviato.",
     "country": {
-      "title": "Paese",
+      "title": "Che cosa sa Reimbear del Suo Paese",
       "fixed": "Stabilito alla creazione dell’azienda. Non si può modificare.",
       "checked": "Un contabile di questo Paese ha verificato queste regole.",
       "unchecked": "Nessun contabile del Paese ha ancora verificato queste regole. Le riveda con il Suo contabile.",
+      "none": "Reimbear non ha regole proprie per questo Paese. Vale ciò che inserisce la Sua azienda, e ciò che nessuno ha inserito non si indovina mai.",
       "abroad": "Si possono comunque aggiungere giustificativi di qualsiasi Paese e in qualsiasi valuta. Una spesa usa l’aliquota del suo giorno.",
-      "vat": "IVA: {{country}}",
-      "vatOther": "Un’aliquota che manca qui è aggiunta da un contabile, nelle impostazioni contabili.",
-      "vatLink": "Aprire le impostazioni contabili",
-      "mileage": "Viaggi con il proprio veicolo",
-      "mileageText": "L’indennità per chilometro ha una pagina propria. Anche i contabili e i responsabili possono modificarla.",
-      "mileageLink": "Aprire le indennità chilometriche",
-      "sources": "Da dove vengono queste regole"
+      "state": {
+        "ours": "Da Reimbear",
+        "yours": "La Sua azienda",
+        "missing": "Manca"
+      },
+      "taxes": {
+        "name": "Imposte",
+        "ours": "Queste sono le aliquote di oggi. Un contabile aggiunge quella che manca.",
+        "printed": "Restano come figurano su ogni giustificativo e fanno parte del costo. Il Suo contabile può dirLe che cosa si può recuperare.",
+        "yours": "La Sua contabilità ha inserito queste aliquote: {{rates}}.",
+        "missing": "La Sua azienda recupera l’imposta, e nessuno ha ancora inserito le sue aliquote. Finché un contabile non lo fa, non si recupera nulla.",
+        "action": "Aprire le aliquote"
+      },
+      "mileage": {
+        "name": "Chilometri",
+        "ours": "Le indennità ufficiali del Paese. I contabili e i responsabili possono fissarne altre.",
+        "yours": "La Sua azienda ha fissato le proprie indennità.",
+        "missing": "Nessuno ha ancora fissato un’indennità. Finché non ce n’è una, nessuno può inserire un viaggio.",
+        "action": "Aprire le indennità chilometriche"
+      },
+      "retention": {
+        "name": "Conservazione dei giustificativi",
+        "ours_one": "La legge chiede almeno {{count}} anno.",
+        "ours_other": "La legge chiede almeno {{count}} anni.",
+        "unconfirmed_one": "Non abbiamo potuto confermare che cosa chiede la legge: Reimbear conta quindi almeno {{count}} anno.",
+        "unconfirmed_other": "Non abbiamo potuto confermare che cosa chiede la legge: Reimbear conta quindi almeno {{count}} anni.",
+        "yours_one": "La Sua azienda li conserva per {{count}} anno.",
+        "yours_other": "La Sua azienda li conserva per {{count}} anni.",
+        "missing": "Nessuno ha inserito una durata. Finché un amministratore non lo fa, non si cancella nulla.",
+        "action": "Andare alla durata"
+      },
+      "bank": {
+        "name": "File per la banca",
+        "file": "Un file di pagamento nel formato pain.001, che le banche accettano, in {{currency}}.",
+        "list": "Nessun file per la Sua banca. Riceve un elenco da ricopiare, con il nome, il conto, l’importo e il riferimento."
+      }
     },
     "retention": {
       "title": "Per quanto si conservano i giustificativi",
-      "text": "{{years}} anni, contati dalla fine dell’anno in cui sono stati inviati.",
-      "minimum": "Il minimo per il Suo Paese è di {{minimum}} anni. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "text_one": "{{count}} anno, contato dalla fine dell’anno in cui sono stati inviati.",
+      "text_other": "{{count}} anni, contati dalla fine dell’anno in cui sono stati inviati.",
+      "minimum_one": "Il minimo per il Suo Paese è di {{count}} anno. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "minimum_other": "Il minimo per il Suo Paese è di {{count}} anni. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
       "years": "Numero di anni",
       "wrong": "Inserisca un numero intero da {{minimum}} a 30.",
       "hint": "Almeno {{minimum}} per il Suo Paese. Un periodo più lungo vale anche per i giustificativi già inviati. Uno più breve vale solo per quelli inviati da ora in poi: gli altri mantengono quello più lungo.",
-      "saved": "Salvato. I giustificativi si conservano per {{years}} anni.",
-      "savedShorter": "Salvato. I giustificativi inviati da ora in poi si conservano per {{years}} anni. Quelli già inviati mantengono il periodo più lungo."
+      "saved_one": "Salvato. I giustificativi si conservano per {{count}} anno.",
+      "saved_other": "Salvato. I giustificativi si conservano per {{count}} anni.",
+      "savedShorter_one": "Salvato. I giustificativi inviati da ora in poi si conservano per {{count}} anno. Quelli già inviati mantengono il periodo più lungo.",
+      "savedShorter_other": "Salvato. I giustificativi inviati da ora in poi si conservano per {{count}} anni. Quelli già inviati mantengono il periodo più lungo.",
+      "none": "Non si cancella nulla finché non inserisce per quanto tempo la Sua azienda conserva i giustificativi.",
+      "noMinimum": "Reimbear non ha regole per il Suo Paese. Il Suo contabile può dirLe per quanto tempo lo chiede la legge. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "hintNoMinimum": "Reimbear non ha regole per il Suo Paese: chieda al Suo contabile. Gli anni si contano dalla fine dell’anno civile. Scelga un anno in più se i Suoi conti si chiudono un altro giorno, e un altro ancora se la legge conta dalla scadenza della dichiarazione fiscale. Un periodo più lungo vale anche per i giustificativi già inviati, uno più breve solo per quelli inviati da ora in poi."
     }
   },
   "accounting": {
@@ -209,6 +233,7 @@
     "accounts": {
       "title": "Conti delle categorie",
       "text": "I conti, le quote e la spunta qui sotto valgono per ogni spesa non ancora verificata, approvata o no. Una spesa verificata mantiene ciò con cui è stata registrata, anche nella prossima esportazione. La quota è la parte dell’IVA che si recupera. Il resto è registrato con la spesa. L’IVA di un altro Paese non si recupera mai. Verifichi una volta le quote proposte per la Sua azienda.",
+      "textPrinted": "I conti qui sotto valgono per ogni spesa non ancora verificata, approvata o no. Una spesa verificata mantiene ciò con cui è stata registrata, anche nella prossima esportazione.",
       "registered": "L’azienda recupera l’IVA",
       "registeredHint": "Tolga la spunta se non è registrata ai fini IVA. In tal caso non si recupera nulla, qualunque siano le quote.",
       "archivedText": "Non si possono più scegliere, ma una spesa inviata in precedenza deve ancora essere registrata.",
@@ -230,6 +255,19 @@
       "frenchText": "{{accounts}}: in Francia un numero di conto inizia con tre cifre. La verifica si ferma a un conto simile.",
       "inUse": "{{categories}}: inserisca il numero e il nome del conto. È già in uso: si può sostituire, ma non lasciare vuoto.",
       "shareWrong": "{{categories}}: inserisca una quota da 0 a 100."
+    },
+    "taxes": {
+      "title": "Come si annotano le imposte",
+      "printed": "Come figurano sul giustificativo, con nome e importo. Restano nel costo e non si recupera nulla. Ciò che la Sua azienda può recuperare, lo chiede al di fuori di Reimbear.",
+      "rates": "Per aliquota: un’imposta su ogni riga di una spesa. Le quote qui sotto dicono quanto se ne recupera.",
+      "toRates": "Inserire le imposte per aliquota",
+      "toPrinted": "Tenere le imposte come stampate",
+      "toRatesTitle": "Inserire d’ora in poi le imposte per aliquota?",
+      "toRatesText": "È per un’azienda che recupera l’imposta, in un Paese con una sola imposta su ogni articolo. Ciò che è già stato inviato resta com’è. Per una spesa non ancora inviata, o che torna indietro, chi l’ha fatta controlla di nuovo l’aliquota. Inserisca poi le Sue aliquote e controlli la quota che recupera per ogni categoria. È 0, a meno che la Sua azienda non ne abbia già inserita una.",
+      "toPrintedTitle": "Tenere d’ora in poi le imposte come stampate?",
+      "toPrintedText": "Le imposte si inseriscono allora come figurano sul giustificativo, e restano tutte nel costo. È possibile solo finché nessuna spesa ha un’aliquota.",
+      "nowRates": "Le imposte si inseriscono ora per aliquota. Aggiunga adesso le Sue aliquote.",
+      "nowPrinted": "Le imposte si tengono ora come stampate."
     },
     "vat": {
       "title": "Aliquote IVA",
@@ -255,7 +293,7 @@
       "nameHint": "Si vede accanto all’aliquota.",
       "nameMissing": "Dia un nome all’aliquota.",
       "rate": "Aliquota, in percentuale",
-      "rateWrong": "Inserisca un’aliquota tra 0 e 30.",
+      "rateWrong": "Inserisca un’aliquota tra 0 e {{most}}.",
       "from": "Primo giorno",
       "fromMissing": "Inserisca il primo giorno.",
       "until": "Ultimo giorno",
@@ -343,8 +381,12 @@
     "introCountry": "Paese dell’azienda: {{country}}. Le regole di questo Paese valgono per tutti.",
     "fromToday": "Lei può stabilire un’indennità da oggi in poi. Un amministratore può farlo anche per un giorno passato.",
     "noOfficial": {
-      "title": "Per il Suo Paese non c’è un’indennità ufficiale",
-      "text": "I viaggi non si possono pagare finché non stabilisce un’indennità per il veicolo. Si possono comunque salvare."
+      "title": "Per la Sua azienda non c’è un’indennità ufficiale",
+      "text": "Inserisca quanto paga la Sua azienda. Finché un veicolo non ha un’indennità, nessuno può inserire un viaggio con esso."
+    },
+    "noRules": {
+      "title": "Reimbear non conosce un’indennità ufficiale per il Suo Paese",
+      "text": "Inserisca quanto paga la Sua azienda. Finché un veicolo non ha un’indennità, nessuno può inserire un viaggio con esso."
     },
     "today": "Oggi",
     "unchecked": "Nessun contabile del Paese ha ancora verificato le indennità ufficiali.",
@@ -356,11 +398,16 @@
       "bicycle": "Bicicletta"
     },
     "perKm": "{{amount}} al km",
+    "perMile": "{{amount}} al miglio",
     "scale": "Tabella annuale ufficiale",
     "classes": "Indennità ufficiali per classe",
     "none": "Nessuna indennità",
     "official": "Indennità ufficiale",
     "own": "Nostra indennità",
+    "steps": {
+      "km": "Reimbear paga la Sua indennità per ogni chilometro. Se il Suo Paese ne prevede un’altra da un certo numero di chilometri in poi, la modifichi quando si raggiunge: la nuova vale allora per tutti.",
+      "mile": "Reimbear paga la Sua indennità per ogni miglio. Se il Suo Paese ne prevede un’altra da un certo numero di miglia in poi, la modifichi quando si raggiunge: la nuova vale allora per tutti."
+    },
     "setBy": "Da {{name}}, dal {{day}}",
     "insteadOf": "Ufficiale: {{rate}}",
     "later": "Dal {{day}}: {{rate}}, stabilita da {{name}}",
@@ -392,6 +439,8 @@
     "decisions": {
       "title": "Le nostre indennità",
       "rate": "Al km",
+      "rateByMile": "Al miglio",
+      "rateOfAny": "Indennità",
       "state": "Stato",
       "current": "Valida oggi",
       "later": "Inizia più tardi",
@@ -413,6 +462,7 @@
       "title": "La nostra indennità: {{vehicle}}",
       "titleBack": "Tornare all’indennità ufficiale: {{vehicle}}",
       "amount": "Importo al km, in {{currency}}",
+      "amountByMile": "Importo al miglio, in {{currency}}",
       "amountWrong": "Inserisca un importo superiore a zero, con al massimo quattro decimali.",
       "from": "Primo giorno",
       "fromMissing": "Inserisca il primo giorno.",

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Role } from '@reimbear/core'
+import { accountEnd, type NationalAccount } from '@reimbear/payments'
 import { and, eq, inArray, notInArray, sql } from 'drizzle-orm'
 import { canonicalJson } from '../../src/audit/canonical-json.ts'
 import { companyKey, encryptSecret } from '../../src/crypto/secrets.ts'
@@ -56,6 +57,8 @@ const DETAILS = {
 
 export type BankAccountInput = Partial<Omit<typeof bankAccount.$inferInsert, 'companyId' | 'ownerId'>> & {
   details?: Partial<typeof DETAILS>
+  /** In place of an IBAN. */
+  national?: NationalAccount
 }
 
 /**
@@ -69,9 +72,10 @@ export async function seedBankAccount(
   ownerId: string | null,
   input: BankAccountInput = {},
 ): Promise<string> {
-  const { details: changes, state = 'confirmed', decidedBy, decidedAt, heldAt, ...columns } = input
+  const { details: changes, national, state = 'confirmed', decidedBy, decidedAt, heldAt, ...columns } = input
   const id = columns.id ?? randomUUID()
-  const details = { ...DETAILS, ...changes }
+  const { iban, ...holder } = { ...DETAILS, ...changes }
+  const details = { ...holder, ...(national === undefined ? { iban } : { national }) }
   const enteredBy = columns.enteredBy ?? ownerId ?? (await accountantBeside(superDb, companyId, []))
   const involved = ownerId === null ? [enteredBy] : [ownerId, enteredBy]
   const decision =
@@ -85,7 +89,7 @@ export async function seedBankAccount(
     const key = await companyKey(tx, masterKey, companyId)
     await tx.insert(bankAccount).values({
       detailsEncrypted: encryptSecret(key, JSON.stringify(details), `bank_account:${id}`),
-      ibanEnd: details.iban.slice(-4),
+      ibanEnd: accountEnd(details),
       ...columns,
       id,
       companyId,

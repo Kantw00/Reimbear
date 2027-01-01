@@ -1,9 +1,10 @@
 import type { ReceiptFields } from '@reimbear/reading'
 
 /**
- * Completes the day of a receipt that prints no year: it is the last such day up to `receivedOn`, the day on which the
- * receipt arrived, written YYYY-MM-DD. It stays doubtful, since the receipt can be older than that. The provider is not
- * told what day it is, so only the server can do this.
+ * Completes the day of a receipt that prints no year: it is the last such day up to `receivedOn`, the latest day that
+ * had begun somewhere on earth when the receipt arrived, written YYYY-MM-DD. The day of the company would be too early
+ * for a person ahead of it, and would put a receipt of today a year back. It stays doubtful, since the receipt can be
+ * older than that. The provider is not told what day it is, so only the server can do this.
  */
 export function withYear(fields: ReceiptFields, receivedOn: string): ReceiptFields {
   const { date, monthDay } = fields

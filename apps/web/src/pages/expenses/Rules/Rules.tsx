@@ -1,27 +1,57 @@
+import type { AnyCountry } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
+import { zoneOf } from '../../../api/companyTime.ts'
 import { useApi } from '../../../api/useApi.ts'
-import { useTranslation } from '../../../i18n/index.ts'
+import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
+import { type Language, useLocale, useTranslation } from '../../../i18n/index.ts'
+import { ShowIcon } from '../../../icons/index.ts'
 import { ConfigurePage } from '../configure/ConfigurePage.tsx'
 import { usePermission } from '../configure/usePermission.ts'
+import { readPolicy } from '../Policy/policyRoutes.ts'
+import { History } from '../PolicySettings/History.tsx'
+import { PageLink } from '../PolicySettings/Parts.tsx'
+import { PolicySheet } from '../PolicySettings/PolicySheet.tsx'
 import { CountryRules } from './CountryRules.tsx'
 import { Retention } from './Retention.tsx'
-import { SpendingRules } from './SpendingRules.tsx'
 
-/** What every expense is checked against: the rules of the company, and those of its country. */
+/** The expense policy as it is written, with how long receipts are kept and what the country says. */
 export function Rules() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = useLocale()
   const isAdmin = usePermission('settings.manage')
-  const rules = useApi(() => api.GET('/api/rules'), [])
+  const policy = useApi(() => readPolicy(i18n.language as Language), [i18n.language])
   const settings = useApi(() => api.GET('/api/accounting-settings'), [])
+  const categories = useApi(() => api.GET('/api/categories'), [])
   return (
-    <ConfigurePage title={t('shell.pages.rules')} intro={t('configure.rules.intro')} asked={[rules, settings]}>
-      {rules.data && settings.data && (
+    <ConfigurePage
+      title={t('shell.pages.rules')}
+      intro={t('policySettings.intro')}
+      action={
+        policy.data?.isSet && (
+          <PageLink to={EXPENSE_PATHS.policy} icon={<ShowIcon />}>
+            {t('policySettings.see')}
+          </PageLink>
+        )
+      }
+      asked={[policy, settings, categories]}
+    >
+      {policy.data && settings.data && categories.data && (
         <>
-          <SpendingRules
-            rules={rules.data.rules}
-            currency={settings.data.currency}
+          <PolicySheet
+            policy={policy.data}
+            categories={categories.data.categories}
+            settings={settings.data}
             isAdmin={isAdmin}
-            onChanged={rules.reload}
+            onChanged={policy.reload}
+          />
+          <History
+            policy={policy.data}
+            categories={categories.data.categories}
+            context={{
+              ...{ currency: settings.data.currency, country: settings.data.country as AnyCountry, locale },
+              distanceUnit: settings.data.distanceUnit,
+            }}
+            timeZone={zoneOf(settings.data)}
           />
           <Retention
             years={settings.data.retentionYears}

@@ -13,7 +13,7 @@ import {
 } from 'react'
 import { readPreference, writePreference } from '../preferences.ts'
 import { type LookImages, loadImage, loadLook, REIMBEAR_LOOK, releaseLook, type WelcomeImage } from './publishedLook.ts'
-import { applyTheme } from './themeStyleSheet.ts'
+import { applyTheme, paintScreen } from './themeStyleSheet.ts'
 
 export const THEME_CHOICES = ['light', 'dark', 'system'] as const
 
@@ -145,6 +145,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const mode = choice === 'system' ? (systemDark ? 'dark' : 'light') : choice
+  useLayoutEffect(() => paintScreen(theme.colors[mode].background), [theme, mode])
   const state = useMemo(
     () => ({ theme, images, welcomeImage, welcome, showBear, choice, mode, choose, showLook, refreshLook }),
     [theme, images, welcomeImage, welcome, showBear, choice, mode, choose, showLook, refreshLook],

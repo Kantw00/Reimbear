@@ -1,6 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import { type Colleague, can, isCountryCode } from '@reimbear/core'
-import { isIban, isQrIban, type Party } from '@reimbear/payments'
+import { type Colleague, can, isAnyCountry } from '@reimbear/core'
+import {
+  type AccountNumbers,
+  accountEnd,
+  isIban,
+  isQrIban,
+  type NationalAccount,
+  type NationalProblem,
+  type Party,
+  readNational,
+} from '@reimbear/payments'
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { parseName } from '../auth/names.ts'
@@ -20,11 +29,29 @@ import type { Named } from './service.ts'
 
 export type Address = Party['address']
 
-/** What is kept encrypted, under the key of the company. The IBAN is in its electronic form. */
-export type AccountDetails = { name: string; iban: string; address: Address }
+/** What is kept encrypted, under the key of the company. An IBAN is in its electronic form. */
+export type AccountDetails = { name: string; address: Address } & AccountNumbers
 
-/** An account as its owner sees it again: with the end of the IBAN alone. */
-export type ShownAccount = { id: string; name: string; ibanEnd: string; address: Address }
+/** An account as someone types it: with an IBAN, or with the numbers of its country. */
+export type TypedDetails = {
+  name: string
+  address: Address
+  iban?: string
+  national?: Omit<NationalAccount, 'bankCode' | 'branchCode'> & { bankCode?: string; branchCode?: string }
+}
+
+/**
+ * An account as it is shown again. Of an IBAN that is its end alone, because its check digits were tested. Whoever
+ * typed other numbers sees them whole: nobody but them can tell that a digit is wrong.
+ */
+export type ShownAccount = {
+  id: string
+  name: string
+  ibanEnd: string
+  /** Null for an account with an IBAN, and for whoever did not enter it. */
+  national: NationalAccount | null
+  address: Address
+}
 
 export type OwnAccounts = {
   confirmed: ShownAccount | null
@@ -38,8 +65,13 @@ export type OwnAccounts = {
 /** The address stands beside the name, which anyone can change and two people can share. */
 export type Owner = Named & { email: string }
 
-export type PendingAccount = AccountDetails & {
+export type PendingAccount = {
   id: string
+  name: string
+  address: Address
+  /** What has to be compared. Without an IBAN, the numbers in one text, for a client that does not know `national`. */
+  iban: string
+  national: NationalAccount | null
   /** Null for the account of the company. */
   person: Owner | null
   /** Whether it replaces another one. */
@@ -64,16 +96,23 @@ export type HeldAccount = {
 
 const invalidRequest = () => new ApiError(400, 'INVALID_REQUEST')
 
+const NATIONAL_REFUSALS: Readonly<Record<NationalProblem, string>> = {
+  country: 'IBAN_NEEDED',
+  'bank-code': 'BANK_CODE_INVALID',
+  'branch-code': 'BRANCH_CODE_INVALID',
+  'account-number': 'ACCOUNT_NUMBER_INVALID',
+  'account-type': 'ACCOUNT_TYPE_INVALID',
+  'bank-name': 'BANK_NAME_INVALID',
+}
+
 /** Reads the details that someone typed. The IBAN can have the spaces of its printed form. */
-export function parseDetails(input: AccountDetails): AccountDetails {
-  const iban = input.iban.replaceAll(' ', '')
-  if (!isIban(iban)) throw new ApiError(422, 'IBAN_INVALID')
-  if (isQrIban(iban)) throw new ApiError(422, 'QR_IBAN')
+export function parseDetails(input: TypedDetails): AccountDetails {
+  const numbers = parseNumbers(input)
   const { street, buildingNumber, postCode, town, country } = input.address
-  if (!isCountryCode(country)) throw invalidRequest()
+  if (!isAnyCountry(country)) throw invalidRequest()
   return {
     name: oneLine(input.name),
-    iban,
+    ...numbers,
     address: {
       ...(street === undefined ? {} : { street: oneLine(street) }),
       ...(buildingNumber === undefined ? {} : { buildingNumber: oneLine(buildingNumber) }),
@@ -83,6 +122,27 @@ export function parseDetails(input: AccountDetails): AccountDetails {
       country,
     },
   }
+}
+
+function parseNumbers({ iban: typed, national }: TypedDetails): AccountNumbers {
+  // One of the two, or nobody could say which one is paid.
+  if ((typed === undefined) === (national === undefined)) throw invalidRequest()
+  if (national === undefined) {
+    const iban = (typed ?? '').replaceAll(' ', '')
+    if (!isIban(iban)) throw new ApiError(422, 'IBAN_INVALID')
+    if (isQrIban(iban)) throw new ApiError(422, 'QR_IBAN')
+    return { iban }
+  }
+  if (!isAnyCountry(national.country)) throw invalidRequest()
+  const read = readNational({ bankCode: '', branchCode: '', ...national })
+  if ('problem' in read) throw new ApiError(422, NATIONAL_REFUSALS[read.problem])
+  return { national: { ...read.account, bankName: oneLine(read.account.bankName) } }
+}
+
+/** The numbers of an account in one text. */
+function inOneText({ iban, national }: AccountNumbers): string {
+  if (national === undefined) return iban
+  return [national.bankCode, national.branchCode, national.accountNumber].filter((part) => part !== '').join(' / ')
 }
 
 function oneLine(text: string): string {
@@ -125,7 +185,7 @@ export async function enterAccount(
       companyId,
       ownerId,
       detailsEncrypted: encryptSecret(key, JSON.stringify(details), contextOf(id)),
-      ibanEnd: details.iban.slice(-4),
+      ibanEnd: accountEnd(details),
       enteredBy: actorId,
     })
 
@@ -142,7 +202,7 @@ export async function enterAccount(
       const data = { ...about.data, replaces: 'true' }
       await notify(tx, deps, { ...about, kind: 'bank-account-entered', to, data })
     }
-    const answer = await accountsOf(tx, deps, companyId, ownerId)
+    const answer = await accountsOf(tx, deps, member, ownerId)
     await deps.audit.recordEvent(tx, { companyId, actorId, action: 'bank-account.entered', targetId: id })
     await stillAllowed(tx, member, needed)
     return answer
@@ -161,16 +221,21 @@ async function lockEntries(tx: Tx, companyId: string, ownerId: string | null): P
 
 /**
  * The account that is paid, the one that waits or was refused after it, and the one that is held, of a person or of the
- * company.
+ * company, for whom `ownerId` is null. The other accountants read that one whole where they confirm it, which is an event.
  */
-export async function accountsOf(tx: Tx, deps: Deps, companyId: string, ownerId: string | null): Promise<OwnAccounts> {
+export async function accountsOf(
+  tx: Tx,
+  deps: Deps,
+  { companyId, userId: readerId }: Pick<Member, 'companyId' | 'userId'>,
+  ownerId: string | null,
+): Promise<OwnAccounts> {
   const rows = await rowsOf(tx, companyId, ownerId, [...CURRENT, 'refused'])
   const [last] = rows
   if (!last) return { confirmed: null, pending: null, refused: null, held: null }
   const key = await companyKey(tx, deps.config.secretKey, companyId)
   const shown = (row: BankAccountRow): ShownAccount => {
-    const { name, address } = detailsOf(key, row)
-    return { id: row.id, name, ibanEnd: row.ibanEnd, address }
+    const { name, address, national = null } = detailsOf(key, row)
+    return { id: row.id, name, ibanEnd: row.ibanEnd, national: row.enteredBy === readerId ? national : null, address }
   }
   const confirmed = rows.find(({ state }) => state === 'confirmed')
   const isHeld = confirmed !== undefined && confirmed.heldAt !== null
@@ -204,7 +269,7 @@ export async function confirmedAccount(
 }
 
 /**
- * The accounts that the member can decide on, from the oldest: those that wait, with their whole IBAN, and those that
+ * The accounts that the member can decide on, from the oldest: those that wait, with their whole number, and those that
  * are held while no newer one waits. Each time that they are read is an event.
  */
 export async function readPendingAccounts(
@@ -240,10 +305,12 @@ export async function readPendingAccounts(
       const { account } = row
       const { id, ownerId, createdAt } = account
       const before = previous.get(ownerId)
+      const details = detailsOf(key, account)
+      const { name, address, national = null } = details
       return {
         id,
         person: personOf(row),
-        ...detailsOf(key, account),
+        ...{ name, address, iban: inOneText(details), national },
         changed: before !== undefined,
         previousEnd: before?.ibanEnd ?? null,
         paidEnd: before?.state === 'confirmed' ? before.ibanEnd : null,

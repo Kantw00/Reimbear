@@ -1,4 +1,4 @@
-import { type Country, isCountry } from '@reimbear/core'
+import { type AnyCountry, isCountry } from '@reimbear/core'
 import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm'
 import { expense, expenseTax, report } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
@@ -6,8 +6,9 @@ import type { Deps } from '../deps.ts'
 import { accountingOf } from '../settings/service.ts'
 
 /**
- * The taxes paid in other countries, as a claim for their refund lists them: added up by country, currency, label and
- * rate, over the days of the expenses. Only what was reviewed counts: until then, a report can still go back.
+ * The taxes that were kept as printed, as a claim for their refund lists them: those paid in other countries, and those at
+ * home when the company keeps them so. They are added up by country, currency, label and rate, over the days of the
+ * expenses. Only what was reviewed counts: until then, a report can still go back.
  */
 export async function foreignTaxes(deps: Deps, companyId: string, { from, to }: { from?: string; to?: string }) {
   return withCompany(deps.db, companyId, async (tx) => {
@@ -45,11 +46,11 @@ export async function foreignTaxes(deps: Deps, companyId: string, { from, to }: 
  * Whether a company claims the VAT of a country through the tax office of its own: both are then member states. Directive
  * 2008/9/EC, articles 2 and 3: https://eur-lex.europa.eu/eli/dir/2008/9/oj
  */
-function isRefundedInUnion(home: Country, country: string | null): boolean {
+function isRefundedInUnion(home: AnyCountry, country: string | null): boolean {
   return isMemberState(home) && isMemberState(country) && country !== home
 }
 
-/** Of the countries that we cover, only Switzerland is not one. */
+/** Of the countries that we have rules for, only Switzerland is not one. No other country is. */
 function isMemberState(country: string | null): boolean {
   return isCountry(country) && country !== 'CH'
 }

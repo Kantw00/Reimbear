@@ -18,6 +18,8 @@ import { startTestServer } from './support/server.ts'
 const GERMAN = 'DE89370400440532013000'
 const FRENCH = 'FR1420041010050500013M02606'
 const SWEDISH = 'SE4550000000058398257466'
+/** Of the Swiss guidelines for the QR-bill: it takes an invoice only. Entering one is refused. */
+const QR_IBAN = 'CH4431999123000889012'
 
 let database: TestDatabase
 let superDb: Db
@@ -379,14 +381,21 @@ describe('who cannot be paid', () => {
     )
   })
 
-  test('an account abroad, which the file cannot reach, is paid by hand', async () => {
-    const { owes, prepare, prepared, download, stored, ready, ids, ibans, accounts } = await acme({
+  test('an account abroad, which the file cannot reach, is in the list, or paid by hand', async () => {
+    const { owes, prepared, download, stored, ready, close, ids, ibans, accounts } = await acme({
       ibans: { ada: FRENCH },
     })
     const [hers, his] = [await owes('ada', 4650), await owes('ben', 1200)]
-    const problems = [{ userId: ids.ada, code: 'NOT_PAYABLE_IN_FILE' }]
-    expect(await prepare('nora', [hers, his])).toEqual(refused(422, 'BATCH_REFUSED', { problems }))
-    expect((await ready()).people[0].problems).toEqual(['NOT_PAYABLE_IN_FILE'])
+    expect(await ready()).toMatchObject({
+      hasBankFile: true,
+      people: [
+        { way: 'list', problems: [] },
+        { way: 'file', problems: [] },
+      ],
+    })
+    const both = await prepared([hers, his])
+    expect((await stored()).batches).toMatchObject([{ fileKind: 'pain.001+csv' }])
+    await close('nora', both, 'cancel')
 
     const batch = await prepared([hers, his], { byHand: [ids.ada] })
     const xml = (await download('nora', batch)).body
@@ -402,7 +411,7 @@ describe('who cannot be paid', () => {
     const { account, owes, prepare, ready, ids } = team
     await account(null, newSwissIban(), { details: { address: withTown('') } })
     await account('ada', newSwissIban(), { details: { address: withTown('') } })
-    await account('ben', FRENCH)
+    await account('ben', QR_IBAN)
     const [status, answer] = await prepare('nora', [await owes('ada', 4650), await owes('ben', 1200)])
     expect([status, answer.code]).toEqual([422, 'BATCH_REFUSED'])
     // Every problem is named at once: hers, his, and that of the company.

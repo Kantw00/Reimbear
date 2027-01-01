@@ -97,6 +97,17 @@
     "nameMissing": "Saisissez le nom de l’entreprise.",
     "language": "Langue",
     "languageHint": "Pour les invitations, et pour les comptes dont la langue n’est pas connue.",
+    "timeZone": "Fuseau horaire de l’entreprise",
+    "zoneMoves": {
+      "title": "Ce qui change avec le fuseau horaire",
+      "text": "Les notes de frais vérifiées et pas encore exportées peuvent passer au jour précédent ou suivant, et donc à un autre mois ou à une autre année des comptes. Exportez-les d’abord si elles doivent rester où elles sont. Ce qui est exporté ne change pas."
+    },
+    "unit": "Distances",
+    "unitHint": "Pour les trajets avec son propre véhicule.",
+    "units": {
+      "km": "Kilomètres",
+      "mile": "Miles"
+    },
     "saved": "L’entreprise est enregistrée.",
     "fixed": "Pays et monnaie",
     "fixedHint": "Ils ont été définis à la création de l’entreprise et ne peuvent pas être changés.",
@@ -110,12 +121,20 @@
     "kept": "Conservé",
     "forGood": "Cette action est définitive.",
     "period": {
-      "country": "La loi de ce pays ({{country}}) demande de conserver les justificatifs {{years}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
-      "unconfirmed": "Nous n’avons pas pu confirmer combien de temps la loi de ce pays ({{country}}) demande de conserver les justificatifs : Reimbear compte donc {{years}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
+      "country_one": "La loi de ce pays ({{country}}) demande de conserver les justificatifs {{count}} an. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
+      "country_other": "La loi de ce pays ({{country}}) demande de conserver les justificatifs {{count}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
+      "unconfirmed_one": "Nous n’avons pas pu confirmer combien de temps la loi de ce pays ({{country}}) demande de conserver les justificatifs : Reimbear compte donc {{count}} an. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
+      "unconfirmed_other": "Nous n’avons pas pu confirmer combien de temps la loi de ce pays ({{country}}) demande de conserver les justificatifs : Reimbear compte donc {{count}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard.",
       "source": "Où la loi le dit :",
       "same": "{{company}} les conserve aussi longtemps.",
-      "longer": "{{company}} a choisi de les conserver plus longtemps : {{years}} ans.",
-      "where": "Un administrateur peut choisir une durée plus longue, jamais plus courte, sous Règles :"
+      "longer_one": "{{company}} a choisi de les conserver plus longtemps : {{count}} an.",
+      "longer_other": "{{company}} a choisi de les conserver plus longtemps : {{count}} ans.",
+      "where": "Un administrateur peut choisir une durée plus longue, jamais plus courte, sous Règles :",
+      "own_one": "{{company}} conserve les justificatifs {{count}} an. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard. Reimbear n’a pas de règles pour ce pays ({{country}}) : il ne sait donc pas combien de temps la loi demande.",
+      "own_other": "{{company}} conserve les justificatifs {{count}} ans. Ils se comptent à partir de la fin de l’année où la note de frais a été envoyée, ou vérifiée si c’était plus tard. Reimbear n’a pas de règles pour ce pays ({{country}}) : il ne sait donc pas combien de temps la loi demande.",
+      "none": "Rien n’est effacé tant que vous n’avez pas indiqué combien de temps votre entreprise conserve les justificatifs. Reimbear n’a pas de règles pour ce pays ({{country}}), et un justificatif effacé ne revient pas.",
+      "whereToEnter": "Un administrateur indique la durée sous Règles :",
+      "whereToChange": "Un administrateur peut modifier la durée sous Règles :"
     },
     "due": {
       "nothing": "Rien n’a dépassé cette durée.",
@@ -544,8 +563,8 @@
       "text": "Ce que Reimbear sait de vous chez {{company}}, dans un seul fichier ZIP.",
       "download": "Télécharger vos données",
       "done": "Vos données sont enregistrées dans personal-data.zip.",
-      "file": "Le fichier data.json contient votre profil, vos sessions et vos réglages, vos dépenses et vos trajets, vos notes de frais avec chaque décision, vos commentaires et vos notifications, vos véhicules, la fin de l’IBAN de vos comptes bancaires, ce qui vous a été payé, et ce que vous avez fait et quand. Le dossier receipts contient chaque justificatif tel que vous l’avez envoyé.",
-      "notIn": "Les autres personnes n’y sont pas nommées. Votre mot de passe, vos codes et votre IBAN complet n’y sont pas : ce sont des secrets."
+      "file": "Le fichier data.json contient votre profil, vos sessions et vos réglages, vos dépenses et vos trajets, vos notes de frais avec chaque décision, vos commentaires et vos notifications, vos véhicules, la fin du numéro de vos comptes bancaires, ce qui vous a été payé, et ce que vous avez fait et quand. Le dossier receipts contient chaque justificatif tel que vous l’avez envoyé.",
+      "notIn": "Les autres personnes n’y sont pas nommées. Votre mot de passe, vos codes et le numéro complet de vos comptes n’y sont pas : ce sont des secrets."
     }
   }
 }

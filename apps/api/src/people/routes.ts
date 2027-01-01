@@ -1,3 +1,4 @@
+import type { AccountType } from '@reimbear/payments'
 import type { FastifyInstance } from 'fastify'
 import type { Member } from '../auth/guard.ts'
 import { SETTINGS } from '../auth/person-limits.ts'
@@ -8,12 +9,12 @@ import type { Deps } from '../deps.ts'
 import { ApiError, refusal } from '../errors.ts'
 import { nullableUuid, uuid } from '../id-schema.ts'
 import {
-  type AccountDetails,
   accountsOf,
   decideAccount,
   enterAccount,
   parseDetails,
   readPendingAccounts,
+  type TypedDetails,
   useAccountAgain,
 } from './bank-accounts.ts'
 import { changePerson, listApprovers, listPeople, ownSettings, type Substitute, setSubstitute } from './service.ts'
@@ -70,7 +71,33 @@ const address = object(
   },
   ['street', 'buildingNumber'],
 )
-const shown = { id: uuid, name: text, ibanEnd: text, address }
+const numbers = {
+  country: { type: 'string', maxLength: 2, description: 'Where the bank is' },
+  accountNumber: text,
+  bankCode: { ...text, description: 'Such as a routing number, a sort code, a BSB or an IFSC' },
+  branchCode: { ...text, description: 'In Canada the transit number and in Japan the branch. Empty elsewhere' },
+  bankName: text,
+  accountType: {
+    type: 'string',
+    enum: ['checking', 'savings', 'ordinary', 'current', 'transmission', 'other'] satisfies AccountType[],
+    description:
+      'What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), ' +
+      'South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). ' +
+      'A client has to ask for it there',
+  },
+}
+const wholeNumbers = orNull(object(numbers, ['accountType']))
+const national = {
+  ...wholeNumbers,
+  description: 'The numbers of an account without an IBAN, whole. Null when it has one',
+}
+const end = { ...text, description: 'The end of the IBAN, or of the account number without one: up to four characters' }
+const ownNational = {
+  ...wholeNumbers,
+  description:
+    'The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN',
+}
+const shown = { id: uuid, name: text, ibanEnd: end, national: ownNational, address }
 const shownAccount = object(shown)
 const ownAccounts = object({
   confirmed: orNull(shownAccount),
@@ -84,7 +111,11 @@ const ownAccounts = object({
 const pendingAccount = object({
   id: uuid,
   person: orNull(object(owner)),
-  iban: text,
+  iban: {
+    ...text,
+    description: 'The IBAN. Of an account without one, its numbers in one text, which `national` gives apart',
+  },
+  national,
   name: text,
   address,
   changed: { type: 'boolean' },
@@ -96,7 +127,7 @@ const heldAccount = object({
   id: uuid,
   person: orNull(object(owner)),
   name: text,
-  ibanEnd: text,
+  ibanEnd: end,
   heldAt: { type: 'string', format: 'date-time' },
 })
 
@@ -282,7 +313,7 @@ function teamRoutes(app: FastifyInstance, deps: Deps): void {
   )
 }
 
-type AccountBody = AccountDetails & { password?: string }
+type AccountBody = TypedDetails & { password?: string }
 
 function accountRoutes(
   app: FastifyInstance,
@@ -298,8 +329,10 @@ function accountRoutes(
       schema: { summary: `Shows the bank accounts of ${whose}`, response: { 200: ownAccounts } },
     },
     async (request) => {
-      const { companyId, userId } = memberOf(request)
-      return withCompany(deps.db, companyId, (tx) => accountsOf(tx, deps, companyId, isCompany ? null : userId))
+      const member = memberOf(request)
+      return withCompany(deps.db, member.companyId, (tx) =>
+        accountsOf(tx, deps, member, isCompany ? null : member.userId),
+      )
     },
   )
 
@@ -309,11 +342,24 @@ function accountRoutes(
       config: { access, rateLimit: { max: 10, windowSeconds: 3600, counts: 'all' } },
       schema: {
         summary: `Enters a bank account of ${whose}, which waits until someone else confirms it`,
-        body: object({ iban: text, name: text, address, password: text }, ['password']),
+        description:
+          'The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested ' +
+          'everywhere, so whoever types other numbers is asked for the account number twice.',
+        body: object(
+          {
+            iban: text,
+            national: object(numbers, ['bankCode', 'branchCode', 'accountType']),
+            ...{ name: text, address, password: text },
+          },
+          ['iban', 'national', 'password'],
+        ),
         response: {
           200: ownAccounts,
           403: refusal('PROOF_NEEDED', 'INVALID_CREDENTIALS', 'FORBIDDEN'),
-          422: refusal('IBAN_INVALID', 'QR_IBAN'),
+          422: refusal(
+            ...['IBAN_INVALID', 'QR_IBAN', 'IBAN_NEEDED', 'BANK_CODE_INVALID', 'BRANCH_CODE_INVALID'],
+            ...['ACCOUNT_NUMBER_INVALID', 'ACCOUNT_TYPE_INVALID', 'BANK_NAME_INVALID'],
+          ),
           429: refusal('RATE_LIMITED'),
         },
       },
@@ -335,7 +381,8 @@ function decisionRoutes(app: FastifyInstance, deps: Deps): void {
       // Who may decide depends on each account: see `readPendingAccounts`.
       config: { access: 'member' },
       schema: {
-        summary: 'Lists the bank accounts that the caller can confirm, with their whole IBAN, or say to be still right',
+        summary:
+          'Lists the bank accounts that the caller can confirm, with their whole number, or say to be still right',
         response: {
           200: object({ accounts: listOf(pendingAccount), held: listOf(heldAccount) }),
           403: refusal('FORBIDDEN'),

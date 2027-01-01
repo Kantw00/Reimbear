@@ -1,8 +1,13 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
+import { stubSystemTheme } from '../../../test/system-theme.ts'
+import { i18n } from '../../i18n/index.ts'
 import { ReceiptDrop } from './ReceiptDrop.tsx'
+
+beforeEach(() => void stubSystemTheme('light'))
+afterEach(() => void vi.unstubAllGlobals())
 
 const photo = new File(['a photo'], 'lunch.jpg', { type: 'image/jpeg' })
 const invoice = new File(['%PDF-'], 'invoice.pdf', { type: 'application/pdf' })
@@ -100,6 +105,38 @@ test('text that is dropped is nothing', () => {
   fireEvent.drop(zone(), { dataTransfer: { files: [] } })
   expect(onFiles).not.toHaveBeenCalled()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+const buttons = () => screen.getAllByRole('button')
+
+test('with a mouse, the file comes first, and the filled button is the one for it', () => {
+  render(<ReceiptDrop onFiles={() => {}} />)
+  expect(buttons().map((button) => button.textContent)).toEqual(['Choose a file', 'Take a photo'])
+  const [choose, photograph] = buttons().map((button) => button.className)
+  cleanup()
+  stubSystemTheme('light', 'finger')
+  render(<ReceiptDrop onFiles={() => {}} />)
+  // The two change their places, and their looks with them.
+  expect(buttons().map((button) => button.textContent)).toEqual(['Take a photo', 'Choose a file'])
+  expect(buttons().map((button) => button.className)).toEqual([choose, photograph])
+  expect(choose).not.toBe(photograph)
+})
+
+test.each([
+  ['en', 'Add a receipt', 'Add receipts', /drop/i],
+  ['de', 'Beleg hinzufügen', 'Belege hinzufügen', /ableg/i],
+  ['fr', 'Ajouter un justificatif', 'Ajouter des justificatifs', /dépos/i],
+  ['it', 'Aggiungere un giustificativo', 'Aggiungere giustificativi', /trascin/i],
+])('with a finger, nothing is said of dropping a file (%s)', async (language, one, several, dropping) => {
+  await i18n.changeLanguage(language)
+  stubSystemTheme('light', 'finger')
+  const { container, rerender } = render(<ReceiptDrop onFiles={() => {}} />)
+  expect(screen.getByRole('region', { name: one })).toBeInTheDocument()
+  expect(container).not.toHaveTextContent(dropping)
+  expect(await axeViolations(container)).toEqual([])
+  rerender(<ReceiptDrop onFiles={() => {}} multiple />)
+  expect(screen.getByRole('region', { name: several })).toBeInTheDocument()
+  expect(container).not.toHaveTextContent(dropping)
 })
 
 test('it passes the accessibility rules, with and without a refusal', async () => {

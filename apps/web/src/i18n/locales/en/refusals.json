@@ -19,7 +19,16 @@
   "OWN_BANK_ACCOUNT": "This account is yours, or you entered it, so someone else has to check it. Ask another accountant or an administrator.",
   "RETENTION_TOO_SHORT": "Receipts have to be kept longer than this. Enter at least the number of years shown for your country.",
   "RULE_EXISTS": "Your company already has this rule. Change the one that is there.",
+  "LIMIT_TWICE": "The same limit is there twice. Remove one of the two, then save again.",
+  "RULE_INCOMPLETE": "A rule that is on has no number yet. Fill it in, or turn the rule off, then save again.",
+  "PLACE_EXISTS": "This place already has an amount. Change the amount that is there.",
+  "PLACE_TWICE": "The same place is in your list twice. Remove one of the two lines, then try again.",
+  "AMOUNT_INVALID": "One of the amounts is not valid. Correct it, then try again.",
+  "PLACE_INVALID": "The name of a city cannot be read, or its country is missing. Correct it, then try again.",
+  "EXCEPTION_EXISTS": "This team already has an exception for this rule. Change the one that is there.",
+  "UNKNOWN_LIMIT": "This limit no longer exists. Load the page again, then choose another one.",
   "RATE_EXISTS": "Your company already has this rate for some of these days. Choose other days, or delete the rate that is there first.",
+  "RATES_IN_USE": "An expense already has a VAT rate, so taxes can no longer be kept as printed. If your company claims nothing back any more, an accountant takes away the tick “The company claims VAT back”: all of it is then part of the cost.",
   "NOTICE_NOT_OPTIONAL": "This email protects your company, so it cannot be turned off. You can turn off the others.",
   "HEIC_NOT_SUPPORTED": "Reimbear cannot open photos in the HEIC format. Save the photo as JPEG, then add it again.",
   "FILE_EMPTY": "This file is empty. Check that it opens on your device, then choose it again.",
@@ -35,12 +44,16 @@
   "TAXES_IN_WRONG_PLACE": "Taxes are entered differently at home and abroad. Check the country of the purchase, then enter the taxes again.",
   "DATE_IN_FUTURE": "This date is in the future. Enter the day when the money was spent or the trip was made.",
   "UNKNOWN_COUNTRY": "This country is not known. Choose one from the list.",
+  "UNKNOWN_CITY": "This city is not in the list. Choose it from the list again, or type only its name.",
   "UNKNOWN_CURRENCY": "This currency is not known. Choose one from the list.",
+  "CURRENCY_REQUIRED": "The currency of the company is missing. Choose the one in which it keeps its accounts.",
+  "TIME_ZONE_REQUIRED": "The time zone of the company is missing. Choose one: it decides which day it is.",
+  "UNKNOWN_TIME_ZONE": "This time zone is not known. Choose one from the list.",
   "UNKNOWN_CATEGORY": "This category no longer exists. Load the page again, then choose another one.",
   "UNKNOWN_PROJECT": "This project no longer exists. Load the page again, then choose another one.",
   "UNKNOWN_REPORT": "This report no longer exists, or you do not have access to it. Load the page again, then choose another one.",
   "UNKNOWN_EXPENSE": "One of these expenses no longer exists. Load the page again, then choose again.",
-  "RATE_UNKNOWN": "There is no official exchange rate for this currency on that day. Enter what your card was charged, or the rate that you paid.",
+  "RATE_UNKNOWN": "Neither the European Central Bank nor the European Commission has a rate for this currency on that day. Enter what your card was charged, or the rate that you paid.",
   "UNKNOWN_VEHICLE": "This vehicle no longer exists. Load the page again, then choose another one or add it.",
   "MILEAGE_OPTION_UNKNOWN": "Your country has no such class for this kind of vehicle. Choose one from the list.",
   "MILEAGE_RATE_MISSING": "There is no mileage rate for this vehicle on that day. Check the vehicle and the date, or ask your manager to set a rate for your company.",
@@ -79,12 +92,13 @@
   "ACCOUNTING_SETTINGS_MISSING": "Nothing can be exported yet: the employees’ account, the journal or one of their names is missing. Enter them in the accounting settings.",
   "FEC_ACCOUNT_INVALID": "In France, an account number starts with three digits, and at least one here does not. Correct the accounts in the settings, then try again.",
   "FEC_ONLY_IN_FRANCE": "The FEC file is only for companies in France. Download the CSV file instead.",
+  "FEC_ONLY_IN_EUROS": "The FEC file is only for books in euros, and those of your company are in another currency. Download the CSV file instead.",
   "SIREN_MISSING": "The name of the FEC file starts with the SIREN of your company, which is missing. Enter its nine digits in the accounting settings.",
   "CLOSING_DATE_MISSING": "The FEC file needs the last day of the financial year. Enter it, then download the file again.",
   "ALREADY_IN_A_BATCH": "Some of this is already in another payment, and nothing is paid twice. Load the page again to see what is left.",
   "BATCH_REFUSED": "This payment cannot be prepared yet. Read what is marked, then solve it or leave out the person concerned.",
   "REVERSAL_LEFT_OUT": "Someone here still owes an amount, from a reversal or from a trip that sets a year right. Add it to the payment, so that the amount is deducted.",
-  "COMPANY_ACCOUNT_MISSING": "Your company has no confirmed account to pay from. Enter it, then have a second person confirm it.",
+  "COMPANY_ACCOUNT_MISSING": "Your company has no confirmed account to pay from. Enter it, then have a second person confirm it, or pay everyone another way.",
   "COMPANY_ACCOUNT_HELD": "The account of your company is on hold, because a newer one was refused. Someone who did not enter it says that it is still right, or a new one is entered and confirmed.",
   "BATCH_CLOSED": "This payment is already marked as reimbursed or cancelled. Load the page again to see which.",
   "ACCOUNT_STOPPED": "An account that this payment uses was put on hold or replaced after it was prepared, so its file cannot be downloaded. Cancel the payment, then prepare it again.",
@@ -136,15 +150,19 @@
     "amount": "The amount is missing. Type the total, with taxes.",
     "companyAmount": "The amount in the currency of your company is missing, because no exchange rate gives it. Type what your card was charged, or the rate.",
     "lines": "The VAT is missing. Choose the rate printed on the receipt, or {{none}} if there is none.",
-    "attendees": "The names of those who took part are missing, and this category asks for them. Add at least one person."
+    "attendees": "The names of those who took part are missing, and this category asks for them. Add at least one person.",
+    "city": "Which city? Your company checks this before the expense can be sent.",
+    "nights": "How many nights? Your company checks this before the expense can be sent.",
+    "meal": "Which meal was it? Your company checks this before the expense can be sent.",
+    "people": "Who was there? Your company checks this before the expense can be sent."
   },
   "findings": {
     "limit": "The amount is above the limit of the company for this category. Check the amount, the category and the reason given.",
     "receipt-required": "The receipt is missing, and the company asks for one for an amount like this. It has to be added, or its absence explained.",
     "max-delay": "This expense is older than the company allows. Check its date and the reason for the delay.",
     "duplicate": "Another expense has the same receipt, or the same day and amount. Make sure that this one was not entered twice.",
-    "charged-far-from-rate": "The amount charged, or the rate typed, is more than {{most}} away from the official rate. Compare it with the card statement.",
-    "rate-not-verified": "There was no official exchange rate to compare with. Check the amount against the card statement.",
+    "charged-far-from-rate": "The amount charged, or the rate typed, is more than {{most}} away from the official rate, that of the European Central Bank or of the European Commission. Compare it with the card statement.",
+    "rate-not-verified": "Neither the European Central Bank nor the European Commission had a rate to compare with. Check the amount against the card statement.",
     "vat-differs": "The VAT does not match its rate and the amount. Compare all three with the receipt.",
     "unusual-rate": "This VAT rate did not exist in the country on that day. Compare the rate and the date with the receipt.",
     "rates-unknown": "Reimbear does not know the VAT rates of that day, so it could not check this one. Compare the rate and the date with the receipt.",
@@ -158,7 +176,9 @@
     "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right.",
     "mileage-year-set-right": "A trip of this vehicle was taken back or changed after others were paid. So this trip is paid what the scale gives for the whole year, less what the others were paid: far from what it is worth alone, or even less than nothing. Check that the trip belongs to this vehicle and this year.",
     "distance-changed": "The distance is not the one that was measured between the two addresses. Compare both, and look for a reason, such as a detour.",
-    "distance-not-measured": "This distance was typed by hand and not measured. Check that it fits the two places."
+    "distance-not-measured": "This distance was typed by hand and not measured. Check that it fits the two places.",
+    "policy-amount": "The amount is above the limit of the expense policy. Check the amount and the reason given.",
+    "policy-booking": "The flight was booked later than the expense policy asks for. Check the reason given."
   },
   "places": {
     "proof": {
@@ -194,8 +214,20 @@
     },
     "payment": {
       "TOO_MANY": "This is too much for one payment: it takes at most {{reports}} reports. Choose fewer people, then make a second payment."
+    },
+    "policy": {
+      "LIMIT_REACHED": "There can be 2000 of them at most. Remove what you no longer need, then try again.",
+      "CHANGED_MEANWHILE": "Someone else changed this meanwhile. Look at what stands there now, then try again."
     }
   },
   "RATE_IN_THE_PAST": "A rate for a day that has passed can only be set by an administrator. Choose today or a later day, or ask an administrator.",
-  "PREVIEW_UNAVAILABLE": "The image could not be opened just now. It was not saved: wait a few minutes, then choose it once more."
+  "PREVIEW_UNAVAILABLE": "The image could not be opened just now. It was not saved: wait a few minutes, then choose it once more.",
+  "IBAN_NEEDED": "Accounts in this country have an IBAN. Enter it instead of the other numbers.",
+  "BANK_CODE_INVALID": "The code of the bank is not right. Compare it with a bank statement, then enter it again.",
+  "BRANCH_CODE_INVALID": "The code of the branch is not right. Compare it with a bank statement, then enter it again.",
+  "ACCOUNT_NUMBER_INVALID": "The account number is not right. Compare it with a bank statement, then enter it again.",
+  "ACCOUNT_TYPE_INVALID": "This kind of account does not exist in the country of the bank. Choose another one.",
+  "BANK_NAME_INVALID": "The name of the bank is missing or too long. Enter it with at most 70 characters.",
+  "invalid-account": "The numbers of the account are not right. Ask this person to enter their account again, and to compare it with a bank statement.",
+  "debtor-invalid-account": "The numbers of the account are not right. Enter the account of your company again, and compare it with a bank statement."
 }

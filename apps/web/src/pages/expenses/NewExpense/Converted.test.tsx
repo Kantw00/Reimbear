@@ -42,3 +42,35 @@ test.each([
   expect(form).toHaveTextContent(`${rate}, `)
   expect(facts).toHaveTextContent(`${rate}, `)
 })
+
+test.each([
+  ['en', 'European Commission, March 2026'],
+  ['de', 'Europäische Kommission, März 2026'],
+  ['fr', 'Commission européenne, mars 2026'],
+  ['it', 'Commissione europea, marzo 2026'],
+])('in %s, a monthly rate is named with its month, in the form and in a report', async (language, source) => {
+  await i18n.changeLanguage(language)
+  const paid = { amount: 10_000, currency: 'EGP', spentOn: '2026-03-03' }
+  const rated = {
+    ...paid,
+    companyAmount: 179,
+    rate: '0.0179',
+    rateSource: 'ec-monthly' as const,
+    rateDay: '2026-03-01',
+  }
+  const { container } = render(
+    <>
+      <Converted
+        form={{ ...paid, charged: null } as Form}
+        paidIn="EGP"
+        expense={rated as Expense}
+        companyCurrency="EUR"
+        change={() => {}}
+        error={undefined}
+      />
+      <ExpenseFacts expense={expenseOf(rated)} names={new Map()} currency="EUR" />
+    </>,
+  )
+  expect(container.querySelector('output')?.parentElement).toHaveTextContent(source)
+  expect(container.querySelector('dl')).toHaveTextContent(source)
+})

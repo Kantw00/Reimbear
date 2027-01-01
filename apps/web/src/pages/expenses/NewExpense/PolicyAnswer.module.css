@@ -1,0 +1,17 @@
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+/* It belongs to the amount: nothing else stands between them. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  margin-top: calc(var(--rb-space-2) * -1);
+}
+
+.answer > :not(.lines):first-child {
+  margin-top: 0;
+}

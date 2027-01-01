@@ -5,14 +5,23 @@ import { saveAnswer } from '../Exports/files.ts'
 /** A payment as the server lists it: prepared, or closed. */
 export type Payment = paths['/api/payments']['get']['responses'][200]['content']['application/json']['batches'][number]
 
-/** The currencies whose banks take the format pain.001. The others get a list for a spreadsheet. */
-const PAIN_CURRENCIES = ['CHF', 'EUR']
+/** What the words on a page are about: a file for the bank, a list that someone types from, or both in one. */
+export type Papers = 'file' | 'list' | 'both'
 
-/** The kind of file that a new payment in this currency gets. */
-export const fileKindOf = (currency: string): Payment['fileKind'] =>
-  PAIN_CURRENCIES.includes(currency) ? 'pain.001' : 'csv'
+export const papersOf = (kind: Payment['fileKind']): Papers =>
+  kind === 'csv' ? 'list' : kind === 'pain.001' ? 'file' : 'both'
 
-/** Saves the file for the bank: the same one each time. Returns the code of a refusal, or null. */
+/** What a payment of these people needs. `hasBankFile` tells where nobody in it is paid from an account. */
+export function papersFor(ways: readonly ('file' | 'list' | null)[], hasBankFile: boolean): Papers {
+  const isInList = ways.includes('list')
+  if (isInList && ways.includes('file')) return 'both'
+  return isInList || !hasBankFile ? 'list' : 'file'
+}
+
+/** The button for the papers, and what has to be done with them, as keys of `accounting.payment.ready`. */
+export const SEND = { file: 'send', list: 'sendList', both: 'sendBoth' } as const
+
+/** Saves the file of a payment: the same one each time. Returns the code of a refusal, or null. */
 export function savePayment(id: string): Promise<string | null> {
   return saveAnswer(api.GET('/api/payments/{id}/file', { params: { path: { id } }, parseAs: 'stream' }))
 }

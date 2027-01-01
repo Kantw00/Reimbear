@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
 import { limitReached, refusal } from '../errors.ts'
+import { shownDistance } from '../mileage/distance.ts'
 import { measuredOf } from '../mileage/measured.ts'
 import type { ExpenseInput } from './content.ts'
 import * as schemas from './schemas.ts'
@@ -16,6 +17,7 @@ const CONTENT_REFUSALS = refusal(
   'TAXES_IN_WRONG_PLACE',
   'DATE_IN_FUTURE',
   'UNKNOWN_COUNTRY',
+  'UNKNOWN_CITY',
   'UNKNOWN_CURRENCY',
   'UNKNOWN_CATEGORY',
   'UNKNOWN_PROJECT',
@@ -124,13 +126,13 @@ export async function expenseRoutes(app: FastifyInstance, deps: Deps): Promise<v
 }
 
 /** The schema of the answer leaves out the columns that it does not name. */
-function answerOf({ row, lines, taxes, trip, missing, findings }: ExpenseView) {
+function answerOf({ row, lines, taxes, trip, missing, findings, policy, ask }: ExpenseView) {
   const way = trip && {
     vehicleId: trip.vehicleId,
     from: trip.fromPlace,
     to: trip.toPlace,
-    metres: trip.metres,
+    ...shownDistance(trip),
     measured: measuredOf(trip),
   }
-  return { ...row, lines, taxes, trip: way, wasSent: row.lockedAt !== null, missing, findings }
+  return { ...row, lines, taxes, trip: way, wasSent: row.lockedAt !== null, missing, findings, policy, ask }
 }

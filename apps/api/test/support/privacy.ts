@@ -102,32 +102,33 @@ export async function privacyCompany(server: Awaited<ReturnType<typeof startTest
     return { exportId, batchId }
   }
 
-  /** Makes everything that was submitted, exported or paid, the accounts and the vehicles so many years older. */
-  const age = (years: number) =>
-    superDb.transaction(async (tx) => {
-      // These times are fixed by triggers.
-      await tx.execute(sql`set local session_replication_role = 'replica'`)
-      const columns = {
-        report: ['submitted_at', 'approved_at', 'reviewed_at', 'exported_at', 'reimbursed_at'],
-        report_submission: ['at'],
-        report_step: ['at'],
-        expense: ['locked_at', 'withdrawn_at', 'updated_at'],
-        receipt: ['locked_at', 'retain_until'],
-        export: ['created_at'],
-        payment_batch: ['created_at', 'closed_at'],
-        bank_account: ['created_at', 'decided_at'],
-        vehicle: ['created_at', 'archived_at'],
-      }
-      for (const [table, times] of Object.entries(columns)) {
-        const changes = times.map((time) => `${time} = ${time} - interval '${years} years'`).join(', ')
-        await tx.execute(sql`update app.${sql.identifier(table)} set ${sql.raw(changes)} where company_id = ${id}`)
-      }
-    })
-
   return {
     ...{ id, olga, alan, marc, ada, join: company.join, withPassword, must, versionOf },
-    ...{ receipt, expense, submitted, submit, refuse, approve, review, paid, age },
+    ...{ receipt, expense, submitted, submit, refuse, approve, review, paid },
+    age: (years: number) => ageCompany(superDb, id, years),
   }
 }
+
+/** Makes everything that was submitted, exported or paid, the accounts and the vehicles so many years older. */
+export const ageCompany = (superDb: Db, companyId: string, years: number) =>
+  superDb.transaction(async (tx) => {
+    // These times are fixed by triggers.
+    await tx.execute(sql`set local session_replication_role = 'replica'`)
+    const columns = {
+      report: ['submitted_at', 'approved_at', 'reviewed_at', 'exported_at', 'reimbursed_at'],
+      report_submission: ['at'],
+      report_step: ['at'],
+      expense: ['locked_at', 'withdrawn_at', 'updated_at'],
+      receipt: ['locked_at', 'retain_until'],
+      export: ['created_at'],
+      payment_batch: ['created_at', 'closed_at'],
+      bank_account: ['created_at', 'decided_at'],
+      vehicle: ['created_at', 'archived_at'],
+    }
+    for (const [table, times] of Object.entries(columns)) {
+      const changes = times.map((time) => `${time} = ${time} - interval '${years} years'`).join(', ')
+      await tx.execute(sql`update app.${sql.identifier(table)} set ${sql.raw(changes)} where company_id = ${companyId}`)
+    }
+  })
 
 export type PrivacyCompany = Awaited<ReturnType<typeof privacyCompany>>

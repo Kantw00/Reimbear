@@ -1,9 +1,15 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { acme, goToBravo, inTwoCompanies, signedInAsAda } from '../../../test/acme-answers.ts'
 import { held, json, mockApi } from '../../../test/api-mock.ts'
+import { axeViolations } from '../../../test/axe.ts'
+import { deviceIs } from '../../../test/device.ts'
 import { renderApp } from '../../../test/render-app.tsx'
+
+// In London, whatever computer runs the tests.
+beforeEach(() => deviceIs('en-GB', 'Europe/London'))
+afterEach(() => vi.restoreAllMocks())
 
 const changes = (calls: { key: string; body: unknown }[]) =>
   calls.filter(({ key }) => key.startsWith('PATCH')).map(({ key, body }) => [key, body])
@@ -88,5 +94,79 @@ test('the country and the currency are shown and cannot be changed', async () =>
   await openForm()
   expect(screen.getByText('Switzerland')).toBeInTheDocument()
   expect(screen.getByText('Swiss Franc (CHF)', { exact: false })).toBeInTheDocument()
-  expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  // What can be chosen here is the time zone and the unit, and neither of these two.
+  const chosen = screen.getAllByRole('combobox').map((select) => select.getAttribute('id'))
+  expect(chosen).toEqual([timeZone(), unit()].map(({ id }) => id))
+})
+
+const timeZone = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Time zone of the company' })
+const unit = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Distances' })
+const warning = () => screen.queryByText(/^Reports that are reviewed and not exported yet can move/)
+const save = () => userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+/** Acme, whose settings change as on the server. `asked` counts how often the company was read. */
+function inLosAngeles() {
+  const company = { ...acme, country: 'US', currency: 'USD', locale: 'en', memberId: acme.id }
+  const settings = { timeZone: 'America/Los_Angeles', distanceUnit: 'mile' }
+  const { calls } = mockApi({
+    ...signedInAsAda,
+    'GET /api/companies/current': () => json({ ...company, ...settings }),
+    'PATCH /api/companies/current/settings': (body) => json(Object.assign(settings, body)),
+  })
+  return { calls, asked: () => calls.filter(({ key }) => key === 'GET /api/companies/current').length }
+}
+
+test('before the time zone changes, the page says what moves with it, and the frame then counts in the new one', async () => {
+  const { calls, asked } = inLosAngeles()
+  await openForm()
+  expect(timeZone()).toHaveValue('America/Los_Angeles')
+  expect(timeZone()).toHaveAccessibleDescription(/^It is now .+ there, /)
+  expect(warning()).not.toBeInTheDocument()
+  await userEvent.selectOptions(timeZone(), 'America/New_York')
+  expect(warning()).toHaveTextContent(/to another month or year of the accounts/)
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  // Nothing moves before it is saved, nor when the zone goes back.
+  await userEvent.selectOptions(timeZone(), 'America/Los_Angeles')
+  expect(warning()).not.toBeInTheDocument()
+  await userEvent.selectOptions(timeZone(), 'America/New_York')
+  expect(changes(calls)).toEqual([])
+  const before = asked()
+  await save()
+  await waitFor(() => expect(warning()).not.toBeInTheDocument())
+  expect(changes(calls)).toEqual([['PATCH /api/companies/current/settings', { timeZone: 'America/New_York' }]])
+  // The page reads the company again, and so does the frame, which tells every page what day it is.
+  expect(asked() - before).toBe(2)
+  expect(timeZone()).toHaveValue('America/New_York')
+})
+
+test('the unit of distance is changed alone, and the days stay as they are', async () => {
+  const { calls, asked } = inLosAngeles()
+  await openForm()
+  expect(unit()).toHaveValue('mile')
+  const before = asked()
+  await userEvent.selectOptions(unit(), 'Kilometres')
+  expect(warning()).not.toBeInTheDocument()
+  await save()
+  await waitFor(() => expect(asked() - before).toBe(1))
+  expect(changes(calls)).toEqual([['PATCH /api/companies/current/settings', { distanceUnit: 'km' }]])
+  await waitFor(() => expect(unit()).toHaveValue('km'))
+})
+
+test('a server from before companies had a time zone gives that of the country', async () => {
+  mockApi(signedInAsAda)
+  await openForm()
+  expect(timeZone()).toHaveValue('Europe/Zurich')
+  expect(unit()).toHaveValue('km')
+})
+
+test('a time zone that the server does not know is refused at its field, and stays chosen', async () => {
+  mockApi({
+    ...signedInAsAda,
+    'PATCH /api/companies/current/settings': () => json({ code: 'UNKNOWN_TIME_ZONE' }, 422),
+  })
+  await openForm()
+  await userEvent.selectOptions(timeZone(), 'Asia/Tokyo')
+  await save()
+  await waitFor(() => expect(timeZone()).toBeInvalid())
+  expect(timeZone()).toHaveValue('Asia/Tokyo')
 })

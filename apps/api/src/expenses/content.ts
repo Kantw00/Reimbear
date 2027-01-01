@@ -1,5 +1,14 @@
 import { isDeepStrictEqual } from 'node:util'
-import { isCountryCode, isCurrencyCode, minorDigits, todayIn, vatOf } from '@reimbear/core'
+import {
+  type ExpenseFacts,
+  isAnyCountry,
+  isCurrencyCode,
+  keepsTaxesAsPrinted,
+  latestDay,
+  minorDigits,
+  NO_FACTS,
+  vatOf,
+} from '@reimbear/core'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { category, type ExpenseRow, type expense, project, receipt } from '../db/expense-schema.ts'
@@ -7,6 +16,7 @@ import { ApiError } from '../errors.ts'
 import { nameWithin, noteOf } from '../mileage/texts.ts'
 import type { AccountingSettings, FullExpense } from '../reports/shapes.ts'
 import { merchantSha256 } from './duplicates.ts'
+import { type FactsInput, factsWith } from './facts.ts'
 import { type Converted, convertPaid, type OwnRate } from './money.ts'
 import { readingsOf } from './view.ts'
 
@@ -14,7 +24,7 @@ export type Line = { vatRate: number; gross: number; vat: number }
 export type Tax = { label: string; rate: number | null; amount: number }
 
 /** The parts of an expense that its owner can send. Null removes one, and one that is left out stays as it was. */
-export type ExpenseInput = {
+export type ExpenseInput = FactsInput & {
   spentOn?: string | null
   merchant?: string | null
   merchantLatin?: string | null
@@ -58,6 +68,7 @@ type Columns = Pick<
   | 'receiptId'
   | 'confirmedFields'
   | 'attendees'
+  | keyof ExpenseFacts
 >
 /** `merchantSha256` is written with the merchant, and never read. */
 type WrittenColumns = Columns & Partial<Pick<typeof expense.$inferInsert, 'merchantSha256'>>
@@ -103,6 +114,7 @@ const EMPTY: Columns = {
   receiptId: null,
   confirmedFields: [],
   attendees: [],
+  ...NO_FACTS,
 }
 
 /** What a purchase becomes with these parts, all of it checked. `stored` is null for a new one. */
@@ -118,13 +130,14 @@ export async function purchaseWith(
   if (receiptId !== null && receiptId !== before.receiptId) {
     await checkReceipt(tx, { companyId: settings.companyId, ownerId }, receiptId)
   }
-  const paid = paidWith(settings, input, before)
+  const paid = paidWith(input, before)
   if (stored) checkDecimals(settings, input, stored, paid)
   const { converted, droppedRate } = await convertedWith(tx, settings, input, before, paid)
   const columns: Columns = {
     ...common,
     ...paid,
     ...converted,
+    ...factsWith(settings, input, before),
     currencyDigits: paid.amount === null || paid.currency === null ? null : minorDigits(paid.currency),
     merchant: name(input.merchant, before.merchant),
     merchantLatin: name(input.merchantLatin, before.merchantLatin),
@@ -171,7 +184,7 @@ async function commonColumns(tx: Tx, companyId: string, input: ExpenseInput, bef
 
 type PaidColumns = Pick<Columns, 'spentOn' | 'country' | 'currency' | 'amount' | 'tip'>
 
-function paidWith(settings: AccountingSettings, input: ExpenseInput, before: Columns): PaidColumns {
+function paidWith(input: ExpenseInput, before: Columns): PaidColumns {
   const paid = {
     spentOn: orKept(input.spentOn, before.spentOn),
     country: orKept(input.country, before.country),
@@ -180,12 +193,13 @@ function paidWith(settings: AccountingSettings, input: ExpenseInput, before: Col
     tip: orKept(input.tip, before.tip),
   }
   const { spentOn, country, currency, amount, tip } = paid
-  if (country !== null && !isCountryCode(country)) throw new ApiError(422, 'UNKNOWN_COUNTRY')
+  if (country !== null && !isAnyCountry(country)) throw new ApiError(422, 'UNKNOWN_COUNTRY')
   if (currency !== null && !isCurrencyCode(currency)) throw new ApiError(422, 'UNKNOWN_CURRENCY')
   // A number without its currency is not an amount.
   if (amount !== null && currency === null) throw invalid()
   if (amount !== null && tip !== null && tip > amount) throw invalid()
-  if (spentOn !== null && spentOn !== before.spentOn && spentOn > todayIn(settings.country, new Date())) {
+  // Whoever spends can be where the next day has begun already.
+  if (spentOn !== null && spentOn !== before.spentOn && spentOn > latestDay(new Date())) {
     throw new ApiError(422, 'DATE_IN_FUTURE')
   }
   return paid
@@ -203,9 +217,11 @@ function checkDecimals(
 ): void {
   if (row.currency === null || currency === row.currency) return
   if (currency !== null && minorDigits(currency) === minorDigits(row.currency)) return
-  // The line of a purchase abroad is written by the server, and what goes with the country does not stay.
-  const keepsLines = lines.length > 0 && !isAbroad(settings, row.country) && !isAbroad(settings, country)
-  const keepsTaxes = taxes.length > 0 && country !== settings.country
+  // The line of a purchase whose taxes are as printed is written by the server, and what goes with the country does not
+  // stay.
+  const isByRate = [row.country, country].every((one) => !keepsTaxesAsPrinted(one, settings)) && taxes.length === 0
+  const keepsLines = lines.length > 0 && isByRate
+  const keepsTaxes = taxes.length > 0 && (country === null || keepsTaxesAsPrinted(country, settings))
   if (
     (input.amount === undefined && row.amount !== null) ||
     (input.tip === undefined && row.tip !== null) ||
@@ -270,7 +286,11 @@ function withoutRemoved(said: OwnRate | null, { chargedAmount, typedRate }: Expe
 
 /**
  * The lines and the taxes. At home, the person gives the lines. In another country they give the taxes, and the server
- * writes the one line of the cost. While the country is not known, either can be given.
+ * writes the one line of the cost. So it does at home for a company that keeps its taxes as printed. While the country is
+ * not known, either can be given.
+ *
+ * An expense that was written down as printed before the company had rates has taxes at home. Its one line is not what
+ * anyone chose, so it goes with them.
  */
 function splitWith(
   settings: AccountingSettings,
@@ -278,12 +298,13 @@ function splitWith(
   stored: FullExpense | null,
   { country, amount }: Columns,
 ): { lines: Line[]; taxes: Tax[]; droppedLines: Line[]; droppedTaxes: Tax[] } {
-  const linesBefore = isAbroad(settings, stored?.row.country ?? null) ? [] : (stored?.lines ?? []).map(lineOf)
   const taxesBefore = (stored?.taxes ?? []).map(taxOf)
+  const wasPrinted = taxesBefore.length > 0 || keepsTaxesAsPrinted(stored?.row.country ?? null, settings)
+  const linesBefore = wasPrinted ? [] : (stored?.lines ?? []).map(lineOf)
   const lines = input.lines?.map(lineWithVat) ?? linesBefore
   const taxes = input.taxes?.map((tax) => ({ ...tax, label: nameWithin(tax.label, LABEL_LENGTH) })) ?? taxesBefore
 
-  if (isAbroad(settings, country)) {
+  if (keepsTaxesAsPrinted(country, settings)) {
     if (input.lines?.length) throw new ApiError(422, 'TAXES_IN_WRONG_PLACE')
     checkTaxes(taxes, amount)
     const cost = amount === null ? [] : [{ vatRate: 0, gross: amount, vat: 0 }]
@@ -298,10 +319,6 @@ function splitWith(
   if (input.taxes?.length) throw new ApiError(422, 'TAXES_IN_WRONG_PLACE')
   checkLines(lines, amount)
   return { lines, taxes: [], droppedLines: [], droppedTaxes: taxes }
-}
-
-function isAbroad(settings: AccountingSettings, country: string | null): boolean {
-  return country !== null && country !== settings.country
 }
 
 function droppedOf(lines: Line[], taxes: Tax[], rate: OwnRate | null): Dropped | null {

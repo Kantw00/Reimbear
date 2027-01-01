@@ -5,7 +5,11 @@ import type { Keycloak } from '../../apps/api/test/support/keycloak.ts'
  * starts with an empty one and none depends on what another left. The ports are fixed because Keycloak compares the
  * addresses that it sends people back to letter by letter.
  */
-export const ORIGINS = { foundation: 'http://localhost:43117', expenses: 'http://localhost:43118' } as const
+export const ORIGINS = {
+  foundation: 'http://localhost:43117',
+  expenses: 'http://localhost:43118',
+  anywhere: 'http://localhost:43119',
+} as const
 
 export type InstallationName = keyof typeof ORIGINS
 

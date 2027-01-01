@@ -4,7 +4,7 @@ import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { useToast } from '../../../components/index.ts'
-import { saidBefore } from '../../../expenses/saidBefore.ts'
+import { type Explanation, saidBefore } from '../../../expenses/saidBefore.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { OwnExpense } from './items.ts'
 import { type Draft, readReport } from './load.ts'
@@ -55,8 +55,14 @@ export function useSending(reload: () => Promise<void>, words: Words, turn: Turn
 
   const refused = (code: string) => toast.show({ kind: 'danger', message: errorText(code) })
 
-  /** Gives the expenses that the server said something about. The others can be sent again. */
-  const sendExpenses = async (chosen: readonly OwnExpense[]): Promise<readonly string[]> => {
+  /**
+   * Gives the expenses that the server said something about. The others can be sent again. `said` is what their owner
+   * wrote just now of what a rule found.
+   */
+  const sendExpenses = async (
+    chosen: readonly OwnExpense[],
+    said: readonly Explanation[] = [],
+  ): Promise<readonly string[]> => {
     const ids = chosen.map(({ expense }) => expense.id)
     const answered: string[] = []
     await turn.take('unsent', ids, async (hold) => {
@@ -66,7 +72,13 @@ export function useSending(reload: () => Promise<void>, words: Words, turn: Turn
       for (let start = 0; start < chosen.length && failure === null; start += AT_ONCE) {
         const now = chosen.slice(start, start + AT_ONCE).map(({ expense }) => expense)
         const { data, error } = await api.POST('/api/expenses/submit', {
-          body: { expenses: now.map(({ id, version }) => ({ id, version })), explanations: saidBefore(now) },
+          body: {
+            expenses: now.map(({ id, version }) => ({ id, version })),
+            explanations: [
+              ...saidBefore(now),
+              ...said.filter(({ expenseId }) => now.some(({ id }) => id === expenseId)),
+            ],
+          },
         })
         if (error !== undefined) failure = codeOf(error)
         for (const { id, reportId, code, findings = [] } of data?.results ?? []) {
@@ -93,12 +105,12 @@ export function useSending(reload: () => Promise<void>, words: Words, turn: Turn
     return answered
   }
 
-  const sendReport = (report: Draft) =>
+  const sendReport = (report: Draft, said: readonly Explanation[] = []) =>
     turn.take('unsent', [report.id], async (hold) => {
       const { id, title, version, currency } = report
       const { data, error } = await api.POST('/api/reports/{id}/submit', {
         params: { path: { id } },
-        body: { version, explanations: saidBefore(report.expenses) },
+        body: { version, explanations: [...saidBefore(report.expenses), ...said] },
       })
       const sent = data
         ? { total: data.total, isChanged: data.changedAmounts.length > 0 }

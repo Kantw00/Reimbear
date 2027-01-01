@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { vatOf } from '@reimbear/core'
+import { keepsTaxesAsPrinted, vatOf } from '@reimbear/core'
 import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import { canonicalJson } from '../audit/canonical-json.ts'
 import type { Member } from '../auth/guard.ts'
@@ -12,6 +12,7 @@ import {
   expense,
   expenseChange,
   expenseLine,
+  expenseTax,
   project,
   report,
 } from '../db/expense-schema.ts'
@@ -123,12 +124,19 @@ async function correctedWith(
   if (lines.reduce((sum, { gross }) => sum + gross, 0) !== row.amount) throw new ApiError(422, 'LINES_DO_NOT_ADD_UP')
   // Only a trip can be worth nothing, or less.
   if (lines.some(({ gross }) => Math.sign(gross) !== Math.sign(row.amount ?? 0))) throw invalid()
-  const { country } = await accountingOf(tx, deps, companyId)
-  // What was paid to another state stays with the taxes of the expense, as printed.
-  if (row.country !== country && lines.some(({ vatRate }) => vatRate !== 0)) {
+  if (lines.some(({ vatRate }) => vatRate !== 0) && (await isPrinted(tx, deps, row))) {
     throw new ApiError(422, 'TAXES_IN_WRONG_PLACE')
   }
   return { categoryId, projectId, lines }
+}
+
+/**
+ * Whether the taxes of an expense stay as printed: what was paid to another state, and what was sent before the company
+ * had rates. In a line too, such a tax would be counted twice.
+ */
+async function isPrinted(tx: Tx, deps: Deps, { companyId, id, country }: ExpenseRow): Promise<boolean> {
+  if (keepsTaxesAsPrinted(country, await accountingOf(tx, deps, companyId))) return true
+  return (await tx.$count(expenseTax, and(eq(expenseTax.companyId, companyId), eq(expenseTax.expenseId, id)))) > 0
 }
 
 function lineWith({ vatRate, gross, vat, account, vatAccount, recoveryPercent }: SentLine): OwnPart {

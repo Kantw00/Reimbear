@@ -1,4 +1,4 @@
-import { can, TIME_ZONES } from '@reimbear/core'
+import { can } from '@reimbear/core'
 import { estimateCost, type KeyCheck } from '@reimbear/reading'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
@@ -105,13 +105,13 @@ export async function readingOverview(deps: Deps, member: Member) {
 
 /** What the last months took, from the latest. A receipt that was deleted counts by its tokens only. */
 async function monthsOf(tx: Tx, companyId: string) {
-  const zone = TIME_ZONES[(await companyOf(tx, companyId)).country]
+  const { timeZone } = await companyOf(tx, companyId)
   const count = (state: string) => sql`count(*) filter (where ${reading.state} = ${state})`.mapWith(Number)
   const sum = (column: typeof readingUse.inputTokens | typeof readingUse.outputTokens) =>
     sql`coalesce(sum(${column}), 0)`.mapWith(Number)
   const months = await tx
     .select({
-      month: sql<string>`to_char(${readingUse.at} at time zone ${zone}, 'YYYY-MM')`,
+      month: sql<string>`to_char(${readingUse.at} at time zone ${timeZone}, 'YYYY-MM')`,
       read: count('done'),
       failed: count('failed'),
       inputTokens: sum(readingUse.inputTokens),

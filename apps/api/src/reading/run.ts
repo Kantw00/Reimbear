@@ -1,9 +1,9 @@
 import { buffer } from 'node:stream/consumers'
-import { todayIn } from '@reimbear/core'
+import { latestDay, todayIn } from '@reimbear/core'
 import {
   type FailureReason,
+  type KeptReading,
   type ReadResult,
-  type ReceiptFields,
   type ReceiptImage,
   reviewReading,
   type Usage,
@@ -12,7 +12,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm'
 import { companyKey } from '../crypto/secrets.ts'
 import { type ReadingRow, reading, readingUse } from '../db/accounting-schema.ts'
 import type { Tx } from '../db/client.ts'
-import { receipt } from '../db/expense-schema.ts'
+import { memberView, receipt } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import type { Job } from '../jobs/outbox.ts'
@@ -22,11 +22,9 @@ import { categoryOfKind } from '../settings/service.ts'
 import { companyOf } from '../settings/starter.ts'
 import { reachedPart, tellBudget, tokensThisMonth } from './budget.ts'
 import { withYear } from './date.ts'
+import { withFacts } from './facts.ts'
 import { limitsOf, lockReadingSettings, readingKeyOf, readingSettingsOf, stateOf, stopReading } from './service.ts'
 import { MOST_PAGES } from './start.ts'
-
-/** What a reading keeps: the fields, and the category of the company that their kind stands for. */
-export type StoredFields = ReceiptFields & { categoryId: string | null }
 
 /** Why a receipt was not read. Those of the provider, and ours. */
 type Reason =
@@ -45,8 +43,9 @@ const NOTHING_USED: Usage = { inputTokens: 0, outputTokens: 0 }
 
 type Begun = {
   row: ReadingRow
-  /** Of the receipt and of today, in the country of the company. */
+  /** The latest day that had begun somewhere when the receipt arrived: a day without a year is none after it. */
   receivedOn: string
+  /** The latest day that its expense may have: a later one is a doubt. */
   today: string
   pages: ReceiptPageRow[]
   /** What the files of the company open with. */
@@ -131,11 +130,10 @@ async function begin(
     .from(receipt)
     .where(and(eq(receipt.companyId, companyId), eq(receipt.id, row.receiptId)))
   if (!read) throw new Error('The receipt of a reading was not found')
-  const { country } = await companyOf(tx, companyId)
   return {
     row,
-    receivedOn: todayIn(country, read.receivedAt),
-    today: todayIn(country, new Date()),
+    receivedOn: latestDay(read.receivedAt),
+    today: latestDay(new Date()),
     pages: (await receiptPages(tx, row.receiptId)).slice(0, MOST_PAGES),
     fileKey,
     apiKey,
@@ -195,13 +193,30 @@ async function keep(deps: Deps, begun: Begun, result: Extract<ReadResult, { ok: 
   await withCompany(deps.db, companyId, async (tx) => {
     const settings = await lockReadingSettings(tx, companyId)
     const kind = read.kind.value
-    const fields: StoredFields = {
-      ...read,
-      categoryId: kind === null ? null : await categoryOfKind(tx, companyId, kind),
+    const category = kind === null ? null : await categoryOfKind(tx, companyId, kind)
+    const { timeZone } = await companyOf(tx, companyId)
+    const fields: KeptReading = {
+      ...withFacts(read, {
+        categoryKind: category?.kind ?? null,
+        language: await languageOf(tx, row),
+        today: todayIn(timeZone, new Date()),
+      }),
+      categoryId: category?.id ?? null,
     }
     await end(tx, row, { fields, usage: result.usage })
     await tellIfMostIsUsed(tx, deps, companyId, limitsOf(deps, settings).monthlyTokenLimit)
   })
+}
+
+/** The language of whoever sent the receipt, in which the form names the cities. */
+async function languageOf(tx: Tx, { companyId, receiptId }: ReadingRow) {
+  const [owner] = await tx
+    .select({ locale: memberView.locale })
+    .from(receipt)
+    .innerJoin(memberView, and(eq(memberView.companyId, receipt.companyId), eq(memberView.userId, receipt.ownerId)))
+    .where(and(eq(receipt.companyId, companyId), eq(receipt.id, receiptId)))
+  // Somebody who left, or a receipt that was deleted meanwhile: nobody will read the name.
+  return owner?.locale ?? 'en'
 }
 
 /** Ends a reading without fields. A `usage` of null leaves what it reserved in the budget. */
@@ -227,11 +242,7 @@ async function fail(deps: Deps, { row, usedKey }: Begun, reason: Reason, usage: 
 async function end(
   tx: Tx,
   row: ReadingRow,
-  {
-    reason = null,
-    fields = null,
-    usage,
-  }: { reason?: Reason | null; fields?: StoredFields | null; usage: Usage | null },
+  { reason = null, fields = null, usage }: { reason?: Reason | null; fields?: KeptReading | null; usage: Usage | null },
 ): Promise<void> {
   const { companyId, id } = row
   const state = fields === null ? 'failed' : 'done'

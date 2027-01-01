@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
+import { CompanyCountry } from '../../../i18n/locale.ts'
 import { ForeignTaxes } from './ForeignTaxes.tsx'
 import { taxesFile } from './foreignTaxesFile.ts'
 
@@ -71,5 +72,28 @@ test('the list is saved under the name of its period', async () => {
   })
   render(<ForeignTaxes today={new Date('2026-05-10T12:00:00Z')} />)
   await user.click(await screen.findByRole('button', { name: 'Download the list' }))
-  await vi.waitFor(() => expect(names).toEqual(['foreign-taxes-2026.csv']))
+  await vi.waitFor(() => expect(names).toEqual(['taxes-paid-2026.csv']))
+})
+
+test('the own country is one of them for a company that keeps its taxes as printed', async () => {
+  const atHome = [tax('CA', 'CAD', 'TPS/GST', 500, 500), tax('CA', 'CAD', 'TVQ/QST', null, 998)]
+  let taxes = atHome
+  mockApi({ 'GET /api/review/foreign-taxes': () => json({ taxes }) })
+  const page = () => (
+    <CompanyCountry value="CA">
+      <ForeignTaxes today={new Date('2026-05-10T12:00:00Z')} />
+    </CompanyCountry>
+  )
+  const { unmount } = render(page())
+  const canada = await screen.findByRole('table', { name: 'Canada, in CAD' })
+  expect(within(canada).getByRole('row', { name: /^TVQ/ })).toHaveTextContent(/CAD.9\.98/)
+  expect(screen.getByText(/^Canada is the country of your company\./)).toBeInTheDocument()
+  expect(screen.getByText(/it claims outside Reimbear/)).toBeInTheDocument()
+  // Nobody asks the tax office of their own country as a company from abroad.
+  expect(screen.queryByText(/tax office/)).not.toBeInTheDocument()
+  unmount()
+
+  taxes = [...atHome, tax('JP', 'JPY', '内消費税', 1000, 8854)]
+  render(page())
+  expect(await screen.findByText(/^Ask the tax office of each country/)).toBeInTheDocument()
 })

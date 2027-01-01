@@ -1,5 +1,6 @@
-import { type Currency, minorDigits } from '@reimbear/core'
+import { minorDigits } from '@reimbear/core'
 import { isIban, isQrIban } from './iban.ts'
+import { type AccountNumbers, readNational } from './national.ts'
 
 /** Somebody who pays or is paid. The country is the ISO 3166-1 code of any country. */
 export type Party = {
@@ -14,25 +15,28 @@ export type Party = {
   }
 }
 
-/** Payments from one account, in one currency, on one day. */
-export type PaymentBatch = {
+/** Payments from one account, in one currency, on one day. Without more, each account of it has an IBAN. */
+export type PaymentBatch<Account extends AccountNumbers = { iban: string }> = {
   /** Gives the file its references. Banks refuse a second file with the same id, so a corrected batch needs a new one. */
   id: string
   createdAt: Date
   /** The day the bank is asked to pay, as `YYYY-MM-DD`. */
   executeOn: string
-  currency: Currency
-  debtor: Party & { iban: string }
+  currency: string
+  debtor: Party & Account
   payments: readonly {
     id: string
-    creditor: Party & { iban: string }
+    creditor: Party & Account
     /** In the smallest unit of the currency. */
     amount: number
     /** The currency of the amount, where the caller knows it. It has to be the one of the batch. */
-    currency?: Currency
+    currency?: string
     text: string
   }[]
 }
+
+/** What a list can pay: any account. */
+export type ListBatch = PaymentBatch<AccountNumbers>
 
 export type Payment = PaymentBatch['payments'][number]
 
@@ -41,6 +45,7 @@ type PartyProblem =
   | 'invalid-iban'
   | 'qr-iban'
   | 'iban-outside-scheme'
+  | 'invalid-account'
   | 'town-missing'
   | 'invalid-country'
   | 'post-code-too-long'
@@ -76,16 +81,19 @@ export class InvalidBatch extends Error {
 }
 
 /** What a kind of file asks for on top of the rules that all of them share. */
-export type FileRules = {
+export type FileRules<Account extends AccountNumbers> = {
   highestAmount: number
   mostPayments: number
   /** Writes a text in the characters of the file, and cuts it to a length. */
   text: (text: string, length: number) => string
-  partyProblems: (party: Party & { iban: string }) => PartyProblem[]
+  partyProblems: (party: Party & Account) => PartyProblem[]
 }
 
 /** Throws `InvalidBatch` with every problem of a batch, or does nothing. */
-export function checkBatch(batch: PaymentBatch, rules: FileRules): void {
+export function checkBatch<Account extends AccountNumbers>(
+  batch: PaymentBatch<Account>,
+  rules: FileRules<Account>,
+): void {
   const problems: BatchProblem[] = batchProblems(batch, rules).map((code) => ({ paymentId: null, code }))
   const seen = new Set<string>()
   for (const payment of batch.payments) {
@@ -100,7 +108,10 @@ export function checkBatch(batch: PaymentBatch, rules: FileRules): void {
   if (problems.length > 0) throw new InvalidBatch(problems)
 }
 
-function batchProblems(batch: PaymentBatch, rules: FileRules): BatchProblemCode[] {
+function batchProblems<Account extends AccountNumbers>(
+  batch: PaymentBatch<Account>,
+  rules: FileRules<Account>,
+): BatchProblemCode[] {
   const problems: BatchProblemCode[] = []
   if (batch.payments.length === 0) problems.push('empty-batch')
   if (batch.payments.length > rules.mostPayments) problems.push('too-many-payments')
@@ -110,7 +121,11 @@ function batchProblems(batch: PaymentBatch, rules: FileRules): BatchProblemCode[
   return [...problems, ...partyProblems(batch.debtor, rules).map((code) => `debtor-${code}` as const)]
 }
 
-function paymentProblems(payment: Payment, batch: PaymentBatch, rules: FileRules): BatchProblemCode[] {
+function paymentProblems<Account extends AccountNumbers>(
+  payment: PaymentBatch<Account>['payments'][number],
+  batch: PaymentBatch<Account>,
+  rules: FileRules<Account>,
+): BatchProblemCode[] {
   const problems: BatchProblemCode[] = []
   if (!Number.isSafeInteger(payment.amount) || payment.amount <= 0) problems.push('invalid-amount')
   else if (payment.amount > rules.highestAmount) problems.push('amount-too-high')
@@ -118,16 +133,22 @@ function paymentProblems(payment: Payment, batch: PaymentBatch, rules: FileRules
   return [...problems, ...partyProblems(payment.creditor, rules)]
 }
 
-function partyProblems(party: Party & { iban: string }, rules: FileRules): PartyProblem[] {
+function partyProblems<Account extends AccountNumbers>(
+  party: Party & Account,
+  rules: FileRules<Account>,
+): PartyProblem[] {
   const problems: PartyProblem[] = []
+  const { iban, national } = party
   if (isBlank(party.name, rules)) problems.push('name-missing')
-  if (!isIban(party.iban)) problems.push('invalid-iban')
-  else if (isQrIban(party.iban)) problems.push('qr-iban')
+  if (national !== undefined)
+    problems.push(...('problem' in readNational(national) ? ['invalid-account' as const] : []))
+  else if (iban === undefined || !isIban(iban)) problems.push('invalid-iban')
+  else if (isQrIban(iban)) problems.push('qr-iban')
   return [...problems, ...rules.partyProblems(party)]
 }
 
 /** Tells whether nothing of a text would be left in the file, such as spaces, or accents that its characters lack. */
-export function isBlank(value: string, { text }: Pick<FileRules, 'text'>): boolean {
+export function isBlank(value: string, { text }: Pick<FileRules<never>, 'text'>): boolean {
   return text(value, 1) === ''
 }
 
@@ -150,7 +171,7 @@ function isReference(value: string): boolean {
 }
 
 /** An amount as a decimal text, with all the decimals of its currency. */
-export function decimalAmount(amount: number | bigint, currency: Currency): string {
+export function decimalAmount(amount: number | bigint, currency: string): string {
   const digits = minorDigits(currency)
   const text = String(amount).padStart(digits + 1, '0')
   return digits === 0 ? text : `${text.slice(0, -digits)}.${text.slice(-digits)}`

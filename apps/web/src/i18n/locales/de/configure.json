@@ -15,6 +15,7 @@
     "usedAgain": "Wieder wählbar: {{name}}.",
     "levels": {
       "off": "Aus",
+      "inform": "Informiert",
       "warn": "Warnt",
       "block": "Sperrt"
     },
@@ -75,7 +76,13 @@
     "missingText": "Die Prüfung bleibt bei einer Ausgabe einer solchen Kategorie stehen. Die Buchhaltung gibt jeder eine Nummer und einen Namen.",
     "noAccount": "Noch kein Konto",
     "noLimit": "Keine Limite",
-    "limit": "{{amount}} pro Ausgabe",
+    "limit": {
+      "expense": "{{amount}} pro Ausgabe",
+      "person": "{{amount}} pro Person",
+      "day": "{{amount}} pro Tag",
+      "month": "{{amount}} pro Monat",
+      "year": "{{amount}} pro Jahr"
+    },
     "empty": "Es gibt noch keine Kategorie. Um eine Ausgabe zu senden, braucht es mindestens eine.",
     "form": {
       "name": "Name",
@@ -83,9 +90,6 @@
       "kind": "Art des Belegs",
       "kindHint": "Diese Kategorie wird vorgeschlagen, wenn ein solcher Beleg gelesen wird.",
       "kindNone": "Keine: man wählt sie selbst",
-      "limit": "Limite für eine Ausgabe",
-      "limitWrong": "Das ist kein Betrag. Korrigieren Sie ihn oder lassen Sie das Feld leer, wenn es keine Limite gibt.",
-      "level": "Über der Limite",
       "attendees": "Fragen, wer dabei war",
       "attendeesHint": "Eine Ausgabe dieser Kategorie kann ohne die Namen nicht gesendet werden.",
       "accounts": "Für die Buchhaltung",
@@ -97,9 +101,7 @@
       "vatAccountName": "Name des MWST-Kontos",
       "vatMissing": "MWST wird zurückgefordert, aber das MWST-Konto oder sein Name ist leer. Erfassen Sie beides oder setzen Sie den Anteil auf 0.",
       "recovery": "Zurückgeforderte MWST, in Prozent",
-      "recoveryWrong": "Geben Sie eine ganze Zahl von 0 bis 100 ein.",
-      "limitNotSaved": "Die Kategorie ist gespeichert, aber ihre Limite nicht.",
-      "limitShut": "Niemand kann mehr eine Ausgabe der Kategorie {{name}} senden: Ihre Limite ist 0, und sie sperrt. Soll es keine Limite geben, lassen Sie das Feld leer."
+      "recoveryWrong": "Geben Sie eine ganze Zahl von 0 bis 100 ein."
     },
     "kinds": {
       "meal": "Verpflegung",
@@ -133,29 +135,18 @@
       "codeHint": "So, wie Ihre Buchhaltungssoftware es kennt.",
       "nameMissing": "Geben Sie den Namen des Projekts ein.",
       "saved": "Projekt gespeichert: {{name}}."
-    }
+    },
+    "limitWhere": "Die Limite einer Kategorie gehört zur Richtlinie, unter «Weitere Limiten».",
+    "limitLink": "Richtlinie öffnen"
   },
   "rules": {
-    "intro": "Was Reimbear bei jeder Ausgabe prüft. Was schon gesendet ist, behält die Regeln seines Tages.",
-    "title": "Regeln für jede Ausgabe",
-    "explain": "Jede Ausgabe kann gespeichert werden. Eine Regel, die warnt, lässt sie durch und zeigt sie der vorgesetzten Person. Eine Regel, die sperrt, hält die Ausgabe zurück: Bis sie korrigiert ist, kann sie nicht gesendet werden, weder allein noch in einer Spesenabrechnung.",
     "readOnly": "Die Administration legt diese Regeln fest.",
-    "limits": "Die Limite einer Kategorie wird bei der Kategorie selbst festgelegt.",
-    "limitsLink": "Kategorien öffnen",
-    "more": "Mehr",
-    "moreOf": "{{action}}: {{rule}}",
     "receipt": {
       "name": "Fehlender Beleg",
-      "text": "Eine Ausgabe über {{currency}} <amount/> braucht einen Beleg.",
-      "more": "Eine Autofahrt braucht nie einen Beleg. Wer einen verloren hat, sagt wie, und die genehmigende Person entscheidet.",
-      "amount": "Betrag, ab dem ein Beleg nötig ist",
-      "wrong": "Geben Sie einen Betrag ein, zum Beispiel 20 oder 0."
+      "more": "Eine Autofahrt braucht nie einen Beleg. Wer einen verloren hat, sagt wie, und die genehmigende Person entscheidet."
     },
     "late": {
       "name": "Späte Ausgabe",
-      "text": "Eine Ausgabe ist nach <days/> Tagen zu spät.",
-      "days": "Tage, bis eine Ausgabe zu spät ist",
-      "wrong": "Geben Sie eine Anzahl Tage von 1 bis 366 ein.",
       "count_one": "{{count}} Tag",
       "count_other": "{{count}} Tage",
       "few_one": "Niemand kann eine Ausgabe mehr senden, die älter als {{count}} Tag ist. Wer sie bezahlt hat, bekommt sie dann nicht erstattet, bis die Administration diese Regel ändert.",
@@ -163,35 +154,68 @@
     },
     "duplicate": {
       "name": "Mögliche Doppelerfassung",
-      "text": "Zwei Ausgaben sind wahrscheinlich dieselbe.",
       "more": "Dieselbe Datei steckt schon in einer Ausgabe des Unternehmens, oder dieselbe Person hat eine andere Ausgabe mit gleichem Datum, Betrag und Händler."
     },
-    "unsaved": "Ihre Änderungen an den Regeln sind noch nicht gespeichert.",
-    "save": "Regeln speichern",
-    "saved": "Regeln gespeichert. Sie gelten für alles, was noch nicht gesendet ist.",
     "country": {
-      "title": "Land",
+      "title": "Was Reimbear über Ihr Land weiss",
       "fixed": "Bei der Erstellung des Unternehmens festgelegt. Es kann nicht geändert werden.",
       "checked": "Eine Fachperson dieses Landes hat diese Regeln geprüft.",
       "unchecked": "Noch keine Fachperson des Landes hat diese Regeln geprüft. Gehen Sie sie mit Ihrer Buchhaltung durch.",
+      "none": "Reimbear hat für dieses Land keine eigenen Regeln. Es zählt, was Ihr Unternehmen eingibt, und was niemand eingegeben hat, wird nie geraten.",
       "abroad": "Belege aus jedem Land und in jeder Währung können trotzdem hinzugefügt werden. Eine Ausgabe verwendet den Satz ihres eigenen Tages.",
-      "vat": "Mehrwertsteuer: {{country}}",
-      "vatOther": "Ein Satz, der hier fehlt, wird von der Buchhaltung in den Buchhaltungseinstellungen hinzugefügt.",
-      "vatLink": "Buchhaltungseinstellungen öffnen",
-      "mileage": "Fahrten mit dem eigenen Fahrzeug",
-      "mileageText": "Was ein Kilometer vergütet, hat eine eigene Seite. Buchhaltung und Vorgesetzte können es ebenfalls ändern.",
-      "mileageLink": "Kilometersätze öffnen",
-      "sources": "Woher diese Regeln stammen"
+      "state": {
+        "ours": "Von Reimbear",
+        "yours": "Ihr Unternehmen",
+        "missing": "Fehlt"
+      },
+      "taxes": {
+        "name": "Steuern",
+        "ours": "Das sind die Sätze von heute. Einen Satz, der fehlt, fügt die Buchhaltung hinzu.",
+        "printed": "Sie werden so festgehalten, wie der Beleg sie nennt, und gehören zu den Kosten. Ihre Buchhaltung kann Ihnen sagen, was Sie zurückfordern können.",
+        "yours": "Ihre Buchhaltung hat diese Sätze eingegeben: {{rates}}.",
+        "missing": "Ihr Unternehmen bekommt Steuern zurück, und niemand hat bisher seine Sätze eingegeben. Bis die Buchhaltung das tut, wird nichts zurückgefordert.",
+        "action": "Steuersätze öffnen"
+      },
+      "mileage": {
+        "name": "Kilometer",
+        "ours": "Die offiziellen Sätze des Landes. Buchhaltung und Vorgesetzte können andere festlegen.",
+        "yours": "Ihr Unternehmen hat eigene Sätze festgelegt.",
+        "missing": "Bisher hat niemand einen Satz festgelegt. Bis es einen gibt, kann niemand eine Fahrt eingeben.",
+        "action": "Kilometersätze öffnen"
+      },
+      "retention": {
+        "name": "Aufbewahrung der Belege",
+        "ours_one": "Das Gesetz verlangt mindestens {{count}} Jahr.",
+        "ours_other": "Das Gesetz verlangt mindestens {{count}} Jahre.",
+        "unconfirmed_one": "Wir konnten nicht bestätigen, was das Gesetz verlangt. Reimbear rechnet deshalb mit mindestens {{count}} Jahr.",
+        "unconfirmed_other": "Wir konnten nicht bestätigen, was das Gesetz verlangt. Reimbear rechnet deshalb mit mindestens {{count}} Jahren.",
+        "yours_one": "Ihr Unternehmen bewahrt sie {{count}} Jahr auf.",
+        "yours_other": "Ihr Unternehmen bewahrt sie {{count}} Jahre auf.",
+        "missing": "Niemand hat eine Dauer eingegeben. Bis die Administration das tut, wird nichts gelöscht.",
+        "action": "Zur Dauer"
+      },
+      "bank": {
+        "name": "Dateien für die Bank",
+        "file": "Eine Zahlungsdatei im Format pain.001, das Banken annehmen, in {{currency}}.",
+        "list": "Keine Datei für Ihre Bank. Sie erhalten eine Liste zum Abtippen, mit Name, Konto, Betrag und Referenz."
+      }
     },
     "retention": {
       "title": "Wie lange Belege aufbewahrt werden",
-      "text": "{{years}} Jahre, ab Ende des Jahres, in dem sie gesendet wurden.",
-      "minimum": "Das Minimum für Ihr Land sind {{minimum}} Jahre. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "text_one": "{{count}} Jahr, ab Ende des Jahres, in dem sie gesendet wurden.",
+      "text_other": "{{count}} Jahre, ab Ende des Jahres, in dem sie gesendet wurden.",
+      "minimum_one": "Das Minimum für Ihr Land ist {{count}} Jahr. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "minimum_other": "Das Minimum für Ihr Land sind {{count}} Jahre. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
       "years": "Anzahl Jahre",
       "wrong": "Geben Sie eine ganze Zahl von {{minimum}} bis 30 ein.",
       "hint": "Mindestens {{minimum}} für Ihr Land. Eine längere Dauer gilt auch für bereits gesendete Belege. Eine kürzere gilt nur für Belege, die ab jetzt gesendet werden: Bereits gesendete behalten die längere.",
-      "saved": "Gespeichert. Belege werden {{years}} Jahre aufbewahrt.",
-      "savedShorter": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{years}} Jahre aufbewahrt. Bereits gesendete behalten die längere Dauer."
+      "saved_one": "Gespeichert. Belege werden {{count}} Jahr aufbewahrt.",
+      "saved_other": "Gespeichert. Belege werden {{count}} Jahre aufbewahrt.",
+      "savedShorter_one": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{count}} Jahr aufbewahrt. Bereits gesendete behalten die längere Dauer.",
+      "savedShorter_other": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{count}} Jahre aufbewahrt. Bereits gesendete behalten die längere Dauer.",
+      "none": "Es wird nichts gelöscht, bis Sie eingeben, wie lange Ihr Unternehmen Belege aufbewahrt.",
+      "noMinimum": "Reimbear hat keine Regeln für Ihr Land. Ihre Buchhaltung kann Ihnen sagen, wie lange das Gesetz es verlangt. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "hintNoMinimum": "Reimbear hat keine Regeln für Ihr Land: Fragen Sie Ihre Buchhaltung. Die Jahre zählen ab dem Ende des Kalenderjahres. Wählen Sie ein Jahr mehr, wenn Ihre Bücher an einem anderen Tag schliessen, und noch eines, wenn das Gesetz ab der Frist der Steuererklärung zählt. Eine längere Dauer gilt auch für bereits gesendete Belege, eine kürzere nur für Belege, die ab jetzt gesendet werden."
     }
   },
   "accounting": {
@@ -209,6 +233,7 @@
     "accounts": {
       "title": "Konten der Kategorien",
       "text": "Die Konten, die Anteile und das Häkchen unten gelten für jede Ausgabe, die noch nicht geprüft ist, ob genehmigt oder nicht. Geprüfte Ausgaben bleiben, wie sie verbucht wurden, auch im nächsten Export. Der Anteil ist der Teil der MWST, den Sie zurückfordern. Der Rest wird mit der Ausgabe verbucht. MWST eines anderen Landes wird nie zurückgefordert. Prüfen Sie die vorgeschlagenen Anteile einmal für Ihr Unternehmen.",
+      "textPrinted": "Die Konten unten gelten für jede Ausgabe, die noch nicht geprüft ist, ob genehmigt oder nicht. Geprüfte Ausgaben bleiben, wie sie verbucht wurden, auch im nächsten Export.",
       "registered": "Das Unternehmen fordert MWST zurück",
       "registeredHint": "Entfernen Sie das Häkchen, wenn es nicht MWST-pflichtig ist. Dann wird nichts zurückgefordert, was auch immer die Anteile sagen.",
       "archivedText": "Sie stehen nicht mehr zur Wahl, aber eine früher gesendete Ausgabe muss noch verbucht werden.",
@@ -230,6 +255,19 @@
       "frenchText": "{{accounts}}: In Frankreich beginnt eine Kontonummer mit drei Ziffern. Die Prüfung bleibt bei einem solchen Konto stehen.",
       "inUse": "{{categories}}: Geben Sie Nummer und Namen des Kontos ein. Es wird schon verwendet und kann ersetzt, aber nicht leer gelassen werden.",
       "shareWrong": "{{categories}}: Geben Sie einen Anteil von 0 bis 100 ein."
+    },
+    "taxes": {
+      "title": "Wie Steuern erfasst werden",
+      "printed": "So, wie sie auf dem Beleg stehen, mit Name und Betrag. Sie bleiben in den Kosten, und nichts wird zurückgefordert. Was Ihr Unternehmen zurückfordern darf, fordert es ausserhalb von Reimbear zurück.",
+      "rates": "Nach Satz: eine Steuer auf jeder Zeile einer Ausgabe. Die Anteile unten sagen, wie viel davon zurückgefordert wird.",
+      "toRates": "Steuern nach Satz erfassen",
+      "toPrinted": "Steuern wie gedruckt führen",
+      "toRatesTitle": "Steuern ab jetzt nach Satz erfassen?",
+      "toRatesText": "Das ist für ein Unternehmen, das Steuer zurückerhält, in einem Land mit einer einzigen Steuer auf jedem Artikel. Was schon gesendet ist, bleibt, wie es ist. Bei einer Ausgabe, die noch nicht gesendet ist oder zurückkommt, prüft die Person, der sie gehört, den Satz neu. Erfassen Sie danach Ihre Sätze und prüfen Sie für jede Kategorie den Anteil, den Sie zurückfordern. Er ist 0, sofern Ihr Unternehmen nicht schon früher einen erfasst hat.",
+      "toPrintedTitle": "Steuern ab jetzt wie gedruckt führen?",
+      "toPrintedText": "Die Steuern werden dann so eingegeben, wie sie auf dem Beleg stehen, und alle bleiben in den Kosten. Das geht nur, solange keine Ausgabe einen Satz hat.",
+      "nowRates": "Steuern werden jetzt nach Satz erfasst. Fügen Sie nun Ihre Sätze hinzu.",
+      "nowPrinted": "Steuern werden jetzt wie gedruckt geführt."
     },
     "vat": {
       "title": "MWST-Sätze",
@@ -255,7 +293,7 @@
       "nameHint": "Er steht neben dem Satz.",
       "nameMissing": "Geben Sie dem Satz einen Namen.",
       "rate": "Satz, in Prozent",
-      "rateWrong": "Geben Sie einen Satz zwischen 0 und 30 ein.",
+      "rateWrong": "Geben Sie einen Satz zwischen 0 und {{most}} ein.",
       "from": "Erster Tag",
       "fromMissing": "Geben Sie den ersten Tag ein.",
       "until": "Letzter Tag",
@@ -343,8 +381,12 @@
     "introCountry": "Land des Unternehmens: {{country}}. Die Regeln dieses Landes gelten für alle.",
     "fromToday": "Sie können einen Satz ab heute festlegen. Die Administration kann auch einen für einen vergangenen Tag festlegen.",
     "noOfficial": {
-      "title": "Für Ihr Land gibt es keinen offiziellen Satz",
-      "text": "Fahrten können erst bezahlt werden, wenn Sie einen Satz für das Fahrzeug festlegen. Man kann sie trotzdem speichern."
+      "title": "Für Ihr Unternehmen gibt es keinen offiziellen Satz",
+      "text": "Geben Sie ein, was Ihr Unternehmen zahlt. Solange ein Fahrzeug keinen Satz hat, kann niemand eine Fahrt damit eingeben."
+    },
+    "noRules": {
+      "title": "Reimbear kennt für Ihr Land keinen offiziellen Satz",
+      "text": "Geben Sie ein, was Ihr Unternehmen zahlt. Solange ein Fahrzeug keinen Satz hat, kann niemand eine Fahrt damit eingeben."
     },
     "today": "Heute",
     "unchecked": "Noch keine Fachperson des Landes hat die offiziellen Sätze geprüft.",
@@ -356,11 +398,16 @@
       "bicycle": "Velo"
     },
     "perKm": "{{amount}} pro km",
+    "perMile": "{{amount}} pro Meile",
     "scale": "Offizielle Jahresskala",
     "classes": "Offizielle Sätze nach Klasse",
     "none": "Kein Satz",
     "official": "Offizieller Satz",
     "own": "Eigener Satz",
+    "steps": {
+      "km": "Reimbear zahlt Ihren Satz für jeden Kilometer. Hat Ihr Land ab einer bestimmten Anzahl Kilometer einen anderen, ändern Sie ihn, sobald sie erreicht ist: Der neue Satz gilt dann für alle.",
+      "mile": "Reimbear zahlt Ihren Satz für jede Meile. Hat Ihr Land ab einer bestimmten Anzahl Meilen einen anderen, ändern Sie ihn, sobald sie erreicht ist: Der neue Satz gilt dann für alle."
+    },
     "setBy": "Von {{name}}, seit {{day}}",
     "insteadOf": "Offiziell: {{rate}}",
     "later": "Ab {{day}}: {{rate}}, festgelegt von {{name}}",
@@ -392,6 +439,8 @@
     "decisions": {
       "title": "Eigene Sätze",
       "rate": "Pro km",
+      "rateByMile": "Pro Meile",
+      "rateOfAny": "Satz",
       "state": "Stand",
       "current": "Gilt heute",
       "later": "Beginnt später",
@@ -413,6 +462,7 @@
       "title": "Eigener Satz: {{vehicle}}",
       "titleBack": "Zurück zum offiziellen Satz: {{vehicle}}",
       "amount": "Betrag pro km, in {{currency}}",
+      "amountByMile": "Betrag pro Meile, in {{currency}}",
       "amountWrong": "Geben Sie einen Betrag über null mit höchstens vier Dezimalstellen ein.",
       "from": "Erster Tag",
       "fromMissing": "Geben Sie den ersten Tag ein.",

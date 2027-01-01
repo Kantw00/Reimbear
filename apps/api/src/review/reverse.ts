@@ -13,7 +13,7 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { notify } from '../notices/notify.ts'
-import { accountingOf } from '../settings/service.ts'
+import { heldAccountingOf } from '../settings/service.ts'
 import { keepReceipts } from './retention.ts'
 import { lockForReview } from './service.ts'
 
@@ -65,7 +65,7 @@ async function writeReversal(
   const isReversed = await tx.$count(report, and(eq(report.companyId, companyId), eq(report.reversesId, reportId)))
   if (isReversed > 0) throw new ApiError(409, 'ALREADY_REVERSED')
 
-  const settings = await accountingOf(tx, deps, companyId)
+  const settings = await heldAccountingOf(tx, companyId)
   await tx.insert(report).values({
     id,
     companyId,
@@ -81,7 +81,7 @@ async function writeReversal(
     reversesId: reportId,
     bodySha256,
   })
-  await reverseExpenses(tx, original, id, todayIn(settings.country, new Date()))
+  await reverseExpenses(tx, original, id, todayIn(settings.timeZone, new Date()))
   await keepReceipts(tx, settings, id)
 
   // Each of the two reports tells of the other.
@@ -137,8 +137,9 @@ async function reverseExpenses(
       companyAmount: negative(row.companyAmount),
       // Part of an amount that is negative now.
       tip: null,
-      // A reversal is no duplicate of anything.
+      // A reversal is no duplicate of anything, and no rule judges it.
       merchantSha256: null,
+      policyAnswers: null,
       reversesId: row.id,
       lockedAt: sql`now()`,
     })),

@@ -1,0 +1,38 @@
+{
+  "accounting": {
+    "review": {
+      "foreignTax": "Telle qu’imprimée",
+      "foot": "Les taxes gardées telles qu’imprimées font partie du coût. Elles ne sont pas dans la colonne TVA, mais figurent sous Taxes payées une fois la dépense vérifiée.",
+      "foreign": {
+        "intro": "Ces taxes font partie du coût, telles qu’elles figurent sur vos justificatifs. Ce que votre entreprise peut récupérer, dans son pays ou à l’étranger, elle le demande en dehors de Reimbear. Voici ce qu’une telle demande énumère.",
+        "none": "Aucune taxe pour cette période",
+        "noneText": "Les taxes qui figurent sur vos justificatifs apparaissent ici une fois la dépense vérifiée."
+      }
+    }
+  },
+  "configure": {
+    "accounting": {
+      "accounts": {
+        "text": "Les comptes, les parts et la case ci-dessous valent pour toute dépense pas encore vérifiée, approuvée ou non. Une dépense vérifiée garde ce avec quoi elle a été comptabilisée, même dans le prochain export. La part est celle de la TVA que vous récupérez. Chaque part commence à 0 : rien n’est récupéré tant que vous n’en saisissez pas une. Le reste est comptabilisé avec la dépense. La TVA d’un autre pays n’est jamais récupérée."
+      },
+      "vat": {
+        "text": "Reimbear n’a pas de taux pour votre pays. Saisissez ceux qui figurent sur vos justificatifs, chacun à partir de son premier jour. Quand un taux change, ajoutez le nouveau.",
+        "nameHint": "Telle qu’on la connaît, par exemple « Taxe à la consommation ». Sans nom, on voit « {{name}} »."
+      }
+    }
+  },
+  "expenses": {
+    "form": {
+      "taxes": {
+        "hint": "Telles qu’imprimées sur le justificatif, ou vide s’il n’y en a pas. Elles font partie du coût, et la comptabilité les tient à part, par pays."
+      }
+    }
+  },
+  "refusals": {
+    "TAXES_IN_WRONG_PLACE": "Les taxes ne correspondent pas à la façon dont votre entreprise les saisit, qui a peut-être changé. Vérifiez les taxes ici, ou ouvrez à nouveau la dépense.",
+    "findings": {
+      "unusual-rate": "Votre entreprise n’a pas saisi ce taux de TVA pour cette date. Comparez le taux et la date avec le justificatif.",
+      "rates-unknown": "Votre entreprise n’a saisi aucun taux de TVA pour cette date, celui-ci n’a donc pas pu être vérifié. Comparez le taux et la date avec le justificatif."
+    }
+  }
+}

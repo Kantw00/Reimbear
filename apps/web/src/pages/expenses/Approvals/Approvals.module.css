@@ -105,6 +105,14 @@
   text-decoration: underline;
 }
 
+/* On a phone the way back stands above the title, so that what was found is on the screen with the answer. */
+@media (max-width: 45rem) {
+  .back {
+    order: -1;
+    margin-block: calc(var(--rb-space-5) * -1) calc(var(--rb-space-6) * -1);
+  }
+}
+
 .open {
   display: grid;
   gap: var(--rb-space-6);
@@ -164,13 +172,22 @@
   gap: var(--rb-space-5);
 }
 
+.found {
+  container-type: inline-size;
+}
+
+.unseen {
+  composes: hidden from "../../../components/VisuallyHidden/VisuallyHidden.module.css";
+}
+
 .found h2 {
   font-size: var(--rb-font-size-section-title);
   overflow-wrap: anywhere;
 }
 
 .sum {
-  font-size: 2.375rem;
+  /* A character is about half as wide as it is high. */
+  font-size: min(2.375rem, 100cqi / (var(--characters) * 0.5));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;

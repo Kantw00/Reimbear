@@ -1,3 +1,4 @@
+import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import type { FastifyInstance } from 'fastify'
 import { CORRECTIONS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
@@ -5,11 +6,14 @@ import { expense, report, ruleFinding } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError, refusal } from '../errors.ts'
 import { uuid } from '../id-schema.ts'
+import { shownHundredths } from '../mileage/schemas.ts'
 import { noteOf } from '../mileage/texts.ts'
+import { comparedByPolicy, policy, ruleOfPolicy } from '../policy/answer-schemas.ts'
 import {
   amount,
   answer,
   closed,
+  comparedRate,
   day,
   flag,
   type IdParams,
@@ -32,7 +36,7 @@ const version = { type: 'integer', minimum: 1 }
 /** An empty one is refused with a code of its own. */
 const reason = { type: 'string', maxLength: 1000 }
 const percent = { type: 'integer', minimum: 0, maximum: 100 }
-const vatRate = { type: 'integer', minimum: 0, maximum: 3000, description: 'In hundredths of a percent' }
+const vatRate = { type: 'integer', minimum: 0, maximum: HIGHEST_TAX_RATE, description: 'In hundredths of a percent' }
 const days = { from: day, to: day }
 
 const number = { type: 'integer' }
@@ -46,12 +50,18 @@ const finding = answer(
     kind: { type: 'string', enum: ruleFinding.kind.enumValues },
     level,
     rule: nullable(
-      answer({ kind: text, level }, { category: text, max: number, above: number, currency: text, days: number }),
+      answer(
+        { kind: text, level },
+        {
+          ...{ category: nullable(text), max: number, above: number, currency: text, days: number },
+          ...ruleOfPolicy,
+        },
+      ),
     ),
     otherExpenseId: { ...nullable(text), description: 'The other expense of a duplicate, once it was sent' },
     explanation: nullable(text),
   },
-  { detail: answer({ fields: listOf(changedField) }) },
+  { detail: answer({ fields: listOf(changedField) }, { official: comparedRate, policy: comparedByPolicy }) },
 )
 
 const booked = {
@@ -79,19 +89,28 @@ const line = answer({
   problems,
 })
 const row = answer({
-  report: answer({
-    id: text,
-    number,
-    title: text,
-    single: flag,
-    state,
-    version: number,
-    reversesId: nullable(text),
-    reversed: { ...flag, description: 'Whether another report takes this one back, wherever that one is' },
-    submittedAt: nullable({ type: 'string', format: 'date-time' }),
-    expenses: { ...number, description: 'Of the whole report, also those that the filter or the page leaves out' },
-    amount: { ...number, description: 'What all of them come to, in the currency of the company' },
-  }),
+  report: answer(
+    {
+      id: text,
+      number,
+      title: text,
+      single: flag,
+      state,
+      version: number,
+      reversesId: nullable(text),
+      reversed: { ...flag, description: 'Whether another report takes this one back, wherever that one is' },
+      submittedAt: nullable({ type: 'string', format: 'date-time' }),
+      expenses: { ...number, description: 'Of the whole report, also those that the filter or the page leaves out' },
+      amount: { ...number, description: 'What all of them come to, in the currency of the company' },
+    },
+    {
+      sentAsPrinted: {
+        ...flag,
+        description:
+          'There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known',
+      },
+    },
+  ),
   owner: answer({ userId: text, name: text }),
   id: text,
   version: number,
@@ -100,7 +119,7 @@ const row = answer({
   merchant: nullable(text),
   merchantLatin: nullable(text),
   note: nullable(text),
-  trip: nullable(answer({ from: text, to: text, metres: number })),
+  trip: nullable(answer({ from: text, to: text, metres: number }, { hundredthsOfMile: shownHundredths })),
   country: nullable(text),
   currency: nullable(text),
   currencyDigits: nullable(number),
@@ -114,6 +133,7 @@ const row = answer({
   project: nullable(named),
   taxes: listOf(answer({ label: text, rate: nullable(number), amount: number })),
   findings: listOf(finding),
+  policy,
   doubts: { ...listOf({ type: 'string', enum: [...DOUBTED_FIELDS] }), description: 'What the reading was not sure of' },
   lines: listOf(line),
 })

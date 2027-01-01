@@ -1,0 +1,38 @@
+{
+  "accounting": {
+    "review": {
+      "foreignTax": "Come stampata",
+      "foot": "Le imposte tenute come stampate fanno parte del costo. Non sono nella colonna IVA, ma compaiono in Imposte pagate dopo la verifica della spesa.",
+      "foreign": {
+        "intro": "Queste imposte fanno parte del costo, come figurano sui Suoi giustificativi. Ciò che la Sua azienda può recuperare, nel proprio Paese o all’estero, lo chiede al di fuori di Reimbear. Questo è ciò che una tale domanda elenca.",
+        "none": "Nessuna imposta in questo periodo",
+        "noneText": "Le imposte stampate sui Suoi giustificativi compaiono qui dopo la verifica della spesa."
+      }
+    }
+  },
+  "configure": {
+    "accounting": {
+      "accounts": {
+        "text": "I conti, le quote e la spunta qui sotto valgono per ogni spesa non ancora verificata, approvata o no. Una spesa verificata mantiene ciò con cui è stata registrata, anche nella prossima esportazione. La quota è la parte dell’IVA che si recupera. Ogni quota parte da 0: non si recupera nulla finché non ne inserisce una. Il resto è registrato con la spesa. L’IVA di un altro Paese non si recupera mai."
+      },
+      "vat": {
+        "text": "Reimbear non ha aliquote per il Suo Paese. Inserisca quelle stampate sui Suoi giustificativi, ciascuna dal suo primo giorno. Quando un’aliquota cambia, aggiunga quella nuova.",
+        "nameHint": "Come la si conosce, per esempio «Imposta sui consumi». Senza nome si vede «{{name}}»."
+      }
+    }
+  },
+  "expenses": {
+    "form": {
+      "taxes": {
+        "hint": "Come stampate sul giustificativo, o vuoto se non ce ne sono. Fanno parte del costo, e la contabilità le tiene separate per paese."
+      }
+    }
+  },
+  "refusals": {
+    "TAXES_IN_WRONG_PLACE": "Le imposte non corrispondono al modo in cui la Sua azienda le inserisce, che potrebbe essere cambiato. Controlli le imposte qui, oppure apra di nuovo la spesa.",
+    "findings": {
+      "unusual-rate": "La Sua azienda non ha inserito questa aliquota IVA per quel giorno. Confronti l’aliquota e la data con il giustificativo.",
+      "rates-unknown": "La Sua azienda non ha inserito alcuna aliquota IVA per quel giorno, quindi non è stato possibile verificare questa. Confronti l’aliquota e la data con il giustificativo."
+    }
+  }
+}

@@ -24,13 +24,12 @@ export function writeDay(
   const write = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, ...zone }).format(date)
   const yearOf = isCalendarDay ? at.slice(0, 4) : write({ year: 'numeric' })
-  const isThisYear = yearOf === String(new Date().getFullYear())
-  return write({ day: 'numeric', month, ...((year === 'always' || !isThisYear) && { year: 'numeric' }) })
+  return write({ day: 'numeric', month, ...(showsYear(yearOf, year) && { year: 'numeric' }) })
 }
 
 /**
  * Writes the days from the first to the last, `YYYY-MM-DD`, or one day when they are the same. What both have in common
- * is written once. The form is ours: that of the runtimes differs from one to another, and can begin with the month.
+ * is written once. The form is ours: that of the runtimes differs from one to another.
  */
 export function writeDays(
   first: string,
@@ -43,20 +42,40 @@ export function writeDays(
   if (first.slice(0, 4) !== last.slice(0, 4))
     return `${writeDay(first, locale, { month })} – ${writeDay(last, locale, { month })}`
 
-  const parts = new Intl.DateTimeFormat(locale, { day: 'numeric', month, timeZone: 'UTC' }).formatToParts(
-    new Date(first),
-  )
-  const isSameMonth = first.slice(0, 7) === last.slice(0, 7)
-  // Of the first day, only the number and the point that some languages have after it: `5.–9. September`.
-  const shown = isSameMonth
-    ? parts.slice(
-        0,
-        parts.findIndex(({ type }) => type === 'month'),
-      )
-    : parts
-  const from = shown
+  const firstParts = partsOf(first, locale, { day: 'numeric', month })
+  if (first.slice(0, 7) !== last.slice(0, 7))
+    return `${firstParts.map(({ value }) => value).join('')} – ${writeDay(last, locale, { year, month })}`
+
+  // In one month both numbers stand where the last day has its own, before the name of the month or behind it, each with
+  // the point that some languages have after it: `5.–9. September`.
+  const from = firstParts.find(({ type }) => type === 'day')?.value
+  return partsOf(last, locale, { day: 'numeric', month, ...(showsYear(last.slice(0, 4), year) && { year: 'numeric' }) })
+    .map(({ type, value }, index, parts) => {
+      if (type !== 'day') return value
+      return `${from}${parts[index + 1]?.value.startsWith('.') ? '.' : ''}–${value}`
+    })
+    .join('')
+}
+
+/** The parts of a day of the calendar, in the order of the locale. */
+const partsOf = (day: string, locale: RegionalLocale, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).formatToParts(new Date(day))
+
+const showsYear = (year: string, writing: Writing['year']) =>
+  writing === 'always' || year !== String(new Date().getFullYear())
+
+/** Writes the month of a day of the calendar, with its year. */
+export const writeMonth = (day: string, locale: RegionalLocale): string =>
+  partsOf(day, locale, { month: 'long', year: 'numeric' })
     .map(({ value }) => value)
     .join('')
-    .trim()
-  return `${from}${isSameMonth ? '–' : ' – '}${writeDay(last, locale, { year, month })}`
-}
+
+/**
+ * Writes what an official rate of exchange counts for: a day for one of the European Central Bank, and a month for one
+ * of the European Commission.
+ */
+export const writeRateDay = (
+  { source, day }: { source: string | null; day: string },
+  locale: RegionalLocale,
+  writing?: Writing,
+): string => (source === 'ec-monthly' ? writeMonth(day, locale) : writeDay(day, locale, writing))

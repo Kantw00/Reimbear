@@ -1,10 +1,19 @@
 import type { paths } from '@reimbear/api-types'
-import { COUNTRY_CODES, type Country } from '@reimbear/core'
-import { type FormEvent, useId, useState } from 'react'
+import { type AnyCountry, isCountry } from '@reimbear/core'
+import { type FormEvent, useId, useRef, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, Select, TextField, useToast } from '../../../components/index.ts'
-import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { useTranslation } from '../../../i18n/index.ts'
+import { CONTROL_OF, NationalFields } from '../../admin/account/NationalFields.tsx'
+import {
+  emptyNational,
+  firstNational,
+  requestOfNational,
+  type TypedNational,
+  wrongFields,
+} from '../../admin/account/national.ts'
+import { useCountryNames } from '../../admin/account/useCountryNames.ts'
 import page from '../Exports/page.module.css'
 import { TextButton } from '../Exports/TextButton.tsx'
 import { Proof, useProof } from './Proof.tsx'
@@ -14,7 +23,7 @@ type Account = paths['/api/payments/ready']['get']['responses'][200]['content'][
 type CompanyAccountProps = {
   account: Account
   /** Whose account it is, and where: what the form starts with. */
-  company: { name: string; country: Country }
+  company: { name: string; country: AnyCountry }
   onEntered: () => void
 }
 
@@ -59,7 +68,6 @@ type AccountDialogProps = Pick<CompanyAccountProps, 'company' | 'onEntered'> & {
 
 function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
   const { t } = useTranslation()
-  const locale = useLocale()
   const errorText = useErrorText()
   const toast = useToast()
   const proof = useProof()
@@ -70,10 +78,11 @@ function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
   })
   const [busy, setBusy] = useState(false)
   const [code, setCode] = useState<string | null>(null)
-  const nameOf = new Intl.DisplayNames(locale, { type: 'region' })
-  const countries = COUNTRY_CODES.map((id) => ({ id, name: nameOf.of(id) ?? id })).sort((a, b) =>
-    a.name.localeCompare(b.name, locale),
-  )
+  /** The numbers of an account without an IBAN. Null for one that has an IBAN. */
+  const [national, setNational] = useState<TypedNational | null>(() => firstNational(company.country))
+  const [asked, setAsked] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+  const { countries } = useCountryNames()
 
   const field = (name: keyof typeof typed) => ({
     name,
@@ -83,12 +92,19 @@ function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
 
   async function save(event: FormEvent) {
     event.preventDefault()
+    setAsked(true)
+    const [wrong] = national === null ? [] : wrongFields(national)
+    if (wrong !== undefined) {
+      form.current?.querySelector<HTMLElement>(`[name="${CONTROL_OF[wrong]}"]`)?.focus()
+      return
+    }
     const given = proof.take()
     if (given === null || busy) return
     const { iban, name, street, buildingNumber, ...place } = typed
     const address = { ...place, ...(street && { street }), ...(buildingNumber && { buildingNumber }) }
+    const numbers = national === null ? { iban } : { national: requestOfNational(national) }
     setBusy(true)
-    const { error } = await api.PUT('/api/company-account', { body: { iban, name, address, ...given } })
+    const { error } = await api.PUT('/api/company-account', { body: { ...numbers, name, address, ...given } })
     setBusy(false)
     if (error !== undefined) return setCode(codeOf(error))
     toast.show({ kind: 'success', message: t('accounting.payment.company.saved') })
@@ -114,16 +130,31 @@ function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
         </>
       }
     >
-      <form id={formId} className={page.section} onSubmit={(event) => void save(event)}>
-        <TextField
-          label={t('accounting.payment.company.iban')}
-          {...field('iban')}
-          required
-          maxLength={60}
-          autoComplete="off"
-          spellCheck={false}
-          error={isOfIban ? errorText(code) : undefined}
-        />
+      <form ref={form} id={formId} className={page.section} onSubmit={(event) => void save(event)}>
+        {national === null ? (
+          <TextField
+            label={t('accounting.payment.company.iban')}
+            {...field('iban')}
+            required
+            maxLength={60}
+            autoComplete="off"
+            spellCheck={false}
+            error={isOfIban ? errorText(code) : undefined}
+          />
+        ) : (
+          <NationalFields value={national} asked={asked} onChange={setNational} />
+        )}
+        <div>
+          <TextButton
+            onClick={() => {
+              setAsked(false)
+              setCode(null)
+              setNational(national === null ? emptyNational(company.country) : null)
+            }}
+          >
+            {t(`notices.bank.national.${national === null ? 'without' : 'with'}`)}
+          </TextButton>
+        </div>
         <TextField label={t('accounting.payment.confirm.holder')} {...field('name')} required maxLength={200} />
         <div className={page.fields}>
           <TextField label={t('accounting.payment.company.street')} {...field('street')} optional maxLength={70} />
@@ -133,12 +164,18 @@ function AccountDialog({ company, onClose, onEntered }: AccountDialogProps) {
             optional
             maxLength={16}
           />
-          <TextField label={t('accounting.payment.company.postCode')} {...field('postCode')} required maxLength={16} />
+          <TextField
+            label={t('accounting.payment.company.postCode')}
+            {...field('postCode')}
+            required={isCountry(typed.country)}
+            optional={!isCountry(typed.country)}
+            maxLength={16}
+          />
           <TextField label={t('accounting.payment.company.town')} {...field('town')} required maxLength={35} />
         </div>
         <Select label={t('accounting.payment.company.country')} {...field('country')}>
-          {countries.map(({ id, name }) => (
-            <option key={id} value={id}>
+          {countries.map(({ code, name }) => (
+            <option key={code} value={code}>
               {name}
             </option>
           ))}

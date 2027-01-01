@@ -4,6 +4,7 @@ import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert } from '../../../components/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { hasFec } from '../configure/accounts.ts'
 import { ExportForm } from './ExportForm.tsx'
 import { ExportList } from './ExportList.tsx'
 import { AccountingPage, Current, MessageLink, OlderButton, Result, Section } from './Parts.tsx'
@@ -22,7 +23,7 @@ export function Exports() {
   const exports = past.pages.flatMap((page) => page.exports)
   const creation = useCreation<{ reportIds: string[] }>('export', exports)
   const made = creation.made && exports.find(({ id }) => id === creation.made?.id)
-  const isFrench = company.data?.country === 'FR'
+  const offersFec = company.data !== null && hasFec(company.data.country, company.data.currency)
 
   return (
     <AccountingPage title={t('shell.pages.exports')} intro={t('accounting.export.intro')}>
@@ -36,11 +37,12 @@ export function Exports() {
         </Result>
       )}
       <Section title={t('accounting.export.ready.title')}>
+        {company.data?.taxMode === 'printed' && <p className={styles.muted}>{t('accounting.export.taxesInCost')}</p>}
         <Current asked={ready} isEmpty={ready.data?.months.length === 0}>
           {ready.data && (
             <ExportForm
               ready={ready.data}
-              isFrench={isFrench}
+              offersFec={offersFec}
               creation={creation}
               onAnswer={async () => {
                 await Promise.all([ready.reload(), past.reload()])
@@ -51,7 +53,7 @@ export function Exports() {
       </Section>
       <Section title={t('accounting.export.past.title')}>
         <Current asked={past} isEmpty={exports.length === 0}>
-          {past.data && <ExportList exports={exports} currency={past.data.currency} isFrench={isFrench} />}
+          {past.data && <ExportList exports={exports} currency={past.data.currency} offersFec={offersFec} />}
         </Current>
         {past.hasOlder && <OlderButton ask={past.askOlder}>{t('accounting.export.past.older')}</OlderButton>}
       </Section>

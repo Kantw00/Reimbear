@@ -210,6 +210,7 @@ describe('what waits for a person', () => {
         { kind: 'limit', level: 'warn', count: 2 },
       ],
       flagged: true,
+      notChecked: false,
       actingFor: null,
       level: 1,
     })

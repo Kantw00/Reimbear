@@ -1,0 +1,56 @@
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  margin: 0;
+}
+
+.reason figcaption,
+.who {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+}
+
+.reason figcaption {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.reason blockquote {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.none,
+.none form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+}
+
+.none > button,
+.none form > button {
+  align-self: flex-start;
+}
+
+.none[data-step="told"] {
+  flex-flow: row wrap;
+  gap: 0 var(--rb-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* On a phone the reason, or the question for it, has to stand above the answer bar without scrolling. */
+@media (max-width: 45rem) {
+  .none[data-step="told"] [data-initials] {
+    display: none;
+  }
+
+  .none[data-step="told"] > button {
+    padding-inline: var(--rb-space-3);
+  }
+}

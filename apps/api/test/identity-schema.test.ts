@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { COUNTRY_CODES, CURRENCIES, type Role } from '@reimbear/core'
+import { COUNTRY_CODES, type Role } from '@reimbear/core'
 import { and, eq, is, sql } from 'drizzle-orm'
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core'
 import pg from 'pg'
@@ -145,7 +145,7 @@ test('each role holds exactly its rights on the shared tables', async () => {
     'app.company_settings: INSERT, SELECT (company_id, locale, sso_required), UPDATE (sso_required)',
   ])
   expect(await rightsOf(superDb, 'reimbear_app', ['app.company_settings'])).toEqual([
-    'app.company_settings: INSERT, SELECT, UPDATE (country, currency, locale)',
+    'app.company_settings: INSERT, SELECT, UPDATE (country, currency, distance_unit, locale, tax_mode, time_zone, time_zone_changed)',
   ])
   await expect(authDb.execute(sql`select country from app.company_settings`)).rejects.toMatchObject(denied)
   for (const other of [db, jobsDb]) {
@@ -181,19 +181,34 @@ test('the identity role deletes no company, membership or invitation, and of its
   expect(await rightsOf(superDb, 'reimbear_jobs', names)).toEqual([])
 })
 
-test('the settings accept the countries and currencies of the product and no other', async () => {
-  const checks = await superDb.execute<{ name: string; definition: string }>(sql`
-    select conname as name, pg_get_constraintdef(oid) as definition from pg_constraint
-    where conrelid = 'app.company_settings'::regclass and contype = 'c'`)
-  const codesIn = (name: string) =>
-    [...(checks.rows.find((check) => check.name === name)?.definition ?? '').matchAll(/'([A-Z]+)'/g)]
-      .map((match) => match[1])
-      .sort()
-  expect(codesIn('company_settings_country_check')).toEqual(COUNTRY_CODES)
-  expect(codesIn('company_settings_currency_check')).toEqual(CURRENCIES)
-  await expect(superDb.execute(sql`update app.company_settings set country = 'US'`)).rejects.toMatchObject(
-    refusedByCheck,
-  )
+test('the settings accept any code of a country and a currency, and a zone is missing only where the rules have one', async () => {
+  const checks = await superDb.execute<{ definition: string }>(sql`
+    select pg_get_constraintdef(oid) as definition from pg_constraint
+    where conrelid = 'app.company_settings'::regclass and conname = 'company_settings_zone_known_check'`)
+  const listed = [...(checks.rows[0]?.definition ?? '').matchAll(/'([A-Z]+)'/g)].map((match) => match[1])
+  expect(listed.sort()).toEqual(COUNTRY_CODES)
+
+  const inB = (change: object) =>
+    superDb.transaction(async (tx) => {
+      await tx.update(companySettings).set(change).where(eq(companySettings.companyId, B))
+      tx.rollback()
+    })
+  const undone = { message: 'Rollback' }
+  const inKenya = { country: 'KE', currency: 'KES', timeZone: 'Africa/Nairobi' }
+  await expect(inB(inKenya)).rejects.toMatchObject(undone)
+  await expect(inB({ ...inKenya, distanceUnit: 'mile', taxMode: 'printed' })).rejects.toMatchObject(undone)
+  for (const wrong of [
+    { country: 'KEN' },
+    { country: 'ke' },
+    { currency: 'KSh' },
+    { timeZone: null },
+    { timeZone: 'KE' },
+    { timeZone: '' },
+    { distanceUnit: 'league' },
+    { taxMode: 'none' },
+  ]) {
+    await expect(inB({ ...inKenya, ...wrong }), JSON.stringify(wrong)).rejects.toMatchObject(refusedByCheck)
+  }
 })
 
 test('without a scope the identity role sees no company row, and a scope cannot write for another company', async () => {

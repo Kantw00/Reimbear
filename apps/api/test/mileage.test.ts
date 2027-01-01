@@ -295,13 +295,14 @@ describe('a trip', () => {
     expect(await ada.send('POST', '/mileage', trip({ reportId }))).toEqual(refused(422, 'REPORT_FULL'))
   })
 
-  test('is not in the future, by the day of the country', async () => {
+  test('is not on a day that has begun nowhere on earth', async () => {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60_000)
-    const late = trip({ spentOn: todayIn('FR', tomorrow) })
+    const late = trip({ spentOn: todayIn('Pacific/Kiritimati', tomorrow) })
     expect(await ada.send('POST', '/mileage', late)).toEqual(refused(422, 'DATE_IN_FUTURE'))
-    expect(await ada.send('POST', '/mileage', trip({ spentOn: todayIn('FR', new Date()) }))).toMatchObject({
-      status: 201,
-    })
+    for (const zone of ['Europe/Paris', 'Pacific/Kiritimati'] as const) {
+      const spentOn = todayIn(zone, new Date())
+      expect(await ada.send('POST', '/mileage', trip({ spentOn }))).toMatchObject({ status: 201 })
+    }
   })
 
   test('needs a rate: that of the only option, or the one of the vehicle', async () => {
@@ -488,7 +489,7 @@ describe('the rates of a company', () => {
     const company = await companyIn(superDb, 'FR')
     const admin = await personIn(company, 'admin')
     const others = [await personIn(company, 'manager'), await personIn(company, 'accountant', 'manager')]
-    const today = todayIn('FR', new Date())
+    const today = todayIn('Europe/Paris', new Date())
     const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)
     const put = (person: typeof admin, fromDay: string, perKm: string | null) =>
       person.send('PUT', '/mileage/rates', { vehicleKind: 'car', fromDay, perKm })

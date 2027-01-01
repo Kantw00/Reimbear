@@ -1,7 +1,7 @@
 import type { Expense } from './form.ts'
 
 /** The rules of a company that let an expense through when its owner gives a reason. */
-const EXPLAINED = ['receipt-required', 'limit', 'max-delay', 'duplicate'] as const
+const EXPLAINED = ['receipt-required', 'limit', 'policy-amount', 'policy-booking', 'max-delay', 'duplicate'] as const
 export type Explained = (typeof EXPLAINED)[number]
 /** What was typed on this page, by rule. */
 export type Reasons = Partial<Record<Explained, string>>

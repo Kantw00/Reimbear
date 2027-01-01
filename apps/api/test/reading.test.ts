@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { Writable } from 'node:stream'
 import type { Role } from '@reimbear/core'
-import { createClaudeReader, EXPENSE_KINDS, type ReceiptReader } from '@reimbear/reading'
+import { createClaudeReader, EXPENSE_KINDS, type KeptReading, type ReceiptReader } from '@reimbear/reading'
 import { and, eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { reading, readingSettings, readingUse } from '../src/db/accounting-schema.ts'
-import { membership } from '../src/db/auth-schema.ts'
+import { authUser, membership } from '../src/db/auth-schema.ts'
 import { createDb, type Db } from '../src/db/client.ts'
 import { category, notice, personSettings, settingChange } from '../src/db/expense-schema.ts'
+import { companySettings } from '../src/db/schema.ts'
 import { withCompany } from '../src/db/with-company.ts'
 import type { Attempt } from '../src/jobs/queue.ts'
 import { tokensThisMonth } from '../src/reading/budget.ts'
@@ -32,10 +33,11 @@ import { startTestServer } from './support/server.ts'
 type Server = Awaited<ReturnType<typeof startTestServer>>
 
 const KEY = 'the-key-of-the-company-1234'
+const sure = <T>(value: T) => ({ value, certain: true })
 const USED = { inputTokens: 1300, outputTokens: 180 }
-/** The most that a receipt of one page can take: an image, 4,000 for the instruction and the longest answer. */
-const ONE_PAGE = 4_784 + 4_000 + 4_096
-const FIVE_PAGES = 5 * 4_784 + 4_000 + 4_096
+/** The most that a receipt of one page can take: an image, 4,800 for the instruction and the longest answer. */
+const ONE_PAGE = 4_784 + 4_800 + 4_096
+const FIVE_PAGES = 5 * 4_784 + 4_800 + 4_096
 
 let database: TestDatabase
 let superDb: Db
@@ -343,7 +345,7 @@ describe('reading a receipt', () => {
     expect(answer.json().reading).toEqual({
       state: 'done',
       reason: null,
-      fields: { ...LUNCH_FIELDS, categoryId: meals?.id },
+      fields: { ...LUNCH_FIELDS, categoryId: meals?.id, facts: {} },
     })
     expect(await readingOf(receiptId)).toMatchObject({ attempts: 1, finishedAt: expect.any(Date) })
     expect(await useOf(receiptId)).toMatchObject(USED)
@@ -402,6 +404,72 @@ describe('reading a receipt', () => {
       date: { value: '2025-12-24', certain: false },
       datePrinted: '24 déc.',
     })
+  })
+
+  test('keeps what an expense can say for a policy, for the category that it proposes', async () => {
+    const { id, ada } = await newCompany()
+    const factsAfter = async (changes: object) => {
+      const receiptId = await upload(ada)
+      provider.reply = reads(changes)
+      await run(ada, receiptId)
+      const fields = (await readingOf(receiptId))?.fields as KeptReading
+      for (const raw of ['time', 'stay', 'journey']) expect(fields).not.toHaveProperty(raw)
+      return fields.facts
+    }
+    const zurich = { city: 'Zurich, CH', nights: 3, certain: true }
+    expect(await factsAfter({ kind: sure('hotel'), stay: zurich, time: '11:02' })).toEqual({
+      city: sure({ name: 'Zurich', id: 2657896 }),
+      nights: sure(3),
+    })
+    expect(await factsAfter({ time: '20:14' })).toEqual({ meal: sure('dinner') })
+    expect(await factsAfter({ kind: sure('taxi'), time: '20:14' })).toEqual({})
+    // An answer as it was before there were policies.
+    expect(await factsAfter({})).toEqual({})
+
+    // The category for trains takes a flight, and the names of the cities are in the language of the person.
+    await superDb.update(authUser).set({ locale: 'de' }).where(eq(authUser.id, ada.id))
+    const journey = { by: 'flight', from: 'GVA', to: 'JFK', departure: '2027-02-15', booked: '2026-11-13' }
+    expect(await factsAfter({ kind: sure('flight'), journey: { ...journey, certain: false } })).toEqual({
+      travelsBy: { value: 'flight', certain: false },
+      fromCity: { value: { name: 'Genf', id: 2660646 }, certain: false },
+      toCity: { value: { name: 'New York', id: 5128581 }, certain: false },
+      bookedOn: { value: '2026-11-13', certain: false },
+      departsOn: { value: '2027-02-15', certain: false },
+    })
+    expect(provider.received).toHaveLength(5)
+
+    // Without a category for meals, no meal is asked for.
+    await superDb.update(category).set({ kind: null }).where(eq(category.companyId, id))
+    expect(await factsAfter({ time: '20:14' })).toEqual({})
+  })
+
+  test('takes the day that has begun for a person ahead of their company, and doubts only a later one', async () => {
+    const { id, ada } = await newCompany()
+    const place = { country: 'US', currency: 'USD', timeZone: 'America/Los_Angeles' } as const
+    await superDb.update(companySettings).set(place).where(eq(companySettings.companyId, id))
+    // Half past midnight on 1 January in Auckland, and still the morning before in Los Angeles.
+    const now = new Date('2026-12-31T11:30:00Z')
+    const dateOf = async (changes: object) => {
+      const receiptId = await upload(ada)
+      await superDb.execute(
+        sql`update app.receipt set received_at = ${now.toISOString()} where company_id = ${id} and id = ${receiptId}`,
+      )
+      provider.reply = reads(changes)
+      vi.useFakeTimers({ toFake: ['Date'], now })
+      try {
+        await run(ada, receiptId)
+      } finally {
+        vi.useRealTimers()
+      }
+      return ((await readingOf(receiptId))?.fields as KeptReading | null)?.date
+    }
+    const printed = (day: string) => ({ date: { value: day, certain: true } })
+    const undated = (monthDay: string) => ({ date: { value: null, certain: false }, month_day: monthDay })
+
+    expect(await dateOf(undated('01-01'))).toEqual({ value: '2027-01-01', certain: false })
+    expect(await dateOf(undated('01-02'))).toEqual({ value: '2026-01-02', certain: false })
+    expect(await dateOf(printed('2027-01-01'))).toEqual({ value: '2027-01-01', certain: true })
+    expect(await dateOf(printed('2027-01-02'))).toEqual({ value: '2027-01-02', certain: false })
   })
 
   test('doubts what cannot be right, whoever read it', async () => {
@@ -526,7 +594,9 @@ describe('when it fails', () => {
   describe('because the provider takes too long', () => {
     const silence: Reply = () => {}
     const tokensOf = async (company: string) =>
-      withCompany(server.deps.db, company, (tx) => tokensThisMonth(tx, { companyId: company, country: 'CH' }))
+      withCompany(server.deps.db, company, (tx) =>
+        tokensThisMonth(tx, { companyId: company, timeZone: 'Europe/Zurich' }),
+      )
     const slowDown = (timeoutMs = 100) => {
       useProvider(server, { timeoutMs })
       provider.reply = silence

@@ -27,6 +27,7 @@ type Purchase = {
   taxes: readonly { label: string; rate: string; amount: string }[]
   kind: string
   isTotalDoubted?: boolean
+  stay?: { city: string; nights: number }
 }
 
 const read = (country: string, currency: string, language: string, purchase: Purchase) => ({
@@ -39,6 +40,7 @@ const read = (country: string, currency: string, language: string, purchase: Pur
   total: purchase.isTotalDoubted ? unsure(purchase.total) : sure(purchase.total),
   taxes: sure(purchase.taxes),
   kind: sure(purchase.kind),
+  ...(purchase.stay && { stay: { ...purchase.stay, certain: true } }),
 })
 
 const german = (purchase: Purchase) => read('DE', 'EUR', 'de', purchase)
@@ -227,6 +229,23 @@ export const SHOWN_RECEIPTS = {
       total: '22.60',
       taxes: [{ label: 'IVA', rate: '13', amount: '2.60' }],
       kind: 'meal',
+    }),
+  },
+  /** Three nights at 144.00 are 432.00. At 6% that is 24.45 of tax. */
+  lighthouse: {
+    stripe: '#7d6f9a',
+    shop: 'Hotel Farol Azul',
+    under: ['Rua das Andorinhas 12, 1100 Lisboa', `${printed(daysAgo(9))} a ${printed(daysAgo(6))}`],
+    rows: [['3 noites x 144,00', '432,00']],
+    total: ['Total EUR', '432,00'],
+    taxes: [['IVA 6 %', '24,45']],
+    read: read('PT', 'EUR', 'pt', {
+      merchant: 'Hotel Farol Azul',
+      day: daysAgo(6),
+      total: '432.00',
+      taxes: [{ label: 'IVA', rate: '6', amount: '24.45' }],
+      kind: 'hotel',
+      stay: { city: 'Lisbon, PT', nights: 3 },
     }),
   },
   /** 1,980 at 10% is 180 of tax. */

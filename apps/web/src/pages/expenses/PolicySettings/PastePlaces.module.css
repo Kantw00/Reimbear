@@ -1,0 +1,146 @@
+.paste {
+  display: grid;
+  gap: var(--rb-space-6);
+}
+
+.source,
+.read {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+  min-width: 0;
+}
+
+.area {
+  composes: input from "../../../components/TextField/TextField.module.css";
+}
+
+/* The element in the selector wins over the look of the app, in whatever order the two are loaded. */
+textarea.area {
+  height: auto;
+  padding-block: var(--rb-space-3);
+  line-height: 1.75;
+  tab-size: 7.5rem;
+  white-space: pre;
+  overflow-x: auto;
+  resize: vertical;
+}
+
+.summary {
+  color: var(--rb-text-muted);
+}
+
+.correction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+  align-items: flex-end;
+  margin-top: var(--rb-space-3);
+}
+
+.correction > :first-child {
+  flex: 1 1 11rem;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rb-border);
+  list-style: none;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto minmax(4rem, max-content);
+  gap: var(--rb-space-3);
+  align-items: baseline;
+  padding: var(--rb-space-2) var(--rb-space-2);
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.number,
+.what,
+.lines small {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.lines small {
+  display: inline-block;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.what {
+  text-align: end;
+}
+
+.lines li:is([data-kind="new"], [data-kind="changed"]) .what {
+  color: var(--rb-text);
+  font-weight: 700;
+}
+
+.lines li[data-kind="wrong"] {
+  background: var(--rb-warning-background);
+}
+
+.lines li[data-kind="wrong"] :is(.number, .what, .amount) {
+  color: var(--rb-warning);
+  font-weight: 700;
+}
+
+.lines li[data-kind="names"] {
+  color: var(--rb-text-muted);
+}
+
+.lines li[data-kind="names"] > span:last-child {
+  grid-column: 2 / -1;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+}
+
+@media (max-width: 30rem) {
+  .buttons > button {
+    width: 100%;
+  }
+
+  /* The answer comes soon after the list: a phone shows the first lines of it, and the rest scrolls inside. */
+  textarea.area {
+    height: 11rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .paste {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--rb-space-6) var(--rb-space-7);
+    align-items: start;
+  }
+
+  .buttons {
+    grid-column: 2;
+  }
+}
+
+.typed,
+.what small {
+  display: block;
+}
+
+.what small {
+  font-weight: 400;
+  text-decoration: line-through;
+}

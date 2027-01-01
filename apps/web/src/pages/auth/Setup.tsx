@@ -1,29 +1,57 @@
-import { COUNTRY_CODES, type Country, isCountry, type RegionalLocale } from '@reimbear/core'
+import {
+  type AnyCountry,
+  CURRENCIES_IN_FORCE,
+  currencyOf,
+  isAnyCountry,
+  isCountry,
+  type TaxMode,
+  type TimeZone,
+} from '@reimbear/core'
 import { useMemo, useState } from 'react'
 import { api } from '../../api/client.ts'
 import { useSession } from '../../api/session.tsx'
-import { Button, PasswordField, Select, TextField } from '../../components/index.ts'
+import { Button, PasswordField, RadioGroup, Select, TextField } from '../../components/index.ts'
 import { chooseLanguage, type Language, useLocale, useTranslation } from '../../i18n/index.ts'
 import { LanguageField } from '../../i18n/LanguageField.tsx'
+import { TimeZoneField } from '../../i18n/TimeZoneField.tsx'
+import { countryOfDevice, zoneOfDevice } from '../../i18n/timeZones.ts'
+import { countriesIn, currenciesIn } from '../expenses/NewExpense/places.ts'
 import { AuthScreen } from './AuthScreen.tsx'
 import styles from './auth.module.css'
 import { Form } from './Form.tsx'
 import { type Refusal, refusalOf, refusalOfPassword, useRefusalText } from './refusals.ts'
 
-/** The country of the browser's language, as in `fr-CH`, when it is one of ours. */
-function countryOfBrowser(): Country | '' {
-  const { region } = new Intl.Locale(navigator.language)
-  return isCountry(region) ? region : ''
-}
-
-/** The countries under their names in a language, in the order of that language. */
-function countriesIn(locale: RegionalLocale): { code: Country; name: string }[] {
-  const names = new Intl.DisplayNames(locale, { type: 'region' })
-  const { compare } = new Intl.Collator(locale)
-  return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => compare(a.name, b.name))
-}
-
 const EMPTY = { token: '', companyName: '', name: '', email: '', password: '' }
+type Answers = typeof EMPTY
+type Field = keyof Answers | 'currency' | 'timeZone'
+
+/** What a company says of its place. All of it is proposed from the device and shown, and nothing is taken unseen. */
+type Place = {
+  country: AnyCountry | null
+  currency: string | null
+  timeZone: TimeZone | null
+  /** Asked only where we have no rules: the others start with the rates of their country. */
+  taxMode: TaxMode
+}
+
+/** The field that each refusal is about. */
+const FIELD_OF: Readonly<Record<string, Field>> = {
+  SETUP_TOKEN_INVALID: 'token',
+  CURRENCY_REQUIRED: 'currency',
+  UNKNOWN_CURRENCY: 'currency',
+  TIME_ZONE_REQUIRED: 'timeZone',
+  UNKNOWN_TIME_ZONE: 'timeZone',
+  ACCOUNT_EXISTS: 'email',
+  WEAK_PASSWORD: 'password',
+}
+
+/** The field that a refusal is about, or null when it is about none. The server does not say which entry is invalid. */
+function fieldOf({ code }: Refusal, { companyName, name, email }: Answers): Field | null {
+  if (code !== 'INVALID_REQUEST') return FIELD_OF[code] ?? null
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'email'
+  const isWrong = (text: string) => text.trim() === '' || text.includes('://') || [...text.trim()].length > 200
+  return isWrong(companyName) ? 'companyName' : isWrong(name) ? 'name' : null
+}
 
 /** The first screen of an installation, which makes the first company and its administrator. */
 export function Setup() {
@@ -31,22 +59,37 @@ export function Setup() {
   const { refresh } = useSession()
   const refusalText = useRefusalText()
   const [answers, setAnswers] = useState(EMPTY)
-  const [country, setCountry] = useState(countryOfBrowser)
   const [tried, setTried] = useState(false)
   const [sending, setSending] = useState(false)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
   const language = i18n.language as Language
   const locale = useLocale()
   const countries = useMemo(() => countriesIn(locale), [locale])
+  const currencies = useMemo(() => currenciesIn(locale, CURRENCIES_IN_FORCE), [locale])
+  const [place, setPlace] = useState<Place>(() => {
+    const timeZone = zoneOfDevice(locale)
+    const country = countryOfDevice(timeZone)
+    return { country, currency: country && currencyOf(country), timeZone, taxMode: 'printed' }
+  })
+  const { country, currency, timeZone, taxMode } = place
+  const isWithoutRules = country !== null && !isCountry(country)
+  const change = (changed: Partial<Place>) => setPlace((now) => ({ ...now, ...changed }))
+
+  /** The currency follows the country, until the person chooses one. */
+  const [isCurrencyChosen, setCurrencyChosen] = useState(false)
+  const changeCountry = (next: AnyCountry) =>
+    change({ country: next, ...(!isCurrencyChosen && { currency: currencyOf(next) }) })
 
   async function send() {
     if (sending) return
     setTried(true)
     const weak = refusalOfPassword(answers.password)
     setRefusal(weak)
-    if (weak || country === '' || Object.values(answers).includes('')) return
+    if (weak || country === null || currency === null || timeZone === null) return
+    if (Object.values(answers).includes('')) return
     setSending(true)
-    const { error } = await api.POST('/api/setup', { body: { ...answers, country, locale: language } })
+    const company = { country, currency, timeZone, ...(isWithoutRules && { taxMode }) }
+    const { error } = await api.POST('/api/setup', { body: { ...answers, ...company, locale: language } })
     if (error) setRefusal(refusalOf(error))
     // The session now owes its second factor, and the guard leads to that page.
     else await refresh()
@@ -64,18 +107,21 @@ export function Setup() {
     )
   }
 
-  const isWeak = refusal?.code === 'WEAK_PASSWORD'
-  const missing = (value: string) => (tried && value === '' ? t('auth.required') : undefined)
+  const refusedField = refusal && fieldOf(refusal, answers)
+  /** What the server, or the page before it, refused in a field. */
+  function refused(field: Field): string | undefined {
+    if (!refusal || refusedField !== field) return undefined
+    if (refusal.code === 'SETUP_TOKEN_INVALID') return t('auth.setup.wrongToken')
+    if (refusal.code !== 'INVALID_REQUEST') return refusalText(refusal)
+    return t(field === 'email' ? 'auth.setup.emailWrong' : 'auth.setup.nameWrong')
+  }
   /** What a field takes to hold one of the answers. */
-  const answer = (name: keyof typeof EMPTY) => ({
+  const answer = (name: keyof Answers) => ({
     value: answers[name],
-    error: missing(answers[name]),
+    error: tried && answers[name] === '' ? t('auth.required') : refused(name),
     onChange: (event: { target: { value: string } }) => setAnswers({ ...answers, [name]: event.target.value }),
   })
-
-  let problem: string | null = null
-  if (refusal?.code === 'SETUP_TOKEN_INVALID') problem = t('auth.setup.wrongToken')
-  else if (refusal && !isWeak) problem = refusalText(refusal)
+  const problem = refusal && refusedField === null ? refusalText(refusal) : null
 
   return (
     <AuthScreen view="form" title={t('auth.setup.title')} intro={t('auth.setup.intro')}>
@@ -94,17 +140,53 @@ export function Setup() {
           <Select
             label={t('auth.setup.country')}
             hint={t('auth.setup.countryHint')}
-            value={country}
-            error={tried && country === '' ? t('auth.setup.countryMissing') : undefined}
-            onChange={({ target: { value } }) => setCountry(isCountry(value) ? value : '')}
+            value={country ?? ''}
+            error={tried && country === null ? t('auth.setup.countryMissing') : undefined}
+            onChange={({ target: { value } }) => isAnyCountry(value) && changeCountry(value)}
           >
-            {country === '' && <option value="">{t('auth.setup.chooseCountry')}</option>}
+            {country === null && <option value="">{t('auth.setup.chooseCountry')}</option>}
             {countries.map(({ code, name }) => (
               <option key={code} value={code}>
                 {name}
               </option>
             ))}
           </Select>
+          <Select
+            label={t('auth.setup.currency')}
+            value={currency ?? ''}
+            error={tried && currency === null ? refusalText({ code: 'CURRENCY_REQUIRED' }) : refused('currency')}
+            onChange={({ target: { value } }) => {
+              setCurrencyChosen(true)
+              change({ currency: value })
+            }}
+          >
+            {currency === null && <option value="">{t('auth.setup.chooseCurrency')}</option>}
+            {currencies.map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </Select>
+          <TimeZoneField
+            label={t('timeZone.label')}
+            value={timeZone}
+            error={tried && timeZone === null ? refusalText({ code: 'TIME_ZONE_REQUIRED' }) : refused('timeZone')}
+            onChange={(timeZone) => change({ timeZone })}
+          />
+          {isWithoutRules && (
+            <>
+              <RadioGroup
+                label={t('auth.setup.taxes.question')}
+                choices={[
+                  { value: 'printed', label: t('auth.setup.taxes.no'), hint: t('auth.setup.taxes.noHint') },
+                  { value: 'rates', label: t('auth.setup.taxes.yes'), hint: t('auth.setup.taxes.yesHint') },
+                ]}
+                value={taxMode}
+                onChange={(taxMode) => change({ taxMode })}
+              />
+              <p className={styles.note}>{t('auth.setup.unknown')}</p>
+            </>
+          )}
           <LanguageField
             label={t('auth.setup.language')}
             value={language}
@@ -120,7 +202,6 @@ export function Setup() {
             hint={t('auth.passwordHint')}
             autoComplete="new-password"
             {...answer('password')}
-            error={missing(answers.password) ?? (isWeak ? refusalText(refusal) : undefined)}
           />
         </fieldset>
         <Button type="submit" fullWidth loading={sending}>

@@ -39,10 +39,11 @@ export const bankAccount = app.table(
     /** Null for the account of the company itself. */
     ownerId: uuid('owner_id'),
     /**
-     * The name, the IBAN and the address, under the key of the company with the context `bank_account:<id>`. Empty
-     * once they were erased.
+     * The name, the IBAN or the numbers of the country, and the address, under the key of the company with the context
+     * `bank_account:<id>`. Empty once they were erased.
      */
     detailsEncrypted: text('details_encrypted').notNull(),
+    /** The end of the IBAN, or of the number of an account without one: one to four characters. */
     ibanEnd: text('iban_end').notNull(),
     state: text('state', { enum: ['pending', 'confirmed', 'replaced', 'refused'] })
       .notNull()
@@ -74,6 +75,8 @@ export const accountingExport = app.table(
     bodySha256: bytea('body_sha256').notNull(),
     createdBy: uuid('created_by').notNull(),
     createdAt: createdAt(),
+    /** The day of the export for the company. Null for one that was made before a company could change its zone. */
+    validatedOn: day('validated_on'),
   },
   (table) => [primaryKey({ columns: [table.companyId, table.id] })],
 )
@@ -101,9 +104,12 @@ export const paymentBatch = app.table(
       .default('prepared'),
     currency: text('currency').notNull(),
     executeOn: day('execute_on').notNull(),
-    /** The account that pays. */
-    accountId: uuid('account_id').notNull(),
-    fileKind: text('file_kind', { enum: ['pain.001', 'csv'] }).notNull(),
+    /** The account that pays. Null when everybody is paid another way, and the company has none to pay from. */
+    accountId: uuid('account_id'),
+    /** With both, the file is a ZIP that holds the one for the bank and the list. */
+    fileKind: text('file_kind', { enum: ['pain.001', 'csv', 'pain.001+csv'] }).notNull(),
+    /** Whether numbers in the list have an apostrophe in front, for a spreadsheet. */
+    hasApostrophes: boolean('has_apostrophes').notNull().default(false),
     /** Empty once it was erased. */
     fileEncrypted: bytea('file_encrypted').notNull(),
     fileSha256: bytea('file_sha256').notNull(),
@@ -135,6 +141,8 @@ export const payment = app.table(
     amount: whole('amount').notNull(),
     /** Paid another way: in the batch, not in its file. */
     byHand: boolean('by_hand').notNull().default(false),
+    /** In a batch with both kinds of file: paid from the list, and not by the file for the bank. */
+    inList: boolean('in_list').notNull().default(false),
   },
   (table) => [primaryKey({ columns: [table.companyId, table.id] })],
 )

@@ -87,7 +87,7 @@ test.each([
   // It is Monday in Zurich already.
   ['the end of a Sunday in UTC', '2026-12-06T23:30:00Z', '2026-12-09T23:30:00Z'],
 ])('three working days after %s', (_, from, until) => {
-  expect(workingDaysAfter(new Date(from), 3, 'CH').toISOString()).toBe(new Date(until).toISOString())
+  expect(workingDaysAfter(new Date(from), 3, 'Europe/Zurich').toISOString()).toBe(new Date(until).toISOString())
 })
 
 describe('a report that waits', () => {

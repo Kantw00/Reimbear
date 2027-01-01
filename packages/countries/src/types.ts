@@ -1,4 +1,4 @@
-import type { Country, Dated, MileageRule, VatRates } from '@reimbear/core'
+import type { AnyCountry, Dated, KilometreRule, VatRates } from '@reimbear/core'
 
 /** One way to be paid for the kilometres of a business trip in a private vehicle. */
 export type MileageOption = {
@@ -20,7 +20,7 @@ export type MileageOption = {
    * training course. `'any'` is for the duties themselves and, where the vehicle has no reduced option, for every trip.
    */
   purpose: 'any' | 'reduced'
-  rule: MileageRule
+  rule: KilometreRule
   /**
    * Up to where the rule holds. What is paid above is taxed, or needs a proof of the real costs. `yearlyKm` counts the
    * calendar year, and `monthlyAmount` is in the smallest unit of the currency. The rule itself knows nothing of them:
@@ -50,7 +50,7 @@ export type RuleSource = {
 
 /** The rules of one country. Every list is sorted by date, and a value that no official text confirms is left out. */
 export type CountryRules = {
-  country: Country
+  country: AnyCountry
   vat: readonly Dated<VatRates>[]
   /** All the options in force from each date. `null` when no rate per kilometre could be confirmed. */
   mileage: readonly Dated<readonly MileageOption[]>[] | null

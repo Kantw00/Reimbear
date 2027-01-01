@@ -125,7 +125,15 @@ export interface paths {
                         token: string;
                         companyName: string;
                         /** @enum {string} */
-                        country: "AT" | "BE" | "BG" | "CH" | "CY" | "CZ" | "DE" | "DK" | "EE" | "ES" | "FI" | "FR" | "GR" | "HR" | "HU" | "IE" | "IT" | "LT" | "LU" | "LV" | "MT" | "NL" | "PL" | "PT" | "RO" | "SE" | "SI" | "SK";
+                        country: "AD" | "AE" | "AF" | "AG" | "AI" | "AL" | "AM" | "AO" | "AQ" | "AR" | "AS" | "AT" | "AU" | "AW" | "AX" | "AZ" | "BA" | "BB" | "BD" | "BE" | "BF" | "BG" | "BH" | "BI" | "BJ" | "BL" | "BM" | "BN" | "BO" | "BQ" | "BR" | "BS" | "BT" | "BV" | "BW" | "BY" | "BZ" | "CA" | "CC" | "CD" | "CF" | "CG" | "CH" | "CI" | "CK" | "CL" | "CM" | "CN" | "CO" | "CR" | "CU" | "CV" | "CW" | "CX" | "CY" | "CZ" | "DE" | "DJ" | "DK" | "DM" | "DO" | "DZ" | "EC" | "EE" | "EG" | "EH" | "ER" | "ES" | "ET" | "FI" | "FJ" | "FK" | "FM" | "FO" | "FR" | "GA" | "GB" | "GD" | "GE" | "GF" | "GG" | "GH" | "GI" | "GL" | "GM" | "GN" | "GP" | "GQ" | "GR" | "GS" | "GT" | "GU" | "GW" | "GY" | "HK" | "HM" | "HN" | "HR" | "HT" | "HU" | "ID" | "IE" | "IL" | "IM" | "IN" | "IO" | "IQ" | "IR" | "IS" | "IT" | "JE" | "JM" | "JO" | "JP" | "KE" | "KG" | "KH" | "KI" | "KM" | "KN" | "KP" | "KR" | "KW" | "KY" | "KZ" | "LA" | "LB" | "LC" | "LI" | "LK" | "LR" | "LS" | "LT" | "LU" | "LV" | "LY" | "MA" | "MC" | "MD" | "ME" | "MF" | "MG" | "MH" | "MK" | "ML" | "MM" | "MN" | "MO" | "MP" | "MQ" | "MR" | "MS" | "MT" | "MU" | "MV" | "MW" | "MX" | "MY" | "MZ" | "NA" | "NC" | "NE" | "NF" | "NG" | "NI" | "NL" | "NO" | "NP" | "NR" | "NU" | "NZ" | "OM" | "PA" | "PE" | "PF" | "PG" | "PH" | "PK" | "PL" | "PM" | "PN" | "PR" | "PS" | "PT" | "PW" | "PY" | "QA" | "RE" | "RO" | "RS" | "RU" | "RW" | "SA" | "SB" | "SC" | "SD" | "SE" | "SG" | "SH" | "SI" | "SJ" | "SK" | "SL" | "SM" | "SN" | "SO" | "SR" | "SS" | "ST" | "SV" | "SX" | "SY" | "SZ" | "TC" | "TD" | "TF" | "TG" | "TH" | "TJ" | "TK" | "TL" | "TM" | "TN" | "TO" | "TR" | "TT" | "TV" | "TW" | "TZ" | "UA" | "UG" | "UM" | "US" | "UY" | "UZ" | "VA" | "VC" | "VE" | "VG" | "VI" | "VN" | "VU" | "WF" | "WS" | "XK" | "YE" | "YT" | "ZA" | "ZM" | "ZW";
+                        /** @description By ISO 4217. Without it, that of the country, if we have rules for it */
+                        currency?: string;
+                        /** @description By its IANA name. Without it, that of the capital, if we have rules for the country */
+                        timeZone?: string;
+                        /** @enum {string} */
+                        distanceUnit?: "km" | "mile";
+                        /** @enum {string} */
+                        taxMode?: "rates" | "printed";
                         /** @enum {string} */
                         locale: "en" | "fr" | "de" | "it";
                         name: string;
@@ -193,7 +201,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "WEAK_PASSWORD";
+                            code: "WEAK_PASSWORD" | "CURRENCY_REQUIRED" | "TIME_ZONE_REQUIRED" | "UNKNOWN_CURRENCY" | "UNKNOWN_TIME_ZONE";
                         };
                     };
                 };
@@ -267,7 +275,15 @@ export interface paths {
                     "application/json": {
                         name: string;
                         /** @enum {string} */
-                        country: "AT" | "BE" | "BG" | "CH" | "CY" | "CZ" | "DE" | "DK" | "EE" | "ES" | "FI" | "FR" | "GR" | "HR" | "HU" | "IE" | "IT" | "LT" | "LU" | "LV" | "MT" | "NL" | "PL" | "PT" | "RO" | "SE" | "SI" | "SK";
+                        country: "AD" | "AE" | "AF" | "AG" | "AI" | "AL" | "AM" | "AO" | "AQ" | "AR" | "AS" | "AT" | "AU" | "AW" | "AX" | "AZ" | "BA" | "BB" | "BD" | "BE" | "BF" | "BG" | "BH" | "BI" | "BJ" | "BL" | "BM" | "BN" | "BO" | "BQ" | "BR" | "BS" | "BT" | "BV" | "BW" | "BY" | "BZ" | "CA" | "CC" | "CD" | "CF" | "CG" | "CH" | "CI" | "CK" | "CL" | "CM" | "CN" | "CO" | "CR" | "CU" | "CV" | "CW" | "CX" | "CY" | "CZ" | "DE" | "DJ" | "DK" | "DM" | "DO" | "DZ" | "EC" | "EE" | "EG" | "EH" | "ER" | "ES" | "ET" | "FI" | "FJ" | "FK" | "FM" | "FO" | "FR" | "GA" | "GB" | "GD" | "GE" | "GF" | "GG" | "GH" | "GI" | "GL" | "GM" | "GN" | "GP" | "GQ" | "GR" | "GS" | "GT" | "GU" | "GW" | "GY" | "HK" | "HM" | "HN" | "HR" | "HT" | "HU" | "ID" | "IE" | "IL" | "IM" | "IN" | "IO" | "IQ" | "IR" | "IS" | "IT" | "JE" | "JM" | "JO" | "JP" | "KE" | "KG" | "KH" | "KI" | "KM" | "KN" | "KP" | "KR" | "KW" | "KY" | "KZ" | "LA" | "LB" | "LC" | "LI" | "LK" | "LR" | "LS" | "LT" | "LU" | "LV" | "LY" | "MA" | "MC" | "MD" | "ME" | "MF" | "MG" | "MH" | "MK" | "ML" | "MM" | "MN" | "MO" | "MP" | "MQ" | "MR" | "MS" | "MT" | "MU" | "MV" | "MW" | "MX" | "MY" | "MZ" | "NA" | "NC" | "NE" | "NF" | "NG" | "NI" | "NL" | "NO" | "NP" | "NR" | "NU" | "NZ" | "OM" | "PA" | "PE" | "PF" | "PG" | "PH" | "PK" | "PL" | "PM" | "PN" | "PR" | "PS" | "PT" | "PW" | "PY" | "QA" | "RE" | "RO" | "RS" | "RU" | "RW" | "SA" | "SB" | "SC" | "SD" | "SE" | "SG" | "SH" | "SI" | "SJ" | "SK" | "SL" | "SM" | "SN" | "SO" | "SR" | "SS" | "ST" | "SV" | "SX" | "SY" | "SZ" | "TC" | "TD" | "TF" | "TG" | "TH" | "TJ" | "TK" | "TL" | "TM" | "TN" | "TO" | "TR" | "TT" | "TV" | "TW" | "TZ" | "UA" | "UG" | "UM" | "US" | "UY" | "UZ" | "VA" | "VC" | "VE" | "VG" | "VI" | "VN" | "VU" | "WF" | "WS" | "XK" | "YE" | "YT" | "ZA" | "ZM" | "ZW";
+                        /** @description By ISO 4217. Without it, that of the country, if we have rules for it */
+                        currency?: string;
+                        /** @description By its IANA name. Without it, that of the capital, if we have rules for the country */
+                        timeZone?: string;
+                        /** @enum {string} */
+                        distanceUnit?: "km" | "mile";
+                        /** @enum {string} */
+                        taxMode?: "rates" | "printed";
                         /** @enum {string} */
                         locale: "en" | "fr" | "de" | "it";
                     };
@@ -295,6 +311,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {string} */
                             code: "INVALID_REQUEST";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CURRENCY_REQUIRED" | "TIME_ZONE_REQUIRED" | "UNKNOWN_CURRENCY" | "UNKNOWN_TIME_ZONE";
                         };
                     };
                 };
@@ -348,9 +376,13 @@ export interface paths {
                             roles: ("employee" | "manager" | "accountant" | "admin")[];
                             ssoRequired: boolean;
                             /** @enum {string} */
-                            country: "AT" | "BE" | "BG" | "CH" | "CY" | "CZ" | "DE" | "DK" | "EE" | "ES" | "FI" | "FR" | "GR" | "HR" | "HU" | "IE" | "IT" | "LT" | "LU" | "LV" | "MT" | "NL" | "PL" | "PT" | "RO" | "SE" | "SI" | "SK";
+                            country: "AD" | "AE" | "AF" | "AG" | "AI" | "AL" | "AM" | "AO" | "AQ" | "AR" | "AS" | "AT" | "AU" | "AW" | "AX" | "AZ" | "BA" | "BB" | "BD" | "BE" | "BF" | "BG" | "BH" | "BI" | "BJ" | "BL" | "BM" | "BN" | "BO" | "BQ" | "BR" | "BS" | "BT" | "BV" | "BW" | "BY" | "BZ" | "CA" | "CC" | "CD" | "CF" | "CG" | "CH" | "CI" | "CK" | "CL" | "CM" | "CN" | "CO" | "CR" | "CU" | "CV" | "CW" | "CX" | "CY" | "CZ" | "DE" | "DJ" | "DK" | "DM" | "DO" | "DZ" | "EC" | "EE" | "EG" | "EH" | "ER" | "ES" | "ET" | "FI" | "FJ" | "FK" | "FM" | "FO" | "FR" | "GA" | "GB" | "GD" | "GE" | "GF" | "GG" | "GH" | "GI" | "GL" | "GM" | "GN" | "GP" | "GQ" | "GR" | "GS" | "GT" | "GU" | "GW" | "GY" | "HK" | "HM" | "HN" | "HR" | "HT" | "HU" | "ID" | "IE" | "IL" | "IM" | "IN" | "IO" | "IQ" | "IR" | "IS" | "IT" | "JE" | "JM" | "JO" | "JP" | "KE" | "KG" | "KH" | "KI" | "KM" | "KN" | "KP" | "KR" | "KW" | "KY" | "KZ" | "LA" | "LB" | "LC" | "LI" | "LK" | "LR" | "LS" | "LT" | "LU" | "LV" | "LY" | "MA" | "MC" | "MD" | "ME" | "MF" | "MG" | "MH" | "MK" | "ML" | "MM" | "MN" | "MO" | "MP" | "MQ" | "MR" | "MS" | "MT" | "MU" | "MV" | "MW" | "MX" | "MY" | "MZ" | "NA" | "NC" | "NE" | "NF" | "NG" | "NI" | "NL" | "NO" | "NP" | "NR" | "NU" | "NZ" | "OM" | "PA" | "PE" | "PF" | "PG" | "PH" | "PK" | "PL" | "PM" | "PN" | "PR" | "PS" | "PT" | "PW" | "PY" | "QA" | "RE" | "RO" | "RS" | "RU" | "RW" | "SA" | "SB" | "SC" | "SD" | "SE" | "SG" | "SH" | "SI" | "SJ" | "SK" | "SL" | "SM" | "SN" | "SO" | "SR" | "SS" | "ST" | "SV" | "SX" | "SY" | "SZ" | "TC" | "TD" | "TF" | "TG" | "TH" | "TJ" | "TK" | "TL" | "TM" | "TN" | "TO" | "TR" | "TT" | "TV" | "TW" | "TZ" | "UA" | "UG" | "UM" | "US" | "UY" | "UZ" | "VA" | "VC" | "VE" | "VG" | "VI" | "VN" | "VU" | "WF" | "WS" | "XK" | "YE" | "YT" | "ZA" | "ZM" | "ZW";
+                            currency: string;
+                            timeZone: string;
                             /** @enum {string} */
-                            currency: "CHF" | "CZK" | "DKK" | "EUR" | "HUF" | "PLN" | "RON" | "SEK";
+                            distanceUnit: "km" | "mile";
+                            /** @enum {string} */
+                            taxMode: "rates" | "printed";
                             /** @enum {string} */
                             locale: "en" | "fr" | "de" | "it";
                             /** Format: uuid */
@@ -432,7 +464,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Changes the language of the company */
+        /** Changes the language of the company, its time zone, or the unit of its distances */
         patch: {
             parameters: {
                 query?: never;
@@ -444,7 +476,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        locale: "en" | "fr" | "de" | "it";
+                        locale?: "en" | "fr" | "de" | "it";
+                        timeZone?: string;
+                        /** @enum {string} */
+                        distanceUnit?: "km" | "mile";
                     };
                 };
             };
@@ -456,6 +491,18 @@ export interface paths {
                     };
                     content: {
                         "application/json": Record<string, never>;
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_TIME_ZONE";
+                        };
                     };
                 };
             };
@@ -4428,7 +4475,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4441,7 +4505,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4454,7 +4535,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4470,7 +4568,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4484,7 +4599,10 @@ export interface paths {
                 };
             };
         };
-        /** Enters a bank account of the caller, which waits until someone else confirms it */
+        /**
+         * Enters a bank account of the caller, which waits until someone else confirms it
+         * @description The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested everywhere, so whoever types other numbers is asked for the account number twice.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -4495,7 +4613,22 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        iban: string;
+                        iban?: string;
+                        national?: {
+                            /** @description Where the bank is */
+                            country: string;
+                            accountNumber: string;
+                            /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                            bankCode?: string;
+                            /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                            branchCode?: string;
+                            bankName: string;
+                            /**
+                             * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                             * @enum {string}
+                             */
+                            accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                        };
                         name: string;
                         address: {
                             street?: string;
@@ -4520,7 +4653,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4533,7 +4683,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4546,7 +4713,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4562,7 +4746,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4594,7 +4795,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "IBAN_INVALID" | "QR_IBAN";
+                            code: "IBAN_INVALID" | "QR_IBAN" | "IBAN_NEEDED" | "BANK_CODE_INVALID" | "BRANCH_CODE_INVALID" | "ACCOUNT_NUMBER_INVALID" | "ACCOUNT_TYPE_INVALID" | "BANK_NAME_INVALID";
                         };
                     };
                 };
@@ -4647,7 +4848,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4660,7 +4878,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4673,7 +4908,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4689,7 +4941,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4703,7 +4972,10 @@ export interface paths {
                 };
             };
         };
-        /** Enters a bank account of the company, which waits until someone else confirms it */
+        /**
+         * Enters a bank account of the company, which waits until someone else confirms it
+         * @description The account has either `iban` or `national`. Nothing but an IBAN has check digits that can be tested everywhere, so whoever types other numbers is asked for the account number twice.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -4714,7 +4986,22 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        iban: string;
+                        iban?: string;
+                        national?: {
+                            /** @description Where the bank is */
+                            country: string;
+                            accountNumber: string;
+                            /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                            bankCode?: string;
+                            /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                            branchCode?: string;
+                            bankName: string;
+                            /**
+                             * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                             * @enum {string}
+                             */
+                            accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                        };
                         name: string;
                         address: {
                             street?: string;
@@ -4739,7 +5026,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4752,7 +5056,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4765,7 +5086,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4781,7 +5119,24 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
+                                /** @description The numbers of an account without an IBAN, whole, for whoever entered it. Null for others, and with an IBAN */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 address: {
                                     street?: string;
                                     buildingNumber?: string;
@@ -4813,7 +5168,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "IBAN_INVALID" | "QR_IBAN";
+                            code: "IBAN_INVALID" | "QR_IBAN" | "IBAN_NEEDED" | "BANK_CODE_INVALID" | "BRANCH_CODE_INVALID" | "ACCOUNT_NUMBER_INVALID" | "ACCOUNT_TYPE_INVALID" | "BANK_NAME_INVALID";
                         };
                     };
                 };
@@ -4845,7 +5200,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists the bank accounts that the caller can confirm, with their whole IBAN, or say to be still right */
+        /** Lists the bank accounts that the caller can confirm, with their whole number, or say to be still right */
         get: {
             parameters: {
                 query?: never;
@@ -4871,7 +5226,24 @@ export interface paths {
                                     name: string;
                                     email: string;
                                 } | null;
+                                /** @description The IBAN. Of an account without one, its numbers in one text, which `national` gives apart */
                                 iban: string;
+                                /** @description The numbers of an account without an IBAN, whole. Null when it has one */
+                                national: {
+                                    /** @description Where the bank is */
+                                    country: string;
+                                    accountNumber: string;
+                                    /** @description Such as a routing number, a sort code, a BSB or an IFSC */
+                                    bankCode: string;
+                                    /** @description In Canada the transit number and in Japan the branch. Empty elsewhere */
+                                    branchCode: string;
+                                    bankName: string;
+                                    /**
+                                     * @description What kind of account it is, where the banks ask for it: in Japan (`ordinary`, `current`, `savings`, `other`), South Africa (`current`, `savings`, `transmission`, `other`) and the United States (`checking`, `savings`). A client has to ask for it there
+                                     * @enum {string}
+                                     */
+                                    accountType?: "checking" | "savings" | "ordinary" | "current" | "transmission" | "other";
+                                } | null;
                                 name: string;
                                 address: {
                                     street?: string;
@@ -4896,6 +5268,7 @@ export interface paths {
                                     email: string;
                                 } | null;
                                 name: string;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string;
                                 /** Format: date-time */
                                 heldAt: string;
@@ -5215,13 +5588,23 @@ export interface paths {
                         "application/json": {
                             country: string;
                             currency: string;
+                            /** @description It decides which day it is for the company */
+                            timeZone: string;
+                            /** @enum {string} */
+                            distanceUnit: "km" | "mile";
+                            /**
+                             * @description How the taxes at home are written down: one on each line by its rate, or as the receipt prints them
+                             * @enum {string}
+                             */
+                            taxMode: "rates" | "printed";
                             vatRegistered: boolean;
-                            retentionYears: number;
+                            /** @description Null when neither the company nor the rules of its country say a period: nothing is erased then */
+                            retentionYears: number | null;
                             secondApprovalAbove: number | null;
                             secondApproverId: string | null;
                             countryRules: {
                                 checked: boolean;
-                                retentionYears: number;
+                                retentionYears: number | null;
                                 sources: {
                                     topic: string;
                                     url: string;
@@ -5245,7 +5628,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Changes the approval and the retention, as an administrator, or the accounting, as an accountant */
+        /** Changes the approval and the retention, as an administrator, the accounting, as an accountant, or how taxes are written down, as either */
         patch: {
             parameters: {
                 query?: never;
@@ -5260,6 +5643,8 @@ export interface paths {
                         /** Format: uuid */
                         secondApproverId?: string | null;
                         retentionYears?: number;
+                        /** @enum {string} */
+                        taxMode?: "rates" | "printed";
                         vatRegistered?: boolean;
                         employeesAccount?: string | null;
                         employeesAccountName?: string | null;
@@ -5297,13 +5682,23 @@ export interface paths {
                         "application/json": {
                             country: string;
                             currency: string;
+                            /** @description It decides which day it is for the company */
+                            timeZone: string;
+                            /** @enum {string} */
+                            distanceUnit: "km" | "mile";
+                            /**
+                             * @description How the taxes at home are written down: one on each line by its rate, or as the receipt prints them
+                             * @enum {string}
+                             */
+                            taxMode: "rates" | "printed";
                             vatRegistered: boolean;
-                            retentionYears: number;
+                            /** @description Null when neither the company nor the rules of its country say a period: nothing is erased then */
+                            retentionYears: number | null;
                             secondApprovalAbove: number | null;
                             secondApproverId: string | null;
                             countryRules: {
                                 checked: boolean;
-                                retentionYears: number;
+                                retentionYears: number | null;
                                 sources: {
                                     topic: string;
                                     url: string;
@@ -5329,6 +5724,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {string} */
                             code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATES_IN_USE";
                         };
                     };
                 };
@@ -6312,6 +6719,2137 @@ export interface paths {
                                 after: unknown;
                             }[];
                             next: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads the expense policy: the rules for everybody, and what the team of the person has instead */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Whether the company has a policy. Without one, some rules can be in force */
+                            isSet: boolean;
+                            /**
+                             * Format: date
+                             * @description The day of the last change
+                             */
+                            changedOn: string | null;
+                            /** @description That of the company. Every amount is in its smallest unit */
+                            currency: string;
+                            /** @description What counts for everybody. Whoever may not change it does not see what a rule that is off says */
+                            rules: {
+                                meals: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For one person. The line without a country is for everywhere, and counts where a country has no amount. A country whose four amounts are null is not kept */
+                                    amounts: {
+                                        country: string | null;
+                                        breakfast: number | null;
+                                        lunch: number | null;
+                                        dinner: number | null;
+                                        day: number | null;
+                                    }[];
+                                };
+                                guests: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For each person at the table */
+                                    amount: number | null;
+                                };
+                                hotels: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                hotelBooking: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    days: number | null;
+                                };
+                                shortFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                longFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                /** @description A flight is long above this distance in a straight line. Within Europe it never is */
+                                longFlightFromKm: number;
+                                /** @description Where the company is */
+                                city: {
+                                    country: string;
+                                    city: string;
+                                    /** @description The number of the city in the list of cities. Null for one that was typed */
+                                    cityId: number | null;
+                                } | null;
+                                train: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "second" | "first" | null;
+                                };
+                                limits: {
+                                    /** Format: uuid */
+                                    categoryId: string;
+                                    /** @enum {string} */
+                                    unit: "expense" | "person" | "day" | "month" | "year";
+                                    amount: number;
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                }[];
+                                receipt: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    above: number | null;
+                                };
+                                delay: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    days: number | null;
+                                };
+                                duplicate: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                neverPaid: string[];
+                                words: string | null;
+                            };
+                            /** @description The amount for a night everywhere else, and how many places have one of their own */
+                            nights: {
+                                elsewhere: number | null;
+                                places: number;
+                            };
+                            categories: {
+                                id: string;
+                                name: string;
+                                archived: boolean;
+                            }[];
+                            /** @description What the team of the person has in place of the rules */
+                            team: {
+                                id: string;
+                                name: string;
+                                exceptions: {
+                                    id: string;
+                                    teamId: string;
+                                    /** @enum {string} */
+                                    subject: "breakfast" | "lunch" | "dinner" | "day" | "guests" | "night" | "limit" | "short-flight" | "long-flight";
+                                    country: string | null;
+                                    city: string | null;
+                                    cityId: number | null;
+                                    categoryId: string | null;
+                                    /** @enum {string|null} */
+                                    unit: "expense" | "person" | "day" | "month" | "year" | null;
+                                    amount: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                }[];
+                            } | null;
+                            /** @description The city of the company, in the language of the person */
+                            from: string | null;
+                            /**
+                             * @description In which the company writes distances
+                             * @enum {string}
+                             */
+                            distanceUnit: "km" | "mile";
+                            /** @description The names of those who can help where a rule blocks. Null when none does */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
+                            /** @description For whoever may change the policy */
+                            version?: number;
+                            /** @description The same of every team, for whoever may change the policy and for accounting */
+                            teams?: {
+                                id: string;
+                                name: string;
+                                exceptions: {
+                                    id: string;
+                                    teamId: string;
+                                    /** @enum {string} */
+                                    subject: "breakfast" | "lunch" | "dinner" | "day" | "guests" | "night" | "limit" | "short-flight" | "long-flight";
+                                    country: string | null;
+                                    city: string | null;
+                                    cityId: number | null;
+                                    categoryId: string | null;
+                                    /** @enum {string|null} */
+                                    unit: "expense" | "person" | "day" | "month" | "year" | null;
+                                    amount: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        /** Saves the whole policy, but for the amounts of hotel nights and of teams, if it is still the one that was seen. What a team has in place of a limit goes with the limit. A country without any amount for a meal is left out */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description The one that was read with the sheet. When it is not the current one, somebody changed the policy or one of its rules meanwhile. It can be above zero before there is a policy */
+                        version: number;
+                        meals: {
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                            /** @description For one person. The line without a country is for everywhere, and counts where a country has no amount. A country whose four amounts are null is not kept */
+                            amounts: {
+                                country: string | null;
+                                /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
+                                breakfast: number | null;
+                                /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
+                                lunch: number | null;
+                                /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
+                                dinner: number | null;
+                                /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
+                                day: number | null;
+                            }[];
+                        };
+                        guests: {
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                            /** @description For each person at the table */
+                            amount: number | null;
+                        };
+                        hotels: {
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                        };
+                        hotelBooking: {
+                            /**
+                             * @description It is only read. Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | null;
+                            days: number | null;
+                        };
+                        shortFlight: {
+                            /**
+                             * @description It never blocks: the ticket is bought. Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | null;
+                            days: number | null;
+                            /** @enum {string|null} */
+                            travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                        };
+                        longFlight: {
+                            /**
+                             * @description It never blocks: the ticket is bought. Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | null;
+                            days: number | null;
+                            /** @enum {string|null} */
+                            travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                        };
+                        /** @description A flight is long above this distance in a straight line. Within Europe it never is */
+                        longFlightFromKm: number;
+                        /** @description Where the company is */
+                        city: {
+                            country: string;
+                            city: string;
+                            /** @description The number of the city in the list of cities. Null for one that was typed */
+                            cityId: number | null;
+                        } | null;
+                        train: {
+                            /**
+                             * @description It is only read. Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | null;
+                            /** @enum {string|null} */
+                            travelClass: "second" | "first" | null;
+                        };
+                        limits: {
+                            /** Format: uuid */
+                            categoryId: string;
+                            /** @enum {string} */
+                            unit: "expense" | "person" | "day" | "month" | "year";
+                            /** @description A whole number from 0 to 10000000000000, also when the limit is off. Null and any other number are refused with 422 and the category. Leave out a limit that has no amount yet */
+                            amount: number | null;
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                        }[];
+                        receipt: {
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                            /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
+                            above: number | null;
+                        };
+                        delay: {
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                            days: number | null;
+                        };
+                        duplicate: {
+                            /**
+                             * @description Null when the rule is off
+                             * @enum {string|null}
+                             */
+                            level: "inform" | "warn" | "block" | null;
+                        };
+                        neverPaid: string[];
+                        words: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Whether the company has a policy. Without one, some rules can be in force */
+                            isSet: boolean;
+                            /**
+                             * Format: date
+                             * @description The day of the last change
+                             */
+                            changedOn: string | null;
+                            /** @description That of the company. Every amount is in its smallest unit */
+                            currency: string;
+                            /** @description What counts for everybody. Whoever may not change it does not see what a rule that is off says */
+                            rules: {
+                                meals: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For one person. The line without a country is for everywhere, and counts where a country has no amount. A country whose four amounts are null is not kept */
+                                    amounts: {
+                                        country: string | null;
+                                        breakfast: number | null;
+                                        lunch: number | null;
+                                        dinner: number | null;
+                                        day: number | null;
+                                    }[];
+                                };
+                                guests: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For each person at the table */
+                                    amount: number | null;
+                                };
+                                hotels: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                hotelBooking: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    days: number | null;
+                                };
+                                shortFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                longFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                /** @description A flight is long above this distance in a straight line. Within Europe it never is */
+                                longFlightFromKm: number;
+                                /** @description Where the company is */
+                                city: {
+                                    country: string;
+                                    city: string;
+                                    /** @description The number of the city in the list of cities. Null for one that was typed */
+                                    cityId: number | null;
+                                } | null;
+                                train: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "second" | "first" | null;
+                                };
+                                limits: {
+                                    /** Format: uuid */
+                                    categoryId: string;
+                                    /** @enum {string} */
+                                    unit: "expense" | "person" | "day" | "month" | "year";
+                                    amount: number;
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                }[];
+                                receipt: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    above: number | null;
+                                };
+                                delay: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    days: number | null;
+                                };
+                                duplicate: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                neverPaid: string[];
+                                words: string | null;
+                            };
+                            /** @description The amount for a night everywhere else, and how many places have one of their own */
+                            nights: {
+                                elsewhere: number | null;
+                                places: number;
+                            };
+                            categories: {
+                                id: string;
+                                name: string;
+                                archived: boolean;
+                            }[];
+                            /** @description What the team of the person has in place of the rules */
+                            team: {
+                                id: string;
+                                name: string;
+                                exceptions: {
+                                    id: string;
+                                    teamId: string;
+                                    /** @enum {string} */
+                                    subject: "breakfast" | "lunch" | "dinner" | "day" | "guests" | "night" | "limit" | "short-flight" | "long-flight";
+                                    country: string | null;
+                                    city: string | null;
+                                    cityId: number | null;
+                                    categoryId: string | null;
+                                    /** @enum {string|null} */
+                                    unit: "expense" | "person" | "day" | "month" | "year" | null;
+                                    amount: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                }[];
+                            } | null;
+                            /** @description The city of the company, in the language of the person */
+                            from: string | null;
+                            /**
+                             * @description In which the company writes distances
+                             * @enum {string}
+                             */
+                            distanceUnit: "km" | "mile";
+                            /** @description The names of those who can help where a rule blocks. Null when none does */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
+                            /** @description For whoever may change the policy */
+                            version?: number;
+                            /** @description The same of every team, for whoever may change the policy and for accounting */
+                            teams?: {
+                                id: string;
+                                name: string;
+                                exceptions: {
+                                    id: string;
+                                    teamId: string;
+                                    /** @enum {string} */
+                                    subject: "breakfast" | "lunch" | "dinner" | "day" | "guests" | "night" | "limit" | "short-flight" | "long-flight";
+                                    country: string | null;
+                                    city: string | null;
+                                    cityId: number | null;
+                                    categoryId: string | null;
+                                    /** @enum {string|null} */
+                                    unit: "expense" | "person" | "day" | "month" | "year" | null;
+                                    amount: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_CATEGORY" | "UNKNOWN_COUNTRY" | "LIMIT_TWICE" | "RULE_INCOMPLETE" | "AMOUNT_INVALID" | "PLACE_INVALID" | "PLACE_TWICE";
+                            /** @description Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere` */
+                            what?: string[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the amounts for a night in a hotel: everywhere else first, then by country. Whoever may not change them sees none while the rule is off */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            places: {
+                                id: string;
+                                country: string | null;
+                                city: string | null;
+                                cityId: number | null;
+                                amount: number;
+                                /**
+                                 * @description The region of the official list that the city is in. Its cities have one amount there
+                                 * @enum {string}
+                                 */
+                                region?: "paris-region" | "canary-islands";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        /** Takes a whole list of places with their amounts, if each is still as it was seen. Those that are not in it stay */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description What happens to a place that is there already: it keeps its amount, or gets that of the list
+                         * @enum {string}
+                         */
+                        mode: "add" | "replace";
+                        places: {
+                            /** @description Its code of two letters. Null for everywhere else */
+                            country: string | null;
+                            city: string | null;
+                            /** @description The number of the city in the list of cities. Null for one that was typed */
+                            cityId: number | null;
+                            /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
+                            amount: number;
+                            /** @description The amount that was seen there, and null where there was none. When another one is there now, nothing of the list is taken. Without it, nobody compares */
+                            expectedAmount?: number | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many are new */
+                            added: number;
+                            /** @description How many have another amount now */
+                            changed: number;
+                            /** @description How many are as before */
+                            unchanged: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE" | "LIMIT_REACHED";
+                            /** @description Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere` */
+                            what?: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_COUNTRY" | "AMOUNT_INVALID" | "PLACE_INVALID" | "PLACE_TWICE";
+                            /** @description Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere` */
+                            what?: string[];
+                        };
+                    };
+                };
+            };
+        };
+        /** Adds an amount for a night: for a city, for a whole country, or without both for everywhere else */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        country: string | null;
+                        city: string | null;
+                        /** @description The number of the city in the list of cities. Null for one that was typed */
+                        cityId: number | null;
+                        amount: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "PLACE_EXISTS" | "LIMIT_REACHED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_COUNTRY";
+                            /** @description Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere` */
+                            what?: string[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a place, if its amount is still the expected one. That of its country or of everywhere counts then */
+        delete: {
+            parameters: {
+                query?: {
+                    expectedAmount?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Changes the amount of a place, if it is still the expected one */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amount: number;
+                        expectedAmount?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            country: string | null;
+                            city: string | null;
+                            cityId: number | null;
+                            amount: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/policy/example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gives a whole policy to start from, in the currency of the company. Nothing of it is stored */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            rules: {
+                                meals: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For one person. The line without a country is for everywhere, and counts where a country has no amount. A country whose four amounts are null is not kept */
+                                    amounts: {
+                                        country: string | null;
+                                        breakfast: number | null;
+                                        lunch: number | null;
+                                        dinner: number | null;
+                                        day: number | null;
+                                    }[];
+                                };
+                                guests: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For each person at the table */
+                                    amount: number | null;
+                                };
+                                hotels: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                hotelBooking: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    days: number | null;
+                                };
+                                shortFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                longFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                /** @description A flight is long above this distance in a straight line. Within Europe it never is */
+                                longFlightFromKm: number;
+                                /** @description Where the company is */
+                                city: {
+                                    country: string;
+                                    city: string;
+                                    /** @description The number of the city in the list of cities. Null for one that was typed */
+                                    cityId: number | null;
+                                } | null;
+                                train: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "second" | "first" | null;
+                                };
+                                limits: {
+                                    /** Format: uuid */
+                                    categoryId: string;
+                                    /** @enum {string} */
+                                    unit: "expense" | "person" | "day" | "month" | "year";
+                                    amount: number;
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                }[];
+                                receipt: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    above: number | null;
+                                };
+                                delay: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    days: number | null;
+                                };
+                                duplicate: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                neverPaid: string[];
+                                words: string | null;
+                            };
+                            nights: {
+                                elsewhere: number | null;
+                            };
+                            /** @description Where the amounts for meals come from. Null without an exchange rate: there are none then */
+                            meals: {
+                                /** @description The one whose amounts these are */
+                                country: string;
+                                isConverted: boolean;
+                                source: {
+                                    publisher: string;
+                                    title: string;
+                                    reference: string | null;
+                                    /** Format: date */
+                                    date: string;
+                                    /** Format: date */
+                                    validFrom: string | null;
+                                    url: string;
+                                };
+                                /** @description By what an amount for a day was split into meals */
+                                splitBy: {
+                                    publisher: string;
+                                    title: string;
+                                    reference: string | null;
+                                    /** Format: date */
+                                    date: string;
+                                    /** Format: date */
+                                    validFrom: string | null;
+                                    url: string;
+                                } | null;
+                            } | null;
+                            /** @description Where the amount for a night comes from. Null: it is a round number */
+                            nightsFrom: {
+                                publisher: string;
+                                title: string;
+                                reference: string | null;
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                validFrom: string | null;
+                                url: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/places/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finds the places that the lines of a spreadsheet name, and changes nothing */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description The one in which cities are named
+                         * @enum {string}
+                         */
+                        language: "en" | "fr" | "de" | "it";
+                        /** @description A country by its name in one of the four languages or by its code. An empty city is the whole country */
+                        lines: {
+                            city: string;
+                            country: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            lines: {
+                                /**
+                                 * @description Why the line is no place: one of its parts, or a line before it that is about the same place
+                                 * @enum {string|null}
+                                 */
+                                problem: "country" | "city" | "twice" | null;
+                                country: string | null;
+                                city: string | null;
+                                /** @description Null for a city that the list of cities does not have */
+                                cityId: number | null;
+                                /** @description The amount that the company has there */
+                                current: number | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/places/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Removes many places at once, if the amount of each is still the expected one */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        places: {
+                            /** Format: uuid */
+                            id: string;
+                            expectedAmount: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many were there */
+                            removed: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/official-nights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gives the amounts for hotel nights that the German Finance Ministry publishes for tax purposes, in the currency of the company and beside what it has */
+        get: {
+            parameters: {
+                query: {
+                    /** @description The one in which cities are named */
+                    language: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            source: {
+                                publisher: string;
+                                title: string;
+                                reference: string | null;
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                validFrom: string | null;
+                                url: string;
+                            };
+                            currency: string;
+                            rate: {
+                                /** @description What a euro is worth in the currency of the company */
+                                rate: string;
+                                /** Format: date */
+                                day: string;
+                                /** @enum {string} */
+                                source: "same" | "ecb" | "ec-monthly";
+                            };
+                            nights: {
+                                country: string;
+                                city: string | null;
+                                cityId: number | null;
+                                /**
+                                 * @description The region of the official list that the city is in. Its cities have one amount there
+                                 * @enum {string|null}
+                                 */
+                                region: "paris-region" | "canary-islands" | null;
+                                /** @description In cents, as it was published */
+                                euros: number;
+                                /** @description In the currency of the company, rounded */
+                                amount: number;
+                                /** @description The amount that the company has for this place */
+                                current: number | null;
+                                /** @description Whether the company has an amount that counts there: for the place, or for its whole country */
+                                isCovered: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_UNKNOWN";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Takes these amounts over, if the exchange rate is still the one that was seen */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Only where the company has no amount that counts, or also in place of its amounts
+                         * @enum {string}
+                         */
+                        mode: "add" | "replace";
+                        /**
+                         * @description The one in which cities are named
+                         * @enum {string}
+                         */
+                        language: "en" | "fr" | "de" | "it";
+                        /** @description The one that was read with the list */
+                        rate: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many are new */
+                            added: number;
+                            /** @description How many have another amount now */
+                            changed: number;
+                            /** @description How many are as before */
+                            unchanged: number;
+                            /** @description The places that are new or have another amount now, by which this can be undone */
+                            taken: {
+                                id: string;
+                                /** @description The amount that was there. Null for a place that is new */
+                                before: number | null;
+                                amount: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_UNKNOWN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE" | "LIMIT_REACHED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/official-nights/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undoes that, but for the places that somebody changed or removed since */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description As they were answered when the list was taken over */
+                        places: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description The amount that was there. Null for a place that is new */
+                            before: number | null;
+                            amount: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many are as before the list */
+                            undone: number;
+                            /** @description How many stay, because somebody changed or removed them since */
+                            left: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives a team an amount or a class of its own in place of a rule. The level stays as for everybody */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        teamId: string;
+                        /** @enum {string} */
+                        subject: "breakfast" | "lunch" | "dinner" | "day";
+                        amount: number;
+                        country?: string | null;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        teamId: string;
+                        /** @enum {string} */
+                        subject: "guests";
+                        amount: number;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        teamId: string;
+                        /** @enum {string} */
+                        subject: "night";
+                        country: string | null;
+                        city: string | null;
+                        /** @description The number of the city in the list of cities. Null for one that was typed */
+                        cityId: number | null;
+                        amount: number;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        teamId: string;
+                        /** @enum {string} */
+                        subject: "limit";
+                        /** Format: uuid */
+                        categoryId: string;
+                        /** @enum {string} */
+                        unit: "expense" | "person" | "day" | "month" | "year";
+                        amount: number;
+                    } | {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        teamId: string;
+                        /** @enum {string} */
+                        subject: "short-flight" | "long-flight";
+                        /** @enum {string} */
+                        travelClass: "economy" | "premium-economy" | "business" | "first";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "ID_ALREADY_USED" | "EXCEPTION_EXISTS" | "LIMIT_REACHED";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_TEAM" | "UNKNOWN_COUNTRY" | "UNKNOWN_CATEGORY" | "UNKNOWN_LIMIT";
+                            /** @description Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere` */
+                            what?: string[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Makes a rule for a team the same as for everybody again, if the exception is still the expected one */
+        delete: {
+            parameters: {
+                query?: {
+                    expectedAmount?: number;
+                    expectedClass?: "economy" | "premium-economy" | "business" | "first";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Changes the amount or the class of a team, if it is still the expected one */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amount?: number;
+                        /** @enum {string} */
+                        travelClass?: "economy" | "premium-economy" | "business" | "first";
+                        expectedAmount?: number;
+                        /** @enum {string} */
+                        expectedClass?: "economy" | "premium-economy" | "business" | "first";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            teamId: string;
+                            /** @enum {string} */
+                            subject: "breakfast" | "lunch" | "dinner" | "day" | "guests" | "night" | "limit" | "short-flight" | "long-flight";
+                            country: string | null;
+                            city: string | null;
+                            cityId: number | null;
+                            categoryId: string | null;
+                            /** @enum {string|null} */
+                            unit: "expense" | "person" | "day" | "month" | "year" | null;
+                            amount: number | null;
+                            /** @enum {string|null} */
+                            travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "NOT_FOUND";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finds cities and countries by their name in any language, each with what a night may cost there
+         * @description Without a text, the places that the policy of the company names, at most eight, the nearest first. Nothing is stored of what was looked for.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            places: {
+                                /** @description Its code of two letters */
+                                country: string;
+                                countryName: string;
+                                /** @description Null for a whole country */
+                                city: string | null;
+                                /** @description Null for a country, and for a town that is in no list */
+                                cityId: number | null;
+                                /** @description In English, where the country has another city of that name */
+                                region: string | null;
+                                /** @description What a night may cost there. Null when nothing says it */
+                                night: number | null;
+                            }[];
+                            /** @description The same for every place that the policy does not name */
+                            elsewhere: number | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/trip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells what one may spend on a trip, and when to book it, by the policy as it counts for the person
+         * @description For a city of `/api/places`, a whole country, or a town that the company wrote. Without a place, for every place that the policy does not name. What is off is null or not there. Nothing is stored of what was asked.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Its number. Without a country */
+                    city?: number;
+                    country?: string;
+                    /** @description One that the policy names and that has no number. With its country */
+                    town?: string;
+                    leavesOn?: string;
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Whether the company has a policy */
+                            isSet: boolean;
+                            /** @description That of the company. Every amount is in its smallest unit */
+                            currency: string;
+                            /** @description Null for everywhere else. The distance is a straight line from the city of the company */
+                            place: {
+                                /** @description Its code of two letters */
+                                country: string;
+                                countryName: string;
+                                /** @description Null for a whole country */
+                                city: string | null;
+                                /** @description Null for a country, and for a town that is in no list */
+                                cityId: number | null;
+                                /** @description In English, where the country has another city of that name */
+                                region: string | null;
+                                distanceKm: number | null;
+                            } | null;
+                            /** @description The city of the company, in the language of the person */
+                            from: string | null;
+                            /**
+                             * @description In which the company writes distances
+                             * @enum {string}
+                             */
+                            distanceUnit: "km" | "mile";
+                            /** @description The name of the team of the person */
+                            team: string | null;
+                            /** @description Whether it is the city of the company */
+                            isHome: boolean;
+                            /** @description A night in a hotel */
+                            night: {
+                                /** @enum {string} */
+                                level: "inform" | "warn" | "block";
+                                /** @description Null when the place has none */
+                                amount: number | null;
+                                /** @enum {string|null} */
+                                by: "city" | "country" | "everywhere" | null;
+                                /** @description Whether it is that of the team, in place of the one for everybody */
+                                isOfTeam: boolean;
+                                /** @description About the same in the money of the place, by the last official rate */
+                                about: {
+                                    amount: number;
+                                    currency: string;
+                                    rate: string;
+                                    /** Format: date */
+                                    day: string;
+                                    /** @enum {string} */
+                                    source: "ecb" | "ec-monthly";
+                                } | null;
+                            } | null;
+                            /** @description How many days before the first night to book the hotel */
+                            hotelDays: number | null;
+                            /** @description For a trip within the country */
+                            train: {
+                                /** @enum {string|null} */
+                                travelClass: "second" | "first" | null;
+                            } | null;
+                            /** @description Both the short and the long one when nobody knows how far it is */
+                            flights: {
+                                /** @enum {string} */
+                                length: "short" | "long";
+                                /** @enum {string} */
+                                level: "inform" | "warn";
+                                /** @description How many days before the departure to book */
+                                days: number | null;
+                                /** @enum {string|null} */
+                                travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                /** @description Whether it is that of the team, in place of the one for everybody */
+                                isOfTeam: boolean;
+                                /**
+                                 * Format: date
+                                 * @description The last day to book, for the departure that was asked for
+                                 */
+                                lastDay: string | null;
+                                hasPassed: boolean | null;
+                            }[];
+                            /** @description For one person */
+                            meals: {
+                                /** @enum {string} */
+                                level: "inform" | "warn" | "block";
+                                breakfast: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                                lunch: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                                dinner: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                                day: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    by: "city" | "country" | "everywhere";
+                                    /** @description Whether it is that of the team, in place of the one for everybody */
+                                    isOfTeam: boolean;
+                                } | null;
+                            } | null;
+                            /** @description The names of those who can help where a rule blocks. Null when none does */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "UNKNOWN_PLACE";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
                         };
                     };
                 };
@@ -7634,6 +10172,22 @@ export interface paths {
                                 receiptId: string | null;
                                 confirmedFields: string[];
                                 attendees: string[];
+                                /** @enum {string|null} */
+                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                people: number | null;
+                                nights: number | null;
+                                city: string | null;
+                                cityId: number | null;
+                                /** @enum {string|null} */
+                                travelsBy: "flight" | "train" | null;
+                                fromCity: string | null;
+                                fromCityId: number | null;
+                                toCity: string | null;
+                                toCityId: number | null;
+                                bookedOn: string | null;
+                                departsOn: string | null;
+                                /** @description In a straight line between the two cities, as the server measured it */
+                                distanceKm: number | null;
                                 lines: {
                                     vatRate: number;
                                     gross: number;
@@ -7660,9 +10214,12 @@ export interface paths {
                                         /** Format: date-time */
                                         measuredAt: string;
                                     } | null;
+                                    /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                    hundredthsOfMile?: number;
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
+                                /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                                 missing: string[];
                                 findings: {
                                     kind: string;
@@ -7674,11 +10231,128 @@ export interface paths {
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                     /** Format: uuid */
                                     otherExpenseId: string | null;
                                     explanation: string | null;
                                 }[];
+                                /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                                policy: {
+                                    /** @description That of the company, in which all these amounts are */
+                                    currency: string;
+                                    /** @description One for each rule about amounts that applies */
+                                    amounts: {
+                                        /** @enum {string} */
+                                        rule: "meals" | "guests" | "hotels" | "limit";
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @description Of a further limit: the category that it is for */
+                                        category: string | null;
+                                        /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                        missing: ("city" | "nights" | "meal" | "people")[];
+                                        allowed: {
+                                            /**
+                                             * @description What the amount is for
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            /**
+                                             * @description Which one, for a limit of a single meal
+                                             * @enum {string|null}
+                                             */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            /** @description For one of `unit` */
+                                            amount: number;
+                                            /** @description How many nights or people there are, and else 1 */
+                                            times: number;
+                                            /** @description `amount` as many times as that */
+                                            limit: number;
+                                            /**
+                                             * @description For which place the amount was entered
+                                             * @enum {string}
+                                             */
+                                            by: "city" | "country" | "everywhere";
+                                            country: string | null;
+                                            city: string | null;
+                                            /** @description Whether the team of the person has it in place of the general one */
+                                            isOfTeam: boolean;
+                                            /** @description What counts against the limit, with this expense */
+                                            counted: number;
+                                            /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                            parts?: {
+                                                expenseId: string;
+                                                /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                                name: string | null;
+                                                spentOn: string | null;
+                                                /** @enum {string|null} */
+                                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                                amount: number;
+                                            }[];
+                                        }[];
+                                        above: {
+                                            /**
+                                             * @description Which of the limits
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            excess: number;
+                                            /** @description Of the limit. Null when that is zero */
+                                            percent: number | null;
+                                        } | null;
+                                    }[];
+                                    /** @description For a flight, whether it was booked early enough */
+                                    booking: {
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @enum {string|null} */
+                                        flight: "short" | "long" | null;
+                                        /** @description How many days before the departure the policy asks for */
+                                        asked: number | null;
+                                        /** @description How many it was */
+                                        days: number | null;
+                                        /** @description The last day that was early enough */
+                                        lastDay: string | null;
+                                        /** @description True only when it is certain */
+                                        late: boolean;
+                                        missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                    } | null;
+                                } | null;
+                                /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                                ask: {
+                                    manager: string | null;
+                                    administrators: string[];
+                                } | null;
                             }[];
                             next: string | null;
                             /** @description When `receipts` asks for them */
@@ -7747,9 +10421,35 @@ export interface paths {
                         attendees?: string[];
                         /** Format: uuid */
                         receiptId?: string | null;
-                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind" | "meal" | "city" | "nights" | "travelsBy" | "fromCity" | "toCity" | "bookedOn" | "departsOn")[];
                         /** Format: uuid */
                         reportId?: string | null;
+                        /** @enum {string|null} */
+                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                        /** @description At the table, the owner included */
+                        people?: number | null;
+                        nights?: number | null;
+                        city?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        cityId?: number | null;
+                        /** @enum {string|null} */
+                        travelsBy?: "flight" | "train" | null;
+                        fromCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        fromCityId?: number | null;
+                        toCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        toCityId?: number | null;
+                        /**
+                         * Format: date
+                         * @description As somebody said it, also when it is the day of the expense
+                         */
+                        bookedOn?: string | null;
+                        /**
+                         * Format: date
+                         * @description It can be to come
+                         */
+                        departsOn?: string | null;
                     };
                 };
             };
@@ -7791,6 +10491,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -7817,9 +10533,12 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -7831,11 +10550,128 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                         };
                     };
                 };
@@ -7876,6 +10712,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -7902,9 +10754,12 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -7916,11 +10771,128 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                         };
                     };
                 };
@@ -7944,7 +10916,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CITY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
                         };
                     };
                 };
@@ -8025,6 +10997,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -8051,9 +11039,12 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -8065,11 +11056,128 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                         };
                     };
                 };
@@ -8178,9 +11286,35 @@ export interface paths {
                         attendees?: string[];
                         /** Format: uuid */
                         receiptId?: string | null;
-                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind" | "meal" | "city" | "nights" | "travelsBy" | "fromCity" | "toCity" | "bookedOn" | "departsOn")[];
                         /** Format: uuid */
                         reportId?: string | null;
+                        /** @enum {string|null} */
+                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                        /** @description At the table, the owner included */
+                        people?: number | null;
+                        nights?: number | null;
+                        city?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        cityId?: number | null;
+                        /** @enum {string|null} */
+                        travelsBy?: "flight" | "train" | null;
+                        fromCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        fromCityId?: number | null;
+                        toCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        toCityId?: number | null;
+                        /**
+                         * Format: date
+                         * @description As somebody said it, also when it is the day of the expense
+                         */
+                        bookedOn?: string | null;
+                        /**
+                         * Format: date
+                         * @description It can be to come
+                         */
+                        departsOn?: string | null;
                     };
                 };
             };
@@ -8222,6 +11356,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -8248,9 +11398,12 @@ export interface paths {
                                     /** Format: date-time */
                                     measuredAt: string;
                                 } | null;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -8262,11 +11415,128 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                             dropped: {
                                 lines: {
                                     vatRate: number;
@@ -8316,7 +11586,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CITY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
                         };
                     };
                 };
@@ -8594,6 +11864,13 @@ export interface paths {
                                     currency: string;
                                     includesFuel: boolean | null;
                                     roundsUpKilometre: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "rate";
+                                    perMile: string;
+                                    currency: string;
+                                    includesFuel: boolean | null;
+                                    roundsUpKilometre: boolean;
                                 };
                                 limits: {
                                     yearlyKm: number | null;
@@ -8646,7 +11923,9 @@ export interface paths {
                         vehicleId: string;
                         /** Format: date */
                         spentOn: string;
-                        metres: number;
+                        metres?: number;
+                        /** @description A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both */
+                        hundredthsOfMile?: number;
                     };
                 };
             };
@@ -8676,6 +11955,13 @@ export interface paths {
                                     perKm: string;
                                     plus: string;
                                 }[];
+                                currency: string;
+                                includesFuel: boolean | null;
+                                roundsUpKilometre: boolean;
+                            } | {
+                                /** @enum {string} */
+                                kind: "rate";
+                                perMile: string;
                                 currency: string;
                                 includesFuel: boolean | null;
                                 roundsUpKilometre: boolean;
@@ -8751,7 +12037,9 @@ export interface paths {
                         vehicleId: string;
                         from: string;
                         to: string;
-                        metres: number;
+                        metres?: number;
+                        /** @description A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both */
+                        hundredthsOfMile?: number;
                         roundTrip?: boolean;
                         /** @description The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes */
                         measured?: {
@@ -8824,6 +12112,8 @@ export interface paths {
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                            hundredthsOfMile?: number;
                         };
                     };
                 };
@@ -8880,6 +12170,8 @@ export interface paths {
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                            hundredthsOfMile?: number;
                         };
                     };
                 };
@@ -8962,6 +12254,8 @@ export interface paths {
                         from?: string;
                         to?: string;
                         metres?: number;
+                        /** @description A distance as it was typed in miles, in the place of `metres`. One of the two is needed, and never both */
+                        hundredthsOfMile?: number;
                         roundTrip?: boolean;
                         /** @description The measured way that the distance comes from, with `from` and `to` as it has them. The distance may differ from it, and whoever approves is then told both. Null, or left out of a new trip, when nobody measured it. Left out of a change, it stays until a place or the kind of the vehicle changes */
                         measured?: {
@@ -9034,6 +12328,8 @@ export interface paths {
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                            hundredthsOfMile?: number;
                         };
                     };
                 };
@@ -9107,6 +12403,7 @@ export interface paths {
                                 /** @enum {string} */
                                 vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
                                 fromDay: string;
+                                /** @description Null without `perMile`: the company goes back to the official rate */
                                 perKm: string | null;
                                 setBy: {
                                     /** Format: uuid */
@@ -9114,6 +12411,8 @@ export interface paths {
                                     name: string;
                                 };
                                 setAt: string;
+                                /** @description Only of a rate by the mile, whose `perKm` is null */
+                                perMile?: string;
                             }[];
                             changes: {
                                 /** Format: uuid */
@@ -9129,6 +12428,16 @@ export interface paths {
                                     name: string;
                                 };
                                 at: string;
+                                /**
+                                 * @description Only of an amount that is by the mile
+                                 * @enum {string}
+                                 */
+                                beforeUnit?: "mile";
+                                /**
+                                 * @description Only of an amount that is by the mile
+                                 * @enum {string}
+                                 */
+                                afterUnit?: "mile";
                             }[];
                             country: {
                                 options: {
@@ -9188,9 +12497,14 @@ export interface paths {
                         vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
                         /** Format: date */
                         fromDay: string;
-                        perKm: string | null;
+                        /** @description What a kilometre pays. Null goes back to the official rate */
+                        perKm?: string | null;
+                        /** @description What a mile pays, in the place of `perKm` */
+                        perMile?: string | null;
                         /** @description The rate of that day as the person saw it, null for the official one. When another one counts by now, the answer is 409 `CHANGED_MEANWHILE` */
                         expectedPerKm?: string | null;
+                        /** @description The same, in the place of `expectedPerKm`, when that rate was one by the mile */
+                        expectedPerMile?: string;
                     };
                 };
             };
@@ -9207,7 +12521,10 @@ export interface paths {
                             /** @enum {string} */
                             vehicleKind: "car" | "motorcycle" | "moped" | "bicycle";
                             fromDay: string;
+                            /** @description Null without `perMile`: the company goes back to the official rate */
                             perKm: string | null;
+                            /** @description Only of a rate by the mile, whose `perKm` is null */
+                            perMile?: string;
                         };
                     };
                 };
@@ -9260,6 +12577,8 @@ export interface paths {
                 query?: {
                     /** @description The same as for a change, with `official` for the official rate */
                     expectedPerKm?: string;
+                    /** @description The same, in the place of `expectedPerKm`, when that rate was one by the mile */
+                    expectedPerMile?: string;
                 };
                 header?: never;
                 path: {
@@ -10531,6 +13850,22 @@ export interface paths {
                                 receiptId: string | null;
                                 confirmedFields: string[];
                                 attendees: string[];
+                                /** @enum {string|null} */
+                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                people: number | null;
+                                nights: number | null;
+                                city: string | null;
+                                cityId: number | null;
+                                /** @enum {string|null} */
+                                travelsBy: "flight" | "train" | null;
+                                fromCity: string | null;
+                                fromCityId: number | null;
+                                toCity: string | null;
+                                toCityId: number | null;
+                                bookedOn: string | null;
+                                departsOn: string | null;
+                                /** @description In a straight line between the two cities, as the server measured it */
+                                distanceKm: number | null;
                                 lines: {
                                     vatRate: number;
                                     gross: number;
@@ -10557,36 +13892,172 @@ export interface paths {
                                         /** Format: date-time */
                                         measuredAt: string;
                                     } | null;
+                                    /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                    hundredthsOfMile?: number;
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
+                                /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                                 missing: string[];
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     /** @description The rule as it was when the report was sent. Null for a flag */
                                     rule: {
                                         kind: string;
-                                        category?: string;
+                                        /** @description Null for a rule of the policy that is for no category */
+                                        category?: string | null;
                                         max?: number;
                                         above?: number;
                                         currency?: string;
                                         days?: number;
+                                        rule?: string;
+                                        /** @enum {string} */
+                                        unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /** @enum {string|null} */
+                                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by?: "city" | "country" | "everywhere";
+                                        country?: string | null;
+                                        isOfTeam?: boolean;
+                                        /** @enum {string|null} */
+                                        flight?: "short" | "long" | null;
+                                        longFromKm?: number;
                                     } | null;
                                     /** @description Of a duplicate. Null when someone else has the other expense */
                                     otherExpenseId: string | null;
                                     explanation: string | null;
-                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For the policy: no field, and what was compared */
                                     detail?: {
                                         fields: {
                                             field: string;
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                 }[];
+                                /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                                policy: {
+                                    /** @description That of the company, in which all these amounts are */
+                                    currency: string;
+                                    /** @description One for each rule about amounts that applies */
+                                    amounts: {
+                                        /** @enum {string} */
+                                        rule: "meals" | "guests" | "hotels" | "limit";
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @description Of a further limit: the category that it is for */
+                                        category: string | null;
+                                        /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                        missing: ("city" | "nights" | "meal" | "people")[];
+                                        allowed: {
+                                            /**
+                                             * @description What the amount is for
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            /**
+                                             * @description Which one, for a limit of a single meal
+                                             * @enum {string|null}
+                                             */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            /** @description For one of `unit` */
+                                            amount: number;
+                                            /** @description How many nights or people there are, and else 1 */
+                                            times: number;
+                                            /** @description `amount` as many times as that */
+                                            limit: number;
+                                            /**
+                                             * @description For which place the amount was entered
+                                             * @enum {string}
+                                             */
+                                            by: "city" | "country" | "everywhere";
+                                            country: string | null;
+                                            city: string | null;
+                                            /** @description Whether the team of the person has it in place of the general one */
+                                            isOfTeam: boolean;
+                                            /** @description What counts against the limit, with this expense */
+                                            counted: number;
+                                            /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                            parts?: {
+                                                expenseId: string;
+                                                /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                                name: string | null;
+                                                spentOn: string | null;
+                                                /** @enum {string|null} */
+                                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                                amount: number;
+                                            }[];
+                                        }[];
+                                        above: {
+                                            /**
+                                             * @description Which of the limits
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            excess: number;
+                                            /** @description Of the limit. Null when that is zero */
+                                            percent: number | null;
+                                        } | null;
+                                    }[];
+                                    /** @description For a flight, whether it was booked early enough */
+                                    booking: {
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @enum {string|null} */
+                                        flight: "short" | "long" | null;
+                                        /** @description How many days before the departure the policy asks for */
+                                        asked: number | null;
+                                        /** @description How many it was */
+                                        days: number | null;
+                                        /** @description The last day that was early enough */
+                                        lastDay: string | null;
+                                        /** @description True only when it is certain */
+                                        late: boolean;
+                                        missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                    } | null;
+                                } | null;
+                                /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                                ask: {
+                                    manager: string | null;
+                                    administrators: string[];
+                                } | null;
                                 comments: {
                                     id: string;
                                     by: {
@@ -10856,7 +14327,7 @@ export interface paths {
                             /** Format: uuid */
                             expenseId: string;
                             /** @enum {string} */
-                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                             text: string;
                         }[];
                     };
@@ -10924,28 +14395,69 @@ export interface paths {
                             findings?: {
                                 expenseId: string;
                                 /** @enum {string} */
-                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                                 /** @enum {string} */
                                 level: "warn" | "block";
                                 /** @description The rule as it was when the report was sent. Null for a flag */
                                 rule: {
                                     kind: string;
-                                    category?: string;
+                                    /** @description Null for a rule of the policy that is for no category */
+                                    category?: string | null;
                                     max?: number;
                                     above?: number;
                                     currency?: string;
                                     days?: number;
+                                    rule?: string;
+                                    /** @enum {string} */
+                                    unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                    /** @enum {string|null} */
+                                    meal?: "breakfast" | "lunch" | "dinner" | null;
+                                    /**
+                                     * @description For which place the amount was entered
+                                     * @enum {string}
+                                     */
+                                    by?: "city" | "country" | "everywhere";
+                                    country?: string | null;
+                                    isOfTeam?: boolean;
+                                    /** @enum {string|null} */
+                                    flight?: "short" | "long" | null;
+                                    longFromKm?: number;
                                 } | null;
                                 /** @description Of a duplicate. Null when someone else has the other expense */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
-                                /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For the policy: no field, and what was compared */
                                 detail?: {
                                     fields: {
                                         field: string;
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                             }[];
                         };
@@ -11214,7 +14726,7 @@ export interface paths {
                             /** Format: uuid */
                             expenseId: string;
                             /** @enum {string} */
-                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                            kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                             text: string;
                         }[];
                     };
@@ -11238,28 +14750,69 @@ export interface paths {
                                 findings?: {
                                     expenseId: string;
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     /** @description The rule as it was when the report was sent. Null for a flag */
                                     rule: {
                                         kind: string;
-                                        category?: string;
+                                        /** @description Null for a rule of the policy that is for no category */
+                                        category?: string | null;
                                         max?: number;
                                         above?: number;
                                         currency?: string;
                                         days?: number;
+                                        rule?: string;
+                                        /** @enum {string} */
+                                        unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /** @enum {string|null} */
+                                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by?: "city" | "country" | "everywhere";
+                                        country?: string | null;
+                                        isOfTeam?: boolean;
+                                        /** @enum {string|null} */
+                                        flight?: "short" | "long" | null;
+                                        longFromKm?: number;
                                     } | null;
                                     /** @description Of a duplicate. Null when someone else has the other expense */
                                     otherExpenseId: string | null;
                                     explanation: string | null;
-                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For the policy: no field, and what was compared */
                                     detail?: {
                                         fields: {
                                             field: string;
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                 }[];
                             }[];
@@ -11336,12 +14889,14 @@ export interface paths {
                                 count: number;
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     count: number;
                                 }[];
                                 flagged: boolean;
+                                /** @description Whether a limit of the policy was not checked, because something was missing. It is no finding, and the report is not approved with others all the same */
+                                notChecked: boolean;
                                 actingFor: {
                                     userId: string;
                                     name: string;
@@ -11752,6 +15307,8 @@ export interface paths {
                                     expenses: number;
                                     /** @description What all of them come to, in the currency of the company */
                                     amount: number;
+                                    /** @description There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known */
+                                    sentAsPrinted?: boolean;
                                 };
                                 owner: {
                                     userId: string;
@@ -11769,6 +15326,8 @@ export interface paths {
                                     from: string;
                                     to: string;
                                     metres: number;
+                                    /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                    hundredthsOfMile?: number;
                                 } | null;
                                 country: string | null;
                                 currency: string | null;
@@ -11795,18 +15354,33 @@ export interface paths {
                                 }[];
                                 findings: {
                                     /** @enum {string} */
-                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                                    kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                                     /** @enum {string} */
                                     level: "warn" | "block";
                                     rule: {
                                         kind: string;
                                         /** @enum {string} */
                                         level: "warn" | "block";
-                                        category?: string;
+                                        category?: string | null;
                                         max?: number;
                                         above?: number;
                                         currency?: string;
                                         days?: number;
+                                        rule?: string;
+                                        /** @enum {string} */
+                                        unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /** @enum {string|null} */
+                                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by?: "city" | "country" | "everywhere";
+                                        country?: string | null;
+                                        isOfTeam?: boolean;
+                                        /** @enum {string|null} */
+                                        flight?: "short" | "long" | null;
+                                        longFromKm?: number;
                                     } | null;
                                     /** @description The other expense of a duplicate, once it was sent */
                                     otherExpenseId: string | null;
@@ -11817,8 +15391,120 @@ export interface paths {
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                 }[];
+                                /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                                policy: {
+                                    /** @description That of the company, in which all these amounts are */
+                                    currency: string;
+                                    /** @description One for each rule about amounts that applies */
+                                    amounts: {
+                                        /** @enum {string} */
+                                        rule: "meals" | "guests" | "hotels" | "limit";
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @description Of a further limit: the category that it is for */
+                                        category: string | null;
+                                        /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                        missing: ("city" | "nights" | "meal" | "people")[];
+                                        allowed: {
+                                            /**
+                                             * @description What the amount is for
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            /**
+                                             * @description Which one, for a limit of a single meal
+                                             * @enum {string|null}
+                                             */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            /** @description For one of `unit` */
+                                            amount: number;
+                                            /** @description How many nights or people there are, and else 1 */
+                                            times: number;
+                                            /** @description `amount` as many times as that */
+                                            limit: number;
+                                            /**
+                                             * @description For which place the amount was entered
+                                             * @enum {string}
+                                             */
+                                            by: "city" | "country" | "everywhere";
+                                            country: string | null;
+                                            city: string | null;
+                                            /** @description Whether the team of the person has it in place of the general one */
+                                            isOfTeam: boolean;
+                                            /** @description What counts against the limit, with this expense */
+                                            counted: number;
+                                            /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                            parts?: {
+                                                expenseId: string;
+                                                /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                                name: string | null;
+                                                spentOn: string | null;
+                                                /** @enum {string|null} */
+                                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                                amount: number;
+                                            }[];
+                                        }[];
+                                        above: {
+                                            /**
+                                             * @description Which of the limits
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            excess: number;
+                                            /** @description Of the limit. Null when that is zero */
+                                            percent: number | null;
+                                        } | null;
+                                    }[];
+                                    /** @description For a flight, whether it was booked early enough */
+                                    booking: {
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @enum {string|null} */
+                                        flight: "short" | "long" | null;
+                                        /** @description How many days before the departure the policy asks for */
+                                        asked: number | null;
+                                        /** @description How many it was */
+                                        days: number | null;
+                                        /** @description The last day that was early enough */
+                                        lastDay: string | null;
+                                        /** @description True only when it is certain */
+                                        late: boolean;
+                                        missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                    } | null;
+                                } | null;
                                 /** @description What the reading was not sure of */
                                 doubts: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
                                 lines: {
@@ -12009,6 +15695,8 @@ export interface paths {
                                 expenses: number;
                                 /** @description What all of them come to, in the currency of the company */
                                 amount: number;
+                                /** @description There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known */
+                                sentAsPrinted?: boolean;
                             };
                             owner: {
                                 userId: string;
@@ -12026,6 +15714,8 @@ export interface paths {
                                 from: string;
                                 to: string;
                                 metres: number;
+                                /** @description Only of a distance in miles: as it was written down. The `metres` beside it are rounded */
+                                hundredthsOfMile?: number;
                             } | null;
                             country: string | null;
                             currency: string | null;
@@ -12052,18 +15742,33 @@ export interface paths {
                             }[];
                             findings: {
                                 /** @enum {string} */
-                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured";
+                                kind: "limit" | "receipt-required" | "max-delay" | "duplicate" | "charged-far-from-rate" | "rate-not-verified" | "vat-differs" | "unusual-rate" | "rates-unknown" | "differs-from-reading" | "doubted-by-reading" | "invoice-needs-company-name" | "new-vehicle" | "vehicle-changed" | "mileage-limit" | "rate-set-by-driver" | "typed-by-hand" | "mileage-year-set-right" | "distance-changed" | "distance-not-measured" | "policy-amount" | "policy-booking";
                                 /** @enum {string} */
                                 level: "warn" | "block";
                                 rule: {
                                     kind: string;
                                     /** @enum {string} */
                                     level: "warn" | "block";
-                                    category?: string;
+                                    category?: string | null;
                                     max?: number;
                                     above?: number;
                                     currency?: string;
                                     days?: number;
+                                    rule?: string;
+                                    /** @enum {string} */
+                                    unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                    /** @enum {string|null} */
+                                    meal?: "breakfast" | "lunch" | "dinner" | null;
+                                    /**
+                                     * @description For which place the amount was entered
+                                     * @enum {string}
+                                     */
+                                    by?: "city" | "country" | "everywhere";
+                                    country?: string | null;
+                                    isOfTeam?: boolean;
+                                    /** @enum {string|null} */
+                                    flight?: "short" | "long" | null;
+                                    longFromKm?: number;
                                 } | null;
                                 /** @description The other expense of a duplicate, once it was sent */
                                 otherExpenseId: string | null;
@@ -12074,8 +15779,120 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
                             /** @description What the reading was not sure of */
                             doubts: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
                             lines: {
@@ -12774,7 +16591,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "FEC_ONLY_IN_FRANCE" | "SIREN_MISSING" | "CLOSING_DATE_MISSING" | "FEC_ACCOUNT_INVALID";
+                            code: "FEC_ONLY_IN_FRANCE" | "FEC_ONLY_IN_EUROS" | "SIREN_MISSING" | "CLOSING_DATE_MISSING" | "FEC_ACCOUNT_INVALID";
                         };
                     };
                 };
@@ -12885,8 +16702,13 @@ export interface paths {
                                 currency: string;
                                 /** Format: date */
                                 executeOn: string;
-                                /** @enum {string} */
-                                fileKind: "pain.001" | "csv";
+                                /**
+                                 * @description The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which
+                                 * @enum {string}
+                                 */
+                                fileKind: "pain.001" | "csv" | "pain.001+csv";
+                                /** @description Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them */
+                                hasApostrophes: boolean;
                                 /** @description False when the batch has no transfer, and once its file was erased */
                                 hasFile: boolean;
                                 /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
@@ -12902,6 +16724,12 @@ export interface paths {
                                     amount: number;
                                     /** @description Paid another way: it is not in the file */
                                     byHand: boolean;
+                                    /**
+                                     * @description By the file for the bank, from the list to type from, or another way. Null when nothing is paid
+                                     * @enum {string|null}
+                                     */
+                                    way: "file" | "list" | "hand" | null;
+                                    /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                     ibanEnd: string | null;
                                     /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
                                     accountStopped: boolean;
@@ -13102,8 +16930,11 @@ export interface paths {
                                  * @enum {string}
                                  */
                                 state: "confirmed" | "pending" | "held" | "none";
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string | null;
                             };
+                            /** @description Whether the company can give its bank a file. Without it, everybody is in a list */
+                            hasBankFile: boolean;
                             /** @description What stands in the way of every payment */
                             problems: string[];
                             people: {
@@ -13119,9 +16950,15 @@ export interface paths {
                                      * @enum {string}
                                      */
                                     state: "confirmed" | "pending" | "held" | "none";
+                                    /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                     ibanEnd: string | null;
                                 };
-                                /** @description Why the file cannot pay this person */
+                                /**
+                                 * @description Whether the file for the bank reaches the account, or the person is in the list to type from. Null without an account in use, or when there is nothing to transfer
+                                 * @enum {string|null}
+                                 */
+                                way: "file" | "list" | null;
+                                /** @description Why neither the file nor the list can pay this person */
                                 problems: string[];
                                 reports: {
                                     id: string;
@@ -13136,6 +16973,11 @@ export interface paths {
                                         number: number;
                                         /** Format: date-time */
                                         downloadedAt: string;
+                                        /**
+                                         * @description What was downloaded, and not what the next batch needs
+                                         * @enum {string}
+                                         */
+                                        fileKind: "pain.001" | "csv" | "pain.001+csv";
                                     } | null;
                                 }[];
                                 /** @description The numbers of the reversals, and of the reports below zero, that wait for an export */
@@ -13161,7 +17003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Downloads the file of a batch for the bank: the same one each time */
+        /** Downloads the file of a batch, for the bank or to type from: the same one each time */
         get: {
             parameters: {
                 query?: never;
@@ -13181,6 +17023,7 @@ export interface paths {
                     content: {
                         "application/xml": string;
                         "text/csv": string;
+                        "application/zip": string;
                     };
                 };
                 /** @description Default Response */
@@ -13276,8 +17119,13 @@ export interface paths {
                             currency: string;
                             /** Format: date */
                             executeOn: string;
-                            /** @enum {string} */
-                            fileKind: "pain.001" | "csv";
+                            /**
+                             * @description The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which
+                             * @enum {string}
+                             */
+                            fileKind: "pain.001" | "csv" | "pain.001+csv";
+                            /** @description Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them */
+                            hasApostrophes: boolean;
                             /** @description False when the batch has no transfer, and once its file was erased */
                             hasFile: boolean;
                             /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
@@ -13293,6 +17141,12 @@ export interface paths {
                                 amount: number;
                                 /** @description Paid another way: it is not in the file */
                                 byHand: boolean;
+                                /**
+                                 * @description By the file for the bank, from the list to type from, or another way. Null when nothing is paid
+                                 * @enum {string|null}
+                                 */
+                                way: "file" | "list" | "hand" | null;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string | null;
                                 /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
                                 accountStopped: boolean;
@@ -13424,8 +17278,13 @@ export interface paths {
                             currency: string;
                             /** Format: date */
                             executeOn: string;
-                            /** @enum {string} */
-                            fileKind: "pain.001" | "csv";
+                            /**
+                             * @description The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in which
+                             * @enum {string}
+                             */
+                            fileKind: "pain.001" | "csv" | "pain.001+csv";
+                            /** @description Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them */
+                            hasApostrophes: boolean;
                             /** @description False when the batch has no transfer, and once its file was erased */
                             hasFile: boolean;
                             /** @description The same as `accountStopped`, for the account of the company that the file is paid from */
@@ -13441,6 +17300,12 @@ export interface paths {
                                 amount: number;
                                 /** @description Paid another way: it is not in the file */
                                 byHand: boolean;
+                                /**
+                                 * @description By the file for the bank, from the list to type from, or another way. Null when nothing is paid
+                                 * @enum {string|null}
+                                 */
+                                way: "file" | "list" | "hand" | null;
+                                /** @description The end of the IBAN, or of the account number without one: up to four characters */
                                 ibanEnd: string | null;
                                 /** @description Whether the account was held or replaced since the batch was prepared. Always false once the batch is closed */
                                 accountStopped: boolean;
@@ -13693,7 +17558,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            retentionYears: number;
+                            /** @description Null while the company has no period: nothing is past one then */
+                            retentionYears: number | null;
                             /** @description Reports whose receipts and texts can be erased */
                             reports: number;
                             /** @description What is in no report to erase: expenses, receipts, files made for the accounting or the bank, and the bank accounts and vehicles of people that are no longer used */

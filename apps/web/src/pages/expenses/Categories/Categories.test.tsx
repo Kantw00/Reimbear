@@ -32,7 +32,26 @@ test('each category stands on one row, with its account and its limit', async ()
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
 
-test('an administrator adds a category with a limit', async () => {
+test('the limits of a category are read here, and written with the policy', async () => {
+  const company = acme()
+  company.policy.rules = {
+    ...company.policy.rules,
+    limits: [
+      { categoryId: idOf(1), unit: 'expense', amount: 3_000, level: 'inform' },
+      { categoryId: idOf(1), unit: 'year', amount: 100_000, level: null },
+    ],
+  }
+  const { user } = await open(['admin'], company)
+  expect(textOf(row('Meals'))).toMatch(/CHF 30\.00 per expense.*Informs.*CHF 1,000\.00 per year.*Off/)
+  await user.click(screen.getByRole('button', { name: 'Change: Meals' }))
+  expect(dialog().queryByText(/limit/i)).not.toBeInTheDocument()
+  await user.click(dialog().getByRole('button', { name: 'Cancel' }))
+  const main = within(screen.getByRole('main'))
+  expect(main.getByText(/^The limit of a category is part of the policy/)).toBeInTheDocument()
+  expect(main.getByRole('link', { name: 'Open the policy' })).toHaveAttribute('href', '/settings/rules')
+})
+
+test('an administrator adds a category', async () => {
   const { user, sent } = await open(['admin'])
   await user.click(screen.getByRole('button', { name: 'Add a category' }))
   await user.click(dialog().getByRole('button', { name: 'Save' }))
@@ -40,8 +59,6 @@ test('an administrator adds a category with a limit', async () => {
   expect(sent()).toEqual([])
   await user.type(dialog().getByLabelText('Name'), 'Trade fairs')
   await user.selectOptions(dialog().getByLabelText('Kind of receipt'), 'Fee')
-  await user.type(dialog().getByLabelText(/^Limit for one expense/), '200')
-  await user.click(dialog().getByRole('radio', { name: 'Blocks' }))
   await user.click(dialog().getByRole('switch', { name: 'Ask who was there' }))
   await user.type(dialog().getByLabelText(/^Expense account/), '6640')
   expect(await axeViolations(screen.getByRole('dialog'))).toEqual([])
@@ -49,94 +66,23 @@ test('an administrator adds a category with a limit', async () => {
 
   expect(await screen.findByRole('row', { name: /^Trade fairs/ })).toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  const [added, limited] = sent()
+  const [added] = sent()
   const [{ id }] = sent().map(({ body }) => body) as [{ id: string }]
   expect(added).toEqual({
     key: 'POST /api/categories',
     body: { id, name: 'Trade fairs', kind: 'fee', needsAttendees: true, account: '6640' },
   })
-  expect(limited).toEqual({
-    key: 'POST /api/rules',
-    body: { id: expect.any(String), kind: 'limit', categoryId: id, amount: 20_000, level: 'block' },
-  })
 })
 
-test('only what was changed is sent, and an emptied limit is taken away', async () => {
+test('only what was changed is sent', async () => {
   const { user, sent } = await open(['admin'])
   await user.click(screen.getByRole('button', { name: 'Change: Meals' }))
   const name = dialog().getByLabelText('Name')
   await user.clear(name)
   await user.type(name, 'Restaurants')
-  await user.clear(dialog().getByLabelText(/^Limit for one expense/))
   await user.click(dialog().getByRole('button', { name: 'Save' }))
   expect(await screen.findByText('Category saved: Restaurants.', { selector: 'p' })).toBeInTheDocument()
-  expect(sent()).toEqual([
-    { key: `PATCH /api/categories/${idOf(1)}`, body: { name: 'Restaurants' } },
-    { key: `DELETE /api/rules/${idOf(14)}`, body: undefined },
-  ])
-})
-
-test('a limit of 0 that blocks asks once more, because nobody could send the category', async () => {
-  const { user, sent } = await open(['admin'])
-  await user.click(screen.getByRole('button', { name: 'Change: Meals' }))
-  const form = within(screen.getByRole('dialog', { name: 'Change: Meals' }))
-  const limit = form.getByLabelText(/^Limit for one expense/)
-  await user.clear(limit)
-  await user.type(limit, '0')
-  await user.click(form.getByRole('radio', { name: 'Blocks' }))
-  await user.click(form.getByRole('button', { name: 'Save' }))
-  const sure = () => within(screen.getByRole('dialog', { name: 'Is this what you want?' }))
-  expect(sure().getByText(/^Nobody can send an expense of the category Meals any more/)).toBeInTheDocument()
-  expect(sent()).toEqual([])
-  await user.click(sure().getByRole('button', { name: 'Go back' }))
-  expect(form.getByRole('button', { name: 'Save' })).toHaveFocus()
-  await user.click(form.getByRole('button', { name: 'Save' }))
-  await user.click(sure().getByRole('button', { name: 'Save all the same' }))
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(sent()).toEqual([
-    {
-      key: `PATCH /api/rules/${idOf(14)}`,
-      body: { amount: 0, level: 'block', expectedAmount: 3000, expectedLevel: 'warn' },
-    },
-  ])
-})
-
-test('a limit that somebody else changed meanwhile is not overwritten, and both values are said', async () => {
-  const company = acme()
-  let isFirst = true
-  const { user, sent } = await open(['admin'], company, {
-    [`PATCH /api/rules/${idOf(14)}`]: () => {
-      if (!isFirst) return json(Object.assign(company.rules[3] ?? {}, { amount: 5000 }))
-      isFirst = false
-      Object.assign(company.rules[3] ?? {}, { amount: 4000 })
-      return json({ code: 'CHANGED_MEANWHILE' }, 409)
-    },
-  })
-  await user.click(screen.getByRole('button', { name: 'Change: Meals' }))
-  const limit = dialog().getByLabelText(/^Limit for one expense/)
-  await user.clear(limit)
-  await user.type(limit, '50')
-  await user.click(dialog().getByRole('button', { name: 'Save' }))
-  expect(await dialog().findByText(/^Someone else changed this meanwhile/)).toHaveTextContent(
-    /It is now: CHF.40\.00, Warns\. You chose: CHF.50\.00, Warns\./,
-  )
-  await user.click(dialog().getByRole('button', { name: 'Save' }))
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(sent().map(({ body }) => body)).toEqual([
-    { amount: 5000, expectedAmount: 3000, expectedLevel: 'warn' },
-    { amount: 5000, expectedAmount: 4000, expectedLevel: 'warn' },
-  ])
-})
-
-test('a limit that cannot be read is never taken for no limit', async () => {
-  const { user, sent } = await open(['admin'])
-  await user.click(screen.getByRole('button', { name: 'Change: Meals' }))
-  const limit = dialog().getByLabelText(/^Limit for one expense/)
-  await user.clear(limit)
-  await user.type(limit, 'thirty')
-  await user.click(dialog().getByRole('button', { name: 'Save' }))
-  expect(dialog().getByText(/Correct it, or leave the field empty for no limit/)).toBeInTheDocument()
-  expect(sent()).toEqual([])
+  expect(sent()).toEqual([{ key: `PATCH /api/categories/${idOf(1)}`, body: { name: 'Restaurants' } }])
 })
 
 test('a name that is taken is said at its field, and nothing typed is lost', async () => {
@@ -153,24 +99,6 @@ test('a name that is taken is said at its field, and nothing typed is lost', asy
   )
   expect(name).toHaveValue('Hotels')
   expect(name).toHaveFocus()
-})
-
-test('a category whose limit was refused says that it is saved without it, and is not added twice', async () => {
-  let refuses = true
-  const company = acme()
-  const { user, sent } = await open(['admin'], company, {
-    'POST /api/rules': (body: { id: string }) =>
-      refuses ? json({ code: 'INVALID_REQUEST' }, 400) : json({ id: body.id }, 201),
-  })
-  await user.click(screen.getByRole('button', { name: 'Add a category' }))
-  await user.type(dialog().getByLabelText('Name'), 'Phone')
-  await user.type(dialog().getByLabelText(/^Limit for one expense/), '60')
-  await user.click(dialog().getByRole('button', { name: 'Save' }))
-  expect(await dialog().findByText('The category is saved, but its limit is not.')).toBeInTheDocument()
-  refuses = false
-  await user.click(dialog().getByRole('button', { name: 'Save' }))
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(sent().map(({ key }) => key)).toEqual(['POST /api/categories', 'POST /api/rules', 'POST /api/rules'])
 })
 
 test('an accountant changes the accounts, and nothing else', async () => {
@@ -314,4 +242,18 @@ test('a failure to load says so, and asks again', async () => {
   up = true
   await userEvent.click(again)
   expect(await screen.findByRole('table', { name: 'Categories' })).toBeInTheDocument()
+})
+
+test('where taxes are kept as printed, a category has no account for them and claims nothing back', async () => {
+  const company = acme()
+  Object.assign(company.settings, { country: 'KE', currency: 'KES', taxMode: 'printed' })
+  const { user, sent } = await open(['admin'], company)
+  await user.click(screen.getByRole('button', { name: 'Add a category' }))
+  // Its name, and the number and the name of its account.
+  expect(dialog().getAllByRole('textbox')).toHaveLength(3)
+  await user.type(dialog().getByLabelText('Name'), 'Trade fairs')
+  await user.click(dialog().getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(sent()).toHaveLength(1))
+  // What the server takes where nothing is said, which is that nothing is claimed back.
+  expect(sent()[0]?.body).toEqual({ id: expect.any(String), name: 'Trade fairs' })
 })

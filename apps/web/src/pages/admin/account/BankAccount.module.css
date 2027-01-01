@@ -57,7 +57,8 @@
   margin-top: calc(var(--rb-space-4) * -1);
 }
 
-.iban input {
+.iban input,
+.numbers input {
   font-size: 1.125rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -71,6 +72,19 @@
 
 .good:not(:empty) {
   margin-top: var(--rb-space-2);
+}
+
+.fromList {
+  display: block;
+  margin-top: var(--rb-space-2);
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--rb-space-4);
 }
 
 .street,
@@ -87,6 +101,11 @@
 .town {
   grid-template-columns: 8rem minmax(0, 1fr);
   align-items: start;
+}
+
+/* The label of the postcode is longer where there may be none. */
+.town[data-optional] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
 .actions {

@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
-import { todayIn } from '@reimbear/core'
-import type { ReceiptFields } from '@reimbear/reading'
+import type { KeptReading } from '@reimbear/reading'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { canonicalJson } from '../audit/canonical-json.ts'
 import type { Member } from '../auth/guard.ts'
@@ -20,7 +19,7 @@ import { lockReports } from '../db/locks.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
-import { categoriesWithAttendees, findingsOf, hideOthers, missingOf } from '../expenses/checks.ts'
+import { categoriesWithAttendees, hideOthers, type Judged, judge, missingOf } from '../expenses/checks.ts'
 import { sameCase } from '../expenses/content.ts'
 import { lockFiles } from '../expenses/duplicates.ts'
 import { convertPaid } from '../expenses/money.ts'
@@ -28,7 +27,10 @@ import { partsOf } from '../expenses/view.ts'
 import { fixMileage } from '../mileage/slots.ts'
 import { noteOf } from '../mileage/texts.ts'
 import type { HeldEmail } from '../notices/notify.ts'
-import { accountingOf } from '../settings/service.ts'
+import { answersToKeep, factsToGive, type PolicyAnswers } from '../policy/answers.ts'
+import { READ_FIELDS } from '../reading/fields.ts'
+import { keptUntil } from '../review/retention.ts'
+import { heldAccountingOf } from '../settings/service.ts'
 import { lockHeld } from './drafts.ts'
 import { moveReport } from './engine.ts'
 import { countSending } from './limits.ts'
@@ -51,18 +53,6 @@ export type Prepared = {
   changedAmounts: ChangedAmount[]
   settings: AccountingSettings
 }
-
-/** The fields of a reading that can be doubtful, by the names under which a person confirms them. */
-const READ_FIELDS = [
-  'merchant',
-  'country',
-  'date',
-  'total',
-  'currency',
-  'taxes',
-  'tip',
-  'kind',
-] as const satisfies readonly (keyof ReceiptFields)[]
 
 /** Longer titles, such as those of a trip between two long addresses, are cut there. */
 const TITLE_LENGTH = 200
@@ -127,9 +117,9 @@ export async function prepare(
 ): Promise<Prepared> {
   const { companyId } = member
   const ids = rows.map(({ id }) => id)
-  const settings = await accountingOf(tx, deps, companyId)
+  const settings = await heldAccountingOf(tx, companyId)
   for (const row of rows) await renewRate(tx, settings, row)
-  await requireComplete(tx, companyId, await partsOf(tx, companyId, await readRows(tx, companyId, ids)))
+  await requireComplete(tx, settings, await partsOf(tx, companyId, await readRows(tx, companyId, ids)))
   const flags = await fixMileage(tx, deps, companyId, ids)
 
   const fixed = await readRows(tx, companyId, ids)
@@ -138,19 +128,28 @@ export async function prepare(
     ...full,
     reading: readings.get(full.row.id) ?? null,
   }))
-  requireConfirmed(read)
 
   await lockFiles(tx, companyId, read)
-  const found = await findingsOf(tx, deps, companyId, read)
+  const judged = await judge(tx, deps, companyId, read, 'sending')
+  requireConfirmed(read, judged)
+  refuseIncomplete(read.map(({ row }) => ({ id: row.id, missing: factsToGive(row, judged.get(row.id)?.policy) })))
   const expenses = read.map((full) => {
     const { id } = full.row
-    const findings = [...(found.get(id) ?? []), ...(flags.get(id) ?? [])]
+    const findings = [...(judged.get(id)?.findings ?? []), ...(flags.get(id) ?? [])]
     return {
       ...full,
       findings: findings.map((each) => ({ ...each, explanation: explained.get(keyOf(id, each.kind)) ?? null })),
     }
   })
   await refuseBlocked(tx, member, expenses)
+  await keepAnswers(
+    tx,
+    companyId,
+    fixed.map((row) => {
+      const answers = judged.get(row.id)?.policy ?? null
+      return { row, answers: answers && answersToKeep(answers) }
+    }),
+  )
 
   const seen = new Map(rows.map((row) => [row.id, row.companyAmount]))
   const changedAmounts = expenses.flatMap(({ row: { id: expenseId, companyAmount } }) => {
@@ -206,7 +205,7 @@ export async function send(
     ).map((each) => [each.id, each]),
   )
   const asSent = expenses.map((full) => ({ ...full, row: rows.get(full.row.id) ?? full.row }))
-  const text = canonicalJson(sentContent({ row: { ...row, title }, expenses: asSent }, receipts))
+  const text = canonicalJson(sentContent({ row: { ...row, title }, expenses: asSent }, receipts, settings.taxMode))
   await tx.insert(reportSubmission).values({
     companyId,
     reportId,
@@ -263,20 +262,23 @@ async function renewRate(tx: Tx, { currency: companyCurrency }: AccountingSettin
     .where(and(eq(expense.companyId, row.companyId), eq(expense.id, row.id)))
 }
 
-async function requireComplete(tx: Tx, companyId: string, expenses: readonly FullExpense[]): Promise<void> {
-  const withAttendees = await categoriesWithAttendees(tx, companyId)
-  const incomplete = expenses
-    .map((full) => ({ id: full.row.id, missing: missingOf(full, withAttendees.has(full.row.categoryId ?? '')) }))
-    .filter(({ missing }) => missing.length > 0)
+async function requireComplete(tx: Tx, settings: AccountingSettings, expenses: readonly FullExpense[]): Promise<void> {
+  const withAttendees = await categoriesWithAttendees(tx, settings.companyId)
+  refuseIncomplete(
+    expenses.map((full) => ({
+      id: full.row.id,
+      missing: missingOf(full, withAttendees.has(full.row.categoryId ?? ''), settings),
+    })),
+  )
+}
+
+function refuseIncomplete(expenses: readonly { id: string; missing: readonly string[] }[]): void {
+  const incomplete = expenses.filter(({ missing }) => missing.length > 0)
   if (incomplete.length > 0) throw new ApiError(422, 'EXPENSES_INCOMPLETE', { expenses: incomplete })
 }
 
 /** Says for good which reading each expense was made from, the last of its receipt, and returns what it read. */
-async function fixReadings(
-  tx: Tx,
-  companyId: string,
-  rows: readonly ExpenseRow[],
-): Promise<Map<string, ReceiptFields>> {
+async function fixReadings(tx: Tx, companyId: string, rows: readonly ExpenseRow[]): Promise<Map<string, KeptReading>> {
   const receiptIds = rows.map(({ receiptId }) => receiptId).filter((id) => id !== null)
   const last =
     receiptIds.length === 0
@@ -293,11 +295,11 @@ async function fixReadings(
           )
           .orderBy(reading.receiptId, desc(reading.finishedAt), desc(reading.createdAt))
   const lastOf = new Map(last.map((each) => [each.receiptId, each]))
-  const fields = new Map<string, ReceiptFields>()
+  const fields = new Map<string, KeptReading>()
   for (const { id, receiptId, readingId } of rows) {
     const read = receiptId === null ? undefined : lastOf.get(receiptId)
     // The server wrote it, from an answer that it had checked.
-    if (read) fields.set(id, read.fields as ReceiptFields)
+    if (read) fields.set(id, read.fields as KeptReading)
     if ((read?.id ?? null) === readingId) continue
     await tx
       .update(expense)
@@ -307,19 +309,39 @@ async function fixReadings(
   return fields
 }
 
-/** Refuses what was read with a doubt and that the person did not look at. Where nothing was read, they typed it. */
-function requireConfirmed(expenses: readonly FullExpense[]): void {
+/** Says for good what the policy says of each expense. The rules can change tomorrow, and the sums too. */
+async function keepAnswers(
+  tx: Tx,
+  companyId: string,
+  said: readonly { row: ExpenseRow; answers: PolicyAnswers | null }[],
+): Promise<void> {
+  const changed = said.filter(({ row, answers }) => answers !== null || row.policyAnswers !== null)
+  if (changed.length === 0) return
+  const rows = JSON.stringify(changed.map(({ row: { id }, answers }) => ({ id, answers })))
+  await tx.execute(sql`
+    update app.expense as e set policy_answers = nullif(s.answers, 'null'::jsonb)
+    from jsonb_to_recordset(${rows}::jsonb) as s (id uuid, answers jsonb)
+    where e.company_id = ${companyId}::uuid and e.id = s.id`)
+}
+
+/**
+ * Refuses what was read with a doubt and that the person did not look at. Where nothing was read, they typed it. A fact
+ * for the policy counts where a rule goes by it and the expense says it: an app from before there were policies has no
+ * place to say or to confirm one, and whoever approves is told that it is missing.
+ */
+function requireConfirmed(expenses: readonly FullExpense[], judged: ReadonlyMap<string, Judged>): void {
   const unconfirmed = expenses
-    .map(({ row, reading }) => ({
-      id: row.id,
-      fields: READ_FIELDS.filter(
-        (name) =>
-          reading !== null &&
-          !reading[name].certain &&
-          reading[name].value !== null &&
-          !row.confirmedFields.includes(name),
-      ),
-    }))
+    .map(({ row, reading }) => {
+      const facts = judged.get(row.id)?.usedFacts ?? []
+      const doubted =
+        reading === null
+          ? []
+          : [
+              ...READ_FIELDS.filter((name) => !reading[name].certain && reading[name].value !== null),
+              ...facts.filter((name) => reading.facts?.[name]?.certain === false && row[name] !== null),
+            ]
+      return { id: row.id, fields: doubted.filter((name) => !row.confirmedFields.includes(name)) }
+    })
     .filter(({ fields }) => fields.length > 0)
   if (unconfirmed.length > 0) throw new ApiError(422, 'UNCONFIRMED_FIELDS', { expenses: unconfirmed })
 }
@@ -335,13 +357,15 @@ async function refuseBlocked(tx: Tx, member: Member, expenses: readonly FullExpe
 
 /**
  * Keeps the expenses and their receipts from being deleted from now on: the receipts until the end of the year in which
- * the period of the company ends, or later if that was decided before. Returns the SHA-256 of each receipt.
+ * the period of the company ends, or later if that was decided before. Without a period they have no last day, and stay.
+ * Returns the SHA-256 of each receipt.
  */
 async function lockForGood(
   tx: Tx,
-  { companyId, country, retentionYears }: AccountingSettings,
+  settings: AccountingSettings,
   expenses: readonly FullExpense[],
 ): Promise<Map<string, Buffer>> {
+  const { companyId } = settings
   const ids = expenses.map(({ row }) => row.id)
   await tx
     .update(expense)
@@ -358,7 +382,7 @@ async function lockForGood(
     .where(areSent)
     .orderBy(receipt.id)
     .for('no key update')
-  const until = `${Number(todayIn(country, new Date()).slice(0, 4)) + retentionYears}-12-31`
+  const until = keptUntil(settings, new Date())
   await tx
     .update(receipt)
     .set({

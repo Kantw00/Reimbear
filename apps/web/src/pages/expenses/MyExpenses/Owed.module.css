@@ -5,6 +5,7 @@
   border-radius: calc(var(--rb-radius) * 1.33);
   background: var(--field);
   color: var(--on-field);
+  container-type: inline-size;
 }
 
 .owed h2 {
@@ -14,7 +15,8 @@
 }
 
 .sum {
-  font-size: clamp(2.375rem, 1.9rem + 2vw, 3rem);
+  /* A character is about half as wide as it is high. */
+  font-size: min(clamp(2.375rem, 1.9rem + 2vw, 3rem), 100cqi / (var(--characters) * 0.5));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;

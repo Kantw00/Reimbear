@@ -97,6 +97,17 @@
     "nameMissing": "Enter the name of the company.",
     "language": "Language",
     "languageHint": "For invitations, and for accounts whose language is not known.",
+    "timeZone": "Time zone of the company",
+    "zoneMoves": {
+      "title": "What changes with the time zone",
+      "text": "Reports that are reviewed and not exported yet can move to the day before or after, and so to another month or year of the accounts. Export them first if they have to stay where they are. What is exported does not change."
+    },
+    "unit": "Distances",
+    "unitHint": "For trips by own vehicle.",
+    "units": {
+      "km": "Kilometres",
+      "mile": "Miles"
+    },
     "saved": "The company is saved.",
     "fixed": "Country and currency",
     "fixedHint": "They were set when the company was created, and cannot be changed.",
@@ -110,12 +121,20 @@
     "kept": "Kept",
     "forGood": "This cannot be undone.",
     "period": {
-      "country": "The law of {{country}} asks to keep receipts for {{years}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
-      "unconfirmed": "We could not confirm how long the law of {{country}} asks to keep receipts, so Reimbear counts {{years}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
+      "country_one": "The law of {{country}} asks to keep receipts for {{count}} year. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
+      "country_other": "The law of {{country}} asks to keep receipts for {{count}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
+      "unconfirmed_one": "We could not confirm how long the law of {{country}} asks to keep receipts, so Reimbear counts {{count}} year. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
+      "unconfirmed_other": "We could not confirm how long the law of {{country}} asks to keep receipts, so Reimbear counts {{count}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later.",
       "source": "Where the law says it:",
       "same": "{{company}} keeps them just as long.",
-      "longer": "{{company}} chose to keep them longer: {{years}} years.",
-      "where": "An administrator can choose a longer period, never a shorter one, under Rules:"
+      "longer_one": "{{company}} chose to keep them longer: {{count}} year.",
+      "longer_other": "{{company}} chose to keep them longer: {{count}} years.",
+      "where": "An administrator can choose a longer period, never a shorter one, under Rules:",
+      "own_one": "{{company}} keeps receipts for {{count}} year. They are counted from the end of the year in which the report was sent, or reviewed if that came later. Reimbear has no rules for {{country}}, so it does not know how long the law asks for.",
+      "own_other": "{{company}} keeps receipts for {{count}} years. They are counted from the end of the year in which the report was sent, or reviewed if that came later. Reimbear has no rules for {{country}}, so it does not know how long the law asks for.",
+      "none": "Nothing is erased until you enter how long your company keeps receipts. Reimbear has no rules for {{country}}, and an erased receipt does not come back.",
+      "whereToEnter": "An administrator enters the period under Rules:",
+      "whereToChange": "An administrator can change the period under Rules:"
     },
     "due": {
       "nothing": "Nothing is past this period.",
@@ -544,8 +563,8 @@
       "text": "What Reimbear knows of you at {{company}}, as one ZIP file.",
       "download": "Download your data",
       "done": "Your data is saved as personal-data.zip.",
-      "file": "The file data.json holds your profile, sessions and settings, your expenses and trips, your reports with every decision, your comments and notices, your vehicles, the end of the IBAN of your bank accounts, what you were paid, and what you did and when. The folder receipts holds each receipt as you sent it.",
-      "notIn": "Other people are not named. Your password, your codes and your whole IBAN are not in it: they are secrets."
+      "file": "The file data.json holds your profile, sessions and settings, your expenses and trips, your reports with every decision, your comments and notices, your vehicles, the end of the number of your bank accounts, what you were paid, and what you did and when. The folder receipts holds each receipt as you sent it.",
+      "notIn": "Other people are not named. Your password, your codes and the whole number of your accounts are not in it: they are secrets."
     }
   }
 }

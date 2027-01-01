@@ -16,7 +16,7 @@ type Shown = {
   /** Why the last request failed. */
   code: string | null
   /** What the last change of country, of currency or of amount took away, in the currency that it was in. */
-  dropped: (Dropped & { currency: string }) | null
+  dropped: (Dropped & { currency: string; isElsewhere: boolean }) | null
 }
 
 type Headers = Record<string, string>
@@ -54,13 +54,15 @@ function createDraft(id: string, stored: Expense | null, context: FormContext, h
         const { expense, dropped } = news
         const { form } = shown
         const currency = shown.expense?.currency ?? context.companyCurrency
+        // Without another country, it is the company that changed how it writes down taxes.
+        const isElsewhere = shown.expense === null || shown.expense.country !== expense.country
         // Unless the person has already typed what the card was charged for the new amount.
         const isGone = dropped !== null && dropped.chargedAmount !== null && form.charged === dropped.chargedAmount
         show({
           state: news.state,
           code: null,
           expense,
-          dropped: dropped ? { ...dropped, currency } : shown.dropped,
+          dropped: dropped ? { ...dropped, currency, isElsewhere } : shown.dropped,
           form: isGone ? { ...form, charged: null } : form,
         })
       }

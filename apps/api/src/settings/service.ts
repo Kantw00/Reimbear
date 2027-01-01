@@ -3,7 +3,7 @@ import { RatesUnknown, retentionYears, vatRatesOn } from '@reimbear/countries'
 import type { ExpenseKind } from '@reimbear/reading'
 import { and, asc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
-import { category, expenseRule, vatRate } from '../db/expense-schema.ts'
+import { accountingSettings, category, expenseRule, vatRate } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import type { AccountingSettings } from '../reports/shapes.ts'
 import { type CompanySettings, companyOf, type StoredSettings, settingsOf } from './starter.ts'
@@ -12,6 +12,24 @@ import { type CompanySettings, companyOf, type StoredSettings, settingsOf } from
 export async function accountingOf(tx: Tx, _deps: Deps, companyId: string): Promise<AccountingSettings> {
   const company = await companyOf(tx, companyId)
   return inForce(await settingsOf(tx, company), company)
+}
+
+/**
+ * The same, which nobody can change until `tx` ends. Whoever sends or reviews gives receipts their last day by the period
+ * read here, and a new period gives every receipt that was sent its own: without the lock, each could miss the other.
+ * Take it before anything is recorded in the activity log, which a change of the settings takes after this row.
+ */
+export async function heldAccountingOf(tx: Tx, companyId: string): Promise<AccountingSettings> {
+  // They are made at their first use.
+  await settingsOf(tx, await companyOf(tx, companyId))
+  const [stored] = await tx
+    .select()
+    .from(accountingSettings)
+    .where(eq(accountingSettings.companyId, companyId))
+    .for('share')
+  if (!stored) throw new Error('The accounting settings were not found')
+  // Read again: how taxes are written down changes under the same lock, and this one may have waited for it.
+  return inForce(stored, await companyOf(tx, companyId))
 }
 
 /** The settings with the period that is kept, chosen by the company or else that of its country. */
@@ -85,7 +103,11 @@ const NEAREST_KIND: Partial<Record<ExpenseKind, ExpenseKind>> = {
  * The category that a company uses for a kind of expense, or else for the nearest kind. Null when it has neither: the
  * person then chooses. Of several, it is the first in the order of the company.
  */
-export async function categoryOfKind(tx: Tx, companyId: string, kind: ExpenseKind): Promise<string | null> {
+export async function categoryOfKind(
+  tx: Tx,
+  companyId: string,
+  kind: ExpenseKind,
+): Promise<{ id: string; kind: string | null } | null> {
   await settingsOf(tx, await companyOf(tx, companyId))
   const nearest = NEAREST_KIND[kind]
   const rows = await tx
@@ -99,6 +121,5 @@ export async function categoryOfKind(tx: Tx, companyId: string, kind: ExpenseKin
       ),
     )
     .orderBy(asc(category.position), asc(category.createdAt), asc(category.id))
-  const found = rows.find((row) => row.kind === kind) ?? rows[0]
-  return found?.id ?? null
+  return rows.find((row) => row.kind === kind) ?? rows[0] ?? null
 }

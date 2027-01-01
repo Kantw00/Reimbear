@@ -1,15 +1,19 @@
 import { randomUUID } from 'node:crypto'
+import { and, inArray } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import type { Member } from '../auth/guard.ts'
 import { memberOf, versionGuard } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
+import { expense } from '../db/expense-schema.ts'
 import { lockExpenses, lockReports } from '../db/locks.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { errorCode } from '../error-code.ts'
 import { ApiError, limitReached } from '../errors.ts'
-import { ownExpense } from '../expenses/view.ts'
+import { sameCase } from '../expenses/content.ts'
+import { isOwn, ownExpense } from '../expenses/view.ts'
 import { uuid } from '../id-schema.ts'
+import { byDay } from '../mileage/submitted.ts'
 import { type HeldEmail, sendHeld } from '../notices/notify.ts'
 import { answer, closed, listOf, nullable, text } from '../settings/schemas.ts'
 import { insertDraft, moveExpenses } from './drafts.ts'
@@ -97,23 +101,46 @@ async function sendAlone(
     expenses.map(({ id }) => id),
   )
   await countSending(deps, member.userId)
-  const results: SingleResult[] = []
+  const results = new Map<SeenExpense, SingleResult>()
   const held: HeldEmail[] = []
   try {
-    for (const seen of expenses) {
+    for (const seen of await asCounted(deps, member, expenses)) {
       try {
         const { reportId, emails } = await sendOne(deps, member, seen, explained)
         held.push(...emails)
-        results.push({ id: seen.id, reportId, code: null })
+        results.set(seen, { id: seen.id, reportId, code: null })
       } catch (error) {
-        results.push(refusedResult(seen.id, error))
+        results.set(seen, refusedResult(seen.id, error))
       }
     }
   } finally {
     // Also when one failed: those before it are sent.
     await tellOfAll(deps, member, held)
   }
-  return results
+  return expenses.flatMap((seen) => results.get(seen) ?? [])
+}
+
+/**
+ * In the order in which a sum and the scale of a year count them, which is that of a report and of the preview. In
+ * another one, a limit would be exceeded by another expense than the one that its owner was asked about.
+ */
+async function asCounted(deps: Deps, member: Member, seen: readonly SeenExpense[]): Promise<SeenExpense[]> {
+  const ids = seen.map(({ id }) => id)
+  const rows = await withCompany(deps.db, member.companyId, (tx) =>
+    tx
+      .select({ expenseId: expense.id, spentOn: expense.spentOn, createdAt: expense.createdAt })
+      .from(expense)
+      .where(and(isOwn(member.companyId, member.userId), inArray(expense.id, ids))),
+  )
+  const placeOf = new Map(
+    rows
+      .map((row) => ({ ...row, spentOn: row.spentOn ?? '' }))
+      .toSorted(byDay)
+      .map((row, place) => [row.expenseId, place]),
+  )
+  // What is not found is refused, wherever it stands.
+  const place = ({ id }: SeenExpense) => placeOf.get(sameCase(id)) ?? rows.length
+  return seen.toSorted((one, other) => place(one) - place(other))
 }
 
 /** The expenses are sent by now, and each has its notice in the app. A failure here must not say that they are not. */

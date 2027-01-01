@@ -210,6 +210,18 @@ describe('the web app', () => {
     })
   })
 
+  test('the manifest for the home screen of a phone is served as one, under a policy that lets the page read it', async () => {
+    const { statusCode, headers } = await call('GET', '/manifest.webmanifest')
+    expect([statusCode, headers['content-type'], headers['cache-control']]).toEqual([
+      200,
+      'application/manifest+json',
+      'no-cache',
+    ])
+    const policy = String(headers['content-security-policy'])
+    expect(policy).toContain("default-src 'self'")
+    expect(policy).not.toContain('manifest-src')
+  })
+
   test('a text beside the page, such as the licences of others, is served as text', async () => {
     const answer = await call('GET', '/THIRD-PARTY-NOTICES.txt')
     expect([answer.statusCode, answer.headers['content-type']]).toEqual([200, 'text/plain; charset=utf-8'])

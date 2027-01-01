@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { ReportAction, Role } from '@reimbear/core'
+import { NO_FACTS, type ReportAction, type Role } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { eq, sql } from 'drizzle-orm'
 import pg from 'pg'
@@ -338,6 +338,22 @@ describe('what a report holds', () => {
     const upToTheSecond = (await load('nina', id)).comments.map(({ body }) => body)
     expect(upToTheSecond).toContain('About the second round')
     expect(upToTheSecond).not.toContain('About the third round')
+  })
+
+  test('an earlier round that was sent before there was a policy says nothing for it', async () => {
+    const { id } = await draftWith([{ city: 'Paris', nights: 2 }])
+    await submit(id)
+    await superDb.transaction(async (tx) => {
+      // A submission never changes. This one gets the content that version 1.0 wrote.
+      await tx.execute(sql`set local session_replication_role = 'replica'`)
+      await tx.execute(sql`update app.report_submission set content = jsonb_set(content, '{expenses,0,row}',
+        (content #> '{expenses,0,row}') - ${sql.param(Object.keys(NO_FACTS))}::text[]) where report_id = ${id}`)
+    })
+    await move(id, 'refuse', asApprover('marc'), 'Which client?')
+    const shown = await load('marc', id)
+    expect(shown.asSentInRound).toBe(1)
+    expect(shown.expenses[0]?.row).toMatchObject({ ...NO_FACTS, merchant: 'Café du Port' })
+    expect((await load('olga', id)).expenses[0]?.row).toMatchObject({ city: 'Paris', nights: 2 })
   })
 
   test('what is sent names each receipt by its SHA-256, and is stored as it is hashed', async () => {

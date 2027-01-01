@@ -1,3 +1,5 @@
+import type { Meal, TravelsBy } from '@reimbear/core'
+
 /**
  * One image of a receipt: a photo, or a page of a PDF. The server makes it itself, in the isolated process that opens
  * the files of employees, and leaves out their metadata. This package never sees the file, and sends the image as it
@@ -45,6 +47,27 @@ export const EXPENSE_KINDS = [
 export type ExpenseKind = (typeof EXPENSE_KINDS)[number]
 
 /**
+ * A city as it was read: its name in English with the ISO 3166-1 code of its country, or the three letters of an airport,
+ * which have no country beside them.
+ */
+export type ReadPlace = { name: string; country: string | null }
+
+/** Where the hotel or the restaurant stands, and the nights that a lodging is paid for. */
+export type Stay = { city: ReadPlace | null; nights: number | null; certain: boolean }
+
+/** The way out of a journey by plane or by train. The days are `YYYY-MM-DD`. */
+export type Journey = {
+  by: TravelsBy
+  from: ReadPlace | null
+  /** The destination, and not a place where one only changes. */
+  to: ReadPlace | null
+  departsOn: string | null
+  /** Only a day that the document calls that of the booking. That of an invoice can be weeks later. */
+  bookedOn: string | null
+  certain: boolean
+}
+
+/**
  * What was read on a receipt, from any country. Amounts are in the smallest unit of the currency: yen, cents, or
  * thousandths of a dinar.
  *
@@ -79,6 +102,44 @@ export type ReceiptFields = {
   kind: Field<ExpenseKind>
   /** The ISO 639-1 code of the main language. */
   language: string | null
+  /** The time of the purchase, `HH:MM`. It is there only when one is printed. */
+  time?: string
+  /** It is there only when a city or a number of nights was read. */
+  stay?: Stay
+  /** It is there only for a plane or a train ticket. */
+  journey?: Journey
+}
+
+/** A fact that a receipt told. When it is not certain, the person is asked to look at it. */
+export type ReadFact<T> = { value: T; certain: boolean }
+
+/**
+ * A city that was recognised has its number in the list of cities. Any other is the text that was read, with the code of
+ * the country that it was read for, if there was one: many cities have the same name.
+ */
+export type ReadCity = { name: string; id: number | null; country?: string }
+
+/**
+ * What the server makes of the time, the stay and the journey: what an expense can say for the policy of the company, by
+ * the names that an expense has for it. Only what was read is there.
+ */
+export type ReadFacts = {
+  meal?: ReadFact<Meal>
+  nights?: ReadFact<number>
+  city?: ReadFact<ReadCity>
+  travelsBy?: ReadFact<TravelsBy>
+  fromCity?: ReadFact<ReadCity>
+  toCity?: ReadFact<ReadCity>
+  bookedOn?: ReadFact<string>
+  departsOn?: ReadFact<string>
+}
+
+/** What the server keeps of a reading, and proposes. */
+export type KeptReading = Omit<ReceiptFields, 'time' | 'stay' | 'journey'> & {
+  /** The category of the company that the kind stands for. */
+  categoryId?: string | null
+  /** A reading from before there were policies has none. */
+  facts?: ReadFacts
 }
 
 export type FailureReason =

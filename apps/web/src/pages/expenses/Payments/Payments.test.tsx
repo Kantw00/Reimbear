@@ -21,7 +21,7 @@ const COMPANY = id('a01')
 const jonas = { userId: id('c03'), name: 'Jonas Weber' }
 const [LUC, NADIA, CAMILLE] = [id('c04'), id('c05'), id('c06')]
 const [ZURICH, LUNCH, TAXI, OSAKA, LYON] = [id('e01'), id('e02'), id('e03'), id('e04'), id('e05')]
-const today = todayIn('CH', new Date())
+const today = todayIn('Europe/Zurich', new Date())
 
 const reportOf = (reportId: string, number: number, title: string, amount: number): Person['reports'][number] => ({
   ...{ id: reportId, number, title, amount },
@@ -29,7 +29,7 @@ const reportOf = (reportId: string, number: number, title: string, amount: numbe
   downloadedBatch: null,
 })
 const confirmed = (ibanEnd: string) => ({ state: 'confirmed' as const, ibanEnd })
-const inOrder = { active: true, problems: [], reversalsNotExported: [] }
+const inOrder = { active: true, way: 'file' as const, problems: [], reversalsNotExported: [] }
 
 const luc: Person = {
   ...{ ...inOrder, userId: LUC, name: 'Luc Morel', total: 65_623, account: confirmed('2957') },
@@ -42,6 +42,7 @@ const luc: Person = {
 const nadia: Person = {
   ...{ ...inOrder, userId: NADIA, name: 'Nadia Haas', total: 40_310 },
   account: { state: 'pending', ibanEnd: '4410' },
+  way: null,
   problems: ['ACCOUNT_NOT_CONFIRMED'],
   reports: [reportOf(OSAKA, 15, 'Osaka trade fair', 40_310)],
 }
@@ -51,7 +52,7 @@ const camille: Person = {
   reports: [reportOf(LYON, 16, 'Lyon supplier visit', 23_400)],
 }
 const ready = (...people: Person[]): Ready => ({
-  ...{ currency: 'CHF', companyAccount: confirmed('6611'), problems: [], people },
+  ...{ currency: 'CHF', companyAccount: confirmed('6611'), hasBankFile: true, problems: [], people },
 })
 
 const batchOf = (more: Partial<Batch> = {}): Batch => ({
@@ -61,6 +62,7 @@ const batchOf = (more: Partial<Batch> = {}): Batch => ({
   currency: 'CHF',
   executeOn: '2026-03-20',
   fileKind: 'pain.001',
+  hasApostrophes: false,
   hasFile: true,
   companyAccountStopped: false,
   total: 89_023,
@@ -68,10 +70,12 @@ const batchOf = (more: Partial<Batch> = {}): Batch => ({
     {
       person: { userId: CAMILLE, name: 'Camille Roux' },
       accountStopped: false,
+      way: 'hand',
       ...{ amount: 23_400, byHand: true, ibanEnd: null, reports: [{ id: LYON, number: 16, amount: 23_400 }] },
     },
     {
       person: { userId: LUC, name: 'Luc Morel' },
+      way: 'file',
       ...{ amount: 65_623, byHand: false, ibanEnd: '2957', accountStopped: false },
       reports: [
         { id: ZURICH, number: 12, amount: 69_523 },
@@ -96,6 +100,7 @@ const newIban: Pending = {
   person: { userId: NADIA, name: 'Nadia Haas', email: 'nadia@acme.test' },
   name: 'Nadia Haas',
   iban: 'CH0200762011623844410',
+  national: null,
   address: { postCode: '3011', town: 'Bern', country: 'CH' },
   changed: true,
   previousEnd: '7728',
@@ -293,7 +298,7 @@ test('a reversal that waits for an export, and a file that the bank may have, ar
           reversalsNotExported: [19],
           reports: luc.reports.map((one) => ({
             ...one,
-            downloadedBatch: { number: 11, downloadedAt: '2026-03-10T12:00:00Z' },
+            downloadedBatch: { number: 11, downloadedAt: '2026-03-10T12:00:00Z', fileKind: 'pain.001' },
           })),
         }),
       ),
@@ -445,7 +450,7 @@ test('after a changed IBAN is refused, nobody is paid to the account before unti
   expect(sent()[0]?.reportIds).toEqual([ZURICH, LUNCH, TAXI])
 
   const section = within(screen.getByRole('region', { name: 'Nadia Haas: which account is right?' }))
-  expect(section.getByText(/new IBAN was refused/)).toBeInTheDocument()
+  expect(section.getByText(/new account was refused/)).toBeInTheDocument()
   await user.click(section.getByRole('button', { name: 'Use the account ending in 7728 again' }))
   const again = within(screen.getByRole('dialog', { name: 'Use this account again?' }))
   await user.type(again.getByLabelText('Your password'), 'wrong{Enter}')
@@ -618,15 +623,25 @@ test('a prepared payment is downloaded, then marked as reimbursed', async () => 
 })
 
 /** A payment of a company whose banks take no file: a list, in kronor. */
-const listOf = (more: Partial<Batch> = {}) => batchOf({ currency: 'SEK', fileKind: 'csv', ...more })
+const listOf = (more: Partial<Batch> = {}) => {
+  const payments = batchOf().payments.map((one) => ({
+    ...one,
+    way: one.byHand ? ('hand' as const) : ('list' as const),
+  }))
+  return batchOf({ currency: 'SEK', fileKind: 'csv', payments, ...more })
+}
+const inKronor = (...people: Person[]): Ready => ({
+  ...ready(...people.map((person) => ({ ...person, way: 'list' as const }))),
+  ...{ currency: 'SEK', hasBankFile: false },
+})
 
 test('a company that pays in neither euros nor francs gets a list, and is told that no bank imports it', async () => {
   const user = userEvent.setup()
   const { answers } = signIn({
-    'GET /api/payments/ready': () => json({ ...ready(luc), currency: 'SEK' }),
+    'GET /api/payments/ready': () => json(inKronor(luc)),
     'POST /api/payments': (body) => {
       const one = listOf({ id: (body as Sent).id })
-      answers['GET /api/payments/ready'] = () => json({ ...ready(), currency: 'SEK' })
+      answers['GET /api/payments/ready'] = () => json(inKronor())
       answers['GET /api/payments'] = () => json(batches(one))
       answers[`GET /api/payments/${one.id}/file`] = () => json({ code: 'UNKNOWN' }, 502)
       return json({ number: 12 }, 201)
@@ -650,12 +665,12 @@ test('a company that pays in neither euros nor francs gets a list, and is told t
 test('a list that was downloaded is asked about by what was entered in the e-banking, not by what was sent', async () => {
   const user = userEvent.setup()
   const again = { ...luc, reports: [{ ...reportOf(ZURICH, 12, 'Zurich client visit', 65_623) }] }
-  const downloadedBatch = { number: 11, downloadedAt: '2026-03-18T12:00:00Z' }
+  const downloadedBatch = { number: 11, downloadedAt: '2026-03-18T12:00:00Z', fileKind: 'csv' }
   Object.assign(again.reports[0] ?? {}, { downloadedBatch })
   const one = listOf(downloaded)
   const payments = one.payments.map((paid) => ({ ...paid, accountStopped: paid.person.userId === LUC }))
   signIn({
-    'GET /api/payments/ready': () => json({ ...ready(again), currency: 'SEK' }),
+    'GET /api/payments/ready': () => json(inKronor(again)),
     'GET /api/payments': () => json(batches({ ...one, payments })),
   })
   renderApp('/payments')
@@ -670,6 +685,58 @@ test('a list that was downloaded is asked about by what was entered in the e-ban
   const dialog = within(screen.getByRole('dialog', { name: 'Cancel payment 12?' }))
   expect(dialog.getByRole('checkbox', { name: /^Nothing on the list was entered in your e-banking/ })).not.toBeChecked()
   expect(screen.queryByText(/sent to the bank|never sent/)).not.toBeInTheDocument()
+})
+
+const SENT = 'The file of payment 11 was never sent to the bank'
+const ENTERED = 'Nothing of payment 11 was entered in the e-banking'
+const EITHER = 'Nothing of payment 11 was sent to the bank or entered in the e-banking'
+
+test.each([
+  ['a list', 'csv', 'file', ENTERED, /nobody entered its payments in your e-banking/],
+  ['a file', 'pain.001', 'list', SENT, /the old one was never sent/],
+  ['both', 'pain.001+csv', 'file', EITHER, /nothing of it was sent to your bank or entered/],
+  // From a server that does not say it yet.
+  ['of an unknown kind', undefined, 'file', EITHER, /nothing of it was sent to your bank or entered/],
+] as const)(
+  'whoever pays again is asked about the payment before, which was %s, and not about the new one',
+  async (_, fileKind, way, question, warning) => {
+    const user = userEvent.setup()
+    const downloadedBatch = { number: 11, downloadedAt: '2026-03-18T12:00:00Z', fileKind }
+    const reports = [{ ...reportOf(ZURICH, 12, 'Zurich client visit', 65_623), downloadedBatch }]
+    const earlier = batchOf({ ...downloaded, id: id('f11'), number: 11, state: 'cancelled', cancelReason: 'Moved' })
+    signIn({
+      'GET /api/payments/ready': () => json({ ...ready(), people: [{ ...luc, way, reports }] }),
+      'GET /api/payments': () =>
+        json({
+          batches: [batchOf({ fileKind: way === 'file' ? 'pain.001' : 'csv' }), { ...earlier, fileKind }],
+          next: null,
+        }),
+    })
+    renderApp('/payments')
+    const asked = await box(question)
+    // Beside the new payment and in the one that is prepared.
+    expect(screen.getAllByText(warning)).toHaveLength(2)
+    const make = within(screen.getByRole('region', { name: 'To pay' })).getByRole('button', { name: /^Download the/ })
+    expect(make).toBeDisabled()
+    await user.click(asked)
+    expect(make).toBeEnabled()
+  },
+)
+
+test.each([
+  [true, 1],
+  [false, 0],
+])('a list alone of a company in Zurich tells to leave the apostrophes out: %s', async (hasApostrophes, times) => {
+  signIn({
+    'GET /api/payments/ready': () => json(ready()),
+    'GET /api/payments': () => json(batches(listOf({ currency: 'CHF', hasApostrophes }))),
+  })
+  renderApp('/payments')
+  const payment = within(await screen.findByRole('region', { name: 'Payment 12' }))
+  expect(payment.getByText(/No bank imports it/)).toBeInTheDocument()
+  expect(
+    payment.queryAllByText(/An apostrophe in front of a number in the list stops a spreadsheet from changing it/),
+  ).toHaveLength(times)
 })
 
 /** The payment 12, once the account of Luc was held. */
@@ -992,3 +1059,137 @@ test('a payment of as many reports as it can take has nothing more to say', asyn
   expect(await box(BRUNO)).toBeChecked()
   expect(screen.queryByText(/second payment/)).not.toBeInTheDocument()
 }, 30_000)
+
+const AMERICAN = {
+  ...{ country: 'US', bankCode: '021000021', branchCode: '', accountNumber: '00123456789', bankName: 'First Bank' },
+  accountType: 'checking',
+}
+const IN_KENYA = {
+  'GET /api/companies/current': () =>
+    json({ name: 'Savanna Ltd', country: 'KE', currency: 'KES', timeZone: 'Africa/Nairobi' }),
+}
+
+test('a file for the bank and a list beside it: the page says who is in which, before and after', async () => {
+  const user = userEvent.setup()
+  const abroad: Person = { ...camille, way: 'list', problems: [], account: confirmed('6789') }
+  const { answers } = signIn({
+    'GET /api/payments/ready': () => json(ready(luc, abroad)),
+    'POST /api/payments': (body) => {
+      const { id } = body as Sent
+      const ways = { [LUC]: 'file', [CAMILLE]: 'list' } as const
+      const payments = batchOf().payments.map((one) => ({
+        ...{ ...one, byHand: false, ibanEnd: '6789' },
+        way: ways[one.person.userId] ?? null,
+      }))
+      const both = batchOf({ id, fileKind: 'pain.001+csv', hasApostrophes: true, payments })
+      answers['GET /api/payments/ready'] = () => json(ready())
+      answers['GET /api/payments'] = () => json(batches(both))
+      answers[`GET /api/payments/${id}/file`] = () => {
+        answers['GET /api/payments'] = () => json(batches({ ...both, ...downloaded }))
+        return new Response('PK', { headers: { 'content-disposition': 'attachment; filename="payments-12.zip"' } })
+      }
+      return json({ number: 12 }, 201)
+    },
+  })
+  renderApp('/payments')
+  expect(await screen.findByRole('row', { name: /^Camille Roux/ })).toHaveTextContent('Ends in 6789 From the list')
+  expect(screen.getByRole('row', { name: /^Luc Morel/ })).not.toHaveTextContent('From the list')
+  expect(screen.getByText(/^People in the bank file: 1\. In the list: 1\./)).toBeInTheDocument()
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  await user.click(await button('Download the bank file and the list'))
+
+  const payment = within(await screen.findByRole('region', { name: 'Payment 12' }))
+  await waitFor(() => expect(saved).toEqual(['payments-12.zip']))
+  expect(payment.getByText('payments-12.zip')).toBeInTheDocument()
+  expect(payment.getByText('People in the bank file: 1. In the list: 1.')).toBeInTheDocument()
+  expect(payment.getByText(/No bank imports the list.*An apostrophe in front of a number/)).toBeInTheDocument()
+  await user.click(payment.getByRole('button', { name: 'Cancel the payment' }))
+  expect(await box('The bank file was not sent, and nothing on the list was entered')).toBeInTheDocument()
+})
+
+test('a company without an account pays everyone another way with one press, and closes the payment', async () => {
+  const user = userEvent.setup()
+  const none = { ...ready({ ...luc, way: null }, nadia), companyAccount: { state: 'none', ibanEnd: null } }
+  const { sent, answers } = signIn({
+    ...IN_KENYA,
+    'GET /api/payments/ready': () =>
+      json({ ...none, currency: 'KES', hasBankFile: false, problems: ['COMPANY_ACCOUNT_MISSING'] }),
+    'POST /api/payments': (body) => {
+      const { id } = body as Sent
+      const payments = batchOf().payments.map((one) => ({ ...one, byHand: true, ibanEnd: null, way: 'hand' as const }))
+      const byHand = batchOf({ id, currency: 'KES', fileKind: 'csv', hasFile: false, payments })
+      answers['GET /api/payments/ready'] = () => json({ ...ready(), currency: 'KES', hasBankFile: false })
+      answers['GET /api/payments'] = () => json(batches(byHand))
+      return json({ number: 12 }, 201)
+    },
+  })
+  renderApp('/payments')
+  expect(await button('Download the payment list')).toBeDisabled()
+  expect(screen.getByText(/Without it, you can still pay everyone another way/)).toBeInTheDocument()
+  await user.click(await button('Pay everyone another way'))
+  expect(await box('Pay another way: Nadia Haas')).toBeChecked()
+  await user.click(await button('Prepare the payment'))
+  await waitFor(() => expect(sent()).toHaveLength(1))
+  expect(sent()[0]?.byHand).toEqual([LUC, NADIA].sort())
+  expect(await button('Mark as reimbursed')).toBeEnabled()
+  expect(screen.queryByText(/bank file|payments-12/)).not.toBeInTheDocument()
+})
+
+test('a company in Nairobi enters its account with the numbers that it has, and can have an IBAN', async () => {
+  const user = userEvent.setup()
+  const { bodies } = signIn({
+    ...IN_KENYA,
+    'GET /api/payments/ready': () =>
+      json({ ...ready(), companyAccount: { state: 'none', ibanEnd: null }, currency: 'KES', hasBankFile: false }),
+    'PUT /api/company-account': () => json({ confirmed: null, pending: null, refused: null, held: null }),
+  })
+  renderApp('/payments')
+  await user.click(await button('Enter the account'))
+  const dialog = within(screen.getByRole('dialog', { name: 'Account of your company' }))
+  expect(dialog.getByLabelText('Country of the bank')).toHaveValue('KE')
+  expect(dialog.queryByLabelText('IBAN')).not.toBeInTheDocument()
+  await user.type(dialog.getByLabelText('Name of the bank'), 'Bank of Nairobi')
+  await user.type(dialog.getByLabelText(/^Bank code/), '01094')
+  await user.type(dialog.getByLabelText('Account number'), '0110 2987')
+  await user.type(dialog.getByLabelText('Account number once more'), '0110 2978')
+  // There are no post codes in many countries.
+  await user.type(dialog.getByLabelText('Town'), 'Nairobi')
+  await user.type(dialog.getByLabelText('Your password'), 'secret')
+  await user.click(dialog.getByRole('button', { name: 'Save the account' }))
+  expect(dialog.getByLabelText('Account number once more')).toHaveFocus()
+  expect(dialog.getByText(/The two numbers are not the same/)).toBeInTheDocument()
+  expect(bodies('PUT /api/company-account')).toEqual([])
+  await user.clear(dialog.getByLabelText('Account number once more'))
+  await user.type(dialog.getByLabelText('Account number once more'), '0110 2987')
+  await user.click(dialog.getByRole('button', { name: 'Save the account' }))
+  await waitFor(() =>
+    expect(bodies('PUT /api/company-account')).toEqual([
+      {
+        national: { country: 'KE', bankCode: '01094', accountNumber: '0110 2987', bankName: 'Bank of Nairobi' },
+        name: 'Savanna Ltd',
+        address: { postCode: '', town: 'Nairobi', country: 'KE' },
+        password: 'secret',
+      },
+    ]),
+  )
+})
+
+test('an account without an IBAN is shown with each of its numbers, and is not called an IBAN', async () => {
+  const user = userEvent.setup()
+  const waiting = { ...newIban, iban: '021000021 / 00123456789', national: AMERICAN }
+  const { bodies } = signIn({
+    'GET /api/bank-accounts/pending': () => json({ accounts: [waiting], held: [] }),
+    [`POST /api/bank-accounts/${newIban.id}/confirm`]: () => new Response(null, { status: 204 }),
+  })
+  renderApp('/payments')
+  const account = within(await screen.findByRole('region', { name: 'Nadia Haas has a new bank account' }))
+  for (const shown of ['00123456789', 'Routing number', '021000021', 'First Bank', 'United States', 'Checking'])
+    expect(account.getByText(shown)).toBeInTheDocument()
+  expect(account.queryByText(/IBAN/)).not.toBeInTheDocument()
+  await user.click(account.getByRole('button', { name: 'Confirm the account of Nadia Haas' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Confirm this account?' }))
+  expect(dialog.getByText('Nadia Haas: from now on, payments use account 00123456789.')).toBeInTheDocument()
+  await user.type(dialog.getByLabelText('Your password'), 'secret')
+  await user.click(dialog.getByRole('button', { name: 'Confirm the account' }))
+  await waitFor(() => expect(bodies(`POST /api/bank-accounts/${newIban.id}/confirm`)).toHaveLength(1))
+})

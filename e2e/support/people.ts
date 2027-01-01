@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
-import type { APIResponse, Browser, Page } from '@playwright/test'
-import type { Country, Role } from '../../packages/core/src/index.ts'
-import { ORIGINS, sharedEnvironment } from './environment.ts'
+import { type APIResponse, type Browser, type BrowserContextOptions, type Page, test } from '@playwright/test'
+import type { AnyCountry, Country, Role } from '../../packages/core/src/index.ts'
+import { sharedEnvironment } from './environment.ts'
 import { invitationLinkFor } from './pages.ts'
 import { nextCode } from './totp.ts'
 
 // People who are ready to work, made by requests: how they come to a company is what `foundation.spec.ts` tests.
 
-const ORIGIN = ORIGINS.expenses
+/** The address of the server of the test that runs. */
+const origin = () => test.info().project.use.baseURL ?? ''
 export const PASSWORD = 'a long password for the tests'
 
 export type Person = {
@@ -29,9 +30,14 @@ export async function answerOf<Answer>(asked: Promise<APIResponse>): Promise<Ans
   return (await answer.json()) as Answer
 }
 
-/** Somebody at a browser of their own, who has no account yet. */
-async function visitor(browser: Browser, name: string, email: string): Promise<Person> {
-  const page = await (await browser.newContext()).newPage()
+/** Somebody at a browser of their own, who has no account yet. `device` says where it is. */
+export async function visitor(
+  browser: Browser,
+  name: string,
+  email: string,
+  device: BrowserContextOptions = {},
+): Promise<Person> {
+  const page = await (await browser.newContext(device)).newPage()
   const person: Person = {
     name,
     email,
@@ -40,9 +46,9 @@ async function visitor(browser: Browser, name: string, email: string): Promise<P
     companyId: '',
     page,
     ask: (method, path, data, companyId = person.companyId) =>
-      page.request.fetch(ORIGIN + path, {
+      page.request.fetch(origin() + path, {
         method,
-        headers: { origin: ORIGIN, ...(companyId && { 'x-company-id': companyId }) },
+        headers: { origin: origin(), ...(companyId && { 'x-company-id': companyId }) },
         ...(data !== undefined && { data }),
       }),
   }
@@ -94,9 +100,19 @@ export async function join(
   return person
 }
 
-/** Makes a company beside the first one, administered by somebody who has an account already. Gives its id. */
-export async function foundAnother(person: Person, name: string, country: Country = 'FR'): Promise<string> {
-  const { id } = await answerOf<{ id: string }>(person.ask('POST', '/api/companies', { name, country, locale: 'en' }))
+/**
+ * Makes a company beside the first one, administered by somebody who has an account already. Gives its id. Its currency
+ * is that of its country, unless said. Where we have no rules, `more` says what has to be said.
+ */
+export async function foundAnother(
+  person: Person,
+  name: string,
+  country: AnyCountry = 'FR',
+  currency?: string,
+  more: { timeZone?: string; taxMode?: 'rates' | 'printed' } = {},
+): Promise<string> {
+  const company = { name, country, locale: 'en', ...(currency !== undefined && { currency }), ...more }
+  const { id } = await answerOf<{ id: string }>(person.ask('POST', '/api/companies', company))
   return id
 }
 

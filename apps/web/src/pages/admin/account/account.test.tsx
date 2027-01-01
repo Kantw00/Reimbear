@@ -12,12 +12,12 @@ beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-0
 afterEach(() => void vi.useRealTimers())
 
 type Answers = Parameters<typeof mockApi>[0]
-type Shown = { id: string; name: string; ibanEnd: string; address: object } | null
+type Shown = { id: string; name: string; ibanEnd: string; address: object; national?: object | null } | null
 type Refused = (NonNullable<Shown> & { refusedAt: string }) | null
 type Accounts = { confirmed: Shown; pending: Shown; refused: Refused; held: Shown }
 
 const ADDRESS = { street: 'Rue du Lac', buildingNumber: '12', postCode: '1007', town: 'Lausanne', country: 'CH' }
-const accountOf = (ibanEnd: string) => ({ id: ibanEnd, name: 'Anna Rossi', ibanEnd, address: ADDRESS })
+const accountOf = (ibanEnd: string) => ({ id: ibanEnd, name: 'Anna Rossi', ibanEnd, national: null, address: ADDRESS })
 const refusedOf = (ibanEnd: string) => ({ ...accountOf(ibanEnd), refusedAt: '2026-03-11T09:00:00.000Z' })
 const NONE = { confirmed: null, pending: null, refused: null, held: null }
 
@@ -39,17 +39,19 @@ type Start = {
   roles?: Role[]
   accounts?: Accounts
   currency?: string
+  /** Of the company. */
+  country?: string
   ssoCompanyId?: string
   others?: Answers
 }
 
 async function open(start: Start = {}) {
-  const { roles = ['employee'], accounts = NONE, currency = 'CHF', others } = start
+  const { roles = ['employee'], accounts = NONE, currency = 'CHF', country = 'CH', others } = start
   const user = userEvent.setup()
   const api = mockApi({
     ...signedIn(roles, start.ssoCompanyId === undefined ? {} : { ssoCompanyId: start.ssoCompanyId }),
     'GET /api/bank-account': () => json(accounts),
-    'GET /api/accounting-settings': () => json({ country: 'CH', currency }),
+    'GET /api/accounting-settings': () => json({ country, currency }),
     'GET /api/notice-preferences': () => json({ preferences: PREFERENCES }),
     'GET /api/people/me': () => json({ manager: null, substitute: null, readingSeen: true }),
     'GET /api/people/approvers': () => json({ people: [{ userId: 'anna', name: 'Anna Rossi' }, ELENA] }),
@@ -140,13 +142,35 @@ test('an incomplete account is not sent: each field says so, and the first one t
 
 test.each([
   ['CHF', 'CH4431999123000889012', /This is a QR-IBAN/],
-  ['CHF', 'DE89370400440532013000', /Acme pays in Swiss francs/],
-  ['EUR', 'BR1500000000000010932840814P2', /Acme pays in euros/],
   ['EUR', 'US12', /starts with the two letters of a country/],
 ])('a company that pays in %s cannot use %s, and the field says why', async (currency, iban, why) => {
   const { user } = await open({ currency })
   await user.type(field('IBAN'), iban)
   expect(field('IBAN')).toHaveAccessibleDescription(why)
+})
+
+test.each([
+  [
+    'CHF',
+    'DE89 3704 0044 0532 0130 00',
+    /^The bank file of Acme reaches accounts in Switzerland and Liechtenstein only/,
+  ],
+  ['EUR', 'BR15 0000 0000 0000 1093 2840 814P 2', /^The bank file of Acme does not reach the country/],
+])('a company that pays in %s takes %s, and says that it is paid from a list', async (currency, iban, why) => {
+  const { user, api } = await open({
+    currency,
+    others: { 'PUT /api/bank-account': () => json({ ...NONE, pending: accountOf('3000') }) },
+  })
+  await fill(user, iban)
+  expect(field('IBAN')).toBeValid()
+  expect(screen.getByText('This IBAN adds up')).toBeInTheDocument()
+  expect(screen.getByText(why)).toHaveTextContent(/from a list instead\.$/)
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  await user.click(save())
+  await user.type(dialog().getByLabelText('Your password'), 'right')
+  await user.click(dialog().getByRole('button', { name: 'Save the account' }))
+  await waitFor(() => expect(changesIn(api)).toHaveLength(1))
+  expect(changesIn(api)[0]?.[1]).toMatchObject({ iban })
 })
 
 test('a changed account stops the payments, says so, and warns whoever did not change it', async () => {
@@ -372,4 +396,150 @@ test('a switch moves once the server has saved it, and says so when it has not',
   await waitFor(() => expect(paid).not.toBeChecked())
   expect(screen.queryByText(/was not saved/)).not.toBeInTheDocument()
   expect(changesIn(api).at(-1)).toEqual(['PATCH /api/notice-preferences', { kind: 'report-reimbursed', email: false }])
+})
+
+const AMERICAN = {
+  ...{ country: 'US', bankCode: '021000021', branchCode: '', accountNumber: '00123456789', bankName: 'First Bank' },
+}
+
+test('somebody paid in the United States enters a routing number, and the account number twice', async () => {
+  const accounts: Accounts = { ...NONE }
+  const { user, api } = await open({
+    accounts,
+    others: {
+      'PUT /api/bank-account': () => {
+        accounts.pending = { ...accountOf('6789'), national: AMERICAN } as Shown
+        return json(accounts)
+      },
+    },
+  })
+  await user.click(screen.getByRole('button', { name: 'This account has no IBAN' }))
+  expect(screen.queryByRole('textbox', { name: 'IBAN' })).not.toBeInTheDocument()
+  const country = screen.getByRole('combobox', { name: 'Country of the bank' })
+  // Everybody in Switzerland has an IBAN, so the country is not known yet, and is not offered.
+  expect(country).toHaveValue('')
+  expect(within(country).queryByRole('option', { name: 'Switzerland' })).not.toBeInTheDocument()
+  expect(within(country).getByRole('option', { name: 'Kosovo' })).toBeInTheDocument()
+  await user.click(save())
+  expect(country).toHaveFocus()
+  expect(country).toHaveAccessibleDescription('Choose the country of the bank.')
+
+  await user.selectOptions(country, 'Canada')
+  expect(field('Institution number')).toBeInTheDocument()
+  expect(field('Transit number')).toBeInTheDocument()
+  await user.selectOptions(country, 'United States')
+  expect(screen.queryByRole('textbox', { name: 'Transit number' })).not.toBeInTheDocument()
+  await user.type(field('Name of the bank'), 'First Bank')
+  await user.type(field('Routing number'), '021000022')
+  await user.type(field('Account number'), '00123456789')
+  await user.type(field('Account number once more'), '00123456798')
+  await user.type(field('Street'), 'Rue du Lac')
+  await user.type(field(NUMBER), '12')
+  await user.type(field('Postcode'), '1007')
+  await user.type(field('Town'), 'Lausanne')
+  await user.click(save())
+  expect(field('Routing number')).toHaveFocus()
+  expect(field('Routing number')).toHaveAccessibleDescription(/nine digits that fit together/)
+  expect(field('Account number once more')).toHaveAccessibleDescription(/The two numbers are not the same/)
+  const kind = screen.getByRole('combobox', { name: 'Kind of account' })
+  expect(kind).toHaveAccessibleDescription(/Choose the kind of account/)
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+  await user.selectOptions(kind, 'Savings')
+  expect(kind).toBeValid()
+  await user.clear(field('Routing number'))
+  await user.type(field('Routing number'), '021000021')
+  await user.clear(field('Account number once more'))
+  await user.type(field('Account number once more'), '00123456789')
+  await user.click(save())
+  expect(screen.getByText(/goes to the account that ends in 6789/)).toBeInTheDocument()
+  await user.type(dialog().getByLabelText('Your password'), 'right')
+  await user.click(dialog().getByRole('button', { name: 'Save the account' }))
+
+  expect(await screen.findByRole('heading', { name: 'Accounting confirms this account next' })).toBeInTheDocument()
+  // Its owner sees all of it again.
+  expect(screen.getByText('00123456789')).toBeInTheDocument()
+  expect(screen.getByText('021000021')).toBeInTheDocument()
+  expect(screen.getByText(/^You see all of it/)).toBeInTheDocument()
+  expect(changesIn(api).at(-1)?.[1]).toEqual({
+    national: {
+      ...{ country: 'US', bankCode: '021000021', accountNumber: '00123456789', bankName: 'First Bank' },
+      accountType: 'savings',
+    },
+    ...{ name: 'Anna Rossi', address: ADDRESS, password: 'right' },
+  })
+})
+
+test.each([
+  ['US', 'USD', 'Routing number'],
+  ['GB', 'GBP', 'Sort code'],
+  ['KE', 'KES', /^Bank code/],
+  ['BR', 'BRL', 'IBAN'],
+  ['DE', 'EUR', 'IBAN'],
+])('the form of a company in %s starts with what people know there', async (country, currency, label) => {
+  const { user } = await open({ country, currency })
+  expect(field(label)).toBeInTheDocument()
+  // The other kind is one press away.
+  const isIban = label === 'IBAN'
+  await user.click(screen.getByRole('button', { name: `This account has ${isIban ? 'no' : 'an'} IBAN` }))
+  expect(screen.queryByRole('textbox', { name: 'IBAN' }) === null).toBe(isIban)
+})
+
+test('the kind of account is asked for where banks need it, and forgotten with the country', async () => {
+  const { user } = await open({ country: 'JP', currency: 'JPY' })
+  const country = screen.getByRole('combobox', { name: 'Country of the bank' })
+  const kinds = () =>
+    within(screen.getByRole('combobox', { name: 'Kind of account' }))
+      .getAllByRole('option')
+      .map((option) => option.textContent)
+  expect(kinds()).toEqual(['Choose the kind', 'Ordinary (futsu)', 'Current (cheque)', 'Savings', 'Another kind'])
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Kind of account' }), 'Ordinary (futsu)')
+  await user.selectOptions(country, 'South Africa')
+  expect(kinds()).toEqual(['Choose the kind', 'Current (cheque)', 'Savings', 'Transmission', 'Another kind'])
+  await user.selectOptions(country, 'Kenya')
+  expect(screen.queryByRole('combobox', { name: 'Kind of account' })).not.toBeInTheDocument()
+})
+
+test('where we do not know the numbers, both are compared sign by sign, as the first one is kept', async () => {
+  const { user } = await open({ country: 'KE', currency: 'KES' })
+  const [first, second] = [field('Account number'), field('Account number once more')]
+  await user.type(first, '01-23 4')
+  await user.type(second, '0-1234')
+  await user.click(save())
+  expect(second).toHaveAccessibleDescription(/The two numbers are not the same/)
+  await user.clear(second)
+  await user.type(second, ' 01-23 4 ')
+  expect(second).toBeValid()
+  // In the United States the signs between the digits are left out, so they make no difference.
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Country of the bank' }), 'United States')
+  await user.clear(second)
+  await user.type(second, '0-1234')
+  expect(second).toBeValid()
+})
+
+test('a company without a file for its bank reaches every IBAN', async () => {
+  const { user } = await open({ country: 'XK', currency: 'EUR' })
+  await user.type(field('IBAN'), 'BR1500000000000010932840814P2')
+  expect(screen.getByText('This IBAN adds up')).toBeInTheDocument()
+})
+
+test('with single sign-on the numbers of an account are not kept, and the country of the bank is', async () => {
+  const { user, app } = await open({
+    ssoCompanyId: '6f1a4b52-0c1e-4d3a-9a55-3f0f5f6f0a01',
+    country: 'KE',
+    currency: 'KES',
+    others: { 'PUT /api/bank-account': () => json({ code: 'PROOF_NEEDED' }, 403) },
+  })
+  await user.type(field('Name of the bank'), 'Bank of Nairobi')
+  await user.type(field('Account number'), '0110298765')
+  await user.type(field('Account number once more'), '0110298765')
+  await user.type(field('Street'), 'Moi Avenue')
+  await user.type(field('Town'), 'Nairobi')
+  await user.click(save())
+  await user.click(await screen.findByRole('button', { name: 'Sign in again' }))
+  expect(JSON.stringify(Object.entries(sessionStorage))).not.toContain('0110298765')
+  await app.router.navigate('/account')
+  await screen.findByRole('heading', { name: 'What the bank receives' })
+  expect(screen.getByRole('combobox', { name: 'Country of the bank' })).toHaveValue('KE')
+  expect(field('Account number')).toHaveValue('')
+  expect(screen.getByText(/^The numbers of your account were not kept/)).toBeInTheDocument()
 })

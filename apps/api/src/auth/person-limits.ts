@@ -18,3 +18,6 @@ export const VEHICLES: RateLimitRule = { name: 'person:vehicles', max: 60, windo
 
 /** An accountant goes through a whole month at once, and corrects one expense after the other. */
 export const CORRECTIONS: RateLimitRule = { name: 'person:corrections', max: 600, windowSeconds: 3_600 }
+
+/** A pasted list of hotel prices is read again each time somebody corrects it. That writes nothing. */
+export const PLACE_LISTS: RateLimitRule = { name: 'person:place-lists', max: 600, windowSeconds: 3_600 }

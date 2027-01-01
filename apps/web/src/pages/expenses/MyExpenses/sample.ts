@@ -1,4 +1,5 @@
 import type { SampleCategory, SampleExpense, SampleReceipt, SampleReport } from '../../../../test/home-answers.ts'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 
 // Expenses, reports and receipts for the tests of this page.
 
@@ -41,6 +42,7 @@ export function expenseOf(changes: Partial<SampleExpense> = {}): SampleExpense {
     taxes: [],
     trip: null,
     wasSent: false,
+    ...WITHOUT_POLICY,
     missing: [],
     findings: [],
     ...changes,
@@ -161,6 +163,7 @@ export function receiptOf(
         ),
         merchantLatin: null,
         categoryId: Object.hasOwn(values, 'categoryId') ? values.categoryId : PARKING.id,
+        ...(values.facts !== undefined && { facts: values.facts }),
       },
     },
     ...changes,

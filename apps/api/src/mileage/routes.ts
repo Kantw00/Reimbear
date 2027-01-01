@@ -3,8 +3,9 @@ import { TOLD_TO_OTHERS, VEHICLES } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Deps } from '../deps.ts'
 import { limitReached, refusal } from '../errors.ts'
+import { type SentDistance, shownDistance } from './distance.ts'
 import { measuredOf } from './measured.ts'
-import { changeRate, deleteRate, listRates, optionsOn, type RateInput } from './rates.ts'
+import { changeRate, deleteRate, listRates, optionsOn, type RateInput, type SeenRate } from './rates.ts'
 import * as schemas from './schemas.ts'
 import { changeTrip, createTrip, estimateTrip, type StoredTrip, type TripChanges, type TripInput } from './service.ts'
 import { yearTable } from './submitted.ts'
@@ -92,7 +93,7 @@ function tripRoutes(app: FastifyInstance, deps: Deps): void {
     async (request) => optionsOn(deps, memberOf(request), request.query.day),
   )
 
-  app.post<{ Body: { expenseId?: string; vehicleId: string; spentOn: string; metres: number } }>(
+  app.post<{ Body: SentDistance & { expenseId?: string; vehicleId: string; spentOn: string } }>(
     '/api/mileage/estimate',
     {
       config,
@@ -166,7 +167,7 @@ function companyRoutes(app: FastifyInstance, deps: Deps): void {
     async (request) => listRates(deps, memberOf(request)),
   )
 
-  app.put<{ Body: RateInput & { expectedPerKm?: string | null } }>(
+  app.put<{ Body: RateInput & SeenRate }>(
     '/api/mileage/rates',
     {
       config,
@@ -184,7 +185,7 @@ function companyRoutes(app: FastifyInstance, deps: Deps): void {
     async (request) => changeRate(deps, memberOf(request), request.body),
   )
 
-  app.delete<{ Params: { id: string }; Querystring: { expectedPerKm?: string } }>(
+  app.delete<{ Params: { id: string }; Querystring: { expectedPerKm?: string; expectedPerMile?: string } }>(
     '/api/mileage/rates/:id',
     {
       config,
@@ -201,9 +202,9 @@ function companyRoutes(app: FastifyInstance, deps: Deps): void {
       },
     },
     async (request, reply) => {
-      const { expectedPerKm: seen } = request.query
+      const { expectedPerKm: seen, ...byMile } = request.query
       const expected = seen === undefined ? {} : { expectedPerKm: seen === 'official' ? null : seen }
-      await deleteRate(deps, memberOf(request), request.params.id, expected)
+      await deleteRate(deps, memberOf(request), request.params.id, { ...expected, ...byMile })
       return reply.code(204).send()
     },
   )
@@ -228,7 +229,7 @@ function tripAnswer({ row, trip, missing, findings }: StoredTrip) {
     vehicleId: trip.vehicleId,
     from: trip.fromPlace,
     to: trip.toPlace,
-    metres: trip.metres,
+    ...shownDistance(trip),
     measured: measuredOf(trip),
     missing,
     findings,

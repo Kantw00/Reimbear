@@ -11,7 +11,7 @@ import page from '../Exports/page.module.css'
 import { CancelDialog } from './CancelDialog.tsx'
 import { DownloadedBefore, type EarlierFile } from './DownloadedBefore.tsx'
 import styles from './Payments.module.css'
-import { type Payment, savePayment } from './paymentFiles.ts'
+import { type Payment, papersOf, SEND, savePayment } from './paymentFiles.ts'
 import { ReimburseDialog } from './ReimburseDialog.tsx'
 
 type PreparedPaymentProps = {
@@ -34,8 +34,8 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState<'reimburse' | 'cancel' | null>(null)
   const { id, number, currency, payments, hasFile, firstDownloadedAt } = payment
-  const inFile = payments.filter(({ byHand, amount }) => !byHand && amount > 0)
-  const isList = payment.fileKind === 'csv'
+  const count = (wanted: 'file' | 'list') => payments.filter(({ way }) => way === wanted).length
+  const papers = papersOf(payment.fileKind)
   const isDownloaded = firstDownloadedAt !== null
   const isPayable = isDownloaded || !hasFile
   const isStopped = payment.companyAccountStopped || payments.some(({ accountStopped }) => accountStopped)
@@ -73,10 +73,17 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
           {
             id: 'account',
             header: t('accounting.payment.ready.account'),
-            cell: ({ byHand, ibanEnd, amount }) => {
+            cell: ({ byHand, ibanEnd, amount, way }) => {
               if (amount === 0) return t('accounting.payment.ready.nothing')
               if (byHand || ibanEnd === null) return t('accounting.payment.prepared.anotherWay')
-              return t('accounting.payment.endsIn', { end: ibanEnd })
+              return (
+                <span>
+                  {t('accounting.payment.endsIn', { end: ibanEnd })}
+                  {papers === 'both' && way === 'list' && (
+                    <span className={page.note}> {t('accounting.payment.ready.fromList')}</span>
+                  )}
+                </span>
+              )
             },
           },
           {
@@ -96,8 +103,12 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
       <ul className={styles.files}>
         {hasFile && (
           <li>
-            <strong>{`payments-${number}.${isList ? 'csv' : 'xml'}`}</strong>
-            <span>{t('accounting.payment.prepared.inFile', { currency, count: inFile.length })}</span>
+            <strong>{`payments-${number}.${EXTENSIONS[papers]}`}</strong>
+            <span>
+              {papers === 'both'
+                ? t('accounting.payment.ready.split', { file: count('file'), list: count('list') })
+                : t('accounting.payment.prepared.inFile', { currency, count: count(papers) })}
+            </span>
           </li>
         )}
         {payments
@@ -115,7 +126,7 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
           ))}
       </ul>
       {earlierFiles.map((file) => (
-        <DownloadedBefore key={file.number} file={file} isList={isList} />
+        <DownloadedBefore key={file.number} file={file} />
       ))}
       {isStopped && <StoppedAccounts payment={payment} />}
       {/* It keeps its place once it was pressed: a second press must not reach what cannot be undone. */}
@@ -124,9 +135,12 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
           <Button variant={isDownloaded ? 'secondary' : 'primary'} loading={busy} onClick={() => void download()}>
             {isDownloaded
               ? t('accounting.payment.prepared.downloadAgain')
-              : t(`accounting.payment.ready.${isList ? 'sendList' : 'send'}`)}
+              : t(`accounting.payment.ready.${SEND[papers]}`)}
           </Button>
-          <p className={page.muted}>{t(`accounting.payment.ready.${isList ? 'sendListHint' : 'sendHint'}`)}</p>
+          <p className={page.muted}>
+            {t(`accounting.payment.ready.${SEND[papers]}Hint`)}
+            {payment.hasApostrophes && ` ${t('accounting.payment.ready.listNumbers')}`}
+          </p>
         </div>
       )}
       <div className={page.next}>
@@ -153,6 +167,9 @@ export function PreparedPayment({ payment, wasThere, earlierFiles, onChange, onR
   )
 }
 
+/** What the file of a payment is called at its end. */
+const EXTENSIONS = { file: 'xml', list: 'csv', both: 'zip' } as const
+
 type PaidForProps = { reports: Payment['payments'][number]['reports']; currency: string }
 
 /** The numbers of what a person is paid for, and under them each report that lowers the amount. */
@@ -176,6 +193,8 @@ function PaidFor({ reports, currency }: PaidForProps) {
   )
 }
 
+const DOWNLOADED = { file: 'downloaded', list: 'downloadedList', both: 'downloadedBoth' } as const
+
 /** Says which accounts of a prepared payment were held or replaced since, and what is left to do about its file. */
 function StoppedAccounts({ payment }: { payment: Payment }) {
   const { t } = useTranslation()
@@ -189,7 +208,7 @@ function StoppedAccounts({ payment }: { payment: Payment }) {
       <p>
         {firstDownloadedAt === null
           ? t('accounting.payment.prepared.stopped.cancel')
-          : t(`accounting.payment.prepared.stopped.${fileKind === 'csv' ? 'downloadedList' : 'downloaded'}`, {
+          : t(`accounting.payment.prepared.stopped.${DOWNLOADED[papersOf(fileKind)]}`, {
               date: dates.day(firstDownloadedAt),
             })}
       </p>

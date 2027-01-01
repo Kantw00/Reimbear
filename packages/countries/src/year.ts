@@ -1,22 +1,22 @@
-import { type MileageRule, mileageAmount } from '@reimbear/core'
+import { type Distance, type MileageRule, mileageAmount } from '@reimbear/core'
 import type { MileageOption } from './types.ts'
 
 /** The rule of a trip, with whether a kilometre that was only started counts in full. */
 export type TripRule = MileageRule & Pick<MileageOption, 'roundsUpKilometre'>
 
 /** What a trip pays after the metres of the same year before it. */
-export function tripAmount(rule: TripRule, trip: { metres: number; metresBefore: number }): number {
+export function tripAmount(rule: TripRule, trip: Distance & { metresBefore: number }): number {
   const metres = rule.roundsUpKilometre ? Math.ceil(trip.metres / 1_000) * 1_000 : trip.metres
   return mileageAmount(rule, { ...trip, metres })
 }
 
 /** What the year of a vehicle is worth: its trips one after the other, each by its own rule. */
-export function yearAmount(trips: readonly { rule: TripRule; metres: number }[]): number {
+export function yearAmount(trips: readonly (Distance & { rule: TripRule })[]): number {
   let metresBefore = 0
   let total = 0
-  for (const { rule, metres } of trips) {
-    total += tripAmount(rule, { metres, metresBefore })
-    metresBefore += metres
+  for (const { rule, ...distance } of trips) {
+    total += tripAmount(rule, { ...distance, metresBefore })
+    metresBefore += distance.metres
   }
   return total
 }

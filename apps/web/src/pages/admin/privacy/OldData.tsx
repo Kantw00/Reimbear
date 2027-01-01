@@ -64,7 +64,7 @@ export function OldData({ company }: { company: Company }) {
         {({ retention, settings }) => (
           <>
             <Period company={company.name} settings={settings} years={retention.retentionYears} />
-            <PastPeriod due={retention} onErase={() => setOpen('due')} />
+            {retention.retentionYears !== null && <PastPeriod due={retention} onErase={() => setOpen('due')} />}
             <Leavers
               company={company.name}
               leavers={retention.leavers}
@@ -78,19 +78,42 @@ export function OldData({ company }: { company: Company }) {
   )
 }
 
+type PeriodProps = {
+  company: string
+  settings: AccountingSettings
+  /** The period in force, or null while there is none and nothing is erased. */
+  years: number | null
+}
+
 /** How long the law of the country asks to keep a receipt, where that is written, and how long the company does. */
-function Period({ company, settings, years }: { company: string; settings: AccountingSettings; years: number }) {
+function Period({ company, settings, years }: PeriodProps) {
   const { t } = useTranslation()
   const formats = useFormats()
   const { retentionYears, sources } = settings.countryRules
   const laws = sources.filter(({ topic, confirmed }) => topic === 'retention' && confirmed)
   const country = formats.country(settings.country)
+  const rules = <Link to={`${EXPENSE_PATHS.rules}#retention`}>{t('configure.rules.retention.title')}</Link>
+  // We have no rules for the country, so there is only what the company entered.
+  if (retentionYears === null || years === null) {
+    return (
+      <div className={styles.section}>
+        <p>
+          {years === null
+            ? t('admin.oldData.period.none', { country })
+            : t('admin.oldData.period.own', { company, country, count: years })}
+        </p>
+        <p>
+          {t(years === null ? 'admin.oldData.period.whereToEnter' : 'admin.oldData.period.whereToChange')} {rules}
+        </p>
+      </div>
+    )
+  }
   return (
     <div className={styles.section}>
       <p>
         {t(laws.length > 0 ? 'admin.oldData.period.country' : 'admin.oldData.period.unconfirmed', {
           country,
-          years: retentionYears,
+          count: retentionYears,
         })}
       </p>
       {laws.length > 0 && (
@@ -108,10 +131,9 @@ function Period({ company, settings, years }: { company: string; settings: Accou
       )}
       <p>
         {years > retentionYears
-          ? t('admin.oldData.period.longer', { company, years })
+          ? t('admin.oldData.period.longer', { company, count: years })
           : t('admin.oldData.period.same', { company })}{' '}
-        {t('admin.oldData.period.where')}{' '}
-        <Link to={`${EXPENSE_PATHS.rules}#retention`}>{t('configure.rules.retention.title')}</Link>
+        {t('admin.oldData.period.where')} {rules}
       </p>
     </div>
   )

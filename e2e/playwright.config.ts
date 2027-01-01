@@ -41,5 +41,6 @@ export default defineConfig({
     { name: 'runner', testMatch: 'runner.spec.ts', use: { browserName: 'chromium' } },
     withServer('foundation'),
     withServer('expenses'),
+    withServer('anywhere'),
   ],
 })

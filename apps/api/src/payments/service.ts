@@ -23,18 +23,20 @@ import { isStopped } from '../people/bank-accounts.ts'
 import { addDays } from '../rates/rates.ts'
 import { moveReport } from '../reports/engine.ts'
 import { companyOf } from '../settings/starter.ts'
+import { bundle } from './bundle.ts'
 import { type ShownBatch, showBatches } from './list.ts'
 import {
   amountOf,
-  fileKindOf,
   holdAccounts,
   isOwedBack,
+  isTransfer,
   NO_ACCOUNT,
   numbersOf,
   type PlannedPayment,
   payerProblem,
   planPayments,
-  writeFile,
+  type WrittenBatch,
+  writeFiles,
 } from './plan.ts'
 import { unpaidReports } from './ready.ts'
 
@@ -44,6 +46,7 @@ const MAX_DAYS_AHEAD = 60
 const FILE_TYPES: Readonly<Record<PaymentBatchRow['fileKind'], { extension: string; type: string }>> = {
   'pain.001': { extension: 'xml', type: 'application/xml' },
   csv: { extension: 'csv', type: 'text/csv; charset=utf-8' },
+  'pain.001+csv': { extension: 'zip', type: 'application/zip' },
 }
 
 type BatchRequest = {
@@ -100,9 +103,9 @@ async function writeBatch(
 ): Promise<void> {
   const { companyId, userId } = member
   if (reportIds.length > MAX_REPORTS) throw new ApiError(422, 'TOO_MANY')
-  const { country, currency } = await companyOf(tx, companyId)
+  const { timeZone, country, currency } = await companyOf(tx, companyId)
   const now = new Date()
-  const today = todayIn(country, now)
+  const today = todayIn(timeZone, now)
   if (executeOn < today || executeOn > addDays(today, MAX_DAYS_AHEAD)) throw new ApiError(400, 'INVALID_REQUEST')
 
   const reports = await lockReports(tx, reportIds)
@@ -115,14 +118,17 @@ async function writeBatch(
   await requireReversals(tx, companyId, owners, reportIds)
 
   const accounts = await holdAccounts(tx, deps, companyId, owners)
-  const payer = accounts.get(null) ?? NO_ACCOUNT
-  if (payer.details === null) throw new ApiError(422, payerProblem(payer))
+  const account = accounts.get(null) ?? NO_ACCOUNT
   const payments = planPayments(reports, accounts, new Set(byHand))
-  const { file, problems } = writeFile({ id, createdAt: now, executeOn, currency }, payer, payments)
+  // Nothing leaves an account of the company when everybody is paid another way.
+  if (account.details === null && payments.some(isTransfer)) throw new ApiError(422, payerProblem(account))
+  const written = writeFiles({ id, createdAt: now, executeOn, currency }, { country, account }, payments)
+  const { kind, ways, problems } = written
   if (problems.length > 0) throw new ApiError(422, 'BATCH_REFUSED', { problems })
 
   const number = await nextNumber(tx, companyId, 'batch')
   const key = await companyKey(tx, deps.config.secretKey, companyId)
+  const file = await fileOf(written, number, now)
   const bytes = file ?? Buffer.alloc(0)
   const fileSha256 = createHash('sha256').update(bytes).digest()
   await tx.insert(paymentBatch).values({
@@ -131,14 +137,16 @@ async function writeBatch(
     number,
     currency,
     executeOn,
-    accountId: payer.details.id,
-    fileKind: fileKindOf(currency),
+    accountId: account.details?.id ?? null,
+    fileKind: kind,
+    hasApostrophes: written.hasApostrophes,
     fileEncrypted: sealBytes(key, bytes, contextOf(id)),
     fileSha256,
     bodySha256,
     createdBy: userId,
   })
-  await insertPayments(tx, companyId, id, payments)
+  const inList = (paymentId: string) => kind === 'pain.001+csv' && ways.get(paymentId) === 'list'
+  await insertPayments(tx, companyId, id, payments, inList)
   await deps.audit.recordEvent(tx, {
     companyId,
     actorId: userId,
@@ -156,6 +164,18 @@ async function writeBatch(
   // The log was one more thing to wait for.
   await stillAllowed(tx, member, 'payment.prepare')
 }
+
+/** What is downloaded: the file for the bank, the list, or both in one. Null when nobody is in either. */
+async function fileOf({ file, list }: WrittenBatch, number: number, at: Date): Promise<Buffer | null> {
+  if (file === null || list === null) return file ?? list
+  const both = [
+    { name: nameOf('pain.001', number), content: file },
+    { name: nameOf('csv', number), content: list },
+  ]
+  return bundle(both, at)
+}
+
+const nameOf = (kind: PaymentBatchRow['fileKind'], number: number) => `payments-${number}.${FILE_TYPES[kind].extension}`
 
 function requireExported(reports: readonly ReportRow[], asked: readonly string[], userId: string): void {
   // A draft is known to its owner alone.
@@ -182,10 +202,11 @@ async function insertPayments(
   companyId: string,
   batchId: string,
   payments: readonly PlannedPayment[],
+  isInList: (paymentId: string) => boolean,
 ): Promise<void> {
   await tx.insert(payment).values(
     payments.map(({ id, personId, amount, byHand, account }) => ({
-      ...{ id, companyId, batchId, personId, amount, byHand },
+      ...{ id, companyId, batchId, personId, amount, byHand, inList: isInList(id) },
       // Nothing goes anywhere when the reports and the reversals come to zero.
       accountId: amount > 0 ? (account.details?.id ?? null) : null,
     })),
@@ -258,7 +279,7 @@ async function requireAccountsInUse(tx: Tx, companyId: string, batch: PaymentBat
       ),
     )
   if (payees.length === 0) return
-  const ids = [batch.accountId, ...payees.flatMap(({ accountId }) => accountId ?? [])]
+  const ids = [batch, ...payees].flatMap(({ accountId }) => accountId ?? [])
   const accounts = await tx
     .select({ state: bankAccount.state, heldAt: bankAccount.heldAt })
     .from(bankAccount)
@@ -299,8 +320,7 @@ export async function batchFile(deps: Deps, member: Member, batchId: string): Pr
     await deps.audit.recordEvent(tx, { companyId, actorId, action: 'payment-batch.downloaded', targetId: id, data })
     // The log was one more thing to wait for.
     await stillAllowed(tx, member, 'payment.prepare')
-    const { extension, type } = FILE_TYPES[fileKind]
-    return { name: `payments-${number}.${extension}`, type, content, sha256 }
+    return { name: nameOf(fileKind, number), type: FILE_TYPES[fileKind].type, content, sha256 }
   })
 }
 

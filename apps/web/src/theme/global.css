@@ -15,6 +15,12 @@
   --rb-radius-control: calc(var(--rb-radius) * 7 / 9);
   --rb-radius-small: calc(var(--rb-radius) * 4 / 9);
 
+  /* What a phone draws over the edges of the screen: its rounded corners, its camera, the line at the bottom. */
+  --rb-edge-top: env(safe-area-inset-top, 0px);
+  --rb-edge-right: env(safe-area-inset-right, 0px);
+  --rb-edge-bottom: env(safe-area-inset-bottom, 0px);
+  --rb-edge-left: env(safe-area-inset-left, 0px);
+
   --rb-space-1: 0.25rem;
   --rb-space-2: 0.5rem;
   --rb-space-3: 0.75rem;
@@ -74,6 +80,7 @@ html {
 
 body {
   margin: 0;
+  padding-inline: var(--rb-edge-left) var(--rb-edge-right);
   min-height: 100dvh;
   background: var(--rb-background);
   color: var(--rb-text);
@@ -84,6 +91,14 @@ body {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * A bar that stays at the lower edge of the screen (useCoveredEdge marks it) reaches down to it with its ground, and
+ * keeps its controls above what the phone draws there. A border adds to the padding that each bar has of its own.
+ */
+[data-edge-bar] {
+  border-block-end: var(--rb-edge-bottom) solid transparent;
 }
 
 h1,

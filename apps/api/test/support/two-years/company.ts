@@ -96,6 +96,25 @@ export const SETTINGS = `
     ('duplicate', 0, null, null), ('receipt-required', 0, 0, null), ('max-delay', 0, null, 90),
     ('limit', 1, 12000, null), ('limit', 2, 25000, null)
   ) as k (kind, category, amount, days);
+  -- A policy with a limit for each time that is added up, as many places as a company that travels has, and a team with
+  -- an amount of its own.
+  insert into app.policy (
+    company_id, meals_level, guests_level, hotels_level, short_flight_level, short_flight_days, long_flight_level,
+    long_flight_days, city, city_country, city_id
+  ) select company_id, 'warn', 'warn', 'warn', 'inform', 7, 'warn', 30, 'Geneva', 'CH', 2660646 from co;
+  insert into app.policy_amount (company_id, subject, amount)
+  select company_id, subject, amount from co cross join (values
+    ('breakfast', 2000), ('lunch', 3000), ('dinner', 4500), ('day', 8000), ('guests', 8000), ('night', 18000)
+  ) as a (subject, amount);
+  insert into app.policy_amount (company_id, subject, amount, country, city, city_key, city_id)
+  select company_id, 'night', 15000 + p * 10, 'CH', 'Town ' || p, 'TOWN ' || p, 90000000 + p
+  from co cross join generate_series(1, 500) as p;
+  insert into app.policy_amount (company_id, subject, amount, category_id, unit, level)
+  select company_id, 'limit', amount, pg_temp.id('category', company_id, category), unit, 'warn'
+  from co cross join (values (4, 'month', 5000), (9, 'month', 5000), (10, 'year', 100000), (5, 'day', 9000))
+    as l (category, unit, amount);
+  insert into app.policy_amount (company_id, subject, amount, team_id)
+  select company_id, 'night', 20000, pg_temp.id('team', company_id, 1) from co;
   insert into app.vehicle (id, company_id, owner_id, name, registration, kind)
   select pg_temp.of('vehicle', id), company_id, id, 'My car', 'GE ' || 100000 + n, 'car' from person;
   insert into app.mileage_rate (id, company_id, vehicle_kind, from_day, per_km)

@@ -19,7 +19,16 @@
   "OWN_BANK_ACCOUNT": "Dieses Konto gehört Ihnen, oder Sie haben es erfasst. Jemand anderes muss es prüfen: Wenden Sie sich an eine andere Person aus der Buchhaltung oder an die Administration.",
   "RETENTION_TOO_SHORT": "Belege müssen länger aufbewahrt werden. Geben Sie mindestens die Anzahl Jahre ein, die für Ihr Land angezeigt wird.",
   "RULE_EXISTS": "Ihr Unternehmen hat diese Regel bereits. Ändern Sie die vorhandene.",
+  "LIMIT_TWICE": "Dieselbe Limite ist zweimal vorhanden. Entfernen Sie eine der beiden und speichern Sie erneut.",
+  "RULE_INCOMPLETE": "Einer eingeschalteten Regel fehlt noch die Zahl. Tragen Sie sie ein oder schalten Sie die Regel aus, und speichern Sie erneut.",
+  "PLACE_EXISTS": "Dieser Ort hat bereits einen Betrag. Ändern Sie den vorhandenen.",
+  "PLACE_TWICE": "Derselbe Ort steht zweimal in Ihrer Liste. Entfernen Sie eine der beiden Zeilen und versuchen Sie es erneut.",
+  "AMOUNT_INVALID": "Einer der Beträge ist ungültig. Korrigieren Sie ihn und versuchen Sie es erneut.",
+  "PLACE_INVALID": "Der Name einer Stadt ist nicht lesbar, oder ihr Land fehlt. Korrigieren Sie die Angabe und versuchen Sie es erneut.",
+  "EXCEPTION_EXISTS": "Dieses Team hat für diese Regel bereits eine Ausnahme. Ändern Sie die vorhandene.",
+  "UNKNOWN_LIMIT": "Diese Limite gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie eine andere.",
   "RATE_EXISTS": "Ihr Unternehmen hat diesen Satz für einen Teil dieser Tage bereits. Wählen Sie andere Tage oder löschen Sie zuerst den vorhandenen Satz.",
+  "RATES_IN_USE": "Eine Ausgabe hat bereits einen Mehrwertsteuersatz, deshalb können Steuern nicht mehr wie gedruckt geführt werden. Fordert Ihr Unternehmen nichts mehr zurück, entfernt die Buchhaltung das Häkchen «Das Unternehmen fordert MWST zurück»: Dann gehört alles zu den Kosten.",
   "NOTICE_NOT_OPTIONAL": "Diese E-Mail schützt Ihr Unternehmen und lässt sich deshalb nicht abschalten. Sie können die anderen abschalten.",
   "HEIC_NOT_SUPPORTED": "Reimbear kann Fotos im Format HEIC nicht öffnen. Speichern Sie das Foto als JPEG und fügen Sie es erneut hinzu.",
   "FILE_EMPTY": "Diese Datei ist leer. Prüfen Sie, ob sie sich auf Ihrem Gerät öffnen lässt, und wählen Sie sie erneut aus.",
@@ -35,12 +44,16 @@
   "TAXES_IN_WRONG_PLACE": "Steuern werden im Inland und im Ausland unterschiedlich erfasst. Prüfen Sie das Land des Kaufs und erfassen Sie die Steuern erneut.",
   "DATE_IN_FUTURE": "Dieses Datum liegt in der Zukunft. Geben Sie den Tag der Ausgabe oder der Fahrt ein.",
   "UNKNOWN_COUNTRY": "Dieses Land ist nicht bekannt. Wählen Sie eines aus der Liste.",
+  "UNKNOWN_CITY": "Diese Stadt ist nicht in der Liste. Wählen Sie sie erneut aus der Liste oder geben Sie nur ihren Namen ein.",
   "UNKNOWN_CURRENCY": "Diese Währung ist nicht bekannt. Wählen Sie eine aus der Liste.",
+  "CURRENCY_REQUIRED": "Die Währung des Unternehmens fehlt. Wählen Sie die, in der es seine Bücher führt.",
+  "TIME_ZONE_REQUIRED": "Die Zeitzone des Unternehmens fehlt. Wählen Sie eine: Sie bestimmt, welcher Tag gilt.",
+  "UNKNOWN_TIME_ZONE": "Diese Zeitzone ist nicht bekannt. Wählen Sie eine aus der Liste.",
   "UNKNOWN_CATEGORY": "Diese Kategorie gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie eine andere.",
   "UNKNOWN_PROJECT": "Dieses Projekt gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie ein anderes.",
   "UNKNOWN_REPORT": "Diese Spesenabrechnung gibt es nicht mehr, oder Sie haben keinen Zugriff darauf. Laden Sie die Seite neu und wählen Sie eine andere.",
   "UNKNOWN_EXPENSE": "Eine dieser Ausgaben gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie erneut aus.",
-  "RATE_UNKNOWN": "Für diese Währung gibt es an diesem Tag keinen offiziellen Wechselkurs. Geben Sie den Betrag ein, mit dem Ihre Karte belastet wurde, oder den bezahlten Kurs.",
+  "RATE_UNKNOWN": "Weder die Europäische Zentralbank noch die Europäische Kommission hat für diese Währung an diesem Tag einen Kurs. Geben Sie den Betrag ein, mit dem Ihre Karte belastet wurde, oder den bezahlten Kurs.",
   "UNKNOWN_VEHICLE": "Dieses Fahrzeug gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie ein anderes oder fügen Sie es hinzu.",
   "MILEAGE_OPTION_UNKNOWN": "Ihr Land kennt diese Klasse für diese Art von Fahrzeug nicht. Wählen Sie eine aus der Liste.",
   "MILEAGE_RATE_MISSING": "Für dieses Fahrzeug gibt es an diesem Tag keinen Kilometersatz. Prüfen Sie Fahrzeug und Datum oder bitten Sie Ihre vorgesetzte Person, einen Satz für Ihr Unternehmen festzulegen.",
@@ -79,12 +92,13 @@
   "ACCOUNTING_SETTINGS_MISSING": "Es kann noch nichts exportiert werden: Das Konto der Mitarbeitenden, das Journal oder einer der Namen dazu fehlt. Erfassen Sie sie in den Buchhaltungseinstellungen.",
   "FEC_ACCOUNT_INVALID": "In Frankreich beginnt eine Kontonummer mit drei Ziffern, und mindestens ein Konto hier tut das nicht. Korrigieren Sie die Konten in den Einstellungen und versuchen Sie es dann erneut.",
   "FEC_ONLY_IN_FRANCE": "Die FEC-Datei ist nur für Unternehmen in Frankreich. Laden Sie stattdessen die CSV-Datei herunter.",
+  "FEC_ONLY_IN_EUROS": "Die FEC-Datei gibt es nur für eine Buchhaltung in Euro, und die Ihres Unternehmens ist in einer anderen Währung. Laden Sie stattdessen die CSV-Datei herunter.",
   "SIREN_MISSING": "Der Name der FEC-Datei beginnt mit der SIREN Ihres Unternehmens, und diese fehlt. Erfassen Sie die neun Ziffern in den Buchhaltungseinstellungen.",
   "CLOSING_DATE_MISSING": "Die FEC-Datei braucht den letzten Tag des Geschäftsjahres. Geben Sie ihn ein und laden Sie die Datei erneut herunter.",
   "ALREADY_IN_A_BATCH": "Ein Teil davon ist bereits in einer anderen Zahlung, und nichts wird zweimal bezahlt. Laden Sie die Seite neu, um zu sehen, was noch offen ist.",
   "BATCH_REFUSED": "Diese Zahlung kann noch nicht vorbereitet werden. Lesen Sie, was markiert ist, und beheben Sie es oder lassen Sie die betreffende Person weg.",
   "REVERSAL_LEFT_OUT": "Jemand schuldet hier noch einen Betrag aus einer Stornierung oder aus einer Fahrt, die ein Jahr ausgleicht. Nehmen Sie ihn in die Zahlung auf, damit er abgezogen wird.",
-  "COMPANY_ACCOUNT_MISSING": "Ihr Unternehmen hat kein bestätigtes Konto, von dem bezahlt werden kann. Erfassen Sie es und lassen Sie es von einer zweiten Person bestätigen.",
+  "COMPANY_ACCOUNT_MISSING": "Ihr Unternehmen hat kein bestätigtes Konto, von dem bezahlt werden kann. Erfassen Sie es und lassen Sie es von einer zweiten Person bestätigen, oder bezahlen Sie alle anders.",
   "COMPANY_ACCOUNT_HELD": "Das Konto Ihres Unternehmens ist gesperrt, weil ein neueres abgelehnt wurde. Jemand, der es nicht erfasst hat, sagt, dass es noch stimmt, oder ein neues wird erfasst und bestätigt.",
   "BATCH_CLOSED": "Diese Zahlung ist bereits als erstattet markiert oder storniert. Laden Sie die Seite neu, um den Stand zu sehen.",
   "ACCOUNT_STOPPED": "Ein Konto dieser Zahlung wurde nach der Vorbereitung gesperrt oder ersetzt, deshalb kann ihre Datei nicht heruntergeladen werden. Stornieren Sie die Zahlung und bereiten Sie sie erneut vor.",
@@ -136,15 +150,19 @@
     "amount": "Der Betrag fehlt. Geben Sie das Total ein, einschliesslich Steuern.",
     "companyAmount": "Der Betrag in der Währung Ihres Unternehmens fehlt, weil er sich mit keinem Wechselkurs berechnen lässt. Geben Sie den Betrag ein, mit dem Ihre Karte belastet wurde, oder den Kurs.",
     "lines": "Die Mehrwertsteuer fehlt. Wählen Sie den Satz, der auf dem Beleg steht, oder {{none}}, falls keiner angegeben ist.",
-    "attendees": "Die Namen der Teilnehmenden fehlen, und diese Kategorie verlangt sie. Fügen Sie mindestens eine Person hinzu."
+    "attendees": "Die Namen der Teilnehmenden fehlen, und diese Kategorie verlangt sie. Fügen Sie mindestens eine Person hinzu.",
+    "city": "Welche Stadt? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann.",
+    "nights": "Wie viele Nächte? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann.",
+    "meal": "Welche Mahlzeit war es? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann.",
+    "people": "Wer war dabei? Ihr Unternehmen prüft das, bevor die Ausgabe gesendet werden kann."
   },
   "findings": {
     "limit": "Der Betrag liegt über der Limite des Unternehmens für diese Kategorie. Prüfen Sie den Betrag, die Kategorie und den angegebenen Grund.",
     "receipt-required": "Der Beleg fehlt, und das Unternehmen verlangt bei einem solchen Betrag einen. Er muss hinzugefügt oder sein Fehlen erklärt werden.",
     "max-delay": "Diese Ausgabe ist älter, als das Unternehmen erlaubt. Prüfen Sie das Datum und den Grund für die Verspätung.",
     "duplicate": "Eine andere Ausgabe hat denselben Beleg oder dasselbe Datum und denselben Betrag. Vergewissern Sie sich, dass diese nicht doppelt erfasst wurde.",
-    "charged-far-from-rate": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom offiziellen Kurs ab. Vergleichen Sie ihn mit der Kartenabrechnung.",
-    "rate-not-verified": "Es gab keinen offiziellen Wechselkurs zum Vergleichen. Prüfen Sie den Betrag anhand der Kartenabrechnung.",
+    "charged-far-from-rate": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom offiziellen Kurs der Europäischen Zentralbank oder der Europäischen Kommission ab. Vergleichen Sie ihn mit der Kartenabrechnung.",
+    "rate-not-verified": "Weder die Europäische Zentralbank noch die Europäische Kommission hatte einen Kurs zum Vergleichen. Prüfen Sie den Betrag anhand der Kartenabrechnung.",
     "vat-differs": "Die Mehrwertsteuer passt nicht zum Satz und zum Betrag. Vergleichen Sie alle drei mit dem Beleg.",
     "unusual-rate": "Diesen Mehrwertsteuersatz gab es im Land an diesem Tag nicht. Vergleichen Sie Satz und Datum mit dem Beleg.",
     "rates-unknown": "Reimbear kennt die Mehrwertsteuersätze dieses Tages nicht und konnte diesen Satz deshalb nicht prüfen. Vergleichen Sie Satz und Datum mit dem Beleg.",
@@ -158,7 +176,9 @@
     "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Kilometersatz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt.",
     "mileage-year-set-right": "Eine Fahrt mit diesem Fahrzeug wurde storniert oder geändert, nachdem andere bezahlt waren. Diese Fahrt erhält deshalb, was die Skala für das ganze Jahr ergibt, abzüglich dessen, was für die anderen bezahlt wurde: weit von ihrem eigenen Wert entfernt oder sogar weniger als null. Prüfen Sie, ob sie zu diesem Fahrzeug und diesem Jahr gehört.",
     "distance-changed": "Die Strecke ist nicht die, die zwischen den beiden Adressen gemessen wurde. Vergleichen Sie beide und achten Sie auf einen Grund, zum Beispiel einen Umweg.",
-    "distance-not-measured": "Diese Strecke wurde von Hand eingegeben und nicht gemessen. Prüfen Sie, ob sie zu den beiden Orten passt."
+    "distance-not-measured": "Diese Strecke wurde von Hand eingegeben und nicht gemessen. Prüfen Sie, ob sie zu den beiden Orten passt.",
+    "policy-amount": "Der Betrag liegt über der Limite der Spesenrichtlinie. Prüfen Sie den Betrag und den angegebenen Grund.",
+    "policy-booking": "Der Flug wurde später gebucht, als es die Spesenrichtlinie verlangt. Prüfen Sie den angegebenen Grund."
   },
   "places": {
     "proof": {
@@ -194,8 +214,20 @@
     },
     "payment": {
       "TOO_MANY": "Das ist zu viel für eine Zahlung: Sie fasst höchstens {{reports}} Spesenabrechnungen. Wählen Sie weniger Personen aus und machen Sie eine zweite Zahlung."
+    },
+    "policy": {
+      "LIMIT_REACHED": "Es können höchstens 2000 sein. Entfernen Sie, was Sie nicht mehr brauchen, und versuchen Sie es erneut.",
+      "CHANGED_MEANWHILE": "Jemand anderes hat das inzwischen geändert. Schauen Sie, was jetzt dort steht, und versuchen Sie es erneut."
     }
   },
   "RATE_IN_THE_PAST": "Einen Satz für einen vergangenen Tag kann nur die Administration festlegen. Wählen Sie heute oder einen späteren Tag, oder wenden Sie sich an die Administration.",
-  "PREVIEW_UNAVAILABLE": "Das Bild konnte gerade nicht geöffnet werden. Es wurde nicht gespeichert: Warten Sie einige Minuten und wählen Sie es erneut aus."
+  "PREVIEW_UNAVAILABLE": "Das Bild konnte gerade nicht geöffnet werden. Es wurde nicht gespeichert: Warten Sie einige Minuten und wählen Sie es erneut aus.",
+  "IBAN_NEEDED": "Konten in diesem Land haben eine IBAN. Geben Sie diese statt der anderen Nummern ein.",
+  "BANK_CODE_INVALID": "Der Code der Bank ist nicht richtig. Vergleichen Sie ihn mit einem Kontoauszug und geben Sie ihn erneut ein.",
+  "BRANCH_CODE_INVALID": "Der Code der Filiale ist nicht richtig. Vergleichen Sie ihn mit einem Kontoauszug und geben Sie ihn erneut ein.",
+  "ACCOUNT_NUMBER_INVALID": "Die Kontonummer ist nicht richtig. Vergleichen Sie sie mit einem Kontoauszug und geben Sie sie erneut ein.",
+  "ACCOUNT_TYPE_INVALID": "Diese Art von Konto gibt es im Land der Bank nicht. Wählen Sie eine andere.",
+  "BANK_NAME_INVALID": "Der Name der Bank fehlt oder ist zu lang. Geben Sie ihn mit höchstens 70 Zeichen ein.",
+  "invalid-account": "Die Nummern des Kontos sind nicht richtig. Bitten Sie diese Person, ihr Konto erneut zu erfassen und mit einem Kontoauszug zu vergleichen.",
+  "debtor-invalid-account": "Die Nummern des Kontos sind nicht richtig. Erfassen Sie das Konto Ihres Unternehmens erneut und vergleichen Sie es mit einem Kontoauszug."
 }

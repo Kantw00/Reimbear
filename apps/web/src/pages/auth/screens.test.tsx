@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { json, mockApi } from '../../../test/api-mock.ts'
 import { axeViolations } from '../../../test/axe.ts'
@@ -68,6 +68,8 @@ test.each(Object.entries(AUTH_SCREENS))('%s follows the language without losing 
   mockApi(answersOf(one))
   renderApp(one.address)
   await screen.findByRole('heading', { level: 1, name: one.title })
+  // A screen whose content was replaced takes the focus in an effect, which can come after its title is found.
+  await act(async () => {})
   const focused = document.activeElement
   await i18n.changeLanguage('it')
   await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent(one.title))

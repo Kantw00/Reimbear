@@ -1,5 +1,6 @@
 import type { paths } from '@reimbear/api-types'
 import type { ReportState } from '@reimbear/core'
+import type { FoundByPolicy } from '../../../expenses/policy/useFound.ts'
 import { isSentBack, type SentBackStep } from '../../../expenses/SentBack/SentBackBefore.tsx'
 
 /** A report as its page gets it. */
@@ -51,12 +52,18 @@ export function reachedAt(report: WholeReport): Partial<Record<ReportState, stri
 export const isHeld = ({ missing, findings }: Pick<ReportExpense, 'missing' | 'findings'>): boolean =>
   missing.length > 0 || findings.some(({ level }) => level === 'block')
 
-const RULES = ['limit', 'receipt-required', 'max-delay', 'duplicate'] as const
+const RULES = ['limit', 'policy-amount', 'policy-booking', 'receipt-required', 'max-delay', 'duplicate'] as const
 
-export type ToExplain = { expense: ReportExpense; kind: (typeof RULES)[number] }
+/** An expense as far as a question about what a rule found in it goes. */
+export type Explainable = Pick<ReportExpense, 'id' | 'merchant' | 'merchantLatin'> & {
+  trip: { from: string; to: string } | null
+  policy?: ReportExpense['policy']
+  findings: readonly (FoundByPolicy & Pick<Finding, 'level' | 'explanation'>)[]
+}
+export type ToExplain = { expense: Explainable; kind: (typeof RULES)[number] }
 
 /** Where a rule of the company warns, and the person can say why it is so. A rule that finds two things asks once. */
-export function warnedBy(expenses: readonly ReportExpense[]): ToExplain[] {
+export function warnedBy(expenses: readonly Explainable[]): ToExplain[] {
   return expenses.flatMap((expense) =>
     RULES.filter((rule) => expense.findings.some(({ kind, level }) => kind === rule && level === 'warn')).map(
       (kind) => ({ expense, kind }),

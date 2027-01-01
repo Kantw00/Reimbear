@@ -5,7 +5,10 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button } from '../../../components/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { useAccountLines } from '../../admin/account/national.ts'
+import { useCountryNames } from '../../admin/account/useCountryNames.ts'
 import { useDates } from '../Exports/dates.ts'
+import { wordsFor } from './confirming.ts'
 import { HeldAccount } from './HeldAccount.tsx'
 import styles from './Payments.module.css'
 import { ProofDialog } from './ProofDialog.tsx'
@@ -49,14 +52,17 @@ function AccountToConfirm({ account, onDecided }: { account: Account; onDecided:
   const dates = useDates()
   const titleId = useId()
   const [asked, setAsked] = useState<'confirm' | 'refuse' | null>(null)
-  const { person, changed, previousEnd, enteredAt } = account
+  const linesOf = useAccountLines()
+  const { nameOf } = useCountryNames()
+  const { person, changed, previousEnd, enteredAt, national } = account
+  const words = wordsFor(national)
   // The account of the company goes by its holder.
   const name = person?.name ?? account.name
   const date = dates.day(enteredAt)
   const about = person === null ? 'companyText' : changed ? 'changedText' : 'firstText'
   return (
     <section className={styles.account} aria-labelledby={titleId}>
-      <h2 id={titleId}>{t(`accounting.payment.confirm.${changed ? 'changed' : 'first'}`, { name })}</h2>
+      <h2 id={titleId}>{t(`${words}.${changed ? 'changed' : 'first'}`, { name })}</h2>
       <Alert kind="warning">{t(`accounting.payment.confirm.${about}`, { date })}</Alert>
       <dl>
         {person && (
@@ -73,22 +79,23 @@ function AccountToConfirm({ account, onDecided }: { account: Account; onDecided:
               : t('accounting.payment.endsIn', { end: previousEnd })}
           </dd>
         </div>
-        <div>
-          <dt>{t(`accounting.payment.confirm.${changed ? 'new' : 'only'}`)}</dt>
-          <dd>{groupsOfFour(account.iban)}</dd>
-        </div>
+        {(national === null
+          ? [{ label: t(`accounting.payment.confirm.${changed ? 'new' : 'only'}`), value: groupsOfFour(account.iban) }]
+          : linesOf(national, nameOf(national.country))
+        ).map(({ label, value }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
         <div>
           <dt>{t('accounting.payment.confirm.holder')}</dt>
           <dd>{account.name}</dd>
         </div>
       </dl>
       <div className={styles.choices}>
-        <Button
-          variant="secondary"
-          aria-label={t('accounting.payment.confirm.yesOf', { name })}
-          onClick={() => setAsked('confirm')}
-        >
-          {t('accounting.payment.confirm.yes')}
+        <Button variant="secondary" aria-label={t(`${words}.yesOf`, { name })} onClick={() => setAsked('confirm')}>
+          {t(`${words}.yes`)}
         </Button>
         <Button
           variant="danger"
@@ -100,10 +107,14 @@ function AccountToConfirm({ account, onDecided }: { account: Account; onDecided:
       </div>
       {asked === 'confirm' && (
         <ProofDialog
-          title={t('accounting.payment.confirm.yesTitle')}
-          description={t('accounting.payment.confirm.yesText', { name, iban: groupsOfFour(account.iban) })}
-          action={t('accounting.payment.confirm.yes')}
-          done={t('accounting.payment.confirm.confirmed')}
+          title={t(`${words}.yesTitle`)}
+          description={
+            national === null
+              ? t('accounting.payment.confirm.yesText', { name, iban: groupsOfFour(account.iban) })
+              : t('accounting.payment.confirm.national.yesText', { name, number: national.accountNumber })
+          }
+          action={t(`${words}.yes`)}
+          done={t(`${words}.confirmed`)}
           send={(body) => api.POST('/api/bank-accounts/{id}/confirm', { params: { path: { id: account.id } }, body })}
           onClose={() => setAsked(null)}
           onDecided={onDecided}

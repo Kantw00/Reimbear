@@ -192,7 +192,7 @@ Die Spesenabrechnung „{{title}}“ von {{ownerName}} über {{amount}} wurde ge
     subject: 'Die Buchhaltung hat etwas in Ihrer Spesenabrechnung geändert',
     text: `Guten Tag,
 
-Die Buchhaltung hat geändert, wie Ihre Spesenabrechnung „{{title}}“ über {{amount}} verbucht wird: eine Kategorie, ein Projekt oder die MWST. Der Betrag bleibt gleich.
+Die Buchhaltung hat geändert, wie Ihre Spesenabrechnung „{{title}}“ über {{amount}} verbucht wird: eine Kategorie, ein Projekt oder die {{tax}}. Der Betrag bleibt gleich.
 
 Sie müssen nichts tun. Öffnen Sie die Spesenabrechnung, um zu sehen, was geändert wurde und von wem:
 

@@ -2,6 +2,7 @@ import { type FormEvent, useId, useState } from 'react'
 import { useErrorText } from '../../../api/errors.ts'
 import { Alert, Button, Dialog, TextField } from '../../../components/index.ts'
 import { FAR_FROM_RATE } from '../../../expenses/Findings/Findings.tsx'
+import { useFoundByPolicy } from '../../../expenses/policy/useFound.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import type { ToExplain } from './reportData.ts'
 import { TextArea } from './TextArea.tsx'
@@ -171,6 +172,13 @@ export function ExplainDialog({
 }: ExplainDialogProps) {
   const { t } = useTranslation()
   const { nameOf, percent } = useWords()
+  const foundByPolicy = useFoundByPolicy()
+  /** With a policy, the figures: nobody has to open the expense again to know what is asked. */
+  const hintOf = ({ expense, kind }: ToExplain) => {
+    const figures = expense.findings.filter((finding) => finding.kind === kind).map(foundByPolicy)
+    const said = figures.filter((each) => each !== null)
+    return said.length > 0 ? said.join(' ') : t(`refusals.findings.${kind}`, { most: percent(FAR_FROM_RATE) })
+  }
   return (
     <Dialog
       open
@@ -197,7 +205,7 @@ export function ExplainDialog({
               name: nameOf(each.expense),
               flag: t(`reports.flags.${each.kind}`),
             })}
-            hint={t(`refusals.findings.${each.kind}`, { most: percent(FAR_FROM_RATE) })}
+            hint={hintOf(each)}
             optional
             rows={2}
             maxLength={500}

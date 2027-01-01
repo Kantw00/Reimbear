@@ -1,15 +1,18 @@
 import { randomUUID } from 'node:crypto'
-import type { Currency } from '@reimbear/core'
 import {
   accountProblem,
   type BatchProblemCode,
   buildPain001,
   buildPaymentList,
+  hasApostrophes,
+  hasBankFile,
   InvalidBatch,
+  isReached,
+  type ListBatch,
   type PaymentBatch,
 } from '@reimbear/payments'
 import { and, eq, inArray, isNull, or } from 'drizzle-orm'
-import { bankAccount } from '../db/accounting-schema.ts'
+import { bankAccount, type PaymentBatchRow } from '../db/accounting-schema.ts'
 import type { Tx } from '../db/client.ts'
 import type { ReportRow } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
@@ -46,12 +49,20 @@ export type PlannedPayment = {
   reports: ReportRow[]
 }
 
-type BatchHeader = Pick<PaymentBatch, 'id' | 'createdAt' | 'executeOn'> & { currency: Currency }
+type BatchHeader = Pick<PaymentBatch, 'id' | 'createdAt' | 'executeOn'> & { currency: string }
 
-/** The two currencies whose banks share a format. The others get a list for a spreadsheet. */
-const FILE_KINDS: Partial<Record<Currency, 'pain.001'>> = { CHF: 'pain.001', EUR: 'pain.001' }
+/** Where the company is, and what its banks take follows from it. */
+export type Payer = { country: string; account: Account }
 
-export const fileKindOf = (currency: Currency) => FILE_KINDS[currency] ?? 'csv'
+/** How a person is paid from the account of the company: by the file for the bank, or from a list to type from. */
+export type Way = 'file' | 'list'
+
+/**
+ * Whether a company can give its bank a file, as far as we know. Without an account yet, its country and its currency
+ * tell. A file cannot name an account of the company that has no IBAN, or that its scheme does not reach.
+ */
+export const canUseFile = ({ country, account: { details } }: Payer, currency: string): boolean =>
+  hasBankFile({ country, currency }) && (details === null || isReached(details, currency))
 
 export const NO_ACCOUNT: Account = { state: 'none', ibanEnd: null, details: null }
 
@@ -97,51 +108,75 @@ export const isOwedBack = ({ reversesId, total }: Pick<ReportRow, 'reversesId' |
 /** Whether the bank is asked to pay it. A sum of zero is settled without a transfer. */
 export const isTransfer = ({ amount, byHand }: { amount: number; byHand: boolean }): boolean => amount > 0 && !byHand
 
+export type WrittenBatch = {
+  /** What the payments need, whether or not there is a problem. */
+  kind: PaymentBatchRow['fileKind']
+  /** Each transfer by the id of its payment, and how it is paid. */
+  ways: ReadonlyMap<string, Way>
+  /** The file for the bank and the list. Each is null without a payment of its own, and both when there is a problem. */
+  file: Buffer | null
+  list: Buffer | null
+  /** Whether numbers in the list have an apostrophe in front. */
+  hasApostrophes: boolean
+  problems: Problem[]
+}
+
 /**
- * Writes the file of a batch and finds everything that stands in its way. The file holds the transfers of `payments`
- * and nothing else. It is null when there is none, or a problem.
+ * Writes the files of a batch and finds everything that stands in its way. They hold the transfers of `payments` and
+ * nothing else: those that the scheme reaches are in the file for the bank, and the others are in the list.
  */
-export function writeFile(
-  header: BatchHeader,
-  payer: Account,
-  payments: readonly PlannedPayment[],
-): { file: Buffer | null; problems: Problem[] } {
+export function writeFiles(header: BatchHeader, payer: Payer, payments: readonly PlannedPayment[]): WrittenBatch {
+  const { currency } = header
   const problems: Problem[] = []
-  const transfers: PaymentBatch['payments'][number][] = []
+  const ways = new Map<string, Way>()
+  const transfers: Record<Way, ListBatch['payments'][number][]> = { file: [], list: [] }
+  const hasFile = canUseFile(payer, currency)
   for (const payment of payments) {
     const { id, personId, amount, account, reports } = payment
-    const code = problemOf(payment, header.currency)
+    const { details } = account
+    const code = problemOf(payment, currency)
     if (code !== null) problems.push({ userId: personId, code })
-    else if (isTransfer(payment) && account.details !== null) {
-      const { iban, name, address } = account.details
-      transfers.push({
-        id,
-        creditor: { iban, name, address },
-        amount,
-        currency: header.currency,
-        text: numbersOf(reports, TEXT_LENGTH),
-      })
+    if (!isTransfer(payment) || details === null) continue
+    const way = hasFile && isReached(details, currency) ? 'file' : 'list'
+    ways.set(id, way)
+    if (code !== null) continue
+    const { id: _, ...creditor } = details
+    transfers[way].push({ id, creditor, amount, currency, text: numbersOf(reports, TEXT_LENGTH) })
+  }
+  const used = new Set(ways.values())
+  const kind = used.size === 2 ? 'pain.001+csv' : used.has('list') || !hasFile ? 'csv' : 'pain.001'
+  const nothing = { kind, ways, file: null, list: null, hasApostrophes: false } as const
+  const payerDetails = payer.account.details
+  if (payerDetails === null) {
+    // Whoever is paid another way needs no account of the company.
+    const needsOne = payments.some(isTransfer)
+    return {
+      ...nothing,
+      problems: [...(needsOne ? [{ userId: null, code: payerProblem(payer.account) }] : []), ...problems],
     }
   }
-  if (payer.details === null)
-    return { file: null, problems: [{ userId: null, code: payerProblem(payer) }, ...problems] }
-  if (transfers.length === 0) return { file: null, problems }
 
-  const build = fileKindOf(header.currency) === 'pain.001' ? buildPain001 : buildPaymentList
-  const { iban, name, address } = payer.details
-  const debtor = { iban, name, address }
-  try {
-    const file = Buffer.from(build({ ...header, debtor, payments: transfers }), 'utf8')
-    return { file: problems.length === 0 ? file : null, problems }
-  } catch (error) {
-    if (!(error instanceof InvalidBatch)) throw error
-    const personOf = new Map(payments.map(({ id, personId }) => [id, personId]))
-    const found = error.problems.map(({ paymentId, code }) => ({
-      userId: paymentId === null ? null : (personOf.get(paymentId) ?? null),
-      code,
-    }))
-    return { file: null, problems: [...problems, ...found] }
+  const { id: _, ...debtor } = payerDetails
+  const personOf = new Map(payments.map(({ id, personId }) => [id, personId]))
+  const written = (way: Way, build: () => string): Buffer | null => {
+    if (transfers[way].length === 0) return null
+    try {
+      return Buffer.from(build(), 'utf8')
+    } catch (error) {
+      if (!(error instanceof InvalidBatch)) throw error
+      for (const { paymentId, code } of error.problems) {
+        const userId = paymentId === null ? null : (personOf.get(paymentId) ?? null)
+        // Both files name the company.
+        if (!problems.some((known) => known.userId === userId && known.code === code)) problems.push({ userId, code })
+      }
+      return null
+    }
   }
+  const file = written('file', () => buildPain001({ ...header, debtor, payments: transfers.file } as PaymentBatch))
+  const listed: ListBatch = { ...header, debtor, payments: transfers.list }
+  const list = written('list', () => buildPaymentList(listed))
+  if (problems.length > 0) return { ...nothing, problems }
+  return { kind, ways, file, list, hasApostrophes: list !== null && hasApostrophes(listed), problems }
 }
 
 /** Why the company cannot pay from its account, which is not in use. One that waits was never confirmed. */
@@ -149,7 +184,7 @@ export const payerProblem = ({ state }: Account) =>
   state === 'held' ? 'COMPANY_ACCOUNT_HELD' : 'COMPANY_ACCOUNT_MISSING'
 
 /** Why a person cannot be paid as planned, before the file has its say. */
-function problemOf(payment: PlannedPayment, currency: Currency): PersonProblem | null {
+function problemOf(payment: PlannedPayment, currency: string): PersonProblem | null {
   // The database refuses it too, also for whoever is paid another way.
   if (payment.reports.some((report) => report.currency !== currency)) return 'other-currency'
   if (payment.amount < 0) return 'PAYMENT_NEGATIVE'
@@ -158,7 +193,9 @@ function problemOf(payment: PlannedPayment, currency: Currency): PersonProblem |
   if (state === 'none') return 'NO_ACCOUNT'
   if (state === 'held') return 'ACCOUNT_HELD'
   if (details === null) return 'ACCOUNT_NOT_CONFIRMED'
-  return accountProblem(details.iban, currency) === null ? null : 'NOT_PAYABLE_IN_FILE'
+  // What no file reaches is in the list. An IBAN that is wrong, or that takes an invoice only, is in neither.
+  const problem = details.iban === undefined ? null : accountProblem(details.iban, currency)
+  return problem === 'invalid' || problem === 'qr-iban' ? 'NOT_PAYABLE_IN_FILE' : null
 }
 
 /** What both standards take. Their files would cut a longer text, and with it the last number. */

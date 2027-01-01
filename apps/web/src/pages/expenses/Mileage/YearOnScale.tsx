@@ -1,21 +1,22 @@
+import { type DistanceUnit, formatDistance } from '@reimbear/core'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { yearOf } from './parts.ts'
 import type { Estimate } from './trip.ts'
-import { distanceWords } from './words.ts'
 import styles from './YearOnScale.module.css'
 
 type YearOnScaleProps = {
-  rule: Estimate['rule']
+  rule: Extract<Estimate['rule'], { kind: 'scale' }>
   trip: { metres: number; metresBefore: number }
   year: string
+  unit: DistanceUnit
 }
 
 /** The kilometres of the year on the scale, with the place where the rate changes. */
-export function YearOnScale({ rule, trip, year }: YearOnScaleProps) {
+export function YearOnScale({ rule, trip, year, unit }: YearOnScaleProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const { before, after, boundary, paysMore } = yearOf(rule, trip)
-  const write = (metres: number) => distanceWords(locale, metres)
+  const write = (metres: number) => formatDistance({ metres }, unit, locale)
   const end = Math.max((boundary ?? 0) * 1.2, after * 1.1)
   const share = (metres: number) => `${(metres / end) * 100}%`
 

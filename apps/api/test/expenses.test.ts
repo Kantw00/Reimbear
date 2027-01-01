@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { NO_FACTS } from '@reimbear/core'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { reading } from '../src/db/accounting-schema.ts'
@@ -80,6 +81,9 @@ describe('a purchase', () => {
       trip: null,
       wasSent: false,
       missing: [],
+      // Without a policy, nothing is asked for it and nothing is said.
+      ...NO_FACTS,
+      ...{ policy: null, ask: null },
       findings: [],
     }
     expect(await ada.buy(body)).toEqual({ status: 201, body: stored })
@@ -209,7 +213,8 @@ describe('a purchase', () => {
       [{ country: 'XX' }, 422, 'UNKNOWN_COUNTRY'],
       [{ country: 'EU' }, 422, 'UNKNOWN_COUNTRY'],
       [{ currency: 'XXX' }, 422, 'UNKNOWN_CURRENCY'],
-      [{ spentOn: '2026-12-27' }, 422, 'DATE_IN_FUTURE'],
+      // At noon UTC the 27th has begun in New Zealand, and the 28th nowhere.
+      [{ spentOn: '2026-12-28' }, 422, 'DATE_IN_FUTURE'],
       [{ categoryId: other.categoryId }, 422, 'UNKNOWN_CATEGORY'],
       [{ categoryId: archived }, 422, 'UNKNOWN_CATEGORY'],
       [{ projectId: randomUUID() }, 422, 'UNKNOWN_PROJECT'],
@@ -227,7 +232,11 @@ describe('a purchase', () => {
     expect((await ada.read(body.id)).body).toEqual(body)
   })
 
-  test('is not in the future by the day of the company, not by that of the server', async () => {
+  test('is no day that has begun nowhere, and can be one that has not begun where the company is', async () => {
+    vi.setSystemTime(new Date('2026-12-26T09:59:00Z')) // One minute before midnight on the Line Islands.
+    expect(await ada.buy({ ...lunch, spentOn: '2026-12-27' })).toEqual(refused(422, 'DATE_IN_FUTURE'))
+    vi.setSystemTime(new Date('2026-12-26T10:00:00Z'))
+    expect(await ada.buy({ ...lunch, spentOn: '2026-12-27' })).toMatchObject({ status: 201 })
     vi.setSystemTime(new Date('2026-12-26T23:30:00Z')) // Past midnight in Zurich.
     expect(await ada.buy({ ...lunch, spentOn: '2026-12-27' })).toMatchObject({ status: 201 })
     expect(await ada.buy({ ...lunch, spentOn: '2026-12-28' })).toEqual(refused(422, 'DATE_IN_FUTURE'))
@@ -255,6 +264,9 @@ describe('the amount in the currency of the company', () => {
     const far = await ada.buy({ ...dinner, chargedAmount: 9800 })
     expect(far.body).toMatchObject({ companyAmount: 9800, ...card })
     expect(kindsOf(far)).toEqual(['charged-far-from-rate'])
+    // With the rate that it was compared with, and who published it.
+    const official = { rate: '0.9249', day: '2026-12-24', source: 'ecb' }
+    expect(far.body.findings[0]?.detail).toEqual({ fields: [], official })
     const back = await ada.change(far.body.id, { version: 1, chargedAmount: null })
     expect(back.body).toMatchObject({ companyAmount: 9249, rateSource: 'ecb', findings: [] })
   })
@@ -404,7 +416,9 @@ test('a wrong currency and one without an official rate are flagged', async () =
   await seedRates(superDb, 'ec-monthly', '2026-12-01', { EGP: '55.9', CHF: '0.93' })
   const cairo = { country: 'EG', currency: 'EGP', amount: 10_000 }
   expect((await eve.buy(cairo)).body).toMatchObject({ companyAmount: 179, rateSource: 'ec-monthly' })
-  expect(kindsOf(await eve.buy({ ...cairo, chargedAmount: 10_000 }))).toEqual(['charged-far-from-rate'])
+  const far = await eve.buy({ ...cairo, chargedAmount: 10_000 })
+  expect(kindsOf(far)).toEqual(['charged-far-from-rate'])
+  expect(far.body.findings[0]?.detail).toMatchObject({ official: { day: '2026-12-01', source: 'ec-monthly' } })
   expect(kindsOf(await eve.buy({ ...cairo, amount: 9_000, typedRate: '1' }))).toEqual(['charged-far-from-rate'])
   expect(kindsOf(await eve.buy({ ...cairo, amount: 8_000, typedRate: '0.018' }))).toEqual([])
 

@@ -1,4 +1,4 @@
-import { can } from '@reimbear/core'
+import { can, type Distance, type DistanceUnit, formatDistance } from '@reimbear/core'
 import { Link } from 'react-router'
 import { useCompany } from '../../../api/company.tsx'
 import { useErrorText } from '../../../api/errors.ts'
@@ -9,7 +9,6 @@ import { type MapsStatus, TRIP_DISTANCE } from '../../../expenses/maps/mapsRoute
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './MeasuredDistance.module.css'
 import { type Measure, NOT_FOUND } from './useDistance.ts'
-import { distanceWords } from './words.ts'
 
 const PROVIDER = 'https://www.geoapify.com/'
 const MAP = 'https://www.openstreetmap.org/copyright'
@@ -56,12 +55,13 @@ type MeasuredDistanceProps = {
   measure: Measure | null
   bothWays: boolean
   /** What the distance is now, or null when there is none. */
-  metres: number | null
+  distance: Distance | null
+  unit: DistanceUnit
   onTake: () => void
 }
 
 /** Below the distance: how much was measured, or why nothing was. Beside another distance, the way back to it. */
-export function MeasuredDistance({ measure, bothWays, metres, onTake }: MeasuredDistanceProps) {
+export function MeasuredDistance({ measure, bothWays, distance, unit, onTake }: MeasuredDistanceProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const errorText = useErrorText('trip')
@@ -74,7 +74,7 @@ export function MeasuredDistance({ measure, bothWays, metres, onTake }: Measured
       return measure.why === 'NOT_CHOSEN' ? t('expenses.mileage.measured.notChosen') : errorText(measure.why)
     }
     const { hasFerry, hasToll } = measure
-    const distance = distanceWords(locale, measure.metres)
+    const distance = formatDistance({ metres: measure.metres }, unit, locale)
     const onTheWay = hasFerry ? (hasToll ? 'ferryAndToll' : 'ferry') : hasToll ? 'toll' : null
     return [
       t(`expenses.mileage.measured.${bothWays ? 'wayBack' : 'way'}`, { distance }),
@@ -89,8 +89,8 @@ export function MeasuredDistance({ measure, bothWays, metres, onTake }: Measured
       <p role="status">{said}</p>
       {isOther && (
         <div className={styles.other}>
-          {metres !== null && (
-            <p>{t('expenses.mileage.measured.yours', { distance: distanceWords(locale, metres) })}</p>
+          {distance !== null && (
+            <p>{t('expenses.mileage.measured.yours', { distance: formatDistance(distance, unit, locale) })}</p>
           )}
           <Button variant="secondary" onClick={onTake}>
             {t('expenses.mileage.measured.take')}

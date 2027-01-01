@@ -60,7 +60,7 @@ The expense “{{title}}” of {{ownerName}}, for {{amount}}, was approved. You 
     subject: 'Accounting changed something in your expense',
     text: `Hello,
 
-Accounting changed how your expense “{{title}}” for {{amount}} is booked: the category, the project or the VAT. The amount stays the same.
+Accounting changed how your expense “{{title}}” for {{amount}} is booked: the category, the project or the {{tax}}. The amount stays the same.
 
 There is nothing to do. Open the expense to see what was changed, and by whom:
 

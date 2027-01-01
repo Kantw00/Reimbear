@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Readable } from 'node:stream'
-import type { Country } from '@reimbear/core'
-import { todayIn } from '@reimbear/core'
+import { type AnyCountry, TIME_ZONES, todayIn } from '@reimbear/core'
 import {
   buildCsv,
   buildFec,
@@ -103,6 +102,7 @@ async function writeExport(
     total: booked.flatMap(({ lines }) => lines).reduce((sum, { gross }) => sum + gross, 0),
     bodySha256,
     createdBy: userId,
+    validatedOn: validationDay(entries, todayIn(settings.timeZone, new Date())),
   })
   const items = await tx
     .insert(exportItem)
@@ -124,6 +124,14 @@ async function writeExport(
     targetId: id,
     data: { number, firstEntry, lastEntry: firstEntry + entries.length - 1 },
   })
+}
+
+/**
+ * The day on which the entries of an export are validated: this one, and never one before an entry, which a FEC cannot
+ * hold. Another time zone can have been chosen while the export was being made.
+ */
+function validationDay(entries: readonly Entry[], today: string): string {
+  return [today, ...entries.map(({ date }) => date)].sort().at(-1) ?? today
 }
 
 function requireReviewed(reports: readonly ReportRow[], asked: readonly string[], userId: string): void {
@@ -265,7 +273,7 @@ export async function listExports(deps: Deps, companyId: string, page: { before?
 /** The reviewed reports, by the month in which their entries will be: the one of their review. */
 export async function readyExports(deps: Deps, companyId: string) {
   return withCompany(deps.db, companyId, async (tx) => {
-    const { country, currency } = await companyOf(tx, companyId)
+    const { timeZone, currency } = await companyOf(tx, companyId)
     const rows = await tx
       .select({ row: report, ownerName: memberView.name, expenses: count(expense.id) })
       .from(report)
@@ -278,7 +286,7 @@ export async function readyExports(deps: Deps, companyId: string) {
       const { id, number, title, ownerId, total, reviewedAt, reversesId } = row
       if (total === null || reviewedAt === null) throw new Error('A reviewed report lacks its total or its time')
       return {
-        month: todayIn(country, reviewedAt).slice(0, 7),
+        month: todayIn(timeZone, reviewedAt).slice(0, 7),
         report: {
           id,
           number,
@@ -325,7 +333,7 @@ export async function exportFile(
 }
 
 /** What accounting software of the country usually reads, for a company that has not chosen. */
-const COUNTRY_FORMATS: Partial<Record<Country, CsvFormat>> = {
+const COUNTRY_FORMATS: Partial<Record<AnyCountry, CsvFormat>> = {
   AT: CSV_FORMATS.german,
   CH: CSV_FORMATS.swiss,
   DE: CSV_FORMATS.german,
@@ -340,12 +348,13 @@ function csvFile({ number }: ExportRow, entries: readonly Entry[], settings: Acc
 }
 
 function fecFile(
-  { createdAt }: ExportRow,
+  { createdAt, validatedOn }: ExportRow,
   entries: readonly Entry[],
-  { country, siren }: AccountingSettings,
+  { country, currency, siren }: AccountingSettings,
   closingDate: string | undefined,
 ): ExportFile {
   if (country !== 'FR') throw new ApiError(422, 'FEC_ONLY_IN_FRANCE')
+  if (currency !== 'EUR') throw new ApiError(422, 'FEC_ONLY_IN_EUROS')
   if (siren === null) throw new ApiError(422, 'SIREN_MISSING')
   if (closingDate === undefined) throw new ApiError(422, 'CLOSING_DATE_MISSING')
   // The last guard, for what was exported before the company was in France.
@@ -353,7 +362,8 @@ function fecFile(
   return {
     name: fecFileName(siren, closingDate),
     type: 'text/plain; charset=utf-8',
-    content: buildFec(entries, { validatedOn: todayIn(country, createdAt) }),
+    // Without a day of its own, it was made when every company in France had the zone of Paris.
+    content: buildFec(entries, { validatedOn: validatedOn ?? todayIn(TIME_ZONES.FR, createdAt) }),
   }
 }
 

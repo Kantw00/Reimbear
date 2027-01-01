@@ -12,6 +12,7 @@
     "readyHelp": "Every receipt that is needed is there and every amount is within the rules. Open one to look at it, or tick several and approve them together.",
     "flagged": "Look before you approve",
     "flaggedHelp": "Something was found here. Open each one to decide.",
+    "uncheckedHelp": "Something was found here, or a limit could not be checked. Open each one to decide.",
     "flaggedBelow": "Look before you approve: {{what}}",
     "all": "Select all",
     "select": "Select {{name}}",
@@ -64,7 +65,10 @@
     "writeWhole": "Write about the whole report",
     "left_one": "{{count}} flagged expense not looked at yet.",
     "left_other": "{{count}} flagged expenses not looked at yet.",
-    "look": "Show what was flagged"
+    "look": "Show what was flagged",
+    "leftUnchecked_one": "{{count}} expense was not checked against the policy. Look at it first.",
+    "leftUnchecked_other": "{{count}} expenses were not checked against the policy. Look at them first.",
+    "lookUnchecked": "Show what was not checked"
   },
   "decision": {
     "correct": "Ask for a correction",
@@ -90,7 +94,7 @@
     "paid": {
       "plain": "Paid as {{amount}}.",
       "ecb": "Paid as {{amount}}, at {{rate}} on {{day}}, a rate of the European Central Bank.",
-      "ec-monthly": "Paid as {{amount}}, at {{rate}}, the monthly rate of the European Commission.",
+      "ec-monthly": "Paid as {{amount}}, at {{rate}}, the monthly rate of the European Commission for {{day}}.",
       "card": "Paid as {{amount}}. What the card was charged counts.",
       "typed": "Paid as {{amount}}, at {{rate}}, a rate that was typed by hand."
     },
@@ -105,9 +109,14 @@
       "project": "Project",
       "attendees": "Who took part",
       "distance": "Distance",
-      "note": "Note"
+      "note": "Note",
+      "city": "City",
+      "nights": "Nights",
+      "meal": "Meal",
+      "journey": "Journey",
+      "booked": "Booked on",
+      "departure": "Departure"
     },
-    "distance": "{{km}} km",
     "read": "Read on the receipt: {{value}}",
     "measured": "Measured: {{value}}",
     "nothingRead": "Nothing was read here",
@@ -148,6 +157,8 @@
     "rate-set-by-driver": "Own mileage rate",
     "mileage-year-set-right": "Sets the year right",
     "distance-changed": "Distance changed",
-    "distance-not-measured": "Distance not measured"
+    "distance-not-measured": "Distance not measured",
+    "policy-amount": "Above the limit",
+    "policy-booking": "Booked late"
   }
 }

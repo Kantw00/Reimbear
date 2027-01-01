@@ -367,7 +367,7 @@ describe('cancelled', () => {
 
     const [person] = (await ready()).people
     expect(person.reports).toMatchObject([
-      { id: hers.id, downloadedBatch: { number: 2, downloadedAt: expect.any(String) } },
+      { id: hers.id, downloadedBatch: { number: 2, downloadedAt: expect.any(String), fileKind: 'pain.001' } },
     ])
   })
 
@@ -407,6 +407,7 @@ test('the batches are listed from the latest, by pages, with who was paid what',
       currency: 'CHF',
       executeOn: expect.any(String),
       fileKind: 'pain.001',
+      hasApostrophes: false,
       hasFile: true,
       companyAccountStopped: false,
       total: 5850,
@@ -415,6 +416,7 @@ test('the batches are listed from the latest, by pages, with who was paid what',
           person: { userId: ids.ada, name: 'ada' },
           amount: 5850,
           byHand: false,
+          way: 'file',
           ibanEnd: account?.ibanEnd,
           accountStopped: false,
           reports: hers.map(({ id, number }, index) => ({ id, number, amount: [4650, 1200][index] })),

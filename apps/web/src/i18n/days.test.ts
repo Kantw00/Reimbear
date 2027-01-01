@@ -1,5 +1,6 @@
+import type { RegionalLocale } from '@reimbear/core'
 import { expect, test, vi } from 'vitest'
-import { writeDay, writeDays } from './days.ts'
+import { writeDay, writeDays, writeRateDay } from './days.ts'
 
 test('a day has the name of its month, in the order of the locale', () => {
   expect(writeDay('2026-12-26', 'en-GB')).toBe('26 December 2026')
@@ -48,4 +49,31 @@ test.each([
   expect(writeDays('2025-12-28', '2026-01-03', locale, unlessThisOne)).toBe(inTwoYears)
   expect(writeDays('2026-09-05', '2026-09-05', locale)).toBe(writeDay('2026-09-05', locale))
   vi.useRealTimers()
+})
+
+// Not offered yet. In the first two the month comes first.
+test.each([
+  ['en-US', 'March 4–9', 'March 28 – April 3, 2027', 'December 28, 2026 – January 3, 2027', ', 2027'],
+  ['en-CA', 'March 4–9', 'March 28 – April 3, 2027', 'December 28, 2026 – January 3, 2027', ', 2027'],
+  ['en-IN', '4–9 March', '28 March – 3 April 2027', '28 December 2026 – 3 January 2027', ' 2027'],
+  ['fr-CA', '4–9 mars', '28 mars – 3 avril 2027', '28 décembre 2026 – 3 janvier 2027', ' 2027'],
+])('several days in %s', (name, inOneMonth, inTwoMonths, inTwoYears, year) => {
+  vi.setSystemTime(new Date('2027-12-26T12:00:00Z'))
+  const locale = name as RegionalLocale
+  const unlessThisOne = { year: 'unless-this-one' } as const
+  expect(writeDays('2027-03-04', '2027-03-09', locale)).toBe(`${inOneMonth}${year}`)
+  expect(writeDays('2027-03-04', '2027-03-09', locale, unlessThisOne)).toBe(inOneMonth)
+  expect(writeDays('2027-03-28', '2027-04-03', locale)).toBe(inTwoMonths)
+  expect(writeDays('2026-12-28', '2027-01-03', locale, unlessThisOne)).toBe(inTwoYears)
+  expect(writeDays('2027-03-04', '2027-03-04', locale)).toBe(writeDay('2027-03-04', locale))
+  vi.useRealTimers()
+})
+
+test('an official rate has the day of the European Central Bank, or the month of the European Commission', () => {
+  const rates = [
+    { source: 'ecb', day: '2026-12-24' },
+    { source: 'ec-monthly', day: '2026-12-01' },
+  ]
+  expect(rates.map((rate) => writeRateDay(rate, 'en-GB'))).toEqual(['24 December 2026', 'December 2026'])
+  expect(rates.map((rate) => writeRateDay(rate, 'fr-CH'))).toEqual(['24 décembre 2026', 'décembre 2026'])
 })

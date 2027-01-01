@@ -13,7 +13,9 @@ type TipProps = { form: Form; currency: string; reading: ReadFields; error: stri
 export function Tip({ form, currency, reading, error }: TipProps) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const [isAsked, setAsked] = useState(false)
+  const [isAsked, setAsked] = useState(form.tip !== null)
+  // Once there was a tip its field stays, also while nothing in it can be read: it must not go away under the hands.
+  if (!isAsked && form.tip !== null) setAsked(true)
   const read = reading.read?.tip.value ?? null
   // Most receipts have none, and a reading then says zero.
   if (!isAsked && form.tip === null && !read && !reading.doubted.includes('tip')) {
@@ -32,6 +34,7 @@ export function Tip({ form, currency, reading, error }: TipProps) {
         currency={currency}
         value={form.tip}
         onChange={(tip) => reading.edit('tip', () => ({ tip }))}
+        onAsk={(isAsking) => reading.ask('tip', 'tip', isAsking)}
         error={error}
       />
       <ReadMark

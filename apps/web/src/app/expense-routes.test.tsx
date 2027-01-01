@@ -24,7 +24,7 @@ const companyOf = (id: string, name: string, roles: Role[]) => ({ id, name, role
 
 /** What the pages of the settings ask for when they open. */
 function settingsAnswers(): Parameters<typeof mockApi>[0] {
-  const { categories, rules, projects, settings, vatRates, mileage } = acme()
+  const { categories, rules, projects, settings, vatRates, mileage, policy, places } = acme()
   return {
     'GET /api/categories': () => json({ categories }),
     'GET /api/rules': () => json({ rules }),
@@ -32,6 +32,9 @@ function settingsAnswers(): Parameters<typeof mockApi>[0] {
     'GET /api/accounting-settings': () => json(settings),
     'GET /api/vat-rates': () => json(vatRates),
     'GET /api/mileage/rates': () => json(mileage),
+    'GET /api/policy': () => json(policy),
+    'GET /api/policy/places': () => json({ currency: 'CHF', places }),
+    'GET /api/policy/official-nights': () => json({ code: 'RATE_UNKNOWN' }, 404),
   }
 }
 
@@ -47,13 +50,19 @@ function signIn(...companies: ReturnType<typeof companyOf>[]) {
     'GET /api/setup': () => json({ setupNeeded: false, signups: 'closed' }),
     'GET /api/session': () => json({ user: ada, method: 'password+totp', next: null, ssoCompanyId: null }),
     'GET /api/companies': () => json({ companies }),
-    'GET /api/companies/current': () => json({}),
+    'GET /api/companies/current': () => json({ country: 'CH', currency: 'CHF', timeZone: 'Europe/Zurich' }),
     'GET /api/approvals': () => json({ reports: [], next: null }),
     'GET /api/look/draft': () => json({ draft: NO_LOOK, adjusted: [] }),
     'GET /api/exports/ready': () => json({ currency: 'CHF', months: [] }),
     'GET /api/exports': () => json({ currency: 'CHF', exports: [], next: null }),
     'GET /api/payments/ready': () =>
-      json({ currency: 'CHF', companyAccount: { state: 'none', ibanEnd: null }, problems: [], people: [] }),
+      json({
+        currency: 'CHF',
+        companyAccount: { state: 'none', ibanEnd: null },
+        hasBankFile: true,
+        problems: [],
+        people: [],
+      }),
     'GET /api/payments': () => json({ batches: [], next: null }),
     'GET /api/bank-accounts/pending': () => json({ accounts: [], held: [] }),
     [`GET /api${REPORT}`]: () => json(reportOf({ title: 'Report' })),
@@ -70,7 +79,7 @@ async function menu() {
     .map((link) => link.textContent)
 }
 
-const OWN = ['My expenses', 'New expense', 'Mileage', 'Account']
+const OWN = ['My expenses', 'New expense', 'Mileage', 'Expense policy', 'Account']
 
 test.each<[Role, string[]]>([
   ['employee', OWN],
@@ -78,7 +87,16 @@ test.each<[Role, string[]]>([
   [
     'accountant',
     [
-      ...['Review', 'Exports', 'Payments', 'Categories', 'Rules', 'Accounting', 'Mileage rates', 'Receipt reading'],
+      ...[
+        'Review',
+        'Exports',
+        'Payments',
+        'Categories',
+        'Policy and rules',
+        'Accounting',
+        'Mileage rates',
+        'Receipt reading',
+      ],
       'Activity',
       ...OWN,
     ],
@@ -86,7 +104,16 @@ test.each<[Role, string[]]>([
   [
     'admin',
     [
-      ...['Members', 'Teams', 'Categories', 'Rules', 'Accounting', 'Mileage rates', 'Receipt reading', 'Look'],
+      ...[
+        'Members',
+        'Teams',
+        'Categories',
+        'Policy and rules',
+        'Accounting',
+        'Mileage rates',
+        'Receipt reading',
+        'Look',
+      ],
       ...['Company', 'Single sign-on', 'Activity'],
       ...OWN,
     ],
@@ -130,7 +157,11 @@ test.each([
   ['/exports', 'Exports'],
   ['/payments', 'Payments'],
   ['/settings/categories', 'Categories'],
-  ['/settings/rules', 'Rules'],
+  ['/settings/rules', 'Policy and rules'],
+  ['/settings/rules/hotels', 'Hotels by place'],
+  ['/settings/rules/hotels/paste', 'Paste a list'],
+  ['/settings/rules/hotels/official', 'Take over the official list'],
+  ['/settings/rules/teams', 'Exceptions for a team'],
   ['/settings/accounting', 'Accounting'],
   ['/settings/mileage', 'Mileage rates'],
   ['/settings/people', 'Teams'],
@@ -152,6 +183,10 @@ test.each<[string, Role[]]>([
   [EXPENSE_PATHS.payments, ['manager', 'admin']],
   [EXPENSE_PATHS.categories, ['employee', 'manager']],
   [EXPENSE_PATHS.rules, ['employee', 'manager']],
+  [EXPENSE_PATHS.policyPlaces, ['employee', 'manager']],
+  [EXPENSE_PATHS.policyPaste, ['manager', 'accountant']],
+  [EXPENSE_PATHS.policyOfficial, ['manager', 'accountant']],
+  [EXPENSE_PATHS.policyTeams, ['employee', 'manager']],
   [EXPENSE_PATHS.accounting, ['employee', 'manager']],
   [EXPENSE_PATHS.mileageRates, ['employee']],
   [EXPENSE_PATHS.people, ['manager', 'accountant']],

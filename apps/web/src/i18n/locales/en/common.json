@@ -10,6 +10,25 @@
     "label": "Language",
     "current": "Language: {{name}}"
   },
+  "timeZone": {
+    "label": "Time zone",
+    "now": "It is now {{time}} there, {{day}}.",
+    "choose": "Choose a time zone",
+    "device": "This device",
+    "all": "All time zones",
+    "areas": {
+      "Africa": "Africa",
+      "America": "America",
+      "Antarctica": "Antarctica",
+      "Arctic": "Arctic",
+      "Asia": "Asia",
+      "Atlantic": "Atlantic",
+      "Australia": "Australia",
+      "Europe": "Europe",
+      "Indian": "Indian Ocean",
+      "Pacific": "Pacific"
+    }
+  },
   "theme": {
     "label": "Appearance",
     "system": "System",
@@ -69,12 +88,13 @@
       "home": "My expenses",
       "newExpense": "New expense",
       "mileage": "Mileage",
+      "policy": "Expense policy",
       "approvals": "Approvals",
       "review": "Review",
       "exports": "Exports",
       "payments": "Payments",
       "categories": "Categories",
-      "rules": "Rules",
+      "rules": "Policy and rules",
       "accounting": "Accounting",
       "mileageRates": "Mileage rates",
       "people": "Teams",

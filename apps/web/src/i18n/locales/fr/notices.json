@@ -177,8 +177,8 @@
       "country": "Un IBAN commence par les deux lettres d’un pays, par exemple CH.",
       "long": "C’est plus long qu’un IBAN de ce pays. Retirez ce qui est en trop.",
       "mistyped": "Cet IBAN est incorrect : un caractère est faux, ou deux sont inversés. Comparez-le avec votre carte.",
-      "abroad": "{{company}} paie en francs suisses, uniquement sur des comptes en Suisse et au Liechtenstein. Saisissez l’un d’eux, ou demandez à la comptabilité de vous payer autrement.",
-      "unreachable": "{{company}} paie en euros, et ses paiements n’atteignent pas le pays de ce compte. Saisissez-en un autre, ou demandez à la comptabilité de vous payer autrement.",
+      "abroad": "Le fichier bancaire de {{company}} n’atteint que les comptes en Suisse et au Liechtenstein. La comptabilité paie celui-ci à partir d’une liste.",
+      "unreachable": "Le fichier bancaire de {{company}} n’atteint pas le pays de ce compte. La comptabilité le paie à partir d’une liste.",
       "good": "Cet IBAN est cohérent"
     },
     "slip": {
@@ -193,7 +193,8 @@
       "title": "Qui voit votre compte",
       "accounting": "La comptabilité le voit en entier, pour le confirmer et pour vous payer.",
       "you": "Vous en voyez les quatre derniers caractères une fois qu’il est enregistré.",
-      "others": "Votre responsable ne le voit jamais. Un administrateur ne le voit que si votre entreprise n’a pas d’autre comptable pour le confirmer."
+      "others": "Votre responsable ne le voit jamais. Un administrateur ne le voit que si votre entreprise n’a pas d’autre comptable pour le confirmer.",
+      "youWhole": "Vous le voyez en entier, pour pouvoir le comparer avec un relevé bancaire."
     },
     "proof": {
       "title": "Est-ce bien vous ?",
@@ -249,7 +250,65 @@
       "accept": "Confirmer l’IBAN",
       "refuse": "Ce n’est pas correct",
       "proofText": "Désormais, l’argent ira sur le compte qui se termine par {{end}}.",
-      "accepted": "L’IBAN est confirmé."
+      "accepted": "L’IBAN est confirmé.",
+      "national": {
+        "accept": "Confirmer le compte",
+        "accepted": "Le compte est confirmé."
+      }
+    },
+    "national": {
+      "without": "Ce compte n’a pas d’IBAN",
+      "with": "Ce compte a un IBAN",
+      "typeAgain": "Les numéros de votre compte n’ont pas été gardés dans ce navigateur pendant votre connexion. Saisissez-les encore une fois : le reste est toujours là.",
+      "country": "Pays de la banque",
+      "bankName": "Nom de la banque",
+      "accountNumber": "Numéro de compte",
+      "again": "Numéro de compte encore une fois",
+      "againHint": "Seul un IBAN révèle de lui-même une faute de frappe : saisissez donc ce numéro deux fois.",
+      "bankCodeHint": "Comme sur un relevé bancaire. Laissez ce champ vide s’il n’y en a pas.",
+      "bankCode": {
+        "routing-number": "Numéro d’acheminement (routing number)",
+        "institution-transit": "Numéro d’institution",
+        "sort-code": "Sort code",
+        "bsb": "BSB",
+        "ifsc": "IFSC",
+        "bank-branch": "Code de la banque",
+        "bank-code": "Code de la banque"
+      },
+      "branchCode": {
+        "institution-transit": "Numéro de transit",
+        "bank-branch": "Code de l’agence"
+      },
+      "wrong": {
+        "routing-number": "Un routing number a neuf chiffres qui concordent. Ici, l’un est faux ou manque : comparez-le avec un relevé bancaire.",
+        "institution-transit": "Un numéro d’institution a trois chiffres.",
+        "sort-code": "Un sort code a six chiffres.",
+        "bsb": "Un BSB a six chiffres.",
+        "ifsc": "Un IFSC a quatre lettres, un zéro, puis six lettres ou chiffres.",
+        "bank-branch": "Un code de banque y a quatre chiffres.",
+        "bank-code": "Utilisez des lettres et des chiffres, comme sur un relevé bancaire, 35 au maximum."
+      },
+      "wrongBranch": {
+        "institution-transit": "Un numéro de transit a cinq chiffres.",
+        "bank-branch": "Un code d’agence y a trois chiffres."
+      },
+      "missing": "Saisissez le numéro de compte.",
+      "exactly": "Un numéro de compte y a {{most}} chiffres. Si le vôtre est plus court, mettez des zéros devant.",
+      "atMost": "Saisissez seulement ce qui fait partie du numéro, sans autres signes, {{most}} caractères au maximum.",
+      "different": "Les deux numéros ne sont pas identiques. Comparez-les avec un relevé bancaire.",
+      "bankMissing": "Saisissez le nom de la banque.",
+      "countryMissing": "Choisissez le pays de la banque.",
+      "accountType": "Type de compte",
+      "chooseType": "Choisir le type",
+      "typeMissing": "Choisissez le type de compte, comme sur un relevé bancaire.",
+      "types": {
+        "checking": "Compte courant (checking)",
+        "savings": "Compte d’épargne (savings)",
+        "ordinary": "Compte ordinaire (futsu)",
+        "current": "Compte courant (current, cheque)",
+        "transmission": "Compte de transmission",
+        "other": "Un autre type"
+      }
     }
   },
   "absence": {

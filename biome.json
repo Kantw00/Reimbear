@@ -6,7 +6,12 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!packages/api-types/openapi.json", "!!packages/api-types/src/api.generated.ts"],
+    "includes": [
+      "**",
+      "!packages/api-types/openapi.json",
+      "!!packages/api-types/src/api.generated.ts",
+      "!apps/api/test/fixtures/v1.0.0/*.json"
+    ],
     "ignoreUnknown": true
   },
   "formatter": {

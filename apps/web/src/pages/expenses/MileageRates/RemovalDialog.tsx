@@ -5,7 +5,7 @@ import { Alert, Button, Dialog, useToast } from '../../../components/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import type { ListedRate } from '../configure/types.ts'
-import { decisionOn, type Official } from './rates.ts'
+import { decisionOn, type Official, priceOf } from './rates.ts'
 import { useRateWords } from './useRateWords.ts'
 
 type RemovalDialogProps = {
@@ -40,8 +40,8 @@ export function RemovalDialog({ rate, rates, official, currency, today, ...on }:
     t('configure.mileage.removal.text', {
       vehicle,
       day,
-      after: decisionWords(before, official),
-      rate: decisionWords(rate, official),
+      after: decisionWords(before && priceOf(before), official),
+      rate: decisionWords(priceOf(rate), official),
     }),
     rate.fromDay < today && t('configure.mileage.form.recalculated', { day }),
     t('configure.mileage.form.kept'),
@@ -52,7 +52,9 @@ export function RemovalDialog({ rate, rates, official, currency, today, ...on }:
   async function remove() {
     setRemoving(true)
     setRefusal(null)
-    const params = { path: { id: rate.id }, query: { expectedPerKm: rate.perKm ?? 'official' } }
+    const { perKm, perMile } = rate
+    const query = perMile === undefined ? { expectedPerKm: perKm ?? 'official' } : { expectedPerMile: perMile }
+    const params = { path: { id: rate.id }, query }
     const { error } = await api.DELETE('/api/mileage/rates/{id}', { params })
     // Gone already is what was asked for.
     if (error && codeOf(error) !== 'NOT_FOUND') {

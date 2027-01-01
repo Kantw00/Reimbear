@@ -12,6 +12,7 @@ import { reminderTasks } from '../notices/reminders.ts'
 import { noticeRoutes } from '../notices/routes.ts'
 import { paymentRoutes } from '../payments/routes.ts'
 import { peopleRoutes } from '../people/routes.ts'
+import { policyRoutes } from '../policy/routes.ts'
 import { privacyRoutes } from '../privacy/routes.ts'
 import { fetchTasks } from '../rates/fetch.ts'
 import { rateRoutes } from '../rates/routes.ts'
@@ -27,6 +28,7 @@ import { settingsRoutes } from '../settings/routes.ts'
 const AREAS = [
   peopleRoutes,
   settingsRoutes,
+  policyRoutes,
   receiptRoutes,
   rateRoutes,
   noticeRoutes,

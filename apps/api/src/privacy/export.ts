@@ -41,7 +41,8 @@ import { requireLeft } from './erase.ts'
 
 const ABOUT =
   'What Reimbear knows of you in this company. Amounts are whole numbers in the smallest unit of their currency, ' +
-  'distances are in metres, and VAT rates are in hundredths of a percent. Other people are not named.'
+  'distances are in metres, and those of trips in miles in hundredths of a mile too, and VAT rates are in hundredths ' +
+  'of a percent. Other people are not named.'
 
 /** Whose data it is, and in which company. */
 type Person = Pick<Member, 'companyId' | 'userId'>
@@ -181,7 +182,7 @@ async function settingsOf(tx: Tx, { companyId, userId }: Person) {
   return { ...found, noticesByEmail: emails }
 }
 
-/** Each account by the end of its IBAN, which is all that its owner sees of it too. */
+/** Each account by the end of its number, which is a secret, and the bank that holds it. An IBAN says its bank itself. */
 async function accountsOf(tx: Tx, { companyId, userId }: Person, key: Buffer) {
   const rows = await tx
     .select()
@@ -191,7 +192,9 @@ async function accountsOf(tx: Tx, { companyId, userId }: Person, key: Buffer) {
   return rows.map((row) => {
     const { state, ibanEnd, createdAt: enteredAt, decidedAt, heldAt } = row
     const details = row.detailsEncrypted === '' ? null : detailsOf(key, row)
-    return { state, ibanEnd, name: details?.name, address: details?.address, enteredAt, decidedAt, heldAt }
+    const { accountNumber: _, ...bank } = details?.national ?? {}
+    const holder = { name: details?.name, address: details?.address, ...(details?.national && { bank }) }
+    return { state, ibanEnd, ...holder, enteredAt, decidedAt, heldAt }
   })
 }
 
@@ -227,6 +230,7 @@ function expenseOf(
       from: trip.fromPlace,
       to: trip.toPlace,
       metres: trip.metres,
+      hundredthsOfMile: trip.hundredthsOfMile ?? null,
       metresBefore: trip.metresBefore,
       measured: measuredOf(trip),
     },

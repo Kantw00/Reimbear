@@ -1,8 +1,10 @@
-import { formatFigures, minorDigits, parseAmount } from '@reimbear/core'
+import { formatFigures, isTwoAmounts, minorDigits } from '@reimbear/core'
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Spinner } from '../../../components/index.ts'
+import { AmountQuestion, isAtQuestion, useReadAmount } from '../../../expenses/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Review.module.css'
+import { useRoom } from './useRoom.ts'
 
 type EditableProps = {
   /** The name of the column, for the arrows of the table. */
@@ -62,7 +64,8 @@ function EditableCell({ column, label, words, children, saving, marked = false, 
         }}
         onKeyDownCapture={(event) => {
           isByPointer.current = false
-          wasClosedByKey.current = event.key === 'Enter' || event.key === 'Escape'
+          const presses = event.key === ' ' && event.target instanceof HTMLButtonElement
+          wasClosedByKey.current = event.key === 'Enter' || event.key === 'Escape' || presses
         }}
       >
         {field({ byPointer: () => isByPointer.current, leave: () => setOpen(false) })}
@@ -208,12 +211,20 @@ type FigureFieldProps = Control & Pick<FigureCellProps, 'value' | 'currency' | '
 function FigureField({ label, value, currency, most, onSave, leave }: FigureFieldProps) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const readAmount = useReadAmount()
   const errorId = useId()
+  const questionId = useId()
   /** Null until something is typed: the value can still change behind an open field. */
   const [text, setText] = useState<string | null>(null)
   const written = formatFigures(value, currency, locale, { grouped: false })
   const [isWrong, setWrong] = useState(false)
+  /** What the text means once the person was asked. */
+  const [answer, setAnswer] = useState<number | null>(null)
+  const read = text === null ? null : (answer ?? readAmount(text, currency))
+  const between = isTwoAmounts(read) ? read : null
   const field = useRef<HTMLInputElement>(null)
+  const beside = useRef<HTMLDivElement>(null)
+  useRoom(field, beside, isWrong || between !== null ? `${isWrong} ${between !== null}` : null)
   const close = useClosing(leave)
 
   useLayoutEffect(() => field.current?.focus(), [])
@@ -228,11 +239,22 @@ function FigureField({ label, value, currency, most, onSave, leave }: FigureFiel
       close()
       return true
     }
-    const amount = parseAmount(text, currency)
+    return saveAmount(typeof read === 'number' ? read : null)
+  }
+  function saveAmount(amount: number | null) {
     const isRight = amount !== null && amount <= most
     if (isRight) close(() => onSave(amount))
     else setWrong(true)
     return isRight
+  }
+  /** Saves with the Enter key. When there is a question, the key goes to its first answer instead. */
+  function enter() {
+    if (between === null) return save()
+    document.getElementById(questionId)?.querySelector('button')?.focus()
+    return false
+  }
+  const leaveFor = (next: EventTarget | null) => {
+    if (next !== field.current && !isAtQuestion(questionId, next)) save()
   }
   return (
     <>
@@ -246,16 +268,35 @@ function FigureField({ label, value, currency, most, onSave, leave }: FigureFiel
         value={text ?? written}
         onChange={(event) => {
           setText(event.target.value)
+          setAnswer(null)
           setWrong(false)
         }}
-        onKeyDown={(event) => onFieldKey(event, save, () => close())}
-        onBlur={save}
+        onKeyDown={(event) => onFieldKey(event, enter, () => close())}
+        onBlur={(event) => leaveFor(event.relatedTarget)}
       />
-      {isWrong && (
-        <span id={errorId} role="alert" className={styles.wrong}>
-          {t('accounting.review.wrongVat', { currency, most: formatFigures(most, currency, locale) })}
-        </span>
-      )}
+      <div ref={beside} className={styles.beside}>
+        {isWrong && (
+          <span id={errorId} role="alert" className={styles.wrong}>
+            {between === null
+              ? t('accounting.review.wrongVat', { currency, most: formatFigures(most, currency, locale) })
+              : t('expenses.parts.amount.unanswered', { text: text?.trim() })}
+          </span>
+        )}
+        <AmountQuestion
+          id={questionId}
+          className={styles.asks}
+          between={between}
+          currency={currency}
+          onLeave={leaveFor}
+          onCancel={() => close()}
+          onAnswer={(amount) => {
+            if (saveAmount(amount)) return
+            setText(formatFigures(amount, currency, locale, { grouped: false }))
+            setAnswer(amount)
+            field.current?.focus()
+          }}
+        />
+      </div>
     </>
   )
 }

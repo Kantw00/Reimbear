@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { todayIn } from '@reimbear/core'
 import { and, desc, eq, inArray, isNotNull, isNull, notExists, type SQL, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
-import { payment, paymentBatch, paymentItem } from '../db/accounting-schema.ts'
+import { type PaymentBatchRow, payment, paymentBatch, paymentItem } from '../db/accounting-schema.ts'
 import type { Tx } from '../db/client.ts'
 import { memberView, type ReportRow, report } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
@@ -10,7 +10,17 @@ import type { Deps } from '../deps.ts'
 import type { Named } from '../people/service.ts'
 import { companyOf } from '../settings/starter.ts'
 import { byName } from './list.ts'
-import { type Account, amountOf, isOwedBack, NO_ACCOUNT, planPayments, readAccounts, writeFile } from './plan.ts'
+import {
+  type Account,
+  amountOf,
+  canUseFile,
+  isOwedBack,
+  NO_ACCOUNT,
+  planPayments,
+  readAccounts,
+  type Way,
+  writeFiles,
+} from './plan.ts'
 
 type ShownAccount = Pick<Account, 'state' | 'ibanEnd'>
 
@@ -20,7 +30,9 @@ export type ReadyPerson = Named & {
   active: boolean
   total: number
   account: ShownAccount
-  /** Why a file cannot pay them. */
+  /** How they are paid, unless another way. Null without an account in use, or when there is nothing to transfer. */
+  way: Way | null
+  /** Why neither a file nor a list can pay them. */
   problems: string[]
   reports: {
     id: string
@@ -30,7 +42,7 @@ export type ReadyPerson = Named & {
     /** It is owed back: whoever pays this person has to take it into the batch. */
     locked: boolean
     /** The last cancelled batch that it was in after its file had been downloaded: the bank may have that file. */
-    downloadedBatch: { number: number; downloadedAt: string } | null
+    downloadedBatch: { number: number; downloadedAt: string; fileKind: PaymentBatchRow['fileKind'] } | null
   }[]
   /** The numbers of the reversals, and of the others that are owed back, that a batch cannot take yet. */
   reversalsNotExported: number[]
@@ -39,6 +51,8 @@ export type ReadyPerson = Named & {
 export type Ready = {
   currency: string
   companyAccount: ShownAccount
+  /** Whether the company can give its bank a file. Without it, everybody is in a list. */
+  hasBankFile: boolean
   /** What stands in the way of every payment. */
   problems: string[]
   people: ReadyPerson[]
@@ -47,16 +61,16 @@ export type Ready = {
 /** The exported reports that no batch holds, by person, with all that would stand in the way of paying them. */
 export async function readyPayments(deps: Deps, { companyId }: Member): Promise<Ready> {
   return withCompany(deps.db, companyId, async (tx) => {
-    const { country, currency } = await companyOf(tx, companyId)
+    const { timeZone, country, currency } = await companyOf(tx, companyId)
     const reports = await unpaidReports(tx, companyId)
     const owners = [...new Set(reports.map(({ ownerId }) => ownerId))]
     const accounts = await readAccounts(tx, deps, companyId, owners)
     const planned = planPayments(reports, accounts)
-    const payer = accounts.get(null) ?? NO_ACCOUNT
-    // The file is written to learn what it refuses, and is thrown away.
+    const payer = { country, account: accounts.get(null) ?? NO_ACCOUNT }
+    // The files are written to learn what they refuse, and are thrown away.
     const now = new Date()
-    const header = { id: randomUUID(), createdAt: now, executeOn: todayIn(country, now), currency }
-    const { problems } = writeFile(header, payer, planned)
+    const header = { id: randomUUID(), createdAt: now, executeOn: todayIn(timeZone, now), currency }
+    const { problems, ways } = writeFiles(header, payer, planned)
 
     const people = await peopleOf(tx, companyId, owners)
     const waiting = await reversalsNotExported(tx, companyId, owners)
@@ -67,16 +81,18 @@ export async function readyPayments(deps: Deps, { companyId }: Member): Promise<
     )
     return {
       currency,
-      companyAccount: shownAccount(payer),
+      companyAccount: shownAccount(payer.account),
+      hasBankFile: canUseFile(payer, currency),
       problems: problems.filter(({ userId }) => userId === null).map(({ code }) => code),
       people: planned
-        .map(({ personId, amount, account, reports: own }) => {
+        .map(({ id, personId, amount, account, reports: own }) => {
           const person = people.get(personId)
           if (!person) throw new Error('The owner of a report was not found')
           return {
             ...person,
             total: amount,
             account: shownAccount(account),
+            way: ways.get(id) ?? null,
             problems: problems.filter(({ userId }) => userId === personId).map(({ code }) => code),
             reports: own.map((row) => ({
               id: row.id,
@@ -140,6 +156,7 @@ async function downloadedBatches(tx: Tx, companyId: string, reportIds: readonly 
     .selectDistinctOn([paymentItem.reportId], {
       reportId: paymentItem.reportId,
       number: paymentBatch.number,
+      fileKind: paymentBatch.fileKind,
       // It is never null here, and the condition below says so.
       downloadedAt: sql<Date>`${paymentBatch.firstDownloadedAt}`.mapWith(paymentBatch.firstDownloadedAt),
     })
@@ -156,6 +173,9 @@ async function downloadedBatches(tx: Tx, companyId: string, reportIds: readonly 
     )
     .orderBy(paymentItem.reportId, desc(paymentBatch.number))
   return new Map(
-    rows.map(({ reportId, number, downloadedAt }) => [reportId, { number, downloadedAt: downloadedAt.toISOString() }]),
+    rows.map(({ reportId, number, downloadedAt, fileKind }) => [
+      reportId,
+      { number, downloadedAt: downloadedAt.toISOString(), fileKind },
+    ]),
   )
 }

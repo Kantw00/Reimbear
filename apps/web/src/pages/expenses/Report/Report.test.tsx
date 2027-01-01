@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { ABOVE_IN_ZURICH } from '../../../../test/acme-policy.ts'
 import { json } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
@@ -185,6 +186,67 @@ describe('a report', () => {
     await user.click(screen.getByRole('button', { name: 'Send report' }))
     await waitFor(() => expect(main).toHaveTextContent('Sent to Mia Keller.'))
     expect(screen.queryByText('The report was not sent')).not.toBeInTheDocument()
+  })
+
+  test('above a limit of the policy asks why, with the figures', async () => {
+    const hotel = expenseOf({ merchant: 'Hotel Seeblick', city: 'Zurich', nights: 1, findings: [ABOVE_IN_ZURICH] })
+    const asked = { missing: ['nights' as const], allowed: [], above: null, category: null }
+    const unchecked = {
+      currency: 'CHF',
+      amounts: [{ rule: 'hotels' as const, level: 'block' as const, ...asked }],
+      booking: null,
+    }
+    const report = reportOf({ expenses: [hotel, osaka({ missing: ['nights'], policy: unchecked })] })
+    openApi([report, reportOf({ expenses: [hotel] })], { [`POST ${PATH}/submit`]: () => json({}, 422) })
+    const { user } = await open()
+    expect(line('Hotel Seeblick')).toHaveTextContent(/Above the limit: CHF.38/)
+    expect(line('Aoi Akari')).toHaveTextContent('How many nights?')
+    await user.click(within(line('Hotel Seeblick')).getByRole('button', { name: 'Hotel Seeblick' }))
+    const details = screen.getByRole('dialog', { name: 'Hotel Seeblick' })
+    expect(details).toHaveTextContent(/It comes to CHF.258\.00, and the limit is CHF.220\.00 for a night in Zurich\./)
+    expect(details).toHaveTextContent(/City\s*Zurich.*Nights\s*1/)
+    expect(details).not.toHaveTextContent('Not checked')
+    await user.keyboard('{Escape}')
+    await user.click(within(line('Aoi Akari')).getByRole('button', { name: 'Aoi Akari' }))
+    expect(screen.getByRole('dialog', { name: 'Aoi Akari' })).toHaveTextContent(
+      'Not checked: the number of nights is missing',
+    )
+  })
+
+  test.each([
+    ['its owner', true],
+    ['anybody else, where no rule asks', false],
+  ])('shows the day of a booking to %s', async (_name, isOwn) => {
+    const flight = expenseOf({ merchant: 'Nordair', bookedOn: '2026-01-02', departsOn: '2026-03-13' })
+    const report = reportOf({ expenses: [flight] })
+    openApi(isOwn ? report : { ...report, owner: { ...report.owner, userId: 'somebody-else' } })
+    const { user } = await open()
+    await user.click(screen.getByRole('button', { name: 'Nordair' }))
+    const details = within(screen.getByRole('dialog', { name: 'Nordair' }))
+    expect(details.getByText('Departure')).toBeInTheDocument()
+    expect(details.queryAllByText('Booked on')).toHaveLength(isOwn ? 1 : 0)
+  })
+
+  test('with a reason to give for the policy sends it once', async () => {
+    const report = reportOf({
+      expenses: [expenseOf({ merchant: 'Hotel Seeblick', findings: [ABOVE_IN_ZURICH, ABOVE_IN_ZURICH] })],
+    })
+    const { calls } = openApi([report, sentOf(report)], {
+      [`POST ${PATH}/submit`]: () => json({ total: 25_800, changedAmounts: [], version: 5 }),
+    })
+    const { user } = await open()
+    await user.click(screen.getByRole('button', { name: 'Send report' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Explain before you send' }))
+    const field = dialog.getByRole('textbox', { name: /Hotel Seeblick: Above the limit/ })
+    expect(field).toHaveAccessibleDescription(/CHF.38\.00 above the limit \(17%\)/)
+    await user.type(field, 'Trade fair week.')
+    await user.click(dialog.getByRole('button', { name: 'Send report' }))
+    await waitFor(() =>
+      expect(bodyOf(calls, `POST ${PATH}/submit`)).toEqual({
+        version: 4,
+        explanations: [{ expenseId: expenseOf().id, kind: 'policy-amount', text: 'Trade fair week.' }],
+      }),
+    )
   })
 
   test('proposes again what was said of a finding before it came back', async () => {
@@ -485,6 +547,27 @@ test('a field that a person changed or typed says so, with what was read', async
   expect(await axeViolations(dialog)).toEqual([])
 })
 
+test('a fact for the policy that was changed or taken out says so, with what was read', async () => {
+  const fields = [
+    { field: 'city' as const, read: 'Zurich', sent: 'Bern' },
+    { field: 'nights' as const, read: '2', sent: '' },
+    { field: 'departsOn' as const, read: '2026-02-03', sent: '2026-03-03' },
+  ]
+  const facts = { city: 'Bern', nights: null, departsOn: '2026-03-03' }
+  openApi(
+    reportOf({
+      expenses: [expenseOf({ ...facts, findings: [finding('differs-from-reading', { detail: { fields } })] })],
+    }),
+  )
+  const { user } = await open()
+  await user.click(within(line('Gasthaus Krone')).getByRole('button', { name: 'Gasthaus Krone' }))
+  const dialog = screen.getByRole('dialog', { name: 'Gasthaus Krone' })
+  const fact = (name: string) => within(dialog).getByText(name).closest('div')
+  expect(fact('City')).toHaveTextContent('BernChanged by handRead on the receipt: Zurich')
+  expect(fact('Nights')).toHaveTextContent('left emptyChanged by handRead on the receipt: 2')
+  expect(fact('Departure')).toHaveTextContent(/^Departure3 March.*Read on the receipt: 3 February/)
+})
+
 test('a trip whose distance was changed says both distances in kilometres', async () => {
   const fields = [{ field: 'distance' as const, read: '48000', sent: '61500' }]
   const drive = trip({
@@ -498,6 +581,22 @@ test('a trip whose distance was changed says both distances in kilometres', asyn
   const dialog = screen.getByRole('dialog', { name: 'Zurich – Winterthur' })
   expect(within(dialog).getByText('Distance').closest('div')).toHaveTextContent(
     /61\.5.kmDistance changedMeasured: 48.km$/,
+  )
+})
+
+test('a trip in miles says both distances in miles', async () => {
+  const fields = [{ field: 'distance' as const, read: '202600', sent: '209215' }]
+  const way = { vehicleId: 'v', from: 'Albany', to: 'Buffalo', metres: 209_215, hundredthsOfMile: 13_000 }
+  const drive = trip({
+    trip: { ...way, measured: null },
+    findings: [finding('distance-changed', { detail: { fields } })],
+  })
+  openApi(reportOf({ expenses: [drive] }))
+  const { user } = await open()
+  await user.click(within(line('Albany – Buffalo')).getByRole('button', { name: 'Albany – Buffalo' }))
+  const dialog = screen.getByRole('dialog', { name: 'Albany – Buffalo' })
+  expect(within(dialog).getByText('Distance').closest('div')).toHaveTextContent(
+    /130.miDistance changedMeasured: 125\.89.mi$/,
   )
 })
 

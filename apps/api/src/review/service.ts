@@ -11,7 +11,7 @@ import { ApiError } from '../errors.ts'
 import { notify } from '../notices/notify.ts'
 import { isCorrected } from '../reports/corrected.ts'
 import { moveReport } from '../reports/engine.ts'
-import { accountingOf } from '../settings/service.ts'
+import { heldAccountingOf } from '../settings/service.ts'
 import { BOOKING_PROBLEMS, type Booked, type BookingProblem, bookExpense, chartOf } from './booking.ts'
 import { keepReceipts } from './retention.ts'
 
@@ -42,7 +42,7 @@ async function completeReview(deps: Deps, member: Member, { id, version }: Seen)
     if (row?.state !== 'approved') return { id, code: 'REPORT_NOT_APPROVED', lines: [] }
     if (row.version !== version) return { id, code: 'CHANGED_MEANWHILE', lines: [] }
 
-    const settings = await accountingOf(tx, deps, companyId)
+    const settings = await heldAccountingOf(tx, companyId)
     const lines = await bookingsOf(tx, companyId, row.id, settings)
     const stopped = lines.filter(({ problems }) => problems.length > 0)
     const code = BOOKING_PROBLEMS.find((problem) => stopped.some(({ problems }) => problems.includes(problem)))

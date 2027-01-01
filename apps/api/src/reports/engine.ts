@@ -15,6 +15,7 @@ import {
 import { lockReports } from '../db/locks.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
+import { askForRatesAgain } from '../expenses/printed.ts'
 import { type HeldEmail, type NoticeKind, notify } from '../notices/notify.ts'
 import { accountingOf } from '../settings/service.ts'
 import { approversFor, mayKnowOf } from './access.ts'
@@ -126,6 +127,7 @@ export async function moveReport(tx: Tx, deps: Deps, input: Move): Promise<Repor
     // Not the start of the transaction: other steps can be written in the same one, and come before this one.
     at: sql`clock_timestamp()`,
   })
+  if (next.newRound) await askForRatesAgain(tx, before)
 
   await tell(tx, deps, input, before, after)
   await deps.audit.recordEvent(tx, {

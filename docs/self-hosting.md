@@ -2,8 +2,6 @@
 
 This guide installs Reimbear on your own server with Docker Compose: a proxy, the application and its database.
 
-> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. What Reimbear does and does not do yet is in the [README](../README.md).
-
 1. [Install](#install) Reimbear with two commands.
 2. [Create your company](#create-your-company) in the browser.
 3. [Make the teams and invite people](#teams-and-people).
@@ -16,6 +14,8 @@ This guide installs Reimbear on your own server with Docker Compose: a proxy, th
 - Git and Bash.
 - A name for the installation, for example `expenses.example.com`, that points to the server. Ports 80 and 443 must be reachable from the internet if the bundled proxy is to get its certificate by itself.
 - A mail server (SMTP) that Reimbear may send through. Invitations and new passwords go by email.
+
+**Where the server stands.** Reimbear runs in any country. Some tax offices want the records of a company kept in their own country, or want to be asked before they are kept elsewhere, for example those of [Canada](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/keeping-records/where-keep-your-records-long-request-permission-destroy-them-early.html) and [New Zealand](https://www.ird.govt.nz/managing-my-tax/record-keeping). Ask your accountant before you rent a server abroad.
 
 The server needs access to the internet to build the image. Afterwards it connects to your mail server, to the European Central Bank and the European Commission for the exchange rates, to Let's Encrypt for the certificate, and to your identity provider if you use one with OpenID Connect. For a company that has its receipts read by AI, it connects to Anthropic too: see [Receipt reading](#receipt-reading). For a company that has the distance of its trips measured, it connects to Geoapify: see [The distance of trips](#the-distance-of-trips). It sends nothing to the Reimbear project.
 
@@ -180,14 +180,33 @@ The installer writes them to `.env`, and asks before it replaces ports that you 
    cat secrets/setup_token
    ```
 
-3. Enter the name of your company, its country and its language. The country sets the currency, the VAT rates and the mileage rates, and **cannot be changed later**.
+3. Enter the name of your company, its country, its currency, its time zone and its language. Reimbear proposes them from your browser where it can. Check them: **the country and the currency cannot be changed later**. The time zone decides which day it is for your company. In the European Union and Switzerland, the official mileage rates count only if the company keeps its accounts in the currency of its country. Outside the European Union and Switzerland, the page also asks whether your company gets back the tax that it pays on purchases. If you do not know, say so: that can be changed.
 4. Enter your own name, email address and a password of at least 12 characters. You become the first administrator.
 5. Set up your **second factor**. Open an authenticator app on your phone, scan the code that Reimbear shows, and type the 6 digits of the app. Everyone who signs in with a password needs one.
 6. Save the ten **recovery codes**, for example in a password manager. Each one signs you in once if you lose your phone, and they are never shown again.
 
 The setup token works for the first company only: whoever has it afterwards can do nothing with it.
 
-Then go through the settings with your accountant: **Categories**, **Rules**, **Accounting** and **Mileage rates**. Reimbear proposes the official rates of your country, where it has some, and names no account by itself.
+Then go through the settings with your accountant: **Categories**, **Policy and rules**, **Accounting** and **Mileage rates**. Reimbear names no account by itself. What else you enter depends on the country.
+
+### In the European Union and Switzerland
+
+Reimbear brings the VAT rates of the 28 countries, the official mileage rates where a country publishes one and the company keeps its accounts in the currency of that country, the years for which receipts are kept, and the file for the bank in euros and in Swiss francs. The VAT rates were read in official sources, the rest in public ones, not all of them official. No accountant has confirmed any of it yet. **Policy and rules** shows the sources for your country.
+
+### In every other country
+
+Reimbear has no rules for these countries, and guesses none. It brings what is the same everywhere: the reading of receipts, the exchange rates of the European Central Bank and of the European Commission, and a list to pay from with the account numbers that people use there. Your company enters the rest:
+
+| What | Where | Until then |
+|---|---|---|
+| Tax rates, and the share that you claim back. Only if your company gets tax back | **Accounting** | Taxes stay in the cost, as the receipt prints them |
+| What a kilometre or a mile pays. An administrator sets the first rate from the day of the oldest trip, because a trip needs a rate that counted on its day | **Mileage rates** | Nobody can enter a trip |
+| How long receipts are kept | **Policy and rules** | Nothing that was sent is erased |
+| The account that the company pays from, if you want the list | **Payments** | You pay each person yourself and mark it |
+
+**My expenses** shows an administrator which rates and which period are still missing. The choice between kilometres and miles is on the page **Company**.
+
+Several taxes on one price, as in Canada or India, are kept by name and amount, and are part of the cost: your company claims them back outside Reimbear. The [user guide](user-guide.md#what-reimbear-brings-and-what-you-enter) explains each of these, and what Reimbear does not do.
 
 ## Receipt reading
 
@@ -195,9 +214,9 @@ Reimbear fills in an expense from the photo of its receipt, in any language and 
 
 An administrator enters the key on the page **Receipt reading**, where Reimbear tests it at once.
 
-**What it costs.** About $0.001 for a receipt, so $1 for 1,000 receipts, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To keep a mistake from costing much, Reimbear reads at most 10 million tokens a month for a company, which is well over 1,000 receipts, and 50 receipts a day for one person. The administrators are told when 80% of the month is used up.
+**What it costs.** About $0.001 for a receipt, so $1 for 1,000 receipts, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To keep a mistake from costing much, Reimbear reads at most 10 million tokens a month for a company, which is about 1,100 receipts of one page, and 50 receipts a day for one person. The administrators are told when 80% of the month is used up.
 
-**What leaves your server.** The image of the receipt, without the metadata of the photo, and nothing else about the person or the company. As with any request, Anthropic also sees the address of your server and whose key it is. Anthropic is an American company. No receipt of a person is read before that person was told so.
+**What leaves your server.** The image of the receipt, without the metadata of the photo, and nothing else about the person or the company. As with any request, Anthropic also sees the address of your server and whose key it is. Anthropic is an American company and stores data in the United States, which the law of your country may have conditions for. It does not serve every country either. [Personal data](personal-data.md#when-receipts-are-read-by-an-ai) says what to check before you add the key. No receipt of a person is read before that person was told so.
 
 **Who decides.** The person checks the fields and can change each one. When the AI cannot be reached, nothing is blocked: the receipt is kept, and the fields can be typed.
 
@@ -216,7 +235,7 @@ Reimbear can propose addresses while a person types where a trip started and end
 
 **Who decides.** The person can change the distance that was measured. Whoever approves the trip then sees both, and also sees when a distance was typed although it could have been measured. When Geoapify cannot be reached, nothing is blocked: the distance can be typed.
 
-**What a measure does not say.** It is the length of the usual road between two addresses, and no proof that the trip took place. When the road takes a ferry, the crossing can be counted in the kilometres.
+**What a measure does not say.** It is the length of the usual road between two addresses, and no proof that the trip took place. When the road takes a ferry, the crossing can be counted in the distance.
 
 The key is stored encrypted and never shown again. When Geoapify refuses it, the administrators get an email. If you host several companies, read [Several companies](#several-companies) before you give them one key. What is kept of an address, and how long, is in [Personal data](personal-data.md).
 
@@ -424,22 +443,22 @@ The app gives them the link: on the sign-in page behind "About Reimbear", and at
 2. Write its address in `.env`, and change it with each version that you run:
 
    ```
-   SOURCE_URL=https://code.example.com/our-reimbear/tree/v1.0.0-ours
+   SOURCE_URL=https://code.example.com/our-reimbear/tree/v1.1.0-ours
    ```
 
 3. Build your version and start it with `docker compose up --detach --build --wait --force-recreate`, then open the link.
 
-The build reads the commit from the folder `.git` of the clone. If you got the code in another way, for example as an archive, or if you build from a second worktree of Git, it cannot know the commit, and the link leads to the tag of the version, such as `v1.0.0`. If your code is not exactly that of the tag, set `SOURCE_URL` too.
+The build reads the commit from the folder `.git` of the clone. If you got the code in another way, for example as an archive, or if you build from a second worktree of Git, it cannot know the commit, and the link leads to the tag of the version, such as `v1.1.0`. If your code is not exactly that of the tag, set `SOURCE_URL` too.
 
 If you offer your version to others, give it its own name and logo too: see the [trademark policy](../TRADEMARK.md).
 
-The same place links to the licences of the software by others that Reimbear holds. The build writes them, in `THIRD-PARTY-NOTICES.txt`: those of the packages, the font, the image libraries, age and Node.js. The system packages of Alpine Linux, which the image also holds, keep their own licences: `docker compose exec app apk list --installed` names them. If you give the image to someone, leave this file and `LICENSE` in it, and see what the licences of the system packages ask of you: several are under the GPL.
+The same place links to the licences of the software by others that Reimbear holds. The build writes them, in `THIRD-PARTY-NOTICES.txt`: those of the packages, the font, the image libraries, the list of cities, age and Node.js. The system packages of Alpine Linux, which the image also holds, keep their own licences: `docker compose exec app apk list --installed` names them. If you give the image to someone, leave this file and `LICENSE` in it, and see what the licences of the system packages ask of you: several are under the GPL.
 
 ### Several companies
 
 One installation can hold several companies, each closed to the others. A person can belong to more than one, with a single account. The web app has no page to create a second company yet: that takes `SIGNUPS=open` and a request to the API.
 
-Whoever hosts several companies can give one AI key for all of them, and pay for all of them. The companies then neither see nor change the key, nor how much is read: 50 receipts a day for each person, and `READING_TOKENS_PER_COMPANY` tokens a month for each company. That is 10 million if `.env` does not say otherwise, which is about 1,200 receipts of one page. Set a spending limit in the Claude Console too.
+Whoever hosts several companies can give one AI key for all of them, and pay for all of them. The companies then neither see nor change the key, nor how much is read: 50 receipts a day for each person, and `READING_TOKENS_PER_COMPANY` tokens a month for each company. That is 10 million if `.env` does not say otherwise, which is about 1,100 receipts of one page. Set a spending limit in the Claude Console too.
 
 1. Put the key in a file of the `secrets` folder. Run this command, paste the key, press Enter, then Ctrl-D:
 
@@ -473,7 +492,7 @@ A shared key is given in the same way as that of the AI, in a file named `maps_a
 
 ## Updates
 
-The VAT rates and the mileage rates of the countries are part of the code. A new official rate reaches your server only with an update, so update at least at the start of each year.
+The VAT rates and the mileage rates of the European Union and Switzerland are part of the code. A new official rate reaches your server only with an update, so update at least at the start of each year. In every other country, the rates are those that your company entered: change them yourself when they change.
 
 Make a [backup](#back-up) first, and write down the version that works today. This command shows it:
 
@@ -493,6 +512,8 @@ If `git pull` stops with an error, do not run the second command: it would build
 `--force-recreate` replaces every container, so Reimbear is away for a moment. Do not leave it out: Docker Compose 2.37.0 to 2.38.2 can otherwise build the new version and keep the old one running, without saying so.
 
 The container `migrate` brings the database to the new version before the new application starts. Each migration is applied as a whole or not at all.
+
+An update brings your data along, from any earlier version: you never have to start again, or to export and import anything by hand. If a version ever could not carry something over, its notes would say so before you update.
 
 The versions of the proxy, of the database and of the application's dependencies are fixed in the repository, so they change only when you run these commands. The configuration of the proxy, `infra/Caddyfile`, comes with them too: it is built into the image of the proxy. If you change that file yourself, run the second command again, and keep a copy of your change elsewhere: no backup holds it, and `git pull` stops when an update changes the same file.
 
@@ -825,7 +846,7 @@ If the check finds a change, keep a copy of the database as it is, and compare i
 
 ## Personal data
 
-What Reimbear keeps about people, how each person takes a copy of it, and how a company erases it after the legal period, is in [Personal data](personal-data.md). An administrator can also download the data of someone who has left, when that person asks for it. Backups hold what was erased since: keep them no longer than you need.
+What Reimbear keeps about people, how each person takes a copy of it, and how a company erases it once its period for keeping receipts is over, is in [Personal data](personal-data.md). An administrator can also download the data of someone who has left, when that person asks for it. Backups hold what was erased since: keep them no longer than you need.
 
 ## Secrets
 

@@ -12,6 +12,7 @@
     "readyHelp": "Tutti i giustificativi necessari ci sono e tutti gli importi rispettano le regole. Apra una riga per guardarla, oppure ne selezioni più di una e le approvi insieme.",
     "flagged": "Da guardare prima di approvare",
     "flaggedHelp": "Qui è stato rilevato qualcosa. Apra ogni riga per decidere.",
+    "uncheckedHelp": "Qui è stato rilevato qualcosa, o un limite non si è potuto verificare. Apra ogni riga per decidere.",
     "flaggedBelow": "Da guardare prima di approvare: {{what}}",
     "all": "Selezionare tutto",
     "select": "Selezionare {{name}}",
@@ -64,7 +65,10 @@
     "writeWhole": "Scrivere sull’intera nota spese",
     "left_one": "{{count}} spesa segnalata ancora da guardare.",
     "left_other": "{{count}} spese segnalate ancora da guardare.",
-    "look": "Mostrare le segnalazioni"
+    "look": "Mostrare le segnalazioni",
+    "leftUnchecked_one": "{{count}} spesa non è stata confrontata con la politica. La guardi prima.",
+    "leftUnchecked_other": "{{count}} spese non sono state confrontate con la politica. Le guardi prima.",
+    "lookUnchecked": "Mostrare ciò che non è verificato"
   },
   "decision": {
     "correct": "Chiedere una correzione",
@@ -90,7 +94,7 @@
     "paid": {
       "plain": "Pagato {{amount}}.",
       "ecb": "Pagato {{amount}}, al cambio di {{rate}} del {{day}}, della Banca centrale europea.",
-      "ec-monthly": "Pagato {{amount}}, al cambio di {{rate}}, cambio mensile della Commissione europea.",
+      "ec-monthly": "Pagato {{amount}}, al cambio di {{rate}}, cambio mensile della Commissione europea ({{day}}).",
       "card": "Pagato {{amount}}. Conta l’importo addebitato sulla carta.",
       "typed": "Pagato {{amount}}, al cambio di {{rate}}, inserito a mano."
     },
@@ -105,9 +109,14 @@
       "project": "Progetto",
       "attendees": "Partecipanti",
       "distance": "Distanza",
-      "note": "Nota"
+      "note": "Nota",
+      "city": "Città",
+      "nights": "Notti",
+      "meal": "Pasto",
+      "journey": "Tragitto",
+      "booked": "Prenotato il",
+      "departure": "Partenza"
     },
-    "distance": "{{km}} km",
     "read": "Letto sul giustificativo: {{value}}",
     "measured": "Distanza misurata: {{value}}",
     "nothingRead": "Qui non è stato letto nulla",
@@ -148,6 +157,8 @@
     "rate-set-by-driver": "Indennità fissata da sé",
     "mileage-year-set-right": "Pareggia l’anno",
     "distance-changed": "Distanza modificata",
-    "distance-not-measured": "Distanza non misurata"
+    "distance-not-measured": "Distanza non misurata",
+    "policy-amount": "Oltre il limite",
+    "policy-booking": "Prenotato tardi"
   }
 }

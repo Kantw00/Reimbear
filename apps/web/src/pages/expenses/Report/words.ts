@@ -1,9 +1,8 @@
-import { formatAmount } from '@reimbear/core'
+import { type Distance, formatAmount, formatDistance, unitOf } from '@reimbear/core'
 import { writeDay, writeDays } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
-import { writeDistance } from './changedFields.ts'
-import type { LooseExpense } from './reportData.ts'
+import type { Explainable } from './reportData.ts'
 
 /** How many people are named where a sentence says who has something. */
 const NAMED = 2
@@ -53,10 +52,12 @@ export function useWords() {
     /** A rate in hundredths of a percent. */
     percent: (rate: number) => writePercent(rate, locale),
 
-    kilometres: (metres: number | string) => writeDistance(metres, locale),
+    /** How far a trip goes, or what was measured of it, in metres: each in the unit that the trip has. */
+    distance: (trip: Distance, metres?: number) =>
+      formatDistance(metres === undefined ? trip : { metres }, unitOf(trip), locale),
 
     /** What an expense is called: where a trip goes, or the merchant, in letters that everyone reads. */
-    nameOf({ trip, merchant, merchantLatin }: Pick<LooseExpense, 'trip' | 'merchant' | 'merchantLatin'>): string {
+    nameOf({ trip, merchant, merchantLatin }: Pick<Explainable, 'trip' | 'merchant' | 'merchantLatin'>): string {
       return trip ? `${trip.from} – ${trip.to}` : (merchantLatin ?? merchant ?? t('reports.unnamed'))
     },
   }

@@ -3,7 +3,7 @@ import { Badge, TextField } from '../../../components/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import { ApproveIcon } from '../../../icons/index.ts'
 import styles from './BankAccount.module.css'
-import { groupIban, type IbanCheck } from './iban-check.ts'
+import { groupIban, type IbanCheck, isUsable } from './iban-check.ts'
 
 type IbanFieldProps = {
   value: string
@@ -22,6 +22,8 @@ export function IbanField({ value, check, asked, company, onChange }: IbanFieldP
   function error(): string | undefined {
     switch (check.state) {
       case 'good':
+      case 'abroad':
+      case 'unreachable':
         return undefined
       case 'empty':
         return asked ? t('notices.bank.missing.iban') : undefined
@@ -32,9 +34,6 @@ export function IbanField({ value, check, asked, company, onChange }: IbanFieldP
       }
       case 'qr':
         return errorText('QR_IBAN')
-      case 'abroad':
-      case 'unreachable':
-        return t(`notices.bank.check.${check.state}`, { company })
       default:
         return t(`notices.bank.check.${check.state}`)
     }
@@ -66,10 +65,13 @@ export function IbanField({ value, check, asked, company, onChange }: IbanFieldP
         </p>
       )}
       <p role="status" className={styles.good}>
-        {check.state === 'good' && (
+        {isUsable(check) && (
           <Badge tone="success" icon={<ApproveIcon />}>
             {t('notices.bank.check.good')}
           </Badge>
+        )}
+        {(check.state === 'abroad' || check.state === 'unreachable') && (
+          <span className={styles.fromList}>{t(`notices.bank.check.${check.state}`, { company })}</span>
         )}
       </p>
     </div>

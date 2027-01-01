@@ -1,5 +1,9 @@
+import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { uuid } from '../id-schema.ts'
-import { measured } from '../mileage/schemas.ts'
+import { measured, shownHundredths } from '../mileage/schemas.ts'
+import { ask, comparedByPolicy, policy, sentFacts, shownFacts } from '../policy/answer-schemas.ts'
+import { FACT_NAMES, READ_FIELDS } from '../reading/fields.ts'
+import { comparedRate } from '../settings/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
 
 // The JSON schemas of the routes of expenses. Those of bodies and queries are closed.
@@ -11,10 +15,10 @@ const closed = (properties: Record<string, object>, required: readonly string[] 
   properties,
 })
 /** An answer that always holds each of its properties. */
-const answer = (properties: Record<string, object>) => ({
+const answer = (properties: Record<string, object>, others: Record<string, object> = {}) => ({
   type: 'object',
   required: Object.keys(properties),
-  properties,
+  properties: { ...properties, ...others },
 })
 const list = (items: object) => ({ type: 'array', items })
 const orNull = <T extends { type: string }>(schema: T) => ({ ...schema, type: [schema.type, 'null'] })
@@ -26,11 +30,8 @@ const integer = { type: 'integer' }
 const line = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength })
 /** In the smallest unit of a currency. */
 const amount = (minimum: number) => ({ type: 'integer', minimum, maximum: MAX_AMOUNT })
-/** The fields of a reading that can be doubtful. */
-const readField = {
-  type: 'string',
-  enum: ['merchant', 'country', 'date', 'total', 'currency', 'taxes', 'tip', 'kind'],
-}
+/** The fields of a reading that can be doubtful, and the facts for the policy, which have the names of an expense. */
+const readField = { type: 'string', enum: [...READ_FIELDS, ...FACT_NAMES] }
 
 const parts = {
   spentOn: orNull(day),
@@ -51,10 +52,14 @@ const parts = {
   /** Without `vat`, it is calculated from the rate, which is in hundredths of a percent. */
   lines: {
     ...list(
-      closed({ vatRate: { type: 'integer', minimum: 0, maximum: 3000 }, gross: amount(1), vat: orNull(amount(0)) }, [
-        'vatRate',
-        'gross',
-      ]),
+      closed(
+        {
+          vatRate: { type: 'integer', minimum: 0, maximum: HIGHEST_TAX_RATE },
+          gross: amount(1),
+          vat: orNull(amount(0)),
+        },
+        ['vatRate', 'gross'],
+      ),
     ),
     maxItems: 10,
   },
@@ -69,6 +74,7 @@ const parts = {
   receiptId: orNull(uuid),
   confirmedFields: { ...list(readField), uniqueItems: true },
   reportId: orNull(uuid),
+  ...sentFacts(day),
 }
 
 export const idParams = { type: 'object', required: ['id'], properties: { id: uuid } }
@@ -110,16 +116,23 @@ const stored = {
   receiptId: orNull(uuid),
   confirmedFields: list(text),
   attendees: list(text),
+  ...shownFacts,
   lines,
   taxes,
   /** Of an expense of kind `mileage`, which its own route changes. */
   trip: {
-    ...answer({ vehicleId: uuid, from: text, to: text, metres: integer, measured }),
+    ...answer(
+      { vehicleId: uuid, from: text, to: text, metres: integer, measured },
+      { hundredthsOfMile: shownHundredths },
+    ),
     type: ['object', 'null'],
   },
   wasSent: { type: 'boolean', description: 'Whether it was ever submitted. Deleting it then keeps what was sent' },
-  /** The fields without which it cannot be submitted. */
-  missing: list(text),
+  missing: {
+    ...list(text),
+    description:
+      'The fields without which it cannot be sent, those that a rule of the policy which blocks needs included',
+  },
   findings: list({
     type: 'object',
     required: ['kind', 'level', 'otherExpenseId', 'explanation'],
@@ -127,12 +140,22 @@ const stored = {
       kind: text,
       level: { type: 'string', enum: ['warn', 'block'] },
       /** For the flags of a reading: the fields that they are about, with what was read and what was sent. */
-      detail: answer({ fields: list(answer({ field: text, read: orNull(text), sent: text })) }),
+      detail: {
+        type: 'object',
+        required: ['fields'],
+        properties: {
+          fields: list(answer({ field: text, read: orNull(text), sent: text })),
+          official: comparedRate,
+          policy: comparedByPolicy,
+        },
+      },
       /** Null in a duplicate: someone else has the other expense. */
       otherExpenseId: orNull(uuid),
       explanation: orNull(text),
     },
   }),
+  policy,
+  ask,
 }
 export const expense = answer(stored)
 export const changedExpense = answer({

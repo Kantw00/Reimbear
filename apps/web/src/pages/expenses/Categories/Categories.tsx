@@ -1,18 +1,21 @@
 import { formatAmount } from '@reimbear/core'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
+import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, Badge, Button, Table, type TableColumn, useToast } from '../../../components/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { ArchivedList, Clip } from '../configure/ArchivedList.tsx'
 import { lacksAccount, lacksVatAccount, notValidIn } from '../configure/accounts.ts'
 import { ConfigurePage, focusSection, Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
-import { LevelWord } from '../configure/LevelChoice.tsx'
+import { LevelWord } from '../configure/LevelWord.tsx'
 import { TextButton } from '../configure/TextButton.tsx'
-import type { AccountingSettings, Category, SpendingRule } from '../configure/types.ts'
+import type { AccountingSettings, Category } from '../configure/types.ts'
 import { usePermission } from '../configure/usePermission.ts'
+import type { Limit } from '../PolicySettings/policyTypes.ts'
 import styles from './Categories.module.css'
 import { CategoryDialog } from './CategoryDialog.tsx'
 import { Projects } from './Projects.tsx'
@@ -22,7 +25,7 @@ export function Categories() {
   const { t } = useTranslation()
   const isAdmin = usePermission('settings.manage')
   const categories = useApi(() => api.GET('/api/categories'), [])
-  const rules = useApi(() => api.GET('/api/rules'), [])
+  const policy = useApi(() => api.GET('/api/policy'), [])
   const settings = useApi(() => api.GET('/api/accounting-settings'), [])
   const projects = useApi(() => api.GET('/api/projects'), [])
   const [isAdding, setAdding] = useState(false)
@@ -31,20 +34,18 @@ export function Categories() {
       title={t('shell.pages.categories')}
       intro={t(isAdmin ? 'configure.categories.intro' : 'configure.categories.introAccountant')}
       action={isAdmin && <Button onClick={() => setAdding(true)}>{t('configure.categories.add')}</Button>}
-      asked={[categories, rules, settings, projects]}
+      asked={[categories, policy, settings, projects]}
     >
-      {categories.data && rules.data && settings.data && projects.data && (
+      {categories.data && policy.data && settings.data && projects.data && (
         <>
           <CategoryList
             categories={categories.data.categories}
-            limits={rules.data.rules.filter(({ kind }) => kind === 'limit')}
+            limits={policy.data.rules.limits}
             settings={settings.data}
             isAdmin={isAdmin}
             isAdding={isAdding}
             onAdded={() => setAdding(false)}
-            onChanged={async () => {
-              await Promise.all([categories.reload(), rules.reload()])
-            }}
+            onChanged={categories.reload}
           />
           <Projects projects={projects.data.projects} isAdmin={isAdmin} onChanged={projects.reload} />
         </>
@@ -55,20 +56,21 @@ export function Categories() {
 
 type CategoryListProps = {
   categories: Category[]
-  limits: SpendingRule[]
+  /** Those of the policy, which has them all on one page. */
+  limits: Limit[]
   settings: AccountingSettings
   isAdmin: boolean
   /** The dialog for a new one is open. */
   isAdding: boolean
   onAdded: () => void
-  /** Reads the categories and their limits again. */
+  /** Reads the categories again. */
   onChanged: () => Promise<void>
 }
 
 function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded, onChanged }: CategoryListProps) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const { country, currency, vatRegistered } = settings
+  const { country, currency, taxMode, vatRegistered } = settings
   const toast = useToast()
   const errorText = useErrorText()
   const [changedId, setChangedId] = useState<string | null>(null)
@@ -76,7 +78,6 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
   const archived = categories.filter((category) => category.archived)
   // An archived one counts too: an expense that was sent before can still have to be booked.
   const missing = categories.filter(lacksAccount)
-  const limitOf = (id: string) => limits.find(({ categoryId }) => categoryId === id)
   const changed = categories.find(({ id }) => id === changedId)
 
   async function archive({ id, name }: Category, archived: boolean) {
@@ -93,7 +94,8 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
   /** What stops the review at an expense of a category, although it has an account. */
   function warningsOf(category: Category): string[] {
     const isInvalid = notValidIn(country, [category.account, category.vatAccount]).length > 0
-    const lacksVat = lacksVatAccount(category, category.vatRecoveryPercent ?? 100, vatRegistered)
+    const claims = vatRegistered && taxMode !== 'printed'
+    const lacksVat = lacksVatAccount(category, category.vatRecoveryPercent ?? 100, claims)
     return [
       ...(isInvalid ? [t('configure.accounting.accounts.french')] : []),
       ...(lacksVat ? [t('configure.accounting.accounts.vatMissing')] : []),
@@ -124,16 +126,14 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
       id: 'limit',
       header: t('configure.categories.columns.limit'),
       cell: ({ id }) => {
-        const limit = limitOf(id)
-        if (limit === undefined || limit.amount === null) {
-          return <span className={listStyles.muted}>{t('configure.categories.noLimit')}</span>
-        }
-        const amount = formatAmount(limit.amount, currency, locale)
-        return (
-          <span className={styles.beside}>
-            {t('configure.categories.limit', { amount })} <LevelWord level={limit.level} />
+        const own = limits.filter(({ categoryId }) => categoryId === id)
+        if (own.length === 0) return <span className={listStyles.muted}>{t('configure.categories.noLimit')}</span>
+        return own.map(({ unit, amount, level }) => (
+          <span key={unit} className={styles.beside}>
+            {t(`configure.categories.limit.${unit}`, { amount: formatAmount(amount, currency, locale) })}{' '}
+            <LevelWord level={level ?? 'off'} />
           </span>
-        )
+        ))
       },
     },
     {
@@ -180,6 +180,10 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
           columns={columns}
         />
       )}
+      <p className={listStyles.muted}>
+        {t('configure.categories.limitWhere')}{' '}
+        <Link to={EXPENSE_PATHS.rules}>{t('configure.categories.limitLink')}</Link>
+      </p>
       <ArchivedList
         caption={t('shell.pages.categories')}
         header={t('configure.categories.columns.name')}
@@ -192,7 +196,6 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
       {(isAdding || changed) && (
         <CategoryDialog
           category={isAdding ? undefined : changed}
-          limit={changed && limitOf(changed.id)}
           settings={settings}
           // Of an archived one, only the accounts still matter.
           accountsOnly={!isAdmin || changed?.archived === true}

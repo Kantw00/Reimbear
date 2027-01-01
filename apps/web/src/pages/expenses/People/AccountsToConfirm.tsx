@@ -1,12 +1,13 @@
 import type { paths } from '@reimbear/api-types'
-import { type Country, can, TIME_ZONES } from '@reimbear/core'
+import { can, type TimeZone } from '@reimbear/core'
+import { accountEnd } from '@reimbear/payments'
 import { useEffect, useEffectEvent, useId, useState } from 'react'
 import { keepForReturn, type Owner, takeAfterReturn } from '../../../api/after-sign-in.ts'
 import { api } from '../../../api/client.ts'
 import { useCompany } from '../../../api/company.tsx'
+import { useCompanyTimeZone } from '../../../api/companyTime.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useSession } from '../../../api/session.tsx'
-import { useCompanyCountry } from '../../../api/useCompanyCountry.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { useAddressed } from '../../../app/useAddressed.ts'
 import { Alert, Button, useToast } from '../../../components/index.ts'
@@ -48,7 +49,7 @@ function Waiting({ companyName, owner }: { companyName: string; owner: Owner }) 
   const [toDecide, setToDecide] = useState<ToDecide | null>(null)
   const [loading, setLoading] = useState(false)
   const [code, setCode] = useState<string | null>(null)
-  const country = useCompanyCountry()
+  const timeZone = useCompanyTimeZone()
   const keep = () => keepForReturn(SHOWN, owner, true)
 
   // They had decided to look before they had to sign in again, and come back to the same accounts.
@@ -87,7 +88,7 @@ function Waiting({ companyName, owner }: { companyName: string; owner: Owner }) 
           key={account.id}
           account={account}
           companyName={companyName}
-          country={country}
+          timeZone={timeZone}
           onDecided={() => void show()}
           onLeave={keep}
         />
@@ -103,13 +104,13 @@ type OneAccountProps = {
   account: Account
   companyName: string
   /** That of the company, whose time counts. */
-  country: Country | null
+  timeZone: TimeZone | null
   onDecided: () => void
   /** Called before the person leaves to sign in again. */
   onLeave: () => void
 }
 
-function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAccountProps) {
+function OneAccount({ account, companyName, timeZone, onDecided, onLeave }: OneAccountProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const errorText = useErrorText()
@@ -117,17 +118,18 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
   const isDecidedFirst = useDecidedFirst()
   const title = useId()
   const [isRefusing, setRefusing] = useState(false)
-  const { person, iban, enteredAt, changed, previousEnd } = account
+  const { person, iban, national, enteredAt, changed, previousEnd } = account
+  const words = national === null ? 'notices.bank.confirm' : 'notices.bank.confirm.national'
   const params = { path: { id: account.id } }
   const date = new Intl.DateTimeFormat(locale, {
     ...{ dateStyle: 'long', timeStyle: 'short' },
-    ...(country && { timeZone: TIME_ZONES[country] }),
+    ...(timeZone && { timeZone }),
   }).format(new Date(enteredAt))
 
   const proof = useProof(async (password) => {
     const body = password === undefined ? {} : { password }
     const { error, response } = await api.POST('/api/bank-accounts/{id}/confirm', { params, body })
-    if (response.ok) toast.show({ kind: 'success', message: t('notices.bank.confirm.accepted') })
+    if (response.ok) toast.show({ kind: 'success', message: t(`${words}.accepted`) })
     else if (!isDecidedFirst(codeOf(error))) return codeOf(error)
     onDecided()
     return null
@@ -156,25 +158,33 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
             </div>
             <div>
               <dt>{t('notices.bank.confirm.now')}</dt>
-              <dd>{groupIban(iban)}</dd>
+              <dd>{national === null ? groupIban(iban) : national.accountNumber}</dd>
             </div>
           </dl>
         )}
         {proof.code !== null && <Alert kind="danger">{errorText(proof.code)}</Alert>}
         <div className={styles.actions}>
           <Button loading={proof.sending} onClick={() => void proof.start()}>
-            {t('notices.bank.confirm.accept')}
+            {t(`${words}.accept`)}
           </Button>
           <Button variant="danger" onClick={() => setRefusing(true)}>
             {t('notices.bank.confirm.refuse')}
           </Button>
         </div>
       </div>
-      <PaymentSlip name={account.name} iban={groupIban(iban)} address={account.address} isPayer={person === null} />
+      <PaymentSlip
+        name={account.name}
+        iban={groupIban(iban)}
+        national={national}
+        address={account.address}
+        isPayer={person === null}
+      />
       <ProofDialog
         {...proof.dialog}
-        description={t('notices.bank.confirm.proofText', { end: iban.slice(-4) })}
-        action={t('notices.bank.confirm.accept')}
+        description={t('notices.bank.confirm.proofText', {
+          end: accountEnd(national === null ? { iban } : { national }),
+        })}
+        action={t(`${words}.accept`)}
         returnTo={EXPENSE_PATHS.people}
         onLeave={onLeave}
       />

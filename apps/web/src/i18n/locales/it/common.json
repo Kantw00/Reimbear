@@ -10,6 +10,25 @@
     "label": "Lingua",
     "current": "Lingua: {{name}}"
   },
+  "timeZone": {
+    "label": "Fuso orario",
+    "now": "Lì ora sono le {{time}}, {{day}}.",
+    "choose": "Scegliere un fuso orario",
+    "device": "Questo dispositivo",
+    "all": "Tutti i fusi orari",
+    "areas": {
+      "Africa": "Africa",
+      "America": "America",
+      "Antarctica": "Antartide",
+      "Arctic": "Artico",
+      "Asia": "Asia",
+      "Atlantic": "Atlantico",
+      "Australia": "Australia",
+      "Europe": "Europa",
+      "Indian": "Oceano Indiano",
+      "Pacific": "Pacifico"
+    }
+  },
   "theme": {
     "label": "Aspetto",
     "system": "Sistema",
@@ -69,12 +88,13 @@
       "home": "Le mie spese",
       "newExpense": "Nuova spesa",
       "mileage": "Viaggio in auto",
+      "policy": "Politica di spesa",
       "approvals": "Approvazioni",
       "review": "Verifica",
       "exports": "Esportazioni",
       "payments": "Pagamenti",
       "categories": "Categorie",
-      "rules": "Regole",
+      "rules": "Politica e regole",
       "accounting": "Contabilità",
       "mileageRates": "Indennità chilometriche",
       "people": "Team",

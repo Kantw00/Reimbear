@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { acme, eve, signedInAsAda } from '../../../test/acme-answers.ts'
@@ -82,6 +82,25 @@ test('a longer period of the company is said, and a country that could not be co
   expect(old.getByText('Nothing is past this period.')).toBeInTheDocument()
   expect(old.getByText('Nobody has left Acme.')).toBeInTheDocument()
   expect(old.queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('without a period, the page says that nothing is erased, and where the period is entered', async () => {
+  const inKenya = (retentionYears: number | null) => ({
+    ...{ country: 'KE', currency: 'KES', timeZone: 'Africa/Nairobi', retentionYears },
+    countryRules: { checked: false, retentionYears: null, sources: [] },
+  })
+  open({ ...NOTHING, retentionYears: null }, { 'GET /api/accounting-settings': () => json(inKenya(null)) })
+  const old = await part()
+  expect(await old.findByText(/^Nothing is erased until you enter .* no rules for Kenya/)).toBeInTheDocument()
+  expect(old.getByRole('link', { name: 'How long receipts are kept' })).toBeInTheDocument()
+  expect(old.queryByText(/past this period/)).not.toBeInTheDocument()
+  expect(old.queryByText(/The law of|null/)).not.toBeInTheDocument()
+  cleanup()
+
+  open({ ...DUE, retentionYears: 7 }, { 'GET /api/accounting-settings': () => json(inKenya(7)) })
+  const own = await part()
+  expect(await own.findByText(/^Acme keeps receipts for 7 years\./)).toBeInTheDocument()
+  expect(own.getByRole('button', { name: 'Erase' })).toBeInTheDocument()
 })
 
 test('the erasure says first what goes and what stays, then goes on in batches with the numbers of each', async () => {

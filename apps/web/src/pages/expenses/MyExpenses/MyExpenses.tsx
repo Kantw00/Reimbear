@@ -1,4 +1,4 @@
-import { can } from '@reimbear/core'
+import { type AnyCountry, can } from '@reimbear/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useCompany } from '../../../api/company.tsx'
@@ -7,6 +7,7 @@ import { useApi, usePolling } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, Button, EmptyState, Skeleton, Spinner, VisuallyHidden } from '../../../components/index.ts'
 import { useListOf } from '../../../expenses/lastList.ts'
+import { PolicyLink } from '../../../expenses/PolicyLink.tsx'
 import { useTranslation } from '../../../i18n/index.ts'
 import { NoAnswer } from '../../Unreachable.tsx'
 import { FinishSetUp } from './FinishSetUp.tsx'
@@ -71,7 +72,10 @@ export function MyExpenses() {
         </h1>
         {!isFirstVisit && add}
       </div>
-      {data?.isKeyMissing && can(current?.roles ?? [], 'settings.manage') && <FinishSetUp />}
+      {data?.hasPolicy && <PolicyLink />}
+      {data && can(current?.roles ?? [], 'settings.manage') && (
+        <FinishSetUp country={data.country as AnyCountry | null} isKeyMissing={data.isKeyMissing} />
+      )}
       {data === null || sorted === null ? (
         <Loading />
       ) : isFirstVisit ? (

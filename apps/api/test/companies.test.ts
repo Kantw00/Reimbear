@@ -204,7 +204,10 @@ test('setup needs the token and works once', async () => {
     { companyId, roles: ['admin'], emergencyAccess: true, origin: 'founder' },
   ])
   expect(await superDb.select().from(companySettings)).toEqual([
-    { companyId, country: 'CZ', currency: 'CZK', locale: 'de', ssoRequired: false },
+    {
+      ...{ companyId, country: 'CZ', currency: 'CZK', locale: 'de', ssoRequired: false },
+      ...{ timeZone: 'Europe/Prague', timeZoneChanged: false, distanceUnit: 'km', taxMode: 'rates' },
+    },
   ])
   expect(await actionsOf(superDb, companyId)).toEqual(['company.created'])
   // The session still owes the second factor.
@@ -228,7 +231,7 @@ test('setup refuses what it could not use, and makes nothing', async () => {
     { companyName: 'See https://evil.test' },
     { name: ' ' },
     { email: 'nobody' },
-    { country: 'US' },
+    { country: 'UK' },
     { admin: true },
   ]) {
     const answer = await setup({ token, ...wrong }, '203.0.113.7')
@@ -238,6 +241,53 @@ test('setup refuses what it could not use, and makes nothing', async () => {
   const taken = await setup({ token })
   expect([taken.statusCode, taken.json(), taken.cookies]).toEqual([409, { code: 'ACCOUNT_EXISTS' }, []])
   expect((await call('GET', '/api/setup')).json().setupNeeded).toBe(true)
+})
+
+test('setup in a country without rules asks for what it cannot know, and names it', async () => {
+  await empty()
+  const inKenya = { token, country: 'KE', currency: 'KES', timeZone: 'Africa/Nairobi' }
+  for (const [changes, code] of [
+    [{ currency: undefined }, 'CURRENCY_REQUIRED'],
+    [{ timeZone: undefined }, 'TIME_ZONE_REQUIRED'],
+    [{ currency: 'ITL' }, 'UNKNOWN_CURRENCY'],
+    [{ timeZone: 'Africa/Atlantis' }, 'UNKNOWN_TIME_ZONE'],
+    [{ timeZone: 'africa/nairobi' }, 'UNKNOWN_TIME_ZONE'],
+  ] as const) {
+    const answer = await setup({ ...inKenya, ...changes }, `203.0.113.${40 + code.length}`)
+    expect([answer.statusCode, answer.json()], JSON.stringify(changes)).toEqual([422, { code }])
+  }
+  const league = await setup({ ...inKenya, distanceUnit: 'league' }, '203.0.113.59')
+  expect([league.statusCode, league.json()]).toEqual([400, { code: 'INVALID_REQUEST' }])
+  expect((await call('GET', '/api/setup')).json().setupNeeded).toBe(true)
+  expect(await superDb.$count(authUser)).toBe(0)
+
+  expect((await setup(inKenya, '203.0.113.60')).statusCode).toBe(201)
+  expect(await superDb.select().from(companySettings)).toMatchObject([
+    { country: 'KE', currency: 'KES', timeZone: 'Africa/Nairobi', distanceUnit: 'km', taxMode: 'printed' },
+  ])
+})
+
+test('an administrator changes the time zone and the unit of the company, and nobody its country or currency', async () => {
+  const change = (actor: Actor, body: object) => as(actor, 'PATCH', '/api/companies/current/settings', body)
+  const current = async () => (await as(employee, 'GET', '/api/companies/current')).json()
+  expect((await change(admin, { timeZone: 'Asia/Tokyo', distanceUnit: 'mile' })).statusCode).toBe(200)
+  expect(await current()).toMatchObject({ timeZone: 'Asia/Tokyo', distanceUnit: 'mile', locale: 'fr', country: 'CH' })
+  // The zone that counts already, and the unit, again: no change and no event.
+  await change(admin, { timeZone: 'Asia/Tokyo', distanceUnit: 'mile' })
+  const events = await as(admin, 'GET', '/api/audit-events')
+  expect(events.json().events).toMatchObject([
+    { action: 'company.settings-changed', data: { timeZone: 'Asia/Tokyo', distanceUnit: 'mile' } },
+  ])
+
+  for (const timeZone of ['Mars/Olympus', 'Mars/Olympus+5', 'CH', 'GB', '']) {
+    const answer = await change(admin, { timeZone })
+    expect([answer.statusCode, answer.json()], timeZone).toEqual([422, { code: 'UNKNOWN_TIME_ZONE' }])
+  }
+  for (const body of [{}, { country: 'US' }, { currency: 'USD' }, { taxMode: 'printed' }, { timeZone: null }]) {
+    expect((await change(admin, body)).statusCode, JSON.stringify(body)).toBe(400)
+  }
+  expect((await change(employee, { timeZone: 'Asia/Tokyo' })).statusCode).toBe(403)
+  expect(await current()).toMatchObject({ country: 'CH', currency: 'CHF', timeZone: 'Asia/Tokyo', taxMode: 'rates' })
 })
 
 test('wrong setup tokens are limited for one address, and hold up nobody else', async () => {
@@ -270,6 +320,9 @@ test('a member reads the company, and an administrator renames it and changes it
     name: 'Acme',
     country: 'CH',
     currency: 'CHF',
+    timeZone: 'Europe/Zurich',
+    distanceUnit: 'km',
+    taxMode: 'rates',
     locale: 'fr',
     ssoRequired: false,
     memberId: employee.memberId,

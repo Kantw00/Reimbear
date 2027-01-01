@@ -1,3 +1,4 @@
+import { straightLineMetres } from '@reimbear/core'
 import { z } from 'zod'
 import type { FoundPlace, KeyCheck, Maps, MapsFailure, Measured, Point, Suggested, VehicleKind } from './types.ts'
 
@@ -175,18 +176,7 @@ function failureOf(answer: { status: number } | null): MapsFailure {
 }
 
 const isPlausible = (metres: number, from: Point, to: Point): boolean =>
-  metres >= SHORTEST_METRES && metres <= LONGEST_METRES && metres >= OF_STRAIGHT_LINE * straightLine(from, to)
-
-const EARTH_RADIUS_METRES = 6_371_009
-
-/** Metres between two points on a sphere, by the haversine formula. */
-function straightLine(from: Point, to: Point): number {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180
-  const halfSine = (degrees: number) => Math.sin(radians(degrees) / 2) ** 2
-  const across = Math.cos(radians(from.lat)) * Math.cos(radians(to.lat)) * halfSine(to.lon - from.lon)
-  // Rounding can bring opposite points just above 1, which has no arcsine.
-  return 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(Math.min(1, halfSine(to.lat - from.lat) + across)))
-}
+  metres >= SHORTEST_METRES && metres <= LONGEST_METRES && metres >= OF_STRAIGHT_LINE * straightLineMetres(from, to)
 
 /** The text of an answer, or null when it is too long. */
 async function textOf({ body }: Response): Promise<string | null> {

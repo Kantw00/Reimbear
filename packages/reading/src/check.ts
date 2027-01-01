@@ -1,7 +1,9 @@
-import { isCountry, isCountryCode, isCurrencyCode } from '@reimbear/core'
-import type { Field, ReadingHints, ReceiptFields, Tax } from './types.ts'
+import { isAnyCountry, isCountry, isCurrencyCode, plainMerchant } from '@reimbear/core'
+import type { Field, Journey, ReadingHints, ReadPlace, ReceiptFields, Tax } from './types.ts'
 
 const OLDEST_YEARS = 2
+/** Nobody sells a journey that is further away. */
+const FURTHEST_YEARS = 2
 
 /**
  * Doubts the values of a reading that cannot be right. It only lowers `certain`: a doubt of the model stays, and no
@@ -9,7 +11,7 @@ const OLDEST_YEARS = 2
  */
 export function reviewReading(fields: ReceiptFields, hints: ReadingHints): ReceiptFields {
   assertDay(hints.today)
-  const { country, date, total, currency, taxes, tip } = fields
+  const { country, date, total, currency, taxes, tip, journey } = fields
   const lines = taxes.value ?? []
   // When one amount is more than the total that holds it, one of the two was misread, and nothing tells which.
   const isMoreThanTotal = (amount: number) => amount > 0 && total.value !== null && amount > total.value
@@ -21,12 +23,15 @@ export function reviewReading(fields: ReceiptFields, hints: ReadingHints): Recei
 
   return {
     ...fields,
-    country: doubtIf(country, (value) => !isCountryCode(value)),
+    country: doubtIf(country, (value) => !isAnyCountry(value)),
     date: doubtIf(date, (value) => value > hints.today || value < yearsBefore(hints.today, OLDEST_YEARS)),
     total: doubtIf(total, (value) => value <= 0 || tooMuchTax || tooMuchTip),
     currency: doubtIf(currency, (value) => !isCurrencyCode(value)),
     taxes: doubtIf(taxes, () => tooMuchTax || (hasKnownVat && !agrees(lines, fields))),
     tip: doubtIf(tip, (value) => value < 0 || tooMuchTip),
+    ...(journey && {
+      journey: { ...journey, certain: journey.certain && isPossible(journey, date.value, hints.today) },
+    }),
   }
 }
 
@@ -38,6 +43,24 @@ export function assertDay(today: string): void {
 function doubtIf<T>(field: Field<T>, isDoubtful: (value: T) => boolean): Field<T> {
   return field.value !== null && isDoubtful(field.value) ? { ...field, certain: false } : field
 }
+
+/**
+ * Of two days in a wrong order, nothing tells which one was misread. An invoice is never older than its booking. A
+ * journey that ends where it starts is a return ticket of which the last place was taken for the destination.
+ */
+function isPossible({ from, to, bookedOn, departsOn }: Journey, date: string | null, today: string): boolean {
+  if (from !== null && to !== null && isSamePlace(from, to)) return false
+  if (bookedOn !== null && [today, departsOn, date].some((day) => day !== null && bookedOn > day)) return false
+  return (
+    departsOn === null ||
+    (departsOn >= yearsBefore(today, OLDEST_YEARS) && departsOn <= yearsBefore(today, -FURTHEST_YEARS))
+  )
+}
+
+/** As far as the texts tell: one city can also be read by its name and by the code of its airport. */
+const isSamePlace = (one: ReadPlace, other: ReadPlace) =>
+  plainMerchant(one.name) === plainMerchant(other.name) &&
+  (one.country === null || other.country === null || one.country === other.country)
 
 function yearsBefore(day: string, years: number): string {
   return `${String(Number(day.slice(0, 4)) - years).padStart(4, '0')}${day.slice(4)}`

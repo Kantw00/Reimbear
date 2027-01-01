@@ -76,15 +76,25 @@ const WITHDRAWN: readonly (readonly [digits: number, currencies: string])[] = [
   ],
 ]
 
-const DIGITS = new Map(
-  [...IN_FORCE, ...WITHDRAWN].flatMap(([digits, currencies]) =>
-    currencies.split(/\s+/).map((currency) => [currency, digits] as const),
-  ),
-)
+const digitsIn = (list: typeof IN_FORCE) =>
+  new Map(
+    list.flatMap(([digits, currencies]) => currencies.split(/\s+/).map((currency) => [currency, digits] as const)),
+  )
+
+const DIGITS_IN_FORCE = digitsIn(IN_FORCE)
+const DIGITS = new Map([...DIGITS_IN_FORCE, ...digitsIn(WITHDRAWN)])
 
 /** Tells whether a code is that of a currency with amounts, in force or withdrawn. */
 export function isCurrencyCode(code: string): boolean {
   return DIGITS.has(code)
+}
+
+/** The currencies of today by their code, the units of account of some countries among them, in the order of the codes. */
+export const CURRENCIES_IN_FORCE: readonly string[] = [...DIGITS_IN_FORCE.keys()].sort()
+
+/** Tells whether a code is that of a currency of today, in which a company can keep its accounts. */
+export function isCurrencyInForce(code: string): boolean {
+  return DIGITS_IN_FORCE.has(code)
 }
 
 /** How many decimals the amounts of a currency have in ISO 4217: 2 for the euro and the forint, 0 for the yen. */
@@ -92,30 +102,6 @@ export function minorDigits(currency: string): number {
   const digits = DIGITS.get(currency)
   if (digits === undefined) throw new RangeError(`Not the code of a currency: ${JSON.stringify(currency)}`)
   return digits
-}
-
-/** Thousands in groups of three, all with the same separator, which is not the one of the decimals. */
-const GROUPED = /^(?<whole>[1-9]\d{0,2}(?<group>[.,' ])\d{3}(?:\k<group>\d{3})*)(?:(?!\k<group>)[.,](?<fraction>\d+))?$/
-const UNGROUPED = /^(?<whole>\d+)(?:[.,](?<fraction>\d+))?$/
-
-/**
- * Reads an amount that a person typed, in the writing of any of the four languages, into the smallest unit of the
- * currency. Returns null when the text is not an amount, or not one of this currency.
- */
-export function parseAmount(text: string, currency: string): number | null {
-  const digits = minorDigits(currency)
-  const typed = text
-    .trim()
-    .replace(/[\u00a0\u202f]/g, ' ')
-    .replace(/’/g, "'")
-
-  // `1.284` can be read both ways. It groups thousands, except where three decimals are what the currency has.
-  const threeDigitsAreDecimals = digits >= 3 && /^\d+[.,]\d{3}$/.test(typed)
-  const match = (threeDigitsAreDecimals ? null : GROUPED.exec(typed)) ?? UNGROUPED.exec(typed)
-  const { whole, fraction = '' } = match?.groups ?? {}
-  if (whole === undefined || fraction.length > digits) return null
-  const amount = Number(whole.replace(/\D/g, '') + fraction.padEnd(digits, '0'))
-  return Number.isSafeInteger(amount) ? amount : null
 }
 
 /** As a text, the amount is formatted exactly; divided into a number, a large one would lose its last digits. */

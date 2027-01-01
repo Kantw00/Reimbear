@@ -100,7 +100,7 @@ describe('a reversal', () => {
         id: other?.id,
         reportId: id,
         kind: 'reversal',
-        spentOn: todayIn('CH', new Date()),
+        spentOn: todayIn('Europe/Zurich', new Date()),
         amount: -(one.amount ?? 0),
         companyAmount: -(one.companyAmount ?? 0),
         tip: null,
@@ -199,7 +199,7 @@ describe('a reversal', () => {
     const { id } = await seed('reviewed', { receiptId })
     await reverse(id)
     const [kept] = await superDb.select().from(receipt).where(eq(receipt.id, receiptId))
-    expect(kept?.retainUntil).toBe(`${Number(todayIn('CH', new Date()).slice(0, 4)) + 10}-12-31`)
+    expect(kept?.retainUntil).toBe(`${Number(todayIn('Europe/Zurich', new Date()).slice(0, 4)) + 10}-12-31`)
   })
 
   test('is made once', async () => {

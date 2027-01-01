@@ -1,5 +1,5 @@
-import { type Country, type ExpenseRule, todayIn } from '@reimbear/core'
-import type { ReceiptFields } from '@reimbear/reading'
+import { type ExpenseFacts, inUnit, isCountry, NO_FACTS, type TaxMode, timeZoneOf, todayIn } from '@reimbear/core'
+import type { KeptReading } from '@reimbear/reading'
 import { and, asc, eq, getTableColumns, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { Member } from '../auth/guard.ts'
@@ -28,6 +28,7 @@ import {
 } from '../db/expense-schema.ts'
 import { companySettings } from '../db/schema.ts'
 import type { Deps } from '../deps.ts'
+import { sentAsPrinted } from '../expenses/printed.ts'
 import { approvalsOf, viewOf } from './access.ts'
 import type { BookedExpense, Finding, FullExpense, FullReport } from './shapes.ts'
 
@@ -43,6 +44,9 @@ export const IS_TRIP_OF_EXPENSE = and(
   ),
 )
 
+/** What says which day it is for a company. */
+const ZONE_COLUMNS = { country: companySettings.country, timeZone: companySettings.timeZone }
+
 /** PostgreSQL takes no schema in the name of what a query locks. */
 const held = alias(report, 'held')
 
@@ -56,7 +60,7 @@ const held = alias(report, 'held')
  */
 export async function loadReport(tx: Tx, deps: Deps, member: Member, id: string): Promise<FullReport> {
   const [found] = await tx
-    .select({ row: held, country: companySettings.country, secondApproverId: accountingSettings.secondApproverId })
+    .select({ row: held, company: ZONE_COLUMNS, secondApproverId: accountingSettings.secondApproverId })
     .from(held)
     .innerJoin(companySettings, eq(companySettings.companyId, held.companyId))
     .leftJoin(accountingSettings, eq(accountingSettings.companyId, held.companyId))
@@ -64,9 +68,9 @@ export async function loadReport(tx: Tx, deps: Deps, member: Member, id: string)
     // Without it, the owner could take the report back between two queries, and the reader would see the new draft.
     .for('share', { of: held })
   if (!found) throw notFound()
-  const { row, country, secondApproverId } = found
+  const { row, company, secondApproverId } = found
   const approvals = await approvalsOf(tx, row)
-  const view = await viewOf(tx, deps, member, row, { country: country as Country, secondApproverId, approvals })
+  const view = await viewOf(tx, deps, member, row, { timeZone: timeZoneOf(company), secondApproverId, approvals })
   if (!view) throw notFound()
   if (view.as === 'sent') return loadSent(tx, row, view.round, approvals)
   return {
@@ -79,11 +83,12 @@ export async function loadReport(tx: Tx, deps: Deps, member: Member, id: string)
   }
 }
 
-async function expensesOf(tx: Tx, { companyId, id, round }: ReportRow): Promise<FullExpense[]> {
+async function expensesOf(tx: Tx, { companyId, id, round, state }: ReportRow): Promise<FullExpense[]> {
   const inReport = and(eq(expense.companyId, companyId), eq(expense.reportId, id))
   const expenses = await tx
-    .select({ row: expense, trip: mileageTrip, fields: reading.fields })
+    .select({ row: expense, trip: mileageTrip, unit: companySettings.distanceUnit, fields: reading.fields })
     .from(expense)
+    .innerJoin(companySettings, eq(companySettings.companyId, expense.companyId))
     .leftJoin(mileageTrip, and(eq(mileageTrip.companyId, expense.companyId), eq(mileageTrip.expenseId, expense.id)))
     .leftJoin(reading, and(eq(reading.companyId, expense.companyId), eq(reading.id, expense.readingId)))
     .where(inReport)
@@ -122,16 +127,17 @@ async function expensesOf(tx: Tx, { companyId, id, round }: ReportRow): Promise<
     ({ expenseId }) => expenseId,
   )
   const findingsOf = Map.groupBy(findings, ({ expenseId }) => expenseId)
-  return expenses.map(({ row, trip, fields }) => ({
+  return expenses.map(({ row, trip, unit, fields }) => ({
     row: shownColumns(row),
     lines: linesOf.get(row.id) ?? [],
     taxes: taxesOf.get(row.id) ?? [],
-    trip,
-    reading: fields as ReceiptFields | null,
+    // What is sent keeps its unit, and a draft has the one that the company counts in now.
+    trip: trip && state === 'draft' ? inUnit(unit, trip) : trip,
+    reading: fields as KeptReading | null,
     findings: (findingsOf.get(row.id) ?? []).map(({ kind, level, rule, detail, otherExpenseId, explanation }) => ({
       kind,
       level,
-      rule: rule as ExpenseRule | null,
+      rule: rule as Finding['rule'],
       ...(detail !== null && { detail: detail as NonNullable<Finding['detail']> }),
       otherExpenseId,
       explanation,
@@ -185,6 +191,8 @@ type AsJson<Row> = {
 /** What `report_submission.content` holds. */
 export type SentContent = {
   title: string
+  /** Only where the company kept its taxes as printed then. Without it, it had rates. */
+  taxMode?: 'printed'
   expenses: (Omit<FullExpense, 'row'> & { row: AsJson<ExpenseRow>; receiptSha256: string | null })[]
 }
 
@@ -195,9 +203,11 @@ export type SentContent = {
 export function sentContent(
   { row: { title }, expenses }: Pick<FullReport, 'row' | 'expenses'>,
   receipts: ReadonlyMap<string, Buffer>,
+  taxMode: TaxMode = 'rates',
 ): SentContent {
   return {
     title,
+    ...(taxMode === 'printed' && { taxMode }),
     expenses: expenses.map(({ row: stored, ...rest }) => {
       const row = shownColumns(stored)
       const sha256 = row.receiptId === null ? null : receipts.get(row.receiptId)
@@ -226,6 +236,9 @@ function shownColumns(stored: ExpenseRow): ExpenseRow {
   return row
 }
 
+/** What was sent before there were policies says nothing of these. */
+const BEFORE_POLICIES: Pick<ExpenseRow, keyof ExpenseFacts | 'policyAnswers'> = { ...NO_FACTS, policyAnswers: null }
+
 /** The report as it was sent in a round and until it was sent back, and nothing of what was changed or said since. */
 async function loadSent(tx: Tx, now: ReportRow, round: number, approvals: readonly ApprovalRow[]): Promise<FullReport> {
   const [sent] = await tx
@@ -240,9 +253,12 @@ async function loadSent(tx: Tx, now: ReportRow, round: number, approvals: readon
     )
   if (!sent) throw new Error('The submission of the round was not found')
   const content = sent.content as SentContent
-  const expenses = content.expenses.map(({ row, receiptSha256: _, ...rest }) => ({
+  const expenses = content.expenses.map(({ row, trip, receiptSha256: _, ...rest }) => ({
     ...rest,
+    // A trip that was sent before distances could be in miles does not say that it has none.
+    trip: trip && { ...trip, hundredthsOfMile: trip.hundredthsOfMile ?? null },
     row: {
+      ...BEFORE_POLICIES,
       ...row,
       lockedAt: row.lockedAt === null ? null : new Date(row.lockedAt),
       withdrawnAt: row.withdrawnAt === null ? null : new Date(row.withdrawnAt),
@@ -280,7 +296,9 @@ async function loadSent(tx: Tx, now: ReportRow, round: number, approvals: readon
 
 /**
  * The expenses of reviewed reports as they were booked: by the number of the report, then by day. What the lines, the
- * category and the settings say today plays no part.
+ * category and the settings say today plays no part. What was sent while the taxes were kept as printed has no rate: the
+ * 0% of its line says only that nothing is claimed back, unless accounting entered a rate since. Nor has a purchase
+ * abroad, but in the countries with rules it keeps the 0% that their files always had.
  */
 export async function bookedLines(tx: Tx, reportIds: readonly string[]): Promise<BookedExpense[]> {
   if (reportIds.length === 0) return []
@@ -291,7 +309,7 @@ export async function bookedLines(tx: Tx, reportIds: readonly string[]): Promise
       reviewedAt: report.reviewedAt,
       companyCurrency: report.currency,
       ownerName: memberView.name,
-      country: companySettings.country,
+      company: ZONE_COLUMNS,
       project: project.name,
       from: mileageTrip.fromPlace,
       to: mileageTrip.toPlace,
@@ -311,25 +329,29 @@ export async function bookedLines(tx: Tx, reportIds: readonly string[]): Promise
     .where(inReports)
     .orderBy(asc(expenseLine.position))
   const linesOf = Map.groupBy(lines, ({ expenseId }) => expenseId)
+  const printed = await sentAsPrinted(tx, reportIds)
 
-  return expenses.map(({ row, reviewedAt, companyCurrency, ownerName, country, project, from, to }) => {
+  return expenses.map(({ row, reviewedAt, companyCurrency, ownerName, company, project, from, to }) => {
     const { amount, currency } = row
     const [first, ...others] = (linesOf.get(row.id) ?? []).map(bookedLine)
     if (!first) throw notBooked()
     const isForeign = currency !== companyCurrency
+    const isAbroad = row.country !== null && row.country !== company.country
+    const wasPrinted = printed.has(known(row.reportId)) || (isAbroad && !isCountry(company.country))
+    const hasNoRate = wasPrinted && [first, ...others].every(({ vatRate }) => vatRate === 0)
     return {
       expenseId: row.id,
       reportId: known(row.reportId),
       ownerId: row.ownerId,
       ownerName,
       spentOn: known(row.spentOn),
-      reviewedOn: todayIn(country as Country, known(reviewedAt)),
+      reviewedOn: todayIn(timeZoneOf(company), known(reviewedAt)),
       // The text of an entry is never empty: an expense without a merchant or a trip has the name of its account.
       text: row.merchantLatin ?? row.merchant ?? (from === null ? first.accountName : `${from} - ${to}`),
       receiptId: row.receiptId,
       project,
       original: isForeign ? { amount: known(amount), currency: known(currency) } : null,
-      lines: [first, ...others],
+      lines: [first, ...others].map((line) => (hasNoRate ? { ...line, vatRate: null } : line)),
     }
   })
 }

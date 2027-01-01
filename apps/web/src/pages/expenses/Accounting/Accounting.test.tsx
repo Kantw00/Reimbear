@@ -302,9 +302,24 @@ test('a company in France has the FEC, its SIREN, and accounts of three digits',
   expect(screen.getByLabelText('Start from the habits of')).toHaveDisplayValue('France')
 })
 
+test('a company in France that counts in another currency has the CSV file alone', async () => {
+  const company = acme()
+  Object.assign(company.settings, { country: 'FR', currency: 'CHF', employeesAccount: '421000' })
+  await open(['accountant'], company)
+  expect(screen.getByLabelText('Start from the habits of')).toHaveDisplayValue('France')
+  expect(screen.queryByRole('tab', { name: 'FEC' })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/^SIREN of the company/)).not.toBeInTheDocument()
+})
+
 test('a company that is not registered for VAT claims none back', async () => {
   const { user } = await open(['accountant'])
   await user.click(screen.getByRole('checkbox', { name: /^The company claims VAT back/ }))
   expect(lines()).toHaveLength(3)
   expect(lines()?.[1]).toMatch(/;5821;Meals;Meals;Ada;;8\.10;62\.50;;CHF$/)
+})
+
+test('an address that names the VAT rates leads to them', async () => {
+  signInTo(acme(), ['accountant'])
+  renderApp('/settings/accounting#vat-rates')
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'VAT rates' })).toHaveFocus())
 })

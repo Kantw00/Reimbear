@@ -3,6 +3,7 @@ import { useErrorText } from '../../api/errors.ts'
 import { mediaTypeOf } from '../../api/upload.ts'
 import { classNames } from '../../components/classNames.ts'
 import { Alert, Button } from '../../components/index.ts'
+import { useMedia } from '../../components/useMedia.ts'
 import { useTranslation } from '../../i18n/index.ts'
 import { PhotoIcon } from '../../icons/index.ts'
 import styles from './ReceiptDrop.module.css'
@@ -29,11 +30,15 @@ type ReceiptDropProps = {
   className?: string | undefined
 }
 
-/** The place to drop, choose or photograph a receipt. A file that cannot be one is refused here, with what to do. */
+/**
+ * The place to drop, choose or photograph a receipt. A file that cannot be one is refused here, with what to do. Where
+ * the first pointer is a finger, as on a phone, the camera comes first, and nothing is said of dropping a file.
+ */
 export function ReceiptDrop({ onFiles, multiple = false, className }: ReceiptDropProps) {
   const { t } = useTranslation()
   const errorText = useErrorText('receipt')
   const id = useId()
+  const isTouched = useMedia('(pointer: coarse)')
   const file = useRef<HTMLInputElement>(null)
   const camera = useRef<HTMLInputElement>(null)
   const [isOver, setOver] = useState(false)
@@ -63,6 +68,25 @@ export function ReceiptDrop({ onFiles, multiple = false, className }: ReceiptDro
     take([...event.dataTransfer.files])
   }
 
+  const choosing = (
+    <Button key="choose" variant={isTouched ? 'secondary' : 'primary'} onClick={() => file.current?.click()}>
+      {t('expenses.parts.drop.choose')}
+    </Button>
+  )
+  const photographing = (
+    <Button
+      key="photograph"
+      variant={isTouched ? 'primary' : 'secondary'}
+      icon={<PhotoIcon />}
+      onClick={() => camera.current?.click()}
+    >
+      {t('expenses.parts.drop.photograph')}
+    </Button>
+  )
+  const title = isTouched
+    ? t(multiple ? 'expenses.parts.drop.addSeveral' : 'expenses.parts.drop.addOne')
+    : t(multiple ? 'expenses.parts.drop.several' : 'expenses.parts.drop.one')
+
   return (
     <section
       aria-labelledby={id}
@@ -77,14 +101,9 @@ export function ReceiptDrop({ onFiles, multiple = false, className }: ReceiptDro
       }}
       onDrop={drop}
     >
-      <h2 id={id}>{t(multiple ? 'expenses.parts.drop.several' : 'expenses.parts.drop.one')}</h2>
+      <h2 id={id}>{title}</h2>
       <p>{t('expenses.parts.drop.help')}</p>
-      <div className={styles.actions}>
-        <Button onClick={() => file.current?.click()}>{t('expenses.parts.drop.choose')}</Button>
-        <Button variant="secondary" icon={<PhotoIcon />} onClick={() => camera.current?.click()}>
-          {t('expenses.parts.drop.photograph')}
-        </Button>
-      </div>
+      <div className={styles.actions}>{isTouched ? [photographing, choosing] : [choosing, photographing]}</div>
       <input ref={file} type="file" accept={ACCEPTED.join(',')} multiple={multiple} hidden onChange={choose} />
       <input ref={camera} type="file" accept={IMAGES.join(',')} capture="environment" hidden onChange={choose} />
       {(isTooMany || refused.length > 0) && (

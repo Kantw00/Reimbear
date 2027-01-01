@@ -7,7 +7,7 @@ import { uuid } from '../id-schema.ts'
 // What the schemas of the settings routes share, and the checks that a schema cannot make.
 
 /** The highest amount that the database takes for an expense, in the smallest unit of a currency. */
-const MAX_AMOUNT = 10_000_000_000_000
+export const MAX_AMOUNT = 10_000_000_000_000
 
 export const day = { type: 'string', format: 'date', pattern: '^[12]' } as const
 export const amount = { type: 'integer', minimum: 0, maximum: MAX_AMOUNT } as const
@@ -31,6 +31,18 @@ export const answer = (properties: Record<string, object>, optional: Record<stri
   properties: { ...properties, ...optional },
   required: Object.keys(properties),
 })
+
+/** The official rate of exchange that an amount was compared with. */
+export const comparedRate = {
+  ...answer({
+    rate: { type: 'string' },
+    day: { type: 'string', format: 'date' },
+    source: { type: 'string', enum: ['ecb', 'ec-monthly'] },
+  }),
+  description:
+    'For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank ' +
+    '(ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day',
+}
 
 export const listOf = (items: object) => ({ type: 'array', items })
 export const idParams = closed({ id: uuid }, ['id'])

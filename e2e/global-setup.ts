@@ -59,8 +59,8 @@ export default async function setup(): Promise<void> {
         SMTP_URL: mail.smtpUrl,
         MAIL_FROM: 'Reimbear <expenses@reimbear.example>',
         SSO_PRIVATE_ORIGINS: keycloak.origin,
-        // Somebody of the expenses also has a company of their own.
-        SIGNUPS: name === 'expenses' ? 'open' : 'closed',
+        // Where somebody also has a company of their own.
+        SIGNUPS: name === 'foundation' ? 'closed' : 'open',
         FILES_DIR: join(filesDir, name),
         // They come from the internet, which no test reaches. The setup stores the one that is needed.
         RATES: 'off',
@@ -75,7 +75,11 @@ export default async function setup(): Promise<void> {
 
   await createOwner(`postgres://${SUPERUSER.name}:${SUPERUSER.password}@${database.getHost()}:${database.getPort()}`)
   // One after the other: the roles belong to both.
-  const installations = { foundation: await install('foundation'), expenses: await install('expenses') }
+  const installations = {
+    foundation: await install('foundation'),
+    expenses: await install('expenses'),
+    anywhere: await install('anywhere'),
+  }
   await storeYenRate(installations.expenses.superuserUrl)
 
   const { stop: _stop, ...provider } = keycloak

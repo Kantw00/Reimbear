@@ -12,9 +12,12 @@ const LANGUAGES: Language[] = ['en', 'fr', 'de', 'it']
 const REFUSALS = [
   ...['MANAGER_NOT_ALLOWED', 'SUBSTITUTE_NOT_ALLOWED', 'APPROVER_NOT_ALLOWED', 'NAME_TAKEN', 'TEAM_NOT_EMPTY'],
   ...['PROOF_NEEDED', 'INVALID_CREDENTIALS', 'IBAN_INVALID', 'QR_IBAN', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
+  ...['IBAN_NEEDED', 'BANK_CODE_INVALID', 'BRANCH_CODE_INVALID', 'ACCOUNT_NUMBER_INVALID', 'BANK_NAME_INVALID'],
+  'ACCOUNT_TYPE_INVALID',
   ...['NEWER_ACCOUNT_WAITS', 'ACCOUNT_STOPPED'],
   ...['RETENTION_TOO_SHORT', 'RULE_EXISTS', 'RATE_EXISTS', 'ID_ALREADY_USED', 'CHANGED_MEANWHILE'],
-  ...['UNKNOWN_TEAM', 'UNKNOWN_PERSON', 'UNKNOWN_COUNTRY', 'UNKNOWN_CURRENCY', 'UNKNOWN_CATEGORY', 'UNKNOWN_PROJECT'],
+  ...['UNKNOWN_TEAM', 'UNKNOWN_PERSON', 'UNKNOWN_COUNTRY', 'UNKNOWN_CITY', 'UNKNOWN_CURRENCY'],
+  ...['UNKNOWN_CATEGORY', 'UNKNOWN_PROJECT'],
   ...['UNKNOWN_RECEIPT', 'UNKNOWN_REPORT', 'UNKNOWN_EXPENSE', 'UNKNOWN_VEHICLE', 'UNKNOWN_IMAGE'],
   ...['PERSON_STILL_ACTIVE'],
   ...['BODY_TOO_LARGE', 'HEIC_NOT_SUPPORTED', 'UNSUPPORTED_MEDIA_TYPE', 'FILE_EMPTY', 'TOO_MANY_LOOSE_RECEIPTS'],
@@ -28,7 +31,7 @@ const REFUSALS = [
   ...['REPORT_NOT_APPROVED', 'ACCOUNT_MISSING', 'ACCOUNT_INVALID', 'VAT_ACCOUNT_MISSING'],
   ...['ALREADY_REVERSED', 'NOT_REVIEWED', 'IS_A_REVERSAL'],
   ...['ALREADY_EXPORTED', 'TOO_MANY', 'ACCOUNTING_SETTINGS_MISSING', 'FEC_ACCOUNT_INVALID', 'FEC_ONLY_IN_FRANCE'],
-  ...['SIREN_MISSING', 'CLOSING_DATE_MISSING'],
+  ...['FEC_ONLY_IN_EUROS', 'SIREN_MISSING', 'CLOSING_DATE_MISSING'],
   ...['ALREADY_IN_A_BATCH', 'BATCH_REFUSED', 'REVERSAL_LEFT_OUT', 'COMPANY_ACCOUNT_MISSING', 'BATCH_CLOSED'],
   ...['COMPANY_ACCOUNT_HELD'],
   ...[
@@ -42,6 +45,8 @@ const REFUSALS = [
   ],
   ...['MAPS_OFF', 'MAPS_DOWN', 'MAPS_LIMIT', 'MAPS_KEY_REFUSED', 'MAPS_KEY_MISSING', 'MAPS_KEY_OF_INSTALLATION'],
   ...['UNKNOWN_PLACE', 'UNKNOWN_WAY', 'NO_WAY'],
+  ...['LIMIT_TWICE', 'RULE_INCOMPLETE', 'PLACE_EXISTS', 'PLACE_TWICE', 'EXCEPTION_EXISTS', 'UNKNOWN_LIMIT'],
+  ...['AMOUNT_INVALID', 'PLACE_INVALID'],
   ...['FORBIDDEN', 'NOT_FOUND', 'INVALID_REQUEST'],
 ]
 
@@ -70,6 +75,7 @@ const FILE_PROBLEMS: Record<BatchProblemCode, true> = {
   'invalid-iban': true,
   'qr-iban': true,
   'iban-outside-scheme': true,
+  'invalid-account': true,
   'town-missing': true,
   'invalid-country': true,
   'post-code-too-long': true,
@@ -78,6 +84,7 @@ const FILE_PROBLEMS: Record<BatchProblemCode, true> = {
   'debtor-invalid-iban': true,
   'debtor-qr-iban': true,
   'debtor-iban-outside-scheme': true,
+  'debtor-invalid-account': true,
   'debtor-town-missing': true,
   'debtor-invalid-country': true,
   'debtor-post-code-too-long': true,
@@ -85,7 +92,11 @@ const FILE_PROBLEMS: Record<BatchProblemCode, true> = {
 }
 
 /** What an expense can still need before it is submitted. */
-const MISSING = 'spentOn merchant categoryId country currency amount companyAmount lines attendees'.split(' ')
+const MISSING = [
+  ...'spentOn merchant categoryId country currency amount companyAmount lines attendees'.split(' '),
+  // What a rule of the policy that blocks has to know.
+  ...['city', 'nights', 'meal', 'people'],
+]
 
 const RULES = ['limit', 'receipt-required', 'max-delay', 'duplicate']
 
@@ -93,7 +104,7 @@ const FLAGS = [
   ...['charged-far-from-rate', 'rate-not-verified', 'vat-differs', 'unusual-rate', 'rates-unknown'],
   ...['differs-from-reading', 'doubted-by-reading', 'typed-by-hand', 'invoice-needs-company-name'],
   ...['new-vehicle', 'vehicle-changed', 'mileage-limit', 'rate-set-by-driver', 'mileage-year-set-right'],
-  ...['distance-changed', 'distance-not-measured'],
+  ...['distance-changed', 'distance-not-measured', 'policy-amount', 'policy-booking'],
 ]
 
 function group(language: Language, name: string): Catalogue {

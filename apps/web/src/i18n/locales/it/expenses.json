@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Inteso come {{amount}}",
       "unclear": "Questo non è un importo in {{currency}}. Lo scriva così: {{example}}.",
+      "negative": "Qui un importo non può essere inferiore a zero. Lo inserisca senza il segno meno, come {{example}}.",
+      "which": "Quale importo intende?",
+      "unanswered": "«{{text}}» si può leggere come due importi. Scelga quello che intende.",
       "none": "Ancora nessun importo",
       "paid": "pagato"
     },
@@ -12,6 +15,8 @@
     "drop": {
       "one": "Trascini qui un giustificativo",
       "several": "Trascini qui i giustificativi",
+      "addOne": "Aggiungere un giustificativo",
+      "addSeveral": "Aggiungere giustificativi",
       "help": "Una foto, un PDF o uno screenshot, fino a 20 MB, in qualsiasi lingua.",
       "choose": "Scegliere un file",
       "photograph": "Scattare una foto",
@@ -43,13 +48,21 @@
       "reimbursed": "Rimborsata"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio della Banca centrale europea del {{day}}. Lo confronti con l’estratto conto della carta.",
+        "ec-monthly": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio mensile della Commissione europea ({{day}}). Lo confronti con l’estratto conto della carta."
+      },
       "label": "Che cosa è stato rilevato",
       "block": "Da correggere",
       "warn": "Da controllare",
       "blockCount": "{{count}} da correggere",
       "warnCount": "{{count}} da controllare",
       "other": "Qui c’è qualcosa di insolito. Confronti la spesa con il giustificativo.",
-      "explanation": "Spiegazione"
+      "explanation": "Spiegazione",
+      "inMiles": {
+        "new-vehicle": "Questo è un secondo veicolo dello stesso tipo quest’anno, quindi le sue distanze si contano da zero. Controlli la targa.",
+        "rate-set-by-driver": "Chi ha fatto questo viaggio ne ha anche scelto l’indennità: l’ha definita o ha eliminato quella che valeva. Controlli che l’indennità sia corretta."
+      }
     },
     "closed": {
       "title": "Questa pagina non è accessibile per Lei"
@@ -59,12 +72,35 @@
     "add": "Aggiungere una spesa",
     "first": {
       "title": "Ancora nessuna spesa",
-      "text": "Fotografi il Suo primo giustificativo e l’orso si sveglierà. Può anche trascinare un file o aggiungere un viaggio in auto."
+      "text": "Fotografi il Suo primo giustificativo e l’orso si sveglierà. Può anche scegliere un file o aggiungere un viaggio in auto."
     },
     "setUp": {
       "title": "Completi la configurazione: aggiunga la chiave IA",
       "text": "Reimbear legge ogni giustificativo e compila la spesa. Per farlo ha bisogno della chiave della Sua azienda presso Anthropic. Finché non c’è, i giustificativi sono conservati e aspettano.",
-      "action": "Aggiungere la chiave IA"
+      "action": "Aggiungere la chiave IA",
+      "own": {
+        "title": "Completi la configurazione",
+        "text": "Reimbear non ha regole per questo Paese ({{country}}) e non indovina nulla. Manca ancora:",
+        "key": {
+          "name": "Chiave IA",
+          "text": "Finché non c’è, i campi di ogni giustificativo si compilano a mano."
+        },
+        "taxes": {
+          "name": "Aliquote",
+          "text": "Non si recupera nulla finché un contabile non le inserisce.",
+          "action": "Aprire le aliquote"
+        },
+        "mileage": {
+          "name": "Indennità chilometrica",
+          "text": "Finché non ce n’è una, nessuno può inserire un viaggio.",
+          "action": "Fissare un’indennità"
+        },
+        "retention": {
+          "name": "Durata di conservazione dei giustificativi",
+          "text": "Non si cancella nulla finché non la inserisce.",
+          "action": "Inserire la durata"
+        }
+      }
     },
     "lines": {
       "select": "Selezionare {{name}}",
@@ -117,13 +153,19 @@
       "amount": "Manca l’importo",
       "companyAmount": "Manca il cambio",
       "lines": "Manca l’IVA",
-      "attendees": "Mancano i partecipanti"
+      "attendees": "Mancano i partecipanti",
+      "city": "Quale città?",
+      "nights": "Quante notti?",
+      "meal": "Quale pasto?",
+      "people": "Chi c’era?"
     },
     "rules": {
       "limit": "Oltre il limite",
       "receipt-required": "Giustificativo mancante",
       "max-delay": "In ritardo",
-      "duplicate": "Forse doppia"
+      "duplicate": "Forse doppia",
+      "policy-amount": "Oltre il limite",
+      "policy-booking": "Prenotato tardi"
     },
     "owed": {
       "title": "Le viene rimborsato",
@@ -242,17 +284,18 @@
       "ec-monthly": "{{rate}}, Commissione europea, {{day}}",
       "typed": "{{rate}}, il tasso che ha pagato",
       "card": "Dal Suo estratto conto della carta. È ciò che Le viene rimborsato.",
-      "none": "Per {{currency}} non esiste un tasso ufficiale in quel giorno. Il Suo estratto conto della carta indica quanto è costato, e la contabilità vede che non è stato possibile alcun confronto.",
+      "none": "Né la Banca centrale europea né la Commissione europea ha un tasso per {{currency}} in quel giorno. Il Suo estratto conto della carta indica quanto è costato, e la contabilità vede che non è stato possibile alcun confronto.",
       "working": "L’importo è in fase di calcolo.",
       "later": "Il tasso è quello del giorno del pagamento. Inserisca la data e l’importo.",
       "useCard": "Usare l’importo addebitato sulla carta",
       "cardLabel": "Addebitato sulla mia carta, in {{currency}}",
       "cash": "Pagato in contanti? Inserisca quanto Le sono costate le banconote al cambio.",
-      "official": "Usare il tasso ufficiale"
+      "official": "Usare il tasso pubblicato"
     },
     "dropped": {
       "vat": "Ha cambiato il paese, quindi l’IVA è stata tolta: {{lines}}. Inserisca le imposte come sono stampate.",
       "taxes": "Ha cambiato il paese, quindi queste imposte sono state tolte: {{taxes}}. Controlli l’aliquota IVA.",
+      "byRate": "La Sua azienda inserisce ora le imposte per aliquota, quindi queste sono state tolte: {{taxes}}. Controlli l’aliquota IVA.",
       "charged": "L’importo addebitato sulla Sua carta, {{amount}}, è stato tolto, perché l’importo o la valuta è cambiato. Lo inserisca di nuovo se necessario."
     },
     "vat": {
@@ -313,6 +356,7 @@
       "none": "Nessuna nota spese, inviarla da sola"
     },
     "problems": {
+      "twoAmounts": "Un importo si può leggere in due modi. Scelga quello che intende.",
       "dateInFuture": "Questa data è nel futuro. Inserisca il giorno in cui il denaro è stato speso.",
       "linesUnfinished": "Scelga un’aliquota per ogni riga e inserisca l’importo pagato a quell’aliquota.",
       "linesTooHigh": "Gli importi delle aliquote superano il totale. Li corregga, o corregga il totale.",
@@ -327,7 +371,9 @@
       "nameTooLong": "Questo nome è troppo lungo. Lo abbrevi.",
       "yearUnclear": "Questo anno non può essere giusto. Inserisca tutte e quattro le cifre, come 2026.",
       "amountTooHigh": "Questo importo è troppo alto. Lo confronti con il giustificativo.",
-      "rateTooHigh": "Nessuna aliquota IVA supera il {{most}}. La confronti con il giustificativo."
+      "rateTooHigh": "Nessuna aliquota IVA supera il {{most}}. La confronti con il giustificativo.",
+      "nightsUnclear": "Inserisca il numero di notti come numero intero, da 1 a 366.",
+      "bookedInFuture": "Questo giorno è nel futuro. Inserisca il giorno della prenotazione."
     },
     "receipt": {
       "region": "Giustificativo",
@@ -358,7 +404,15 @@
         "currency": "Confermare la valuta",
         "taxes": "Confermare le imposte",
         "tip": "Confermare la mancia",
-        "kind": "Confermare la categoria"
+        "kind": "Confermare la categoria",
+        "meal": "Confermare il pasto",
+        "city": "Confermare la città",
+        "nights": "Confermare il numero di notti",
+        "travelsBy": "Confermare volo o treno",
+        "fromCity": "Confermare la città di partenza",
+        "toCity": "Confermare la città di arrivo",
+        "bookedOn": "Confermare il giorno della prenotazione",
+        "departsOn": "Confermare il giorno della partenza"
       }
     },
     "waits": {
@@ -435,6 +489,7 @@
       "to": "A",
       "bothWays": "Andata e ritorno",
       "distance": "Distanza, in km",
+      "distanceInMiles": "Distanza, in miglia",
       "wholeWay": "La distanza è quella di tutto il percorso, andata e ritorno.",
       "storedWay": "La distanza è quella di tutto il percorso. Se c’è stato anche il ritorno, lo comprende.",
       "date": "Data",
@@ -474,10 +529,15 @@
         "stoppedLink": "Controllare la chiave"
       }
     },
+    "asked": {
+      "which": "Quale distanza intende?",
+      "unanswered": "«{{text}}» si può leggere come due distanze. Scelga quella che intende."
+    },
     "needed": {
       "from": "Inserisca il punto di partenza.",
       "to": "Inserisca il punto di arrivo.",
       "distance": "Inserisca la distanza in km, da {{least}} a {{most}}. Per esempio 48 o {{example}}.",
+      "distanceInMiles": "Inserisca la distanza in miglia, da {{least}} a {{most}}. Per esempio 30 o {{example}}.",
       "date": "Inserisca il giorno del viaggio.",
       "vehicle": "Aggiunga il veicolo di questo viaggio.",
       "category": "Scelga una categoria."
@@ -528,6 +588,8 @@
       "way": "{{from}} – {{to}}",
       "wayBack": "{{from}} – {{to}}, andata e ritorno",
       "part": "{{distance}} a {{rate}}",
+      "perKm": "{{rate}} al km",
+      "perMile": "{{rate}} al miglio",
       "step": "Scatto della tabella a {{distance}}",
       "setsRight": "Per pareggiare l’anno",
       "why": "Un altro viaggio del {{year}} è stato stornato o modificato, e questo pareggia l’anno: la tabella dà {{scale}} per {{distance}} in tutto, e {{paid}} sono già stati pagati per gli altri viaggi.",

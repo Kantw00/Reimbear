@@ -19,7 +19,16 @@
   "OWN_BANK_ACCOUNT": "Ce compte est le vôtre, ou vous l’avez saisi : une autre personne doit le vérifier. Adressez-vous à un autre comptable ou à un administrateur.",
   "RETENTION_TOO_SHORT": "Les justificatifs doivent être conservés plus longtemps. Saisissez au moins le nombre d’années indiqué pour votre pays.",
   "RULE_EXISTS": "Votre entreprise a déjà cette règle. Modifiez celle qui existe.",
+  "LIMIT_TWICE": "La même limite apparaît deux fois. Retirez l’une des deux, puis enregistrez de nouveau.",
+  "RULE_INCOMPLETE": "Une règle active n’a pas encore de nombre. Indiquez-le ou désactivez la règle, puis enregistrez de nouveau.",
+  "PLACE_EXISTS": "Ce lieu a déjà un montant. Modifiez celui qui existe.",
+  "PLACE_TWICE": "Le même lieu figure deux fois dans votre liste. Retirez l’une des deux lignes, puis réessayez.",
+  "AMOUNT_INVALID": "L’un des montants n’est pas valable. Corrigez-le, puis réessayez.",
+  "PLACE_INVALID": "Le nom d’une ville est illisible, ou son pays manque. Corrigez cette indication, puis réessayez.",
+  "EXCEPTION_EXISTS": "Cette équipe a déjà une exception pour cette règle. Modifiez celle qui existe.",
+  "UNKNOWN_LIMIT": "Cette limite n’existe plus. Rechargez la page, puis choisissez-en une autre.",
   "RATE_EXISTS": "Votre entreprise a déjà ce taux pour une partie de ces jours. Choisissez d’autres dates, ou supprimez d’abord le taux existant.",
+  "RATES_IN_USE": "Une dépense a déjà un taux de TVA, les taxes ne peuvent donc plus être gardées telles qu’imprimées. Si votre entreprise ne récupère plus rien, un comptable décoche « L’entreprise récupère la TVA » : tout fait alors partie du coût.",
   "NOTICE_NOT_OPTIONAL": "Cet e-mail protège votre entreprise : il ne peut pas être désactivé. Vous pouvez désactiver les autres.",
   "HEIC_NOT_SUPPORTED": "Reimbear ne peut pas ouvrir les photos au format HEIC. Enregistrez la photo en JPEG, puis ajoutez-la à nouveau.",
   "FILE_EMPTY": "Ce fichier est vide. Vérifiez qu’il s’ouvre sur votre appareil, puis choisissez-le à nouveau.",
@@ -35,12 +44,16 @@
   "TAXES_IN_WRONG_PLACE": "Les taxes ne se saisissent pas de la même façon dans votre pays et à l’étranger. Vérifiez le pays de l’achat, puis saisissez à nouveau les taxes.",
   "DATE_IN_FUTURE": "Cette date est dans le futur. Saisissez le jour de la dépense ou du trajet.",
   "UNKNOWN_COUNTRY": "Ce pays est inconnu. Choisissez-en un dans la liste.",
+  "UNKNOWN_CITY": "Cette ville n’est pas dans la liste. Choisissez-la à nouveau dans la liste, ou saisissez seulement son nom.",
   "UNKNOWN_CURRENCY": "Cette monnaie est inconnue. Choisissez-en une dans la liste.",
+  "CURRENCY_REQUIRED": "La monnaie de l’entreprise manque. Choisissez celle dans laquelle elle tient ses comptes.",
+  "TIME_ZONE_REQUIRED": "Le fuseau horaire de l’entreprise manque. Choisissez-en un : il décide du jour qui compte.",
+  "UNKNOWN_TIME_ZONE": "Ce fuseau horaire est inconnu. Choisissez-en un dans la liste.",
   "UNKNOWN_CATEGORY": "Cette catégorie n’existe plus. Rechargez la page, puis choisissez-en une autre.",
   "UNKNOWN_PROJECT": "Ce projet n’existe plus. Rechargez la page, puis choisissez-en un autre.",
   "UNKNOWN_REPORT": "Cette note de frais n’existe plus, ou vous n’y avez pas accès. Rechargez la page, puis choisissez-en une autre.",
   "UNKNOWN_EXPENSE": "L’une de ces dépenses n’existe plus. Rechargez la page, puis refaites votre choix.",
-  "RATE_UNKNOWN": "Il n’existe pas de cours officiel pour cette monnaie à cette date. Saisissez le montant débité de votre carte, ou le cours que vous avez payé.",
+  "RATE_UNKNOWN": "Ni la Banque centrale européenne ni la Commission européenne n’a de cours pour cette monnaie à cette date. Saisissez le montant débité de votre carte, ou le cours que vous avez payé.",
   "UNKNOWN_VEHICLE": "Ce véhicule n’existe plus. Rechargez la page, puis choisissez-en un autre ou ajoutez-le.",
   "MILEAGE_OPTION_UNKNOWN": "Votre pays n’a pas cette classe pour ce type de véhicule. Choisissez-en une dans la liste.",
   "MILEAGE_RATE_MISSING": "Il n’y a pas d’indemnité kilométrique pour ce véhicule à cette date. Vérifiez le véhicule et la date, ou demandez à votre responsable de définir une indemnité pour votre entreprise.",
@@ -79,12 +92,13 @@
   "ACCOUNTING_SETTINGS_MISSING": "Rien ne peut encore être exporté : le compte du personnel, le journal ou l’un de leurs noms manque. Saisissez-les dans les paramètres de comptabilité.",
   "FEC_ACCOUNT_INVALID": "En France, un numéro de compte commence par trois chiffres, et au moins un compte ne le fait pas ici. Corrigez les comptes dans les paramètres, puis réessayez.",
   "FEC_ONLY_IN_FRANCE": "Le fichier FEC est réservé aux entreprises en France. Téléchargez plutôt le fichier CSV.",
+  "FEC_ONLY_IN_EUROS": "Le fichier FEC est réservé aux comptabilités en euros, et celle de votre entreprise est dans une autre monnaie. Téléchargez plutôt le fichier CSV.",
   "SIREN_MISSING": "Le nom du fichier FEC commence par le SIREN de votre entreprise, qui manque. Saisissez ses neuf chiffres dans les paramètres de comptabilité.",
   "CLOSING_DATE_MISSING": "Le fichier FEC a besoin du dernier jour de l’exercice. Saisissez-le, puis téléchargez à nouveau le fichier.",
   "ALREADY_IN_A_BATCH": "Une partie se trouve déjà dans un autre paiement, et rien n’est payé deux fois. Rechargez la page pour voir ce qui reste.",
   "BATCH_REFUSED": "Ce paiement ne peut pas encore être préparé. Lisez ce qui est signalé, puis réglez-le ou laissez de côté la personne concernée.",
   "REVERSAL_LEFT_OUT": "Une personne doit encore un montant, à la suite d’une extourne ou d’un trajet qui remet une année à niveau. Ajoutez-le au paiement, afin qu’il soit déduit.",
-  "COMPANY_ACCOUNT_MISSING": "Votre entreprise n’a pas de compte confirmé pour payer. Saisissez-le, puis faites-le confirmer par une seconde personne.",
+  "COMPANY_ACCOUNT_MISSING": "Votre entreprise n’a pas de compte confirmé pour payer. Saisissez-le, puis faites-le confirmer par une seconde personne, ou payez tout le monde autrement.",
   "COMPANY_ACCOUNT_HELD": "Le compte de votre entreprise est suspendu, car un compte plus récent a été refusé. Une personne qui ne l’a pas saisi dit qu’il est encore correct, ou un nouveau compte est saisi puis confirmé.",
   "BATCH_CLOSED": "Ce paiement est déjà marqué comme remboursé ou annulé. Rechargez la page pour voir son état.",
   "ACCOUNT_STOPPED": "Un compte utilisé par ce paiement a été suspendu ou remplacé après sa préparation : son fichier ne peut pas être téléchargé. Annulez le paiement, puis préparez-le à nouveau.",
@@ -136,15 +150,19 @@
     "amount": "Le montant manque. Saisissez le total, taxes comprises.",
     "companyAmount": "Le montant dans la monnaie de votre entreprise manque, car aucun cours ne permet de le calculer. Saisissez le montant débité de votre carte, ou le cours.",
     "lines": "La TVA manque. Choisissez le taux imprimé sur le justificatif, ou {{none}} s’il n’y en a pas.",
-    "attendees": "Les noms des participants manquent, et cette catégorie les demande. Ajoutez au moins une personne."
+    "attendees": "Les noms des participants manquent, et cette catégorie les demande. Ajoutez au moins une personne.",
+    "city": "Quelle ville ? Votre entreprise le vérifie avant que la dépense puisse être envoyée.",
+    "nights": "Combien de nuits ? Votre entreprise le vérifie avant que la dépense puisse être envoyée.",
+    "meal": "Quel repas était-ce ? Votre entreprise le vérifie avant que la dépense puisse être envoyée.",
+    "people": "Qui était là ? Votre entreprise le vérifie avant que la dépense puisse être envoyée."
   },
   "findings": {
     "limit": "Le montant dépasse la limite de l’entreprise pour cette catégorie. Vérifiez le montant, la catégorie et le motif indiqué.",
     "receipt-required": "Le justificatif manque, et l’entreprise en demande un pour un tel montant. Il faut l’ajouter, ou expliquer son absence.",
     "max-delay": "Cette dépense est plus ancienne que ce que l’entreprise autorise. Vérifiez sa date et le motif du retard.",
     "duplicate": "Une autre dépense a le même justificatif, ou la même date et le même montant. Assurez-vous que celle-ci n’a pas été saisie deux fois.",
-    "charged-far-from-rate": "Le montant débité, ou le cours saisi, s’écarte de plus de {{most}} du cours officiel. Comparez-le avec le relevé de la carte.",
-    "rate-not-verified": "Il n’y avait pas de cours officiel pour comparer. Vérifiez le montant à l’aide du relevé de la carte.",
+    "charged-far-from-rate": "Le montant débité, ou le cours saisi, s’écarte de plus de {{most}} du cours officiel de la Banque centrale européenne ou de la Commission européenne. Comparez-le avec le relevé de la carte.",
+    "rate-not-verified": "Ni la Banque centrale européenne ni la Commission européenne n’avait de cours pour comparer. Vérifiez le montant à l’aide du relevé de la carte.",
     "vat-differs": "La TVA ne correspond pas à son taux et au montant. Comparez les trois avec le justificatif.",
     "unusual-rate": "Ce taux de TVA n’existait pas dans le pays à cette date. Comparez le taux et la date avec le justificatif.",
     "rates-unknown": "Reimbear ne connaît pas les taux de TVA de cette date et n’a donc pas pu vérifier celui-ci. Comparez le taux et la date avec le justificatif.",
@@ -158,7 +176,9 @@
     "rate-set-by-driver": "La personne qui a fait ce trajet a aussi choisi son indemnité kilométrique : elle l’a fixée, ou a supprimé celle qui s’appliquait. Vérifiez que l’indemnité est correcte.",
     "mileage-year-set-right": "Un trajet de ce véhicule a été extourné ou modifié alors que d’autres étaient déjà payés. Celui-ci reçoit donc ce que le barème donne pour toute l’année, moins ce que les autres ont reçu : loin de ce qu’il vaut seul, ou même moins que zéro. Vérifiez qu’il concerne bien ce véhicule et cette année.",
     "distance-changed": "La distance n’est pas celle qui a été mesurée entre les deux adresses. Comparez les deux et cherchez un motif, par exemple un détour.",
-    "distance-not-measured": "Cette distance a été saisie à la main, sans être mesurée. Vérifiez qu’elle correspond aux deux lieux."
+    "distance-not-measured": "Cette distance a été saisie à la main, sans être mesurée. Vérifiez qu’elle correspond aux deux lieux.",
+    "policy-amount": "Le montant dépasse la limite de la politique de dépenses. Vérifiez le montant et le motif indiqué.",
+    "policy-booking": "Le vol a été réservé plus tard que ne le demande la politique de dépenses. Vérifiez le motif indiqué."
   },
   "places": {
     "proof": {
@@ -194,8 +214,20 @@
     },
     "payment": {
       "TOO_MANY": "C’est trop pour un seul paiement : il prend au plus {{reports}} notes de frais. Choisissez moins de personnes, puis faites un second paiement."
+    },
+    "policy": {
+      "LIMIT_REACHED": "Il peut y en avoir 2000 au plus. Retirez ce dont vous n’avez plus besoin, puis réessayez.",
+      "CHANGED_MEANWHILE": "Quelqu’un d’autre a changé cela entre-temps. Regardez ce qui s’y trouve maintenant, puis réessayez."
     }
   },
   "RATE_IN_THE_PAST": "Seul un administrateur peut définir une indemnité pour un jour passé. Choisissez aujourd’hui ou une date ultérieure, ou adressez-vous à un administrateur.",
-  "PREVIEW_UNAVAILABLE": "L’image n’a pas pu être ouverte pour le moment. Elle n’a pas été enregistrée : patientez quelques minutes, puis choisissez-la à nouveau."
+  "PREVIEW_UNAVAILABLE": "L’image n’a pas pu être ouverte pour le moment. Elle n’a pas été enregistrée : patientez quelques minutes, puis choisissez-la à nouveau.",
+  "IBAN_NEEDED": "Les comptes de ce pays ont un IBAN. Saisissez-le à la place des autres numéros.",
+  "BANK_CODE_INVALID": "Le code de la banque est incorrect. Comparez-le avec un relevé bancaire, puis saisissez-le à nouveau.",
+  "BRANCH_CODE_INVALID": "Le code de l’agence est incorrect. Comparez-le avec un relevé bancaire, puis saisissez-le à nouveau.",
+  "ACCOUNT_NUMBER_INVALID": "Le numéro de compte est incorrect. Comparez-le avec un relevé bancaire, puis saisissez-le à nouveau.",
+  "ACCOUNT_TYPE_INVALID": "Ce type de compte n’existe pas dans le pays de la banque. Choisissez-en un autre.",
+  "BANK_NAME_INVALID": "Le nom de la banque manque ou est trop long. Saisissez-le en 70 caractères au maximum.",
+  "invalid-account": "Les numéros du compte sont incorrects. Demandez à cette personne de saisir à nouveau son compte, en le comparant avec un relevé bancaire.",
+  "debtor-invalid-account": "Les numéros du compte sont incorrects. Saisissez à nouveau le compte de votre entreprise, en le comparant avec un relevé bancaire."
 }

@@ -13,6 +13,7 @@ The name, the logo and the bear belong to the Reimbear authors, and are not cove
 | `logo/logo-horizontal*.svg` | The bear with the name beside it |
 | `logo/logo-stacked*.svg` | The bear with the name below it |
 | `logo/app-icon.svg` | App icon, a 1024 square on honey |
+| `logo/app-icon-maskable.svg` | The same with a smaller bear, for Android, which cuts it to a shape of its own |
 | `logo/favicon.svg` | Browser tab icon |
 | `logo/png/` | Ready-made PNG exports |
 | `tokens.json` | Colours, corner radius and typeface of the default theme |
@@ -56,7 +57,7 @@ The logo is a bear that is also a receipt: its lower edge is torn like paper com
 | Above 32 px | Full bear |
 | Logo with the name | At least 34 px high. Below that, show the small bear alone. |
 
-`favicon.svg` is the small bear for browser tabs: bark with a honey face on light tabs, honey on dark tabs, following the browser's colour scheme. Use it only as a tab icon. `app-icon.svg` has square corners because each platform cuts its own shape; the bear takes 74% of the side.
+`favicon.svg` is the small bear for browser tabs: bark with a honey face on light tabs, honey on dark tabs, following the browser's colour scheme. Use it only as a tab icon. `app-icon.svg` has square corners because each platform cuts its own shape; the bear takes 74% of the side. In `app-icon-maskable.svg` it takes 64%, so that the torn edge stays whole even when a phone cuts the icon to a circle.
 
 ### PNG exports
 
@@ -65,10 +66,12 @@ The logo is a bear that is also a receipt: its lower edge is torn like paper com
 | `png/mark-512.png` | 512 × 512 | Colour bear, transparent |
 | `png/logo-horizontal-1200.png` | 1200 × 257 | Colour logo, transparent |
 | `png/app-icon-1024.png` | 1024 × 1024 | App icon on honey |
+| `png/app-icon-512.png`, `png/app-icon-192.png` | 512 × 512, 192 × 192 | App icon on honey |
+| `png/app-icon-maskable-512.png` | 512 × 512 | App icon on honey, with the smaller bear |
 | `png/apple-touch-icon-180.png` | 180 × 180 | App icon on honey |
 | `png/favicon-32.png`, `png/favicon-48.png` | 32 × 32, 48 × 48 | Small bear, transparent |
 
-Prefer the SVG files wherever they are supported.
+Prefer the SVG files wherever they are supported. `apps/web/public/icons` holds copies of the app icons, for the home screen of a phone: after a change, copy them there again.
 
 ## Colour
 

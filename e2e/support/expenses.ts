@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import type { Browser, Download, Locator, Page } from '@playwright/test'
 import { checkPage, confirmed, openFromMenu, reach } from './pages.ts'
-import type { Person } from './people.ts'
+import { answerOf, newId, type Person } from './people.ts'
 import { pictureOf, RECEIPTS, type ReceiptName } from './receipts.ts'
 import { expect } from './test.ts'
 
@@ -49,16 +49,95 @@ export async function addDistanceKey({ page }: Person): Promise<void> {
   await checkPage(page, 'Mileage rates')
 }
 
-/** Sets the most that one expense of a category may cost, in euros. */
+/** Begins the policy of a company with the most that one expense of a category may cost, in euros. */
 export async function limitCategory({ page }: Person, category: string, amount: string): Promise<void> {
+  await openFromMenu(page, 'Policy and rules')
+  await checkPage(page, 'Policy and rules')
+  await page.getByRole('button', { name: 'Start empty' }).click()
+  await page.getByRole('button', { name: 'Add a limit' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('For which category').selectOption({ label: category })
+  await dialog.getByLabel('Up to, in EUR').fill(amount)
+  await dialog.getByRole('button', { name: 'Add the limit' }).click()
+  await checkPage(page, 'Policy and rules')
+  await savePolicy(page)
   await openFromMenu(page, 'Categories')
   await checkPage(page, 'Categories')
-  await page.getByRole('button', { name: `Change: ${category}`, exact: true }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Limit for one expense').fill(amount)
-  await dialog.getByRole('button', { name: 'Save' }).click()
-  await confirmed(page, `Category saved: ${category}.`)
   await expect(page.getByRole('row', { name: category })).toContainText(`${amount}.00 per expense`)
+}
+
+/** Saves the sheet of the policy, which then has nothing more to save. */
+export async function savePolicy(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Save the policy' }).click()
+  await confirmed(page, /^Policy saved/)
+  await expect(page.getByRole('button', { name: 'Save the policy' })).toHaveCount(0)
+}
+
+/** Writes what a night may cost: everywhere else, and in one city that the list of cities finds by another name. */
+export async function writeNights(page: Page): Promise<void> {
+  await page.getByRole('link', { name: /^Hotels by place/ }).click()
+  await checkPage(page, 'Hotels by place')
+  await page.getByRole('button', { name: 'Enter an amount: Everywhere else' }).click()
+  await page.getByLabel('A night, up to (EUR)').fill('120')
+  await page.getByRole('button', { name: 'Save the amount' }).click()
+  await page.getByRole('button', { name: 'Add a place' }).click()
+  await page.getByRole('combobox', { name: 'City' }).fill('Genf')
+  await page.getByRole('option', { name: /^Geneva/ }).click()
+  await page.getByLabel('A night, up to (EUR)').fill('190')
+  await page.getByRole('button', { name: 'Add the place' }).click()
+  await confirmed(page, /^Geneva added/)
+  await checkPage(page, 'Hotels by place')
+}
+
+/** Pastes a list as a spreadsheet has it, with a line that is none, and corrects it there. */
+export async function pasteNights(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Paste a list' }).click()
+  const rows = [
+    ['Hotels 2026'],
+    ['City', 'Country', 'Amount', 'Currency', 'Comment'],
+    ['Genève', 'Suisse', '190,00 €', 'EUR', 'near the station'],
+    ['Vienna', 'Austria', '5000', 'CZK'],
+  ]
+  await page.getByLabel('Your list').fill(rows.map((row) => row.join('\t')).join('\n'))
+  await expect(page.getByRole('heading', { name: '1 line understood, 1 not' })).toBeVisible()
+  await expect(page.getByText(/^Line 4: “5000 CZK” is an amount in another currency\./)).toBeVisible()
+  await expect(page.getByText('This column is not read: Comment.')).toBeVisible()
+  await checkPage(page, 'Paste a list')
+  await page.getByLabel('Amount for Vienna, in EUR').fill('200')
+  await page.getByRole('button', { name: 'Correct' }).click()
+  await page.getByRole('button', { name: 'Add 1 place' }).click()
+  await reach(page, 'Hotels by place')
+  await expect(page.getByRole('row', { name: /^Vienna/ })).toContainText(/EUR.200/)
+}
+
+/** Takes the official list over, and out again. What somebody else wrote between the two stays. */
+export async function tryOfficialNights({ page, ask }: Person): Promise<void> {
+  await page.getByRole('button', { name: 'Official list' }).click()
+  await expect(page.getByText('221 countries and 47 cities')).toBeVisible()
+  await checkPage(page, 'Take over the official list')
+  await page.getByRole('button', { name: 'Take over the list' }).click()
+  await expect(page.getByText('The official list is taken over')).toBeVisible()
+  await expect(page.getByRole('row')).toHaveCount(101)
+  await page.getByLabel('Find a place').fill('Canary')
+  await expect(page.getByRole('row', { name: /^Cities on the Canary Islands/ })).toContainText('42 cities')
+  await page.getByRole('button', { name: 'Clear the search' }).click()
+  type Places = { places: { id: string; city: string | null; amount: number }[] }
+  const davos = { id: newId(), country: 'CH', city: 'Davos', cityId: null, amount: 250_00 }
+  const { places } = await answerOf<Places>(ask('GET', '/api/policy/places?language=en'))
+  const london = places.find(({ city }) => city === 'London')?.id ?? ''
+  await answerOf(ask('POST', '/api/policy/places', davos))
+  await answerOf(ask('PATCH', `/api/policy/places/${london}`, { amount: 300_00 }))
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await confirmed(page, /^Undone\. 1 place stays as it is/)
+  await expect(page.getByRole('row')).toHaveCount(5)
+  await expect(page.getByRole('row', { name: /^London/ })).toContainText(/EUR.300/)
+  const others = [
+    { id: davos.id, expectedAmount: davos.amount },
+    { id: london, expectedAmount: 300_00 },
+  ]
+  await answerOf(ask('POST', '/api/policy/places/remove', { places: others }))
+  await page.reload()
+  await expect(page.getByRole('row')).toHaveCount(3)
 }
 
 /** Says who approves for these people, who have nobody yet. */
@@ -72,13 +151,17 @@ export async function chooseManager({ page }: Person, manager: string, people: r
 }
 
 /** Confirms the only account that waits, on the page of the administrators: no accountant can when there is one alone. */
-export async function confirmAsAdministrator(person: Person, holder: string): Promise<void> {
+export async function confirmAsAdministrator(
+  person: Person,
+  holder: string,
+  button: 'Confirm the IBAN' | 'Confirm the account' = 'Confirm the IBAN',
+): Promise<void> {
   const { page, password } = person
   await open(person, 'Teams')
   await page.getByRole('button', { name: 'Show the accounts that wait' }).click()
   const account = regionOf(page, `Bank account of ${holder}`)
-  await account.getByRole('button', { name: 'Confirm the IBAN' }).click()
-  await proveAndPress(page, password, 'Confirm the IBAN')
+  await account.getByRole('button', { name: button }).click()
+  await proveAndPress(page, password, button)
   await expect(account).toHaveCount(0)
   await checkPage(page, 'Teams')
 }

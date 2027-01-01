@@ -89,7 +89,10 @@ export async function privacyRoutes(app: FastifyInstance, deps: Deps): Promise<v
         summary: 'Counts what is past its legal period, and lists who has left, with what can go at once',
         response: {
           200: answer({
-            retentionYears: whole,
+            retentionYears: {
+              ...nullable(whole),
+              description: 'Null while the company has no period: nothing is past one then',
+            },
             reports: { ...whole, description: 'Reports whose receipts and texts can be erased' },
             others: { ...whole, description: others },
             dueSince: {

@@ -29,6 +29,12 @@ const waiting = answer({
   count: number,
   findings: listOf(answer({ kind: { type: 'string', enum: ruleFinding.kind.enumValues }, level, count: number })),
   flagged: flag,
+  notChecked: {
+    ...flag,
+    description:
+      'Whether a limit of the policy was not checked, because something was missing. It is no finding, and the report is ' +
+      'not approved with others all the same',
+  },
   actingFor: nullable(named),
   level: approvalLevel,
 })

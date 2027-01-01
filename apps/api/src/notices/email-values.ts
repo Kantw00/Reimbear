@@ -6,6 +6,7 @@ import type { Tx } from '../db/client.ts'
 import { approval, expense, memberView, report, reportStep, reportSubmission } from '../db/expense-schema.ts'
 import type { Locale } from '../jobs/email.ts'
 import { valuesNeededBy } from '../jobs/render.ts'
+import { taxName } from '../jobs/tax-name.ts'
 import { companyOf } from '../settings/starter.ts'
 import { emailOf, type NoticeKind, pageOf } from './kinds.ts'
 import { titlesOfNumbers } from './titles.ts'
@@ -47,7 +48,7 @@ export async function emailValues(
       : undefined
   const reason = needed.includes('reason') ? (batch?.reason ?? (await reasonOf(tx, told))) : undefined
 
-  const country = needed.includes('amount') ? (await companyOf(tx, companyId)).country : null
+  const country = needed.includes('amount') || needed.includes('tax') ? (await companyOf(tx, companyId)).country : null
 
   return ({ userId, locale, roles }) => {
     const shown = about?.shownTo(userId)
@@ -68,6 +69,7 @@ export async function emailValues(
       reason,
       batchNumber: batch?.number,
       percent: data.percent,
+      tax: country === null ? undefined : taxName(locale, country),
       link: linkOf(origin, told, roles),
     }
     return Object.fromEntries(

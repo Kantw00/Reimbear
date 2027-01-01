@@ -1,7 +1,7 @@
-import { formatNumber, formatPrice, type RegionalLocale } from '@reimbear/core'
+import { type DistanceUnit, formatNumber, formatPrice, type RegionalLocale } from '@reimbear/core'
 import type { TFunction } from 'i18next'
 import expenses from '../../../i18n/locales/en/expenses.json' with { type: 'json' }
-import type { Option } from './trip.ts'
+import type { Estimate, Option } from './trip.ts'
 
 type Class = keyof typeof expenses.mileage.classes
 
@@ -21,14 +21,22 @@ export function classWords(t: TFunction, locale: RegionalLocale, { variant, syst
     .join(', ')
 }
 
-export function distanceWords(locale: RegionalLocale, metres: number): string {
-  const kilometres = { style: 'unit', unit: 'kilometer', maximumFractionDigits: 3 } as const
-  return formatNumber(metres / 1_000, locale, kilometres)
+/** What a unit pays. */
+export type Price = { amount: string; per: DistanceUnit }
+
+/** What a rule pays first, which tells a rate from another one. */
+export function priceOf(rule: Estimate['rule']): Price {
+  if ('perMile' in rule) return { amount: rule.perMile, per: 'mile' }
+  return { amount: (rule.kind === 'rate' ? rule.perKm : rule.bands[0]?.perKm) ?? '', per: 'km' }
 }
 
-/** What a kilometre pays, with every digit that counts. */
-export function rateWords(locale: RegionalLocale, perKm: string): string {
-  return formatPrice(perKm, locale, { least: 2, most: 6 })
+/**
+ * What a kilometre or a mile pays, with every digit that counts. Beside a distance in the other unit it says which: a
+ * company that counts in miles can pay by the kilometre.
+ */
+export function rateWords(t: TFunction, locale: RegionalLocale, { amount, per }: Price, unit: DistanceUnit): string {
+  const rate = formatPrice(amount, locale, { least: 2, most: 6 })
+  return per === unit ? rate : t(`expenses.mileage.slip.${per === 'mile' ? 'perMile' : 'perKm'}`, { rate })
 }
 
 export function countryWords(locale: RegionalLocale, country: string): string {

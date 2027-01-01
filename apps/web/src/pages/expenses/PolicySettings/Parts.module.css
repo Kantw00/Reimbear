@@ -1,0 +1,134 @@
+.pageLink {
+  text-decoration: none;
+}
+
+.leads {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: var(--rb-space-2) var(--rb-space-4);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-panel);
+  color: var(--rb-text);
+  text-decoration: none;
+}
+
+.leads > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-3);
+}
+
+.leads strong {
+  color: var(--rb-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.leads:hover strong {
+  text-decoration-thickness: 0.16em;
+}
+
+.leads svg {
+  color: var(--rb-link);
+}
+
+.key {
+  display: grid;
+  gap: var(--rb-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: var(--rb-space-3);
+}
+
+.keyLine {
+  margin-top: 0.65em;
+}
+
+.part {
+  display: grid;
+  gap: var(--rb-space-3);
+  padding-block: var(--rb-space-5);
+  border-top: 1px solid var(--rb-border);
+}
+
+.part h3 {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3);
+  min-width: 0;
+}
+
+.ownText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 1.0625rem;
+}
+
+.ownField {
+  width: 100%;
+}
+
+.area {
+  composes: input from "../../../components/TextField/TextField.module.css";
+}
+
+/* The element in the selector wins over the look of the app, in whatever order the two are loaded. */
+textarea.area {
+  height: auto;
+  padding-block: var(--rb-space-3);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+@container (min-width: 34rem) {
+  .key {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--rb-space-5);
+  }
+
+  .key li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--rb-space-2);
+  }
+
+  .keyLine {
+    margin: 0;
+  }
+}
+
+@container (min-width: 46rem) {
+  .part {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--rb-space-5);
+    padding-block: var(--rb-space-6);
+  }
+
+  .part h3 {
+    align-items: flex-start;
+    padding-top: 0.75rem;
+  }
+}
+
+.nothing {
+  color: var(--rb-text-muted);
+}

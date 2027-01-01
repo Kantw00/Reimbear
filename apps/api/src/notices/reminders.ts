@@ -1,4 +1,4 @@
-import { approversOf, type Country, TIME_ZONES, todayIn } from '@reimbear/core'
+import { approversOf, type TimeZone, todayIn } from '@reimbear/core'
 import { and, eq, gt, isNull, lt, ne, notExists, sql } from 'drizzle-orm'
 import type { PeriodicTask } from '../background.ts'
 import { authCompany } from '../db/auth-schema.ts'
@@ -63,7 +63,7 @@ async function remindCompany(tx: Tx, deps: Deps, companyId: string, now: Date): 
 
 /** Tells those who can approve a report that it has waited for three working days, once in each round. */
 async function recallReports(tx: Tx, deps: Deps, settings: AccountingSettings, now: Date): Promise<void> {
-  const { companyId, country, secondApproverId } = settings
+  const { companyId, timeZone, secondApproverId } = settings
   const waiting = await tx
     .select({
       id: report.id,
@@ -102,12 +102,12 @@ async function recallReports(tx: Tx, deps: Deps, settings: AccountingSettings, n
     .orderBy(report.submittedAt, report.id)
   const due = waiting.filter(({ submittedAt, firstApprovedAt }) => {
     const since = firstApprovedAt ?? submittedAt
-    return since !== null && workingDaysAfter(since, APPROVAL_WORKING_DAYS, country) <= now
+    return since !== null && workingDaysAfter(since, APPROVAL_WORKING_DAYS, timeZone) <= now
   })
   if (due.length === 0) return
 
   const colleagues = await colleaguesOf(tx)
-  const today = todayIn(country, now)
+  const today = todayIn(timeZone, now)
   for (const { id, ownerId, round, level, firstApproverId } of due) {
     const { approvers } = approversOf({
       ownerId,
@@ -133,7 +133,7 @@ async function recallReports(tx: Tx, deps: Deps, settings: AccountingSettings, n
  * that the expenses of one day are recalled by one notice, whose `expenseIds` are separated by spaces.
  */
 async function recallExpenses(tx: Tx, deps: Deps, settings: AccountingSettings, now: Date): Promise<void> {
-  const { companyId, country } = settings
+  const { companyId, timeZone } = settings
   const waiting = await tx
     .select({ id: expense.id, ownerId: expense.ownerId })
     .from(expense)
@@ -145,8 +145,8 @@ async function recallExpenses(tx: Tx, deps: Deps, settings: AccountingSettings, 
         ne(expense.kind, 'reversal'),
         // Nothing keeps when an expense left a report, but that was a change of the expense, and moved this time.
         gt(expense.updatedAt, daysBefore(now, KEPT_DAYS)),
-        sql`(${expense.updatedAt} at time zone ${TIME_ZONES[country]})::date
-          <= ${todayIn(country, now)}::date - ${EXPENSE_DAYS}::integer`,
+        sql`(${expense.updatedAt} at time zone ${timeZone})::date
+          <= ${todayIn(timeZone, now)}::date - ${EXPENSE_DAYS}::integer`,
         notRecalled(
           tx,
           companyId,
@@ -184,13 +184,13 @@ function daysBefore(now: Date, days: number): Date {
 
 /**
  * The same time of day, a number of working days later. Monday to Friday are working days, in the time zone of the
- * country. Public holidays are not known, and count as any other day.
+ * company. Public holidays are not known, and count as any other day.
  */
-export function workingDaysAfter(from: Date, days: number, country: Country): Date {
+export function workingDaysAfter(from: Date, days: number, timeZone: TimeZone): Date {
   let moment = from
   for (let passed = 0; passed < days; ) {
     moment = new Date(moment.getTime() + DAY_MS)
-    const weekday = new Date(todayIn(country, moment)).getUTCDay()
+    const weekday = new Date(todayIn(timeZone, moment)).getUTCDay()
     if (weekday !== 0 && weekday !== 6) passed++
   }
   return moment

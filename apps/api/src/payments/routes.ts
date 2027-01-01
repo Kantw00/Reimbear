@@ -20,6 +20,10 @@ const person = answer({ userId: text, name: text })
 const file = { schema: { type: 'string', format: 'binary' } } as const
 const number = answer({ number: whole })
 
+const fileKind = { type: 'string', enum: paymentBatch.fileKind.enumValues } as const
+
+const END = 'The end of the IBAN, or of the account number without one: up to four characters'
+
 const account = answer({
   state: {
     type: 'string',
@@ -27,7 +31,7 @@ const account = answer({
     description:
       'An account that is `pending` waits for someone to confirm it, and an older one is not paid meanwhile. One that is `held` was confirmed before a newer one was refused: it waits for someone to say that it is still right',
   },
-  ibanEnd: nullable(text),
+  ibanEnd: { ...nullable(text), description: END },
 })
 
 const readyReport = answer({
@@ -40,7 +44,13 @@ const readyReport = answer({
     description: 'A reversal, or a report below zero: it has to be in the batch that pays the person',
   },
   downloadedBatch: {
-    ...nullable(answer({ number: whole, downloadedAt: time })),
+    ...nullable(
+      answer({
+        number: whole,
+        downloadedAt: time,
+        fileKind: { ...fileKind, description: 'What was downloaded, and not what the next batch needs' },
+      }),
+    ),
     description: 'A cancelled batch that it was in, and whose file had been downloaded',
   },
 })
@@ -51,7 +61,13 @@ const readyPerson = answer({
   active: { ...flag, description: 'False for someone who left, and who is paid all the same' },
   total: money,
   account,
-  problems: { ...listOf(text), description: 'Why the file cannot pay this person' },
+  way: {
+    ...nullable({ type: 'string', enum: ['file', 'list'] }),
+    description:
+      'Whether the file for the bank reaches the account, or the person is in the list to type from. Null without an ' +
+      'account in use, or when there is nothing to transfer',
+  },
+  problems: { ...listOf(text), description: 'Why neither the file nor the list can pay this person' },
   reports: listOf(readyReport),
   reversalsNotExported: {
     ...listOf(whole),
@@ -63,7 +79,11 @@ const shownPayment = answer({
   person,
   amount: money,
   byHand: { ...flag, description: 'Paid another way: it is not in the file' },
-  ibanEnd: nullable(text),
+  way: {
+    ...nullable({ type: 'string', enum: ['file', 'list', 'hand'] }),
+    description: 'By the file for the bank, from the list to type from, or another way. Null when nothing is paid',
+  },
+  ibanEnd: { ...nullable(text), description: END },
   accountStopped: {
     ...flag,
     description:
@@ -78,7 +98,16 @@ const shownBatch = answer({
   state: { type: 'string', enum: paymentBatch.state.enumValues },
   currency: text,
   executeOn: day,
-  fileKind: { type: 'string', enum: paymentBatch.fileKind.enumValues },
+  fileKind: {
+    ...fileKind,
+    description:
+      'The file for the bank, a list to type from that no bank imports, or a ZIP with both: then `way` says who is in ' +
+      'which',
+  },
+  hasApostrophes: {
+    ...flag,
+    description: 'Whether numbers in the list have an apostrophe in front, for a spreadsheet: it is no part of them',
+  },
   hasFile: { ...flag, description: 'False when the batch has no transfer, and once its file was erased' },
   companyAccountStopped: {
     ...flag,
@@ -123,6 +152,10 @@ export async function paymentRoutes(app: FastifyInstance, deps: Deps): Promise<v
           200: answer({
             currency: text,
             companyAccount: account,
+            hasBankFile: {
+              ...flag,
+              description: 'Whether the company can give its bank a file. Without it, everybody is in a list',
+            },
             problems: { ...listOf(text), description: 'What stands in the way of every payment' },
             people: listOf(readyPerson),
           }),
@@ -195,12 +228,12 @@ export async function paymentRoutes(app: FastifyInstance, deps: Deps): Promise<v
     {
       config: PAYERS,
       schema: {
-        summary: 'Downloads the file of a batch for the bank: the same one each time',
+        summary: 'Downloads the file of a batch, for the bank or to type from: the same one each time',
         params: idParams,
         response: {
           200: {
             description: 'The file, with its SHA-256 in the header X-Content-SHA256',
-            content: { 'application/xml': file, 'text/csv': file },
+            content: { 'application/xml': file, 'text/csv': file, 'application/zip': file },
           },
           400: refusal('INVALID_REQUEST'),
           403: refusal('FORBIDDEN'),

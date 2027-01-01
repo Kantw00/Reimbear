@@ -1,4 +1,5 @@
-import type { ReceiptFields } from '@reimbear/reading'
+import { inUnit } from '@reimbear/core'
+import type { KeptReading } from '@reimbear/reading'
 import { and, asc, desc, eq, inArray, isNull, ne, type SQL } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { reading } from '../db/accounting-schema.ts'
@@ -13,12 +14,22 @@ import {
   reportSubmission,
   ruleFinding,
 } from '../db/expense-schema.ts'
+import { companySettings } from '../db/schema.ts'
 import type { Deps } from '../deps.ts'
+import { factsToGive, partsIn, type ShownPolicy, shownPolicy } from '../policy/answers.ts'
+import { type WhomToAsk, whomToAsk } from '../policy/whom-to-ask.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
-import { categoriesWithAttendees, findingsOf, hideOthers, missingOf } from './checks.ts'
+import { accountingOf } from '../settings/service.ts'
+import { categoriesWithAttendees, hideOthers, judge, missingOf } from './checks.ts'
 
-/** An expense as its owner sees it. */
-export type ExpenseView = FullExpense & { missing: string[] }
+/** An expense as its owner sees it, or as they let others see it. */
+export type ExpenseView = FullExpense & {
+  missing: string[]
+  /** What the policy says of it: now, or when it was sent. Null where it says nothing. */
+  policy: ShownPolicy | null
+  /** Whom its owner can talk to, as long as something keeps it from being sent. */
+  ask: WhomToAsk | null
+}
 
 /** The expense of this person that they did not withdraw. */
 export async function ownExpense(tx: Tx, { companyId, userId }: Member, id: string): Promise<ExpenseRow | undefined> {
@@ -43,14 +54,31 @@ export async function viewsOf(
   const parts = await partsOf(tx, companyId, rows)
   const sent = await sentFindings(tx, companyId, rows)
   const drafts = parts.filter(({ row }) => !sent.has(row.id))
-  const judged = await withExplanations(tx, companyId, drafts, await findingsOf(tx, deps, companyId, drafts))
-  const found = new Map([...sent, ...judged])
+  const judged = await judge(tx, deps, companyId, drafts, 'draft')
+  const foundNow = new Map([...judged].map(([id, { findings }]) => [id, findings]))
+  const found = new Map([...sent, ...(await withExplanations(tx, companyId, drafts, foundNow))])
   const findings = await hideOthers(tx, { companyId, userId }, found)
   const withAttendees = await categoriesWithAttendees(tx, companyId)
+  const settings = await accountingOf(tx, deps, companyId)
+  // Of a draft that came back, the row still has what was said before.
+  const answersOf = (row: ExpenseRow) => (sent.has(row.id) ? row.policyAnswers : (judged.get(row.id)?.policy ?? null))
+  const named = await partsIn(tx, { companyId, userId }, rows.map(answersOf))
+  const stops = (list: readonly Finding[] | undefined) => list?.some(({ level }) => level === 'block') ?? false
+  const ask = [...foundNow.values()].some(stops) ? await whomToAsk(tx, userId) : null
   return parts.map((part) => ({
     ...part,
     findings: findings.get(part.row.id) ?? [],
-    missing: missingOf(part, part.row.categoryId !== null && withAttendees.has(part.row.categoryId)),
+    missing: [
+      ...missingOf(
+        part,
+        part.row.categoryId !== null && withAttendees.has(part.row.categoryId),
+        // What was sent stays as it was written, whatever the company has chosen since.
+        sent.has(part.row.id) ? undefined : settings,
+      ),
+      ...factsToGive(part.row, judged.get(part.row.id)?.policy),
+    ],
+    policy: shownPolicy(part.row, answersOf(part.row), named),
+    ask: stops(foundNow.get(part.row.id)) ? ask : null,
   }))
 }
 
@@ -68,9 +96,19 @@ export async function partsOf(tx: Tx, companyId: string, rows: readonly ExpenseR
     .where(and(eq(expenseTax.companyId, companyId), inArray(expenseTax.expenseId, ids)))
     .orderBy(asc(expenseTax.position))
   const trips = await tx
-    .select()
+    .select({ trip: mileageTrip, state: report.state, unit: companySettings.distanceUnit })
     .from(mileageTrip)
+    .innerJoin(expense, and(eq(expense.companyId, mileageTrip.companyId), eq(expense.id, mileageTrip.expenseId)))
+    .innerJoin(companySettings, eq(companySettings.companyId, mileageTrip.companyId))
+    .leftJoin(report, and(eq(report.companyId, expense.companyId), eq(report.id, expense.reportId)))
     .where(and(eq(mileageTrip.companyId, companyId), inArray(mileageTrip.expenseId, ids)))
+  // What is sent keeps its unit, and a draft has the one that the company counts in now.
+  const tripOf = new Map(
+    trips.map(({ trip, state, unit }) => [
+      trip.expenseId,
+      state === null || state === 'draft' ? inUnit(unit, trip) : trip,
+    ]),
+  )
   const readings = await readingsOf(
     tx,
     companyId,
@@ -80,7 +118,7 @@ export async function partsOf(tx: Tx, companyId: string, rows: readonly ExpenseR
     row,
     lines: lines.filter(({ expenseId }) => expenseId === row.id),
     taxes: taxes.filter(({ expenseId }) => expenseId === row.id),
-    trip: trips.find(({ expenseId }) => expenseId === row.id) ?? null,
+    trip: tripOf.get(row.id) ?? null,
     reading: (row.receiptId !== null && readings.get(row.receiptId)) || null,
     findings: [],
   }))
@@ -91,7 +129,7 @@ export async function readingsOf(
   tx: Tx,
   companyId: string,
   receiptIds: readonly string[],
-): Promise<Map<string, ReceiptFields>> {
+): Promise<Map<string, KeptReading>> {
   if (receiptIds.length === 0) return new Map()
   const rows = await tx
     .selectDistinctOn([reading.receiptId], { receiptId: reading.receiptId, fields: reading.fields })
@@ -101,7 +139,7 @@ export async function readingsOf(
     )
     .orderBy(reading.receiptId, desc(reading.finishedAt), desc(reading.createdAt))
   // The server wrote them, from a reading that it had checked.
-  return new Map(rows.map(({ receiptId, fields }) => [receiptId, fields as ReceiptFields]))
+  return new Map(rows.map(({ receiptId, fields }) => [receiptId, fields as KeptReading]))
 }
 
 /** What is found now, with what the owner said of the same thing when the expense was last sent. */
@@ -134,10 +172,16 @@ async function withExplanations(
       return [row.id, new Map(said.map(({ finding: { kind, explanation } }) => [kind, explanation]))]
     }),
   )
+  const reasonFor = (id: string, { kind, rule }: Finding) => {
+    const said = lastSaid.get(id)
+    // The limit of a category was a rule of its own before the company had a policy.
+    const isOldLimit = rule?.kind === 'policy-amount' && rule.rule === 'limit'
+    return said?.get(kind) ?? (isOldLimit ? said?.get('limit') : null) ?? null
+  }
   return new Map(
     [...found].map(([id, findings]) => [
       id,
-      findings.map((finding) => ({ ...finding, explanation: lastSaid.get(id)?.get(finding.kind) ?? null })),
+      findings.map((finding) => ({ ...finding, explanation: reasonFor(id, finding) })),
     ]),
   )
 }

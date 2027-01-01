@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { COUNTRIES, type Country, type Currency, type Role } from '@reimbear/core'
+import { type AnyCountry, type DistanceUnit, type Role, type TaxMode, type TimeZone, timeZoneOf } from '@reimbear/core'
 import { and, asc, count, desc, eq, gt, isNotNull, isNull, lt, ne, type SQL, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { LogCheck } from '../audit/log.ts'
@@ -24,8 +24,10 @@ import type { Locale } from '../jobs/email.ts'
 import { tellNewDeciders } from '../people/bank-accounts.ts'
 import { managedBy, type Orphaned } from '../people/service.ts'
 import { raiseAlert } from '../security/alerts.ts'
+import { differences } from '../settings/change.ts'
 import { type InvitationLog, withinInvitationLimits } from './invitation-limits.ts'
 import { takeInvitation } from './invitations.ts'
+import { type CompanyStart, requireTimeZone, type StartingSettings, startingSettings } from './start.ts'
 import { isOpenTeam, placeOf } from './team-entry.ts'
 
 /** Who changes something, and in which company. */
@@ -85,7 +87,7 @@ function required<T>(row: T | undefined): T {
 // Companies
 // ---------------------------------------------------------------------------------------------------------------------
 
-type NewCompany = { name: string; country: Country; locale: Locale }
+type NewCompany = CompanyStart & { name: string }
 
 async function hasCompany(on: Tx | Deps['authDb']): Promise<boolean> {
   return (await on.select({ id: authCompany.id }).from(authCompany).limit(1)).length > 0
@@ -101,18 +103,10 @@ export async function setupState(deps: Deps): Promise<{ setupNeeded: boolean; si
  */
 export async function setUp(
   deps: Deps,
-  input: {
-    token: string
-    companyName: string
-    country: Country
-    locale: Locale
-    name: string
-    email: string
-    password: string
-  },
+  input: CompanyStart & { token: string; companyName: string; name: string; email: string; password: string },
 ): Promise<{ companyId: string; session: NewSession }> {
   if (!sameSecret(input.token, deps.config.setupToken)) throw new ApiError(403, 'SETUP_TOKEN_INVALID')
-  const { country, locale } = input
+  const settings = startingSettings(input)
   const companyName = validName(input.companyName)
   const name = validName(input.name)
   const email = validEmail(input.email)
@@ -122,11 +116,11 @@ export async function setUp(
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('reimbear.setup', 0))`)
     if (await hasCompany(tx)) throw new ApiError(409, 'ALREADY_SET_UP')
     const passwordHash = await hashNewPassword(input.password, email)
-    const account = await createVerifiedAccount(tx, { email, name, locale, passwordHash })
+    const account = await createVerifiedAccount(tx, { email, name, locale: input.locale, passwordHash })
     // Someone signed up with the address and proved it. The account keeps its password, and its owner signs in with it.
     if (!account) throw new ApiError(409, 'ACCOUNT_EXISTS')
     const opened = await deps.sessions.create(tx, { userId: account.id, method: 'password' })
-    await foundCompany(tx, deps, { companyId, name: companyName, country, locale, userId: account.id })
+    await foundCompany(tx, deps, { companyId, name: companyName, settings, userId: account.id })
     return opened
   })
   return { companyId, session }
@@ -136,10 +130,11 @@ const COMPANIES_PER_PERSON = { name: 'companies:person', max: 5, windowSeconds: 
 
 export async function createCompany(deps: Deps, userId: string, input: NewCompany): Promise<{ id: string }> {
   const name = validName(input.name)
+  const settings = startingSettings(input)
   const { allowed, retryAfter } = await deps.limiter.hit(COMPANIES_PER_PERSON, userId)
   if (!allowed) throw new ApiError(429, 'RATE_LIMITED', { retryAfter })
   const companyId = randomUUID()
-  await withCompany(deps.authDb, companyId, (tx) => foundCompany(tx, deps, { ...input, name, companyId, userId }))
+  await withCompany(deps.authDb, companyId, (tx) => foundCompany(tx, deps, { companyId, name, settings, userId }))
   return { id: companyId }
 }
 
@@ -150,13 +145,14 @@ export async function createCompany(deps: Deps, userId: string, input: NewCompan
 async function foundCompany(
   tx: Tx,
   deps: Deps,
-  input: NewCompany & { companyId: string; userId: string },
+  input: { companyId: string; name: string; settings: StartingSettings; userId: string },
 ): Promise<void> {
-  const { companyId, name, country, locale, userId } = input
+  const { companyId, name, settings, userId } = input
   const roles: Role[] = ['admin']
+  await requireTimeZone(tx, settings.timeZone)
   await tx.insert(authCompany).values({ id: companyId, name })
   await tx.insert(membership).values({ companyId, userId, roles, emergencyAccess: true, origin: 'founder' })
-  await tx.insert(companySettings).values({ companyId, country, currency: COUNTRIES[country], locale })
+  await tx.insert(companySettings).values({ companyId, ...settings })
   await deps.audit.recordEvent(tx, { companyId, actorId: userId, action: 'company.created', data: { userId, roles } })
 }
 
@@ -187,9 +183,17 @@ export async function listCompanies(deps: Deps, session: SessionInfo): Promise<C
   )
 }
 
-type CurrentCompany = CompanySummary & { country: Country; currency: Currency; locale: Locale; memberId: string }
+type CurrentCompany = CompanySummary & {
+  country: AnyCountry
+  currency: string
+  timeZone: TimeZone
+  distanceUnit: DistanceUnit
+  taxMode: TaxMode
+  locale: Locale
+  memberId: string
+}
 
-/** The company of the request. The identity role owns its name, and may not read its country and its currency. */
+/** The company of the request. The identity role owns its name, and may not read what is said of it, such as its country. */
 export async function currentCompany(deps: Deps, member: Member): Promise<CurrentCompany> {
   const { companyId, memberId, roles } = member
   const [names, settings] = await Promise.all([
@@ -201,6 +205,9 @@ export async function currentCompany(deps: Deps, member: Member): Promise<Curren
         .select({
           country: companySettings.country,
           currency: companySettings.currency,
+          timeZone: companySettings.timeZone,
+          distanceUnit: companySettings.distanceUnit,
+          taxMode: companySettings.taxMode,
           locale: companySettings.locale,
           ssoRequired: companySettings.ssoRequired,
         })
@@ -208,7 +215,9 @@ export async function currentCompany(deps: Deps, member: Member): Promise<Curren
         .where(eq(companySettings.companyId, companyId)),
     ),
   ])
-  return { id: companyId, ...required(names[0]), ...required(settings[0]), memberId, roles }
+  const { name } = required(names[0])
+  const current = required(settings[0])
+  return { id: companyId, name, ...current, timeZone: timeZoneOf(current), memberId, roles }
 }
 
 /** Changes what the identity role owns of a company. A value that is already the right one is not a change. */
@@ -291,23 +300,38 @@ async function checkSsoCanBeRequired(tx: Tx, companyId: string): Promise<void> {
   if (!provider) throw new ApiError(409, 'SSO_NOT_TESTED')
 }
 
-/** Changes what the business role owns of a company. */
-export async function changeSettings(deps: Deps, actor: Actor, { locale }: { locale: Locale }): Promise<void> {
+type SettingsChange = { locale?: Locale; timeZone?: string; distanceUnit?: DistanceUnit }
+
+/**
+ * Changes what the business role owns of a company. The country and the currency never change, because the old amounts
+ * would change their meaning.
+ *
+ * With a new time zone, every day that is written down stays: that of an expense, of an entry that was exported and of
+ * the validation of its export. The rest is a moment, and is shown in the new zone. So a report that is reviewed and not
+ * exported yet can move to the day before or after, and with it to another month or year of the accounts. Nothing is
+ * erased earlier because of the change: see the view `app.retention_rule`.
+ */
+export async function changeSettings(deps: Deps, actor: Actor, input: SettingsChange): Promise<void> {
   const { companyId, userId: actorId } = actor
   await withCompany(deps.db, companyId, async (tx) => {
-    await tx
-      .select({ companyId: companySettings.companyId })
+    const [stored] = await tx
+      .select()
       .from(companySettings)
       .where(eq(companySettings.companyId, companyId))
       .for('no key update')
+    const before = required(stored)
     await stillAllowed(tx, actor, 'settings.manage')
-    const changed = await tx
+    const { timeZone, ...others } = input
+    const sent = { ...others, ...(timeZone !== undefined && { timeZone: await requireTimeZone(tx, timeZone) }) }
+    const now = { ...before, timeZone: timeZoneOf(before) }
+    const change = differences(now, sent)?.after
+    if (!change) return
+    const moved = change.timeZone !== undefined && { timeZoneChanged: true }
+    await tx
       .update(companySettings)
-      .set({ locale })
-      .where(and(eq(companySettings.companyId, companyId), ne(companySettings.locale, locale)))
-      .returning({ companyId: companySettings.companyId })
-    if (changed.length === 0) return
-    await deps.audit.recordEvent(tx, { companyId, actorId, action: 'company.settings-changed', data: { locale } })
+      .set({ ...change, ...moved })
+      .where(eq(companySettings.companyId, companyId))
+    await deps.audit.recordEvent(tx, { companyId, actorId, action: 'company.settings-changed', data: change })
   })
 }
 

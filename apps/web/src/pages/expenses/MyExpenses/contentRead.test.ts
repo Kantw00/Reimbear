@@ -18,6 +18,8 @@ const HOME: Home = {
   account: null,
   isReading: true,
   isKeyMissing: false,
+  hasPolicy: false,
+  policyFacts: { meal: [], hotel: [], journey: [] },
 }
 
 type Case = {
@@ -63,6 +65,29 @@ test('abroad, the taxes are as printed, and the names are on one line', () => {
   expect(read).not.toHaveProperty('lines')
 })
 
+test('what the policy goes by comes along, for a category that it is asked of', () => {
+  const hotel = { ...PARKING, id: 'hotel', kind: 'hotel' as const }
+  const facts = (certain: boolean) => ({
+    city: { value: { name: 'Zurich', id: 2657896 }, certain: true },
+    nights: { value: 3, certain },
+    meal: { value: 'dinner', certain: true },
+  })
+  const home = {
+    categories: new Map([PARKING, hotel].map((one) => [one.id, one])),
+    policyFacts: { meal: ['meal', 'city'], hotel: ['city', 'nights'], journey: [] } as const,
+  }
+  const stay = (certain: boolean, more: Case = {}) =>
+    readOf({ home, values: { categoryId: 'hotel', facts: facts(certain) }, ...more })
+  expect(stay(true)).toMatchObject({ city: 'Zurich', cityId: 2657896, nights: 3 })
+  expect(stay(true)).not.toHaveProperty('meal')
+  expect(stay(true, { expense: { nights: 2 } })).not.toHaveProperty('nights')
+  const parking = stay(true, { values: { facts: facts(true) } })
+  for (const name of ['city', 'nights', 'meal']) expect(parking).not.toHaveProperty(name)
+  // One that was hard to read is looked at first.
+  expect(stay(false)).toBeNull()
+  expect(stay(false, { home: { ...home, policyFacts: HOME.policyFacts } })).not.toBeNull()
+})
+
 test('the category that the person chose stays', () => {
   const taxi = { ...PARKING, id: 'taxi' }
   const categories = new Map([PARKING, taxi].map((one) => [one.id, one]))
@@ -88,4 +113,13 @@ test.each<[string, Case]>([
   ['the country of the company is not known', { home: { country: null } }],
 ])('nothing is saved without a look when %s', (_when, one) => {
   expect(readOf(one)).toBeNull()
+})
+
+test('at home too, a company that keeps its taxes as printed gets them with their names', () => {
+  const taxes = [{ label: 'Sales Tax', rate: null, amount: 90 }]
+  const values = { country: 'US', currency: 'USD', taxes }
+  const home = { country: 'US', taxMode: 'printed' as const, owed: { amount: 0, currency: 'USD' } }
+  const read = readOf({ expense: { country: 'US', currency: 'USD' }, values, home })
+  expect(read).toMatchObject({ taxes })
+  expect(read).not.toHaveProperty('lines')
 })

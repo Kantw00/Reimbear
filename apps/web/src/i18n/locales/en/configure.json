@@ -15,6 +15,7 @@
     "usedAgain": "{{name}} can be chosen again.",
     "levels": {
       "off": "Off",
+      "inform": "Informs",
       "warn": "Warns",
       "block": "Blocks"
     },
@@ -75,7 +76,13 @@
     "missingText": "The review stops at an expense of such a category. An accountant gives each one a number and a name.",
     "noAccount": "No account yet",
     "noLimit": "No limit",
-    "limit": "{{amount}} per expense",
+    "limit": {
+      "expense": "{{amount}} per expense",
+      "person": "{{amount}} per person",
+      "day": "{{amount}} per day",
+      "month": "{{amount}} per month",
+      "year": "{{amount}} per year"
+    },
     "empty": "There is no category yet. People need at least one to send an expense.",
     "form": {
       "name": "Name",
@@ -83,9 +90,6 @@
       "kind": "Kind of receipt",
       "kindHint": "This category is proposed when a receipt of this kind is read.",
       "kindNone": "None: people choose it themselves",
-      "limit": "Limit for one expense",
-      "limitWrong": "This is not an amount. Correct it, or leave the field empty for no limit.",
-      "level": "Above the limit",
       "attendees": "Ask who was there",
       "attendeesHint": "An expense of this category cannot be sent without the names.",
       "accounts": "For the accounts",
@@ -97,9 +101,7 @@
       "vatAccountName": "Name of the VAT account",
       "vatMissing": "VAT is claimed back, but the VAT account or its name is empty. Enter both, or set the share to 0.",
       "recovery": "VAT you claim back, in percent",
-      "recoveryWrong": "Enter a whole number from 0 to 100.",
-      "limitNotSaved": "The category is saved, but its limit is not.",
-      "limitShut": "Nobody can send an expense of the category {{name}} any more: its limit is 0, and it blocks. For no limit, leave the field empty."
+      "recoveryWrong": "Enter a whole number from 0 to 100."
     },
     "kinds": {
       "meal": "Meal",
@@ -133,29 +135,18 @@
       "codeHint": "As your accounting software knows it.",
       "nameMissing": "Enter the name of the project.",
       "saved": "Project saved: {{name}}."
-    }
+    },
+    "limitWhere": "The limit of a category is part of the policy, under “Other limits”.",
+    "limitLink": "Open the policy"
   },
   "rules": {
-    "intro": "What Reimbear checks on every expense. What is already sent keeps the rules of its day.",
-    "title": "Rules for every expense",
-    "explain": "Every expense can be saved. A rule that warns lets it through and shows it to the manager. A rule that blocks holds the expense back: until it is corrected, it cannot be sent, alone or in a report.",
     "readOnly": "An administrator sets these rules.",
-    "limits": "A limit for one category is set with the category itself.",
-    "limitsLink": "Open the categories",
-    "more": "More",
-    "moreOf": "{{action}}: {{rule}}",
     "receipt": {
       "name": "Missing receipt",
-      "text": "An expense above {{currency}} <amount/> needs a receipt.",
-      "more": "Trips by car never need a receipt. Whoever lost one says how, and the approver decides.",
-      "amount": "Amount from which a receipt is needed",
-      "wrong": "Enter an amount, such as 20 or 0."
+      "more": "Trips by car never need a receipt. Whoever lost one says how, and the approver decides."
     },
     "late": {
       "name": "Late expense",
-      "text": "An expense is late after <days/> days.",
-      "days": "Days before an expense is late",
-      "wrong": "Enter a number of days from 1 to 366.",
       "count_one": "{{count}} day",
       "count_other": "{{count}} days",
       "few_one": "Nobody can send an expense any more once it is older than {{count}} day. Whoever spent the money is then not paid back until an administrator changes this rule.",
@@ -163,35 +154,68 @@
     },
     "duplicate": {
       "name": "Probable duplicate",
-      "text": "Two expenses are probably the same one.",
       "more": "The same file is already in an expense of anyone in the company, or the same person has another expense with the same date, amount and merchant."
     },
-    "unsaved": "Your changes to the rules are not saved yet.",
-    "save": "Save rules",
-    "saved": "Rules saved. They count for everything that is not sent yet.",
     "country": {
-      "title": "Country",
+      "title": "What Reimbear knows about your country",
       "fixed": "Set when the company was created. It cannot be changed.",
       "checked": "An accountant of this country has checked these rules.",
       "unchecked": "No local accountant has checked these rules yet. Go through them with your accountant.",
+      "none": "Reimbear has no rules of its own for this country. What your company enters counts, and what nobody has entered is never guessed.",
       "abroad": "People can still add receipts from any country and in any currency. An expense uses the rate of its own day.",
-      "vat": "VAT in {{country}}",
-      "vatOther": "A rate that is missing here is added by an accountant, in the accounting settings.",
-      "vatLink": "Open the accounting settings",
-      "mileage": "Trips by own vehicle",
-      "mileageText": "What a kilometre pays has a page of its own. Accountants and managers can change it too.",
-      "mileageLink": "Open the mileage rates",
-      "sources": "Where these rules come from"
+      "state": {
+        "ours": "From Reimbear",
+        "yours": "Your company",
+        "missing": "Missing"
+      },
+      "taxes": {
+        "name": "Taxes",
+        "ours": "These are the rates of today. An accountant adds one that is missing.",
+        "printed": "Kept as each receipt prints them, and part of the cost. Your accountant can tell you what you may claim.",
+        "yours": "Your accounting entered these rates: {{rates}}.",
+        "missing": "Your company gets tax back, and nobody has entered its rates yet. Nothing is claimed until an accountant does.",
+        "action": "Open the tax rates"
+      },
+      "mileage": {
+        "name": "Mileage",
+        "ours": "The official rates of the country. Accountants and managers can set others.",
+        "yours": "Your company set its own rates.",
+        "missing": "Nobody has set a rate yet. Until somebody does, nobody can enter a trip.",
+        "action": "Open the mileage rates"
+      },
+      "retention": {
+        "name": "Keeping receipts",
+        "ours_one": "The law asks for at least {{count}} year.",
+        "ours_other": "The law asks for at least {{count}} years.",
+        "unconfirmed_one": "We could not confirm what the law asks for, so Reimbear counts at least {{count}} year.",
+        "unconfirmed_other": "We could not confirm what the law asks for, so Reimbear counts at least {{count}} years.",
+        "yours_one": "Your company keeps them for {{count}} year.",
+        "yours_other": "Your company keeps them for {{count}} years.",
+        "missing": "Nobody has entered how long. Nothing is erased until an administrator does.",
+        "action": "Go to the period"
+      },
+      "bank": {
+        "name": "Bank files",
+        "file": "A payment file in the format pain.001, which banks take, in {{currency}}.",
+        "list": "No file for your bank. You get a list to type from, with the name, the account, the amount and the reference."
+      }
     },
     "retention": {
       "title": "How long receipts are kept",
-      "text": "{{years}} years, counted from the end of the year in which they were sent.",
-      "minimum": "The minimum for your country is {{minimum}} years. After a change to a shorter period, receipts already sent keep the longer one.",
+      "text_one": "{{count}} year, counted from the end of the year in which they were sent.",
+      "text_other": "{{count}} years, counted from the end of the year in which they were sent.",
+      "minimum_one": "The minimum for your country is {{count}} year. After a change to a shorter period, receipts already sent keep the longer one.",
+      "minimum_other": "The minimum for your country is {{count}} years. After a change to a shorter period, receipts already sent keep the longer one.",
       "years": "Number of years",
       "wrong": "Enter a whole number from {{minimum}} to 30.",
       "hint": "At least {{minimum}} for your country. A longer period also counts for receipts already sent. A shorter one counts only for receipts sent from now on: those already sent keep the longer one.",
-      "saved": "Saved. Receipts are kept for {{years}} years.",
-      "savedShorter": "Saved. Receipts sent from now on are kept for {{years}} years. Those already sent keep the longer period."
+      "saved_one": "Saved. Receipts are kept for {{count}} year.",
+      "saved_other": "Saved. Receipts are kept for {{count}} years.",
+      "savedShorter_one": "Saved. Receipts sent from now on are kept for {{count}} year. Those already sent keep the longer period.",
+      "savedShorter_other": "Saved. Receipts sent from now on are kept for {{count}} years. Those already sent keep the longer period.",
+      "none": "Nothing is erased until you enter how long your company keeps receipts.",
+      "noMinimum": "Reimbear has no rules for your country. Your accountant can tell you how long the law asks for. After a change to a shorter period, receipts already sent keep the longer one.",
+      "hintNoMinimum": "Reimbear has no rules for your country: ask your accountant. The years are counted from the end of the calendar year. Choose one year more if your books close on another day, and one more if the law counts from the deadline of the tax return. A longer period also counts for receipts already sent, a shorter one only for those sent from now on."
     }
   },
   "accounting": {
@@ -209,6 +233,7 @@
     "accounts": {
       "title": "Accounts of the categories",
       "text": "The accounts, the shares and the tick below count for every expense that is not reviewed yet, approved or not. Reviewed expenses keep what they were booked with, also in the next export. The share is the part of the VAT that you claim back. The rest is booked with the expense. VAT of another country is never claimed back. Check the proposed shares once for your company.",
+      "textPrinted": "The accounts below count for every expense that is not reviewed yet, approved or not. Reviewed expenses keep what they were booked with, also in the next export.",
       "registered": "The company claims VAT back",
       "registeredHint": "Take the tick away if it is not registered for VAT. Then nothing is claimed back, whatever the shares say.",
       "archivedText": "Nobody can choose them any more, but an expense that was sent before still has to be booked.",
@@ -230,6 +255,19 @@
       "frenchText": "{{accounts}}: in France, an account number starts with three digits. The review stops at such an account.",
       "inUse": "{{categories}}: enter the number and the name of the account. It is already in use, so it can be replaced but not left empty.",
       "shareWrong": "{{categories}}: enter a share from 0 to 100."
+    },
+    "taxes": {
+      "title": "How taxes are written down",
+      "printed": "As the receipt prints them, by name and amount. They stay in the cost, and nothing is claimed back. What your company may claim, it claims outside Reimbear.",
+      "rates": "By rate: one tax on each line of an expense. The shares below say how much of it is claimed back.",
+      "toRates": "Enter taxes by rate",
+      "toPrinted": "Keep taxes as printed",
+      "toRatesTitle": "Enter taxes by rate from now on?",
+      "toRatesText": "This is for a company that gets tax back, in a country with one tax on each article. What was sent already stays as it is. For an expense that is not sent yet, or that comes back, its owner checks the rate again. Afterwards, enter your rates and check how much of each category you claim back. It is 0 unless your company has entered a share before.",
+      "toPrintedTitle": "Keep taxes as printed from now on?",
+      "toPrintedText": "People then type the taxes as the receipt prints them, and all of them stay in the cost. This works only while no expense has a rate.",
+      "nowRates": "Taxes are now entered by rate. Add your rates next.",
+      "nowPrinted": "Taxes are now kept as printed."
     },
     "vat": {
       "title": "VAT rates",
@@ -255,7 +293,7 @@
       "nameHint": "People see it beside the rate.",
       "nameMissing": "Give the rate a name.",
       "rate": "Rate, in percent",
-      "rateWrong": "Enter a rate between 0 and 30.",
+      "rateWrong": "Enter a rate between 0 and {{most}}.",
       "from": "First day",
       "fromMissing": "Enter the first day.",
       "until": "Last day",
@@ -343,8 +381,12 @@
     "introCountry": "The company is in {{country}}, so the rules of that country count for everybody.",
     "fromToday": "You can set a rate from today on. An administrator can also set one for a day that has passed.",
     "noOfficial": {
-      "title": "There is no official rate for your country",
-      "text": "Trips cannot be paid until you set a rate for the vehicle. People can still save them."
+      "title": "There is no official rate for your company",
+      "text": "Enter what your company pays. Until a vehicle has a rate, nobody can enter a trip with it."
+    },
+    "noRules": {
+      "title": "Reimbear knows no official rate for your country",
+      "text": "Enter what your company pays. Until a vehicle has a rate, nobody can enter a trip with it."
     },
     "today": "Today",
     "unchecked": "No local accountant has checked the official rates yet.",
@@ -356,11 +398,16 @@
       "bicycle": "Bicycle"
     },
     "perKm": "{{amount}} per km",
+    "perMile": "{{amount}} per mile",
     "scale": "Official yearly scale",
     "classes": "Official rates by class",
     "none": "No rate",
     "official": "Official rate",
     "own": "Our own rate",
+    "steps": {
+      "km": "Reimbear pays your rate for every kilometre. If your country has another one from a certain number of kilometres on, change it when it is reached: the new rate then counts for everybody.",
+      "mile": "Reimbear pays your rate for every mile. If your country has another one from a certain number of miles on, change it when it is reached: the new rate then counts for everybody."
+    },
     "setBy": "Set by {{name}}, since {{day}}",
     "insteadOf": "Official: {{rate}}",
     "later": "From {{day}}: {{rate}}, set by {{name}}",
@@ -392,6 +439,8 @@
     "decisions": {
       "title": "Our own rates",
       "rate": "Per km",
+      "rateByMile": "Per mile",
+      "rateOfAny": "Rate",
       "state": "State",
       "current": "Counts today",
       "later": "Starts later",
@@ -413,6 +462,7 @@
       "title": "Our own rate: {{vehicle}}",
       "titleBack": "Back to the official rate: {{vehicle}}",
       "amount": "Amount per km, in {{currency}}",
+      "amountByMile": "Amount per mile, in {{currency}}",
       "amountWrong": "Enter an amount above zero, with at most four decimals.",
       "from": "First day",
       "fromMissing": "Enter the first day.",

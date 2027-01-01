@@ -266,6 +266,22 @@ describe('what is fetched', () => {
     expect(await source.pass()).toEqual([DAILY])
   })
 
+  test('the money of Zimbabwe under its code, also in the months that were stored under its other name', async () => {
+    // As version 1.0 stored them. Only one of them has the code too, which stays as it is.
+    await store('ec-monthly', '2026-11-01', { CHF: '0.93', ZIG: '30.5' })
+    await store('ec-monthly', '2026-10-01', { CHF: '0.93', ZIG: '31', ZWG: '32' })
+    const december = JSON.stringify([
+      { isoA3Code: 'CHF', value: 0.9157 },
+      { isoA3Code: 'ZIG', value: 29.26653 },
+    ])
+    const source = sources({ ...usual(), [month(2026, 12)]: december })
+    await source.pass()
+    const monthly = { source: 'ec-monthly' }
+    expect(await rate('EUR', 'ZWG', '2026-12-24')).toEqual({ rate: '29.26653', day: '2026-12-01', ...monthly })
+    expect(await rate('EUR', 'ZWG', '2026-11-15')).toEqual({ rate: '30.5', day: '2026-11-01', ...monthly })
+    expect(await rate('EUR', 'ZWG', '2026-10-15')).toMatchObject({ rate: '32' })
+  })
+
   test('the month before too, while the current one is not published', async () => {
     vi.setSystemTime(new Date('2027-01-01T08:00:00Z'))
     const source = sources({ ...usual(), [month(2027, 1)]: { status: 500, text: files.notPublished } })

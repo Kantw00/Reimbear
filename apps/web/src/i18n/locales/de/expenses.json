@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Verstanden als {{amount}}",
       "unclear": "Das ist kein Betrag in {{currency}}. Geben Sie ihn so ein: {{example}}.",
+      "negative": "Ein Betrag kann hier nicht unter null liegen. Geben Sie ihn ohne Minuszeichen ein, zum Beispiel {{example}}.",
+      "which": "Welchen Betrag meinen Sie?",
+      "unanswered": "«{{text}}» kann zwei Beträge bedeuten. Wählen Sie den richtigen.",
       "none": "Noch kein Betrag",
       "paid": "bezahlt"
     },
@@ -12,6 +15,8 @@
     "drop": {
       "one": "Beleg hier ablegen",
       "several": "Belege hier ablegen",
+      "addOne": "Beleg hinzufügen",
+      "addSeveral": "Belege hinzufügen",
       "help": "Ein Foto, ein PDF oder ein Screenshot, bis 20 MB, in jeder Sprache.",
       "choose": "Datei wählen",
       "photograph": "Foto aufnehmen",
@@ -43,13 +48,21 @@
       "reimbursed": "Erstattet"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom Kurs der Europäischen Zentralbank vom {{day}} ab. Vergleichen Sie ihn mit der Kartenabrechnung.",
+        "ec-monthly": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom Monatskurs der Europäischen Kommission für {{day}} ab. Vergleichen Sie ihn mit der Kartenabrechnung."
+      },
       "label": "Was aufgefallen ist",
       "block": "Zu korrigieren",
       "warn": "Zu prüfen",
       "blockCount": "{{count}} zu korrigieren",
       "warnCount": "{{count}} zu prüfen",
       "other": "Hier ist etwas ungewöhnlich. Vergleichen Sie die Ausgabe mit dem Beleg.",
-      "explanation": "Erklärung"
+      "explanation": "Erklärung",
+      "inMiles": {
+        "new-vehicle": "Das ist in diesem Jahr ein zweites Fahrzeug derselben Art, seine Strecken werden ab null gezählt. Prüfen Sie das Kennzeichen.",
+        "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Satz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt."
+      }
     },
     "closed": {
       "title": "Diese Seite ist für Sie nicht zugänglich"
@@ -59,12 +72,35 @@
     "add": "Ausgabe hinzufügen",
     "first": {
       "title": "Noch keine Ausgaben",
-      "text": "Fotografieren Sie Ihren ersten Beleg, und der Bär wacht auf. Sie können auch eine Datei ablegen oder eine Autofahrt erfassen."
+      "text": "Fotografieren Sie Ihren ersten Beleg, und der Bär wacht auf. Sie können auch eine Datei wählen oder eine Autofahrt erfassen."
     },
     "setUp": {
       "title": "Einrichtung abschliessen: KI-Schlüssel hinzufügen",
       "text": "Reimbear liest jeden Beleg und füllt die Ausgabe aus. Dafür braucht es den Schlüssel Ihres Unternehmens bei Anthropic. Bis er da ist, werden die Belege aufbewahrt und warten.",
-      "action": "KI-Schlüssel hinzufügen"
+      "action": "KI-Schlüssel hinzufügen",
+      "own": {
+        "title": "Einrichtung abschliessen",
+        "text": "Reimbear hat keine Regeln für dieses Land ({{country}}) und rät nichts. Es fehlt noch:",
+        "key": {
+          "name": "KI-Schlüssel",
+          "text": "Bis er da ist, werden die Felder jedes Belegs von Hand ausgefüllt."
+        },
+        "taxes": {
+          "name": "Steuersätze",
+          "text": "Bis die Buchhaltung sie eingibt, wird nichts zurückgefordert.",
+          "action": "Steuersätze öffnen"
+        },
+        "mileage": {
+          "name": "Kilometersatz",
+          "text": "Bis es einen gibt, kann niemand eine Fahrt eingeben.",
+          "action": "Kilometersatz festlegen"
+        },
+        "retention": {
+          "name": "Aufbewahrungsdauer der Belege",
+          "text": "Bis Sie sie eingeben, wird nichts gelöscht.",
+          "action": "Dauer eingeben"
+        }
+      }
     },
     "lines": {
       "select": "{{name}} auswählen",
@@ -117,13 +153,19 @@
       "amount": "Betrag fehlt",
       "companyAmount": "Wechselkurs fehlt",
       "lines": "Mehrwertsteuer fehlt",
-      "attendees": "Teilnehmende fehlen"
+      "attendees": "Teilnehmende fehlen",
+      "city": "Welche Stadt?",
+      "nights": "Wie viele Nächte?",
+      "meal": "Welche Mahlzeit?",
+      "people": "Wer war dabei?"
     },
     "rules": {
       "limit": "Über der Limite",
       "receipt-required": "Beleg fehlt",
       "max-delay": "Verspätet",
-      "duplicate": "Vielleicht doppelt"
+      "duplicate": "Vielleicht doppelt",
+      "policy-amount": "Über der Limite",
+      "policy-booking": "Spät gebucht"
     },
     "owed": {
       "title": "Sie erhalten zurück",
@@ -242,17 +284,18 @@
       "ec-monthly": "{{rate}}, Europäische Kommission, {{day}}",
       "typed": "{{rate}}, der Kurs, den Sie bezahlt haben",
       "card": "Von Ihrer Kartenabrechnung. Diesen Betrag erhalten Sie zurück.",
-      "none": "Für {{currency}} gibt es an diesem Tag keinen amtlichen Kurs. Ihre Kartenabrechnung zeigt, was es gekostet hat, und die Buchhaltung sieht, dass nichts verglichen werden konnte.",
+      "none": "Weder die Europäische Zentralbank noch die Europäische Kommission hat für {{currency}} an diesem Tag einen Kurs. Ihre Kartenabrechnung zeigt, was es gekostet hat, und die Buchhaltung sieht, dass nichts verglichen werden konnte.",
       "working": "Der Betrag wird berechnet.",
       "later": "Es gilt der Kurs des Tages, an dem Sie bezahlt haben. Geben Sie Datum und Betrag ein.",
       "useCard": "Belasteten Kartenbetrag verwenden",
       "cardLabel": "Meiner Karte belastet, in {{currency}}",
       "cash": "Bar bezahlt? Geben Sie ein, was die Noten Sie beim Wechseln gekostet haben.",
-      "official": "Amtlichen Kurs verwenden"
+      "official": "Veröffentlichten Kurs verwenden"
     },
     "dropped": {
       "vat": "Sie haben das Land geändert, deshalb wurde die Mehrwertsteuer entfernt: {{lines}}. Geben Sie die Steuern so ein, wie sie gedruckt sind.",
       "taxes": "Sie haben das Land geändert, deshalb wurden diese Steuern entfernt: {{taxes}}. Prüfen Sie den Mehrwertsteuersatz.",
+      "byRate": "Ihr Unternehmen erfasst Steuern jetzt nach Satz, deshalb wurden diese entfernt: {{taxes}}. Prüfen Sie den Mehrwertsteuersatz.",
       "charged": "Der Ihrer Karte belastete Betrag, {{amount}}, wurde entfernt, weil sich Betrag oder Währung geändert hat. Geben Sie ihn bei Bedarf erneut ein."
     },
     "vat": {
@@ -313,6 +356,7 @@
       "none": "Keine Spesenabrechnung, einzeln senden"
     },
     "problems": {
+      "twoAmounts": "Ein Betrag kann zweierlei bedeuten. Wählen Sie den richtigen.",
       "dateInFuture": "Dieses Datum liegt in der Zukunft. Geben Sie den Tag ein, an dem das Geld ausgegeben wurde.",
       "linesUnfinished": "Wählen Sie für jede Zeile einen Satz und geben Sie den dazu bezahlten Betrag ein.",
       "linesTooHigh": "Die Beträge der Sätze sind höher als das Total. Korrigieren Sie sie oder das Total.",
@@ -327,7 +371,9 @@
       "nameTooLong": "Dieser Name ist zu lang. Kürzen Sie ihn.",
       "yearUnclear": "Dieses Jahr kann nicht stimmen. Geben Sie alle vier Ziffern ein, zum Beispiel 2026.",
       "amountTooHigh": "Dieser Betrag ist zu hoch. Vergleichen Sie ihn mit dem Beleg.",
-      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über {{most}}. Vergleichen Sie ihn mit dem Beleg."
+      "rateTooHigh": "Kein Mehrwertsteuersatz liegt über {{most}}. Vergleichen Sie ihn mit dem Beleg.",
+      "nightsUnclear": "Geben Sie die Anzahl der Nächte als ganze Zahl ein, von 1 bis 366.",
+      "bookedInFuture": "Dieser Tag liegt in der Zukunft. Geben Sie den Tag der Buchung ein."
     },
     "receipt": {
       "region": "Beleg",
@@ -358,7 +404,15 @@
         "currency": "Währung bestätigen",
         "taxes": "Steuern bestätigen",
         "tip": "Trinkgeld bestätigen",
-        "kind": "Kategorie bestätigen"
+        "kind": "Kategorie bestätigen",
+        "meal": "Mahlzeit bestätigen",
+        "city": "Stadt bestätigen",
+        "nights": "Anzahl Nächte bestätigen",
+        "travelsBy": "Flug oder Zug bestätigen",
+        "fromCity": "Abreiseort bestätigen",
+        "toCity": "Zielort bestätigen",
+        "bookedOn": "Buchungstag bestätigen",
+        "departsOn": "Abreisetag bestätigen"
       }
     },
     "waits": {
@@ -435,6 +489,7 @@
       "to": "Nach",
       "bothWays": "Hin und zurück",
       "distance": "Strecke, in km",
+      "distanceInMiles": "Strecke, in Meilen",
       "wholeWay": "Die Strecke ist der ganze Weg, hin und zurück.",
       "storedWay": "Die Strecke ist der ganze Weg. Sind Sie auch zurückgefahren, zählt sie den Rückweg mit.",
       "date": "Datum",
@@ -474,10 +529,15 @@
         "stoppedLink": "Schlüssel prüfen"
       }
     },
+    "asked": {
+      "which": "Welche Strecke meinen Sie?",
+      "unanswered": "«{{text}}» kann zwei Strecken bedeuten. Wählen Sie die richtige."
+    },
     "needed": {
       "from": "Geben Sie ein, wo die Fahrt begann.",
       "to": "Geben Sie ein, wo die Fahrt endete.",
       "distance": "Geben Sie die Strecke in km ein, von {{least}} bis {{most}}. Zum Beispiel 48 oder {{example}}.",
+      "distanceInMiles": "Geben Sie die Strecke in Meilen ein, von {{least}} bis {{most}}. Zum Beispiel 30 oder {{example}}.",
       "date": "Geben Sie den Tag der Fahrt ein.",
       "vehicle": "Fügen Sie das Fahrzeug dieser Fahrt hinzu.",
       "category": "Wählen Sie eine Kategorie."
@@ -528,6 +588,8 @@
       "way": "{{from}} – {{to}}",
       "wayBack": "{{from}} – {{to}} und zurück",
       "part": "{{distance}} zu {{rate}}",
+      "perKm": "{{rate}} pro km",
+      "perMile": "{{rate}} pro Meile",
       "step": "Sprung der Skala bei {{distance}}",
       "setsRight": "Um das Jahr auszugleichen",
       "why": "Eine andere Fahrt von {{year}} wurde storniert oder geändert, und diese gleicht das Jahr aus: Die Skala ergibt {{scale}} für insgesamt {{distance}}, und {{paid}} wurden für die anderen Fahrten schon bezahlt.",

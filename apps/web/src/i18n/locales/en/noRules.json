@@ -1,0 +1,38 @@
+{
+  "accounting": {
+    "review": {
+      "foreignTax": "Tax as printed",
+      "foot": "Taxes kept as printed are part of the cost. They are not in the VAT column, but listed under Taxes paid once the expense is reviewed.",
+      "foreign": {
+        "intro": "These taxes are part of the cost, as your receipts print them. What your company may claim back, at home or abroad, it claims outside Reimbear. This is what such a claim lists.",
+        "none": "No tax in this period",
+        "noneText": "The taxes that your receipts print appear here once you have reviewed the expense."
+      }
+    }
+  },
+  "configure": {
+    "accounting": {
+      "accounts": {
+        "text": "The accounts, the shares and the tick below count for every expense that is not reviewed yet, approved or not. Reviewed expenses keep what they were booked with, also in the next export. The share is the part of the VAT that you claim back. Every share starts at 0, so nothing is claimed back until you enter one. The rest is booked with the expense. VAT of another country is never claimed back."
+      },
+      "vat": {
+        "text": "Reimbear has no rates for your country. Enter those that your receipts print, each from its first day. When a rate changes, add the new one.",
+        "nameHint": "As people know it, such as “Consumption tax”. Without one, they see “{{name}}”."
+      }
+    }
+  },
+  "expenses": {
+    "form": {
+      "taxes": {
+        "hint": "As printed on the receipt, or empty if there are none. They are part of the cost, and accounting keeps them apart by country."
+      }
+    }
+  },
+  "refusals": {
+    "TAXES_IN_WRONG_PLACE": "The taxes do not fit the way in which your company enters them, which may have changed. Check the taxes here, or open the expense again.",
+    "findings": {
+      "unusual-rate": "Your company has not entered this VAT rate for that day. Compare the rate and the date with the receipt.",
+      "rates-unknown": "Your company has entered no VAT rate for that day, so this one could not be checked. Compare the rate and the date with the receipt."
+    }
+  }
+}

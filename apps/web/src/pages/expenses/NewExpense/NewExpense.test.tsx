@@ -6,6 +6,7 @@ import { held, json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
 import { mockUploads } from '../../../../test/upload-mock.ts'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import type { Changes, Expense } from './form.ts'
 import type { ReportOfExpense, SubmitResult } from './reportRoutes.ts'
 
@@ -70,6 +71,7 @@ const EMPTY: Expense = {
   taxes: [],
   trip: null,
   wasSent: false,
+  ...WITHOUT_POLICY,
   missing: [],
   findings: [],
 }
@@ -93,7 +95,7 @@ const REPORT: ReportOfExpense = {
   steps: [{ reason: null, by: { name: 'Ada' } }],
 }
 
-/** What one unit is worth in francs. Nobody publishes a rate for the money of Zimbabwe. */
+/** What one unit is worth in francs. Nobody publishes a rate for the won of North Korea. */
 const RATES: Record<string, { rate: number; rateSource: 'ecb' | 'ec-monthly' }> = {
   EUR: { rate: 0.94, rateSource: 'ecb' },
   USD: { rate: 0.8, rateSource: 'ecb' },
@@ -283,6 +285,35 @@ test('the page starts with the receipt, and says when none is needed', async () 
   expect(document.title).toBe('New expense – Reimbear')
   expect(await screen.findByText(/^Up to CHF\s20.00 Acme asks for none/)).toBeInTheDocument()
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+test('a day that has begun where the person is can be entered, before it has where the company is', async () => {
+  // It is 00:30 on 1 January in Auckland, and 03:30 on 31 December in Los Angeles.
+  vi.setSystemTime(new Date('2026-12-31T11:30:00Z'))
+  const asked: (string | null)[] = []
+  const { saves } = serve(null, {
+    'GET /api/accounting-settings': () =>
+      json({ country: 'US', currency: 'USD', timeZone: 'America/Los_Angeles', taxMode: 'printed' }),
+    'GET /api/vat-rates': (_body, { url }) => {
+      asked.push(new URL(url).searchParams.get('day'))
+      return json({ country: null, own: [], ownOnOtherDays: [] })
+    },
+  })
+  const { user } = await byHand()
+  // Without a date, the rates are those of the day of the company.
+  expect(new Set(asked)).toEqual(new Set(['2026-12-31']))
+  expect(field('Date')).toHaveAttribute('max', '2027-01-01')
+  await user.type(field('Date'), '2027-01-01')
+  await user.tab()
+  expect(field('Date')).not.toHaveAccessibleDescription(/in the future/)
+  await pause()
+  await waitFor(() => expect(saves().at(-1)?.body).toMatchObject({ spentOn: '2027-01-01' }))
+  await user.clear(field('Date'))
+  await user.type(field('Date'), '2027-01-02')
+  await user.tab()
+  expect(field('Date')).toHaveAccessibleDescription(/in the future/)
+  await pause()
+  expect(saves().map(({ body }) => (body as Changes).spentOn)).not.toContain('2027-01-02')
 })
 
 test('an expense is typed by hand, saved on a pause, and sent on its own', async () => {
@@ -540,9 +571,11 @@ test('a receipt from Osaka has a second name in Latin letters, and what the card
 })
 
 test('without an official rate the page asks what the card was charged', async () => {
-  serve({ ...LUNCH, country: 'ZW', currency: 'ZWG', companyAmount: null, rateSource: null, missing: ['companyAmount'] })
+  serve({ ...LUNCH, country: 'KP', currency: 'KPW', companyAmount: null, rateSource: null, missing: ['companyAmount'] })
   const { user } = await openStored()
-  expect(await screen.findByText(/^No official rate exists for ZWG/)).toBeInTheDocument()
+  expect(
+    await screen.findByText(/^Neither the European Central Bank nor the European Commission has a rate for KPW/),
+  ).toBeInTheDocument()
   await user.click(button('Send'))
   const charged = field(/^What my card was charged/)
   await waitFor(() => expect(charged).toHaveFocus())
@@ -1329,7 +1362,8 @@ describe('deleting', () => {
     await user.click(button('Delete'))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(location()).toBe('/'))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // The address changes a moment before the page is drawn.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(screen.getAllByText('Expense deleted')).not.toHaveLength(0)
     await waitFor(() => expect(screen.getByRole('link', { name: 'Alpenbahn' })).toHaveFocus())
   })
@@ -1510,5 +1544,97 @@ describe('on a connection that hangs', () => {
     await pause()
     expect(location()).toBe(`/expenses/${STORED}`)
     expect(screen.queryByText('Expense saved')).not.toBeInTheDocument()
+  })
+})
+
+describe('an amount that can mean two', () => {
+  const DINARS: Expense = {
+    ...LUNCH,
+    ...{ country: 'KW', currency: 'KWD', currencyDigits: 3, amount: 50_000, tip: 5_000, companyAmount: 12_000 },
+    ...{ rateSource: 'card', lines: [{ vatRate: 0, gross: 50_000, vat: 0 }] },
+  }
+  const isSent = (calls: readonly { key: string }[]) => calls.some(({ key }) => key === 'POST /api/expenses/submit')
+
+  test('in the tip, where nothing would mean none, is not saved and not sent before the answer', async () => {
+    const { calls, stored } = serve(DINARS)
+    const { user } = await openStored()
+    const tip = field(/^Tip/)
+    await user.clear(tip)
+    await user.type(tip, '1,284')
+    await pause()
+    // What the server has stays, and the page says that the tip is not saved.
+    expect(stored()).toMatchObject({ tip: 5_000 })
+    expect(screen.getByText(/^Saved, except for: Tip\./)).toBeInTheDocument()
+    await user.click(button('Send'))
+    await waitFor(() => expect(tip).toHaveFocus())
+    expect(tip).toHaveAccessibleDescription(/“1,284” can be read as two amounts/)
+    expect(isSent(calls)).toBe(false)
+
+    await user.click(screen.getByRole('button', { name: /^KWD\s1\.284$/ }))
+    await pause()
+    expect(stored()).toMatchObject({ tip: 1_284 })
+    await user.click(button('Send'))
+    await screen.findByRole('heading', { name: 'Expense sent' })
+  })
+
+  test('in the total leaves the expense without one', async () => {
+    const { calls, stored } = serve(DINARS)
+    const { user } = await openStored()
+    await user.clear(field('Amount'))
+    await user.type(field('Amount'), '12.500')
+    await pause()
+    expect(stored()).toMatchObject({ amount: null })
+    await user.click(button('Send'))
+    await waitFor(() => expect(field('Amount')).toHaveFocus())
+    expect(isSent(calls)).toBe(false)
+  })
+
+  test('in a tax is not taken for a row that nobody filled in', async () => {
+    const { calls } = serve(DINARS)
+    const { user } = await openStored()
+    await user.type(field('Amount of tax 1'), '1,284')
+    await pause()
+    await user.click(button('Send'))
+    await waitFor(() => expect(field('Amount of tax 1')).toHaveFocus())
+    expect(isSent(calls)).toBe(false)
+  })
+
+  test.each(['before', 'after'])(
+    'on the card goes away with the official rate, %s the person tried to send',
+    async (when) => {
+      const yen = { country: 'JP', currency: 'JPY', currencyDigits: 0, amount: 100_000 }
+      const rated = { rate: '0.0021', rateSource: 'ec-monthly' as const, rateDay: '2026-03-01', companyAmount: 210_000 }
+      const { calls } = serve(
+        { ...LUNCH, ...yen, ...rated, lines: [{ vatRate: 0, gross: 100_000, vat: 0 }] },
+        { 'GET /api/accounting-settings': () => json({ country: 'KW', currency: 'KWD', timeZone: 'Asia/Kuwait' }) },
+      )
+      const { user } = await openStored()
+      await user.click(button('Use what my card was charged'))
+      await user.type(field(/^What my card was charged/), '1,284')
+      await pause()
+      if (when === 'after') {
+        await user.click(button('Send'))
+        await waitFor(() => expect(field(/^What my card was charged/)).toHaveFocus())
+        expect(isSent(calls)).toBe(false)
+      }
+      await user.click(button('Use the published rate'))
+      expect(screen.queryByLabelText(/^What my card was charged/)).not.toBeInTheDocument()
+      expect(screen.queryByText('Which amount do you mean?')).not.toBeInTheDocument()
+      await user.click(button('Send'))
+      await screen.findByRole('heading', { name: 'Expense sent' })
+    },
+  )
+
+  test('in the VAT at home stays there when the person goes on, and is not replaced by that of the rate', async () => {
+    const { calls } = serve({ ...DINARS, country: 'CH', lines: [{ vatRate: 810, gross: 50_000, vat: 3_746 }] })
+    const { user } = await openStored()
+    const vat = field('VAT 1')
+    await user.clear(vat)
+    await user.type(vat, '1,284')
+    await user.click(field('Merchant'))
+    expect(vat).toHaveValue('1,284')
+    await user.click(button('Send'))
+    await waitFor(() => expect(vat).toHaveFocus())
+    expect(isSent(calls)).toBe(false)
   })
 })

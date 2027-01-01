@@ -33,6 +33,8 @@ export const NO_EDITS: Edits = { texts: {}, rows: {}, vatNames: {} }
 export type Draft = {
   texts: Record<TextName, string>
   vatRegistered: boolean
+  /** The taxes are kept as printed: nothing is claimed back, whatever is stored beside it. */
+  asPrinted: boolean
   /** Null while the company keeps the habit of its country. */
   format: CsvFormat | null
   /**
@@ -60,6 +62,7 @@ export function draftOf(settings: AccountingSettings, categories: readonly Categ
   return {
     texts,
     vatRegistered: edits.vatRegistered ?? settings.vatRegistered,
+    asPrinted: settings.taxMode === 'printed',
     // The server checked the format when it was saved.
     format: edits.format ?? (settings.exportFormat as CsvFormat | null | undefined) ?? null,
     rows: categories
@@ -78,6 +81,9 @@ export function draftOf(settings: AccountingSettings, categories: readonly Categ
     vatNames,
   }
 }
+
+/** Whether any tax is claimed back. */
+export const claimsBack = ({ vatRegistered, asPrinted }: Draft) => vatRegistered && !asPrinted
 
 /** The number of a share, or null when what was typed is none. */
 export function shareOf({ share }: Pick<Row, 'share'>): number | null {
@@ -101,7 +107,7 @@ export function missingIn(draft: Draft) {
     withoutVatAccount: draft.rows.filter(
       (row) =>
         !withoutAccount.includes(row) &&
-        lacksVatAccount({ ...row, vatAccountName: row.vatName }, shareOf(row) ?? 0, draft.vatRegistered),
+        lacksVatAccount({ ...row, vatAccountName: row.vatName }, shareOf(row) ?? 0, claimsBack(draft)),
     ),
   }
 }

@@ -26,6 +26,7 @@ import {
   text,
 } from './schemas.ts'
 import { accountingOf } from './service.ts'
+import { recoveryIn } from './starter.ts'
 
 /** Archived ones included. */
 const MOST_CATEGORIES = 500
@@ -130,7 +131,7 @@ export function categoryRoutes(app: FastifyInstance, deps: Deps): void {
         deps,
         member,
         (may) => may('settings.manage'),
-        async (tx) => {
+        async (tx, { company }) => {
           const isThere = (await rowOf(tx, companyId, id)) !== undefined
           if (await wasMadeBy(tx, member, { area: 'category', id, isThere })) return false
           const name = lineOf(request.body.name, NAME_LENGTH)
@@ -145,7 +146,7 @@ export function categoryRoutes(app: FastifyInstance, deps: Deps): void {
             accountName: sent.accountName ?? null,
             vatAccount: sent.vatAccount ?? null,
             vatAccountName: sent.vatAccountName ?? null,
-            vatRecoveryPercent: sent.vatRecoveryPercent ?? 100,
+            vatRecoveryPercent: sent.vatRecoveryPercent ?? recoveryIn(company.country),
           }
           await tx.insert(category).values({ id, companyId, ...fields })
           const change = { companyId, actorId, area: 'category', targetId: id, before: null, after: fields } as const

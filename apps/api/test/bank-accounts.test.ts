@@ -174,7 +174,7 @@ describe('entering an account', () => {
     // As it is printed.
     const typed = { ...entry('CH72 8000 5000 0888 7776 6'), name: '  Peter Haller ' }
     const [status, body] = await send('ada', 'PUT', '/api/bank-account', typed)
-    const first = { id: expect.any(String), name: 'Peter Haller', ibanEnd: '7766', address }
+    const first = { id: expect.any(String), name: 'Peter Haller', ibanEnd: '7766', national: null, address }
     expect([status, body]).toEqual([200, { ...NOTHING_YET, pending: first }])
     await decide('nora', body.pending.id)
     await enter('ada', SECOND)
@@ -188,7 +188,10 @@ describe('entering an account', () => {
   test('shows the person an account that was refused, until they enter another one', async () => {
     const { send, enter, decide } = await team({ ada: ['employee'], nora: ['accountant'] })
     const own = async () => (await send('ada', 'GET', '/api/bank-account'))[1]
-    const shown = (id: string, iban: string) => ({ id, name: 'Peter Haller', ibanEnd: iban.slice(-4), address })
+    const shown = (id: string, iban: string) => ({
+      ...{ id, name: 'Peter Haller', ibanEnd: iban.slice(-4) },
+      ...{ national: null, address },
+    })
     const refusedAt = expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/)
     const first = await enter('ada', FIRST)
     await decide('nora', first, 'refuse')
@@ -590,7 +593,7 @@ describe('the older account, once a new one was refused', () => {
     const { id, send, decide, enter, paidTo, ids } = await heldTeam()
     const own = async () => (await send('ada', 'GET', '/api/bank-account'))[1]
     const list = async () => (await send('nora', 'GET', '/api/bank-accounts/pending'))[1]
-    const shown = { id, name: 'Peter Haller', ibanEnd: '7766', address }
+    const shown = { id, name: 'Peter Haller', ibanEnd: '7766', national: null, address }
     const newer = expect.objectContaining({ ibanEnd: '2957', refusedAt: expect.any(String) })
     expect(await paidTo('ada')).toBeNull()
     expect(await own()).toEqual({ ...NOTHING_YET, held: shown, refused: newer })
@@ -729,6 +732,123 @@ describe('the older account, once a new one was refused', () => {
   })
 })
 
+describe('an account without an IBAN', () => {
+  const AMERICAN = { country: 'US', bankCode: '021000021', accountNumber: '00123456789', bankName: 'First Bank' }
+  const READ = { ...AMERICAN, branchCode: '' }
+  const nationalEntry = (changes: object = {}) => ({
+    ...{ name: 'Peter Haller', address, password: PASSWORD },
+    national: { ...AMERICAN, ...changes },
+  })
+
+  test('is shown whole to its owner and to whoever confirms it, and by its end to everybody else', async () => {
+    const { send, decide, paidTo, told, ids } = await team({ ada: ['employee'], nora: ['accountant'] })
+    const typed = nationalEntry({ bankCode: '0210 0002 1', accountNumber: '00123-456-789' })
+    const [status, body] = await send('ada', 'PUT', '/api/bank-account', typed)
+    const shown = { id: expect.any(String), name: 'Peter Haller', ibanEnd: '6789', national: READ, address }
+    expect([status, body]).toEqual([200, { ...NOTHING_YET, pending: shown }])
+    const { id } = body.pending
+
+    const [, { accounts }] = await send('nora', 'GET', '/api/bank-accounts/pending')
+    expect(accounts).toMatchObject([
+      // A client that does not know these accounts still has every number to compare.
+      { id, person: { userId: ids.ada }, national: READ, iban: '021000021 / 00123456789', changed: false },
+    ])
+    await decide('nora', id)
+    expect(await send('ada', 'GET', '/api/bank-account')).toEqual([200, { ...NOTHING_YET, confirmed: shown }])
+    expect(await paidTo('ada')).toEqual({ name: 'Peter Haller', national: READ, address })
+    expect((await told()).map(([name, kind]) => [name, kind])).toEqual([
+      ['ada', 'bank-account-entered'],
+      ['nora', 'bank-account-to-confirm'],
+      ['ada', 'bank-account-changed'],
+    ])
+  })
+
+  test('replaces an IBAN and is replaced by one, and nothing is paid while it waits or is held', async () => {
+    const { send, enter, decide, paidTo } = await team({ ada: ['employee'], nora: ['accountant'] })
+    await decide('nora', await enter('ada', FIRST))
+    const [, { pending }] = await send('ada', 'PUT', '/api/bank-account', nationalEntry())
+    expect(await paidTo('ada')).toBeNull()
+    await decide('nora', pending.id)
+    await decide('nora', await enter('ada', SECOND), 'refuse')
+    expect(await paidTo('ada')).toBeNull()
+    expect((await send('nora', 'GET', '/api/bank-accounts/pending'))[1].held).toMatchObject([{ ibanEnd: '6789' }])
+    await decide('nora', pending.id, 'use-again')
+    expect(await paidTo('ada')).toMatchObject({ national: READ })
+  })
+
+  test('cannot be read in the database, the outbox or the log', async () => {
+    const { send, decide } = await team({ ada: ['employee'], nora: ['accountant'] })
+    const secret = nationalEntry({ accountNumber: '9917755331188664' })
+    const [, { pending }] = await send('ada', 'PUT', '/api/bank-account', secret)
+    await send('nora', 'GET', '/api/bank-accounts/pending')
+    await decide('nora', pending.id)
+    const tables = ['app.bank_account', 'app.notice', 'app.audit_event', 'app.setting_change', 'auth.outbox']
+    const stored = await Promise.all(tables.map((name) => rawRows(superDb, name)))
+    const outboxKey = deriveKey(masterKey, 'outbox')
+    const queued = (await superDb.select().from(outboxRow)).map(({ id, payloadEncrypted }) =>
+      decryptSecret(outboxKey, payloadEncrypted, `outbox:${id}`),
+    )
+    expect(JSON.stringify([stored, queued, log])).not.toContain('991775533118')
+  })
+
+  test('is refused with the part that is not right, before the password is asked for', async () => {
+    const { send, accounts } = await team({ ada: ['employee'], nora: ['accountant'] })
+    const put = (changes: object, others: object = {}) =>
+      send('ada', 'PUT', '/api/bank-account', { ...nationalEntry(changes), password: undefined, ...others })
+    for (const [changes, code] of [
+      [{ bankCode: '021000022' }, 'BANK_CODE_INVALID'],
+      [{ bankCode: undefined }, 'BANK_CODE_INVALID'],
+      [{ country: 'CA', bankCode: '003' }, 'BRANCH_CODE_INVALID'],
+      [{ accountNumber: '1'.repeat(18) }, 'ACCOUNT_NUMBER_INVALID'],
+      [{ bankName: ' ' }, 'BANK_NAME_INVALID'],
+      [{ accountNumber: 'ß123' }, 'ACCOUNT_NUMBER_INVALID'],
+      [{ accountType: 'ordinary' }, 'ACCOUNT_TYPE_INVALID'],
+      // Everybody has an IBAN there.
+      [{ country: 'CH' }, 'IBAN_NEEDED'],
+    ] as const) {
+      expect(await put(changes), code).toEqual(refused(422, code))
+    }
+    const invalid = refused(400, 'INVALID_REQUEST')
+    expect(await put({ country: 'ZZ' })).toEqual(invalid)
+    expect(await put({ accountType: 'gold' })).toEqual(invalid)
+    expect(await put({ bankName: 'First\nBank' })).toEqual(invalid)
+    // Both, or neither: nobody could say which one is paid.
+    expect(await put({}, { iban: FIRST })).toEqual(invalid)
+    expect(await put({}, { national: undefined })).toEqual(invalid)
+    expect(await put({})).toEqual(refused(403, 'PROOF_NEEDED'))
+    expect(await accounts()).toEqual([])
+  })
+
+  test('can be that of the company, and its holder can live in Kosovo', async () => {
+    const { send, decide } = await team({ nora: ['accountant'], omar: ['accountant'] })
+    const inKosovo = { postCode: '', town: 'Pristina', country: 'XK' }
+    const entered = { ...nationalEntry({ country: 'XK', bankCode: '' }), address: inKosovo }
+    const [status, { pending }] = await send('nora', 'PUT', '/api/company-account', entered)
+    expect([status, pending.address, pending.national.country]).toEqual([200, inKosovo, 'XK'])
+    expect(await decide('omar', pending.id)).toEqual(DONE)
+  })
+
+  test('of the company is whole for the accountant who entered it, and its end for the others', async () => {
+    const { send, enter, decide } = await team({ nora: ['accountant'], omar: ['accountant'], tess: ['accountant'] })
+    const read = async (who: 'nora' | 'omar' | 'tess') => (await send(who, 'GET', '/api/company-account'))[1]
+    const typed = nationalEntry({ accountType: 'checking' })
+    const [, { pending }] = await send('nora', 'PUT', '/api/company-account', typed)
+    const whole = { ...READ, accountType: 'checking' }
+    const shown = { id: pending.id, name: 'Peter Haller', ibanEnd: '6789', address }
+    expect(pending).toEqual({ ...shown, national: whole })
+    expect(await read('tess')).toEqual({ ...NOTHING_YET, pending: { ...shown, national: null } })
+    // Where they confirm it they see all of it, and that is an event.
+    expect((await send('omar', 'GET', '/api/bank-accounts/pending'))[1].accounts).toMatchObject([{ national: whole }])
+    await decide('omar', pending.id)
+    expect(await read('nora')).toEqual({ ...NOTHING_YET, confirmed: { ...shown, national: whole } })
+    for (const other of ['omar', 'tess'] as const)
+      expect(await read(other)).toEqual({ ...NOTHING_YET, confirmed: { ...shown, national: null } })
+    // Nor does whoever replaces it learn the one before.
+    await enter('tess', FIRST, '/api/company-account')
+    expect(await read('tess')).toMatchObject({ confirmed: { national: null }, pending: { ibanEnd: '7766' } })
+  })
+})
+
 test('whoever confirms sees the whole IBAN, whether it changed and the end of the one before', async () => {
   const { enter, decide, send, company, ids } = await team({
     ada: ['employee'],
@@ -739,7 +859,12 @@ test('whoever confirms sees the whole IBAN, whether it changed and the end of th
   await superDb.update(authUser).set({ name: 'Ada L.' }).where(eq(authUser.id, ids.ada))
   const list = async () => (await send('omar', 'GET', '/api/bank-accounts/pending'))[1].accounts
   const first = await enter('ada', FIRST)
-  const entered = { name: 'Peter Haller', address, enteredAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/) }
+  const entered = {
+    name: 'Peter Haller',
+    national: null,
+    address,
+    enteredAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/),
+  }
   const ada = { person: { userId: ids.ada, name: 'Ada L.', email: expect.stringMatching(/^ada@/) }, ...entered }
   expect(await list()).toEqual([{ id: first, iban: FIRST, changed: false, previousEnd: null, paidEnd: null, ...ada }])
   await decide('nora', first)
