@@ -221,6 +221,9 @@ export async function teamOf(
  * too: whoever judges an expense by both says each only once.
  */
 export async function policyFor(tx: Tx, person: { companyId: string; userId: string }): Promise<Policy | null> {
+  // Most expenses are of companies without one, which then costs a single query.
+  const isOfCompany = and(eq(policy.companyId, person.companyId), eq(policy.isSet, true))
+  if ((await tx.$count(policy, isOfCompany)) === 0) return null
   return countedPolicy(await storedPolicy(tx, person.companyId), await teamOf(tx, person))
 }
 

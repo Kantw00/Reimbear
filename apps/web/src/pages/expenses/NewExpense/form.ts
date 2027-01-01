@@ -1,5 +1,6 @@
 import type { paths } from '@reimbear/api-types'
 import {
+  type ExpenseFacts,
   formatNumber,
   keepsTaxesAsPrinted,
   linesOfTaxes,
@@ -77,8 +78,11 @@ export type FormContext = {
   asksWho: ReadonlySet<string>
 }
 
-/** What the server is sent. A part that is undefined does not belong to the expense as it is now. */
-export type Content = { [Key in keyof Changes]-?: Changes[Key] | undefined }
+/**
+ * What the server is sent. A part that is undefined does not belong to the expense as it is now. What an expense says for
+ * the policy is not asked here, so it is left out and stays as it was.
+ */
+export type Content = { [Key in Exclude<keyof Changes, keyof ExpenseFacts>]-?: Changes[Key] | undefined }
 
 export type Problem =
   | 'webAddress'

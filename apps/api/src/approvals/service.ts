@@ -8,6 +8,7 @@ import { lockReports } from '../db/locks.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
+import { wasNotChecked } from '../policy/answers.ts'
 import { approvalsOf, approversFor, mayKnowOf } from '../reports/access.ts'
 import { moveReport } from '../reports/engine.ts'
 
@@ -79,7 +80,7 @@ async function decideOnce(
     const own = (await approversFor(tx, deps, row)).approvers.find((each) => each.userId === userId)
     if (!own) throw (await comesTooLate(tx, deps, row, userId, version)) ? alreadyDecided() : notFound()
     versionGuard(version, row.version)
-    if (unopened && (await isFlagged(tx, row))) throw new ApiError(409, 'OPEN_IT_FIRST')
+    if (unopened && (await hasToBeOpened(tx, row))) throw new ApiError(409, 'OPEN_IT_FIRST')
     const by = { as: 'approver', userId, actingFor: own.actingFor } as const
     return moveReport(tx, deps, { companyId, reportId: id, by, version, ...decision })
   })
@@ -110,8 +111,8 @@ async function comesTooLate(tx: Tx, deps: Deps, row: ReportRow, userId: string, 
   return approvers.some((each) => each.userId === userId)
 }
 
-/** Whether anything was found when the report was submitted. Nothing is calculated again. */
-async function isFlagged(tx: Tx, { companyId, id, round }: ReportRow): Promise<boolean> {
+/** Whether anything was found when the report was submitted, or not checked. Nothing is calculated again. */
+async function hasToBeOpened(tx: Tx, { companyId, id, round }: ReportRow): Promise<boolean> {
   const found = await tx
     .select({ id: ruleFinding.id })
     .from(ruleFinding)
@@ -125,5 +126,11 @@ async function isFlagged(tx: Tx, { companyId, id, round }: ReportRow): Promise<b
       ),
     )
     .limit(1)
-  return found.length > 0
+  if (found.length > 0) return true
+  const unchecked = await tx
+    .select({ id: expense.id })
+    .from(expense)
+    .where(and(eq(expense.companyId, companyId), eq(expense.reportId, id), wasNotChecked))
+    .limit(1)
+  return unchecked.length > 0
 }

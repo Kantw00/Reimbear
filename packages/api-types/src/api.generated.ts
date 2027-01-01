@@ -9561,6 +9561,22 @@ export interface paths {
                                 receiptId: string | null;
                                 confirmedFields: string[];
                                 attendees: string[];
+                                /** @enum {string|null} */
+                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                people: number | null;
+                                nights: number | null;
+                                city: string | null;
+                                cityId: number | null;
+                                /** @enum {string|null} */
+                                travelsBy: "flight" | "train" | null;
+                                fromCity: string | null;
+                                fromCityId: number | null;
+                                toCity: string | null;
+                                toCityId: number | null;
+                                bookedOn: string | null;
+                                departsOn: string | null;
+                                /** @description In a straight line between the two cities, as the server measured it */
+                                distanceKm: number | null;
                                 lines: {
                                     vatRate: number;
                                     gross: number;
@@ -9592,6 +9608,7 @@ export interface paths {
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
+                                /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                                 missing: string[];
                                 findings: {
                                     kind: string;
@@ -9611,11 +9628,120 @@ export interface paths {
                                             /** @enum {string} */
                                             source: "ecb" | "ec-monthly";
                                         };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                     /** Format: uuid */
                                     otherExpenseId: string | null;
                                     explanation: string | null;
                                 }[];
+                                /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                                policy: {
+                                    /** @description That of the company, in which all these amounts are */
+                                    currency: string;
+                                    /** @description One for each rule about amounts that applies */
+                                    amounts: {
+                                        /** @enum {string} */
+                                        rule: "meals" | "guests" | "hotels" | "limit";
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @description Of a further limit: the category that it is for */
+                                        category: string | null;
+                                        /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                        missing: ("city" | "nights" | "meal" | "people")[];
+                                        allowed: {
+                                            /**
+                                             * @description What the amount is for
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            /**
+                                             * @description Which one, for a limit of a single meal
+                                             * @enum {string|null}
+                                             */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            /** @description For one of `unit` */
+                                            amount: number;
+                                            /** @description How many nights or people there are, and else 1 */
+                                            times: number;
+                                            /** @description `amount` as many times as that */
+                                            limit: number;
+                                            /**
+                                             * @description For which place the amount was entered
+                                             * @enum {string}
+                                             */
+                                            by: "city" | "country" | "everywhere";
+                                            country: string | null;
+                                            city: string | null;
+                                            /** @description Whether the team of the person has it in place of the general one */
+                                            isOfTeam: boolean;
+                                            /** @description What counts against the limit, with this expense */
+                                            counted: number;
+                                            /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                            parts?: {
+                                                expenseId: string;
+                                                /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                                name: string | null;
+                                                spentOn: string | null;
+                                                /** @enum {string|null} */
+                                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                                amount: number;
+                                            }[];
+                                        }[];
+                                        above: {
+                                            /**
+                                             * @description Which of the limits
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            excess: number;
+                                            /** @description Of the limit. Null when that is zero */
+                                            percent: number | null;
+                                        } | null;
+                                    }[];
+                                    /** @description For a flight, whether it was booked early enough */
+                                    booking: {
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @enum {string|null} */
+                                        flight: "short" | "long" | null;
+                                        /** @description How many days before the departure the policy asks for */
+                                        asked: number | null;
+                                        /** @description How many it was */
+                                        days: number | null;
+                                        /** @description The last day that was early enough */
+                                        lastDay: string | null;
+                                        /** @description True only when it is certain */
+                                        late: boolean;
+                                        missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                    } | null;
+                                } | null;
+                                /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                                ask: {
+                                    manager: string | null;
+                                    administrators: string[];
+                                } | null;
                             }[];
                             next: string | null;
                             /** @description When `receipts` asks for them */
@@ -9687,6 +9813,32 @@ export interface paths {
                         confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
                         /** Format: uuid */
                         reportId?: string | null;
+                        /** @enum {string|null} */
+                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                        /** @description At the table, the owner included */
+                        people?: number | null;
+                        nights?: number | null;
+                        city?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        cityId?: number | null;
+                        /** @enum {string|null} */
+                        travelsBy?: "flight" | "train" | null;
+                        fromCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        fromCityId?: number | null;
+                        toCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        toCityId?: number | null;
+                        /**
+                         * Format: date
+                         * @description As somebody said it, also when it is the day of the expense
+                         */
+                        bookedOn?: string | null;
+                        /**
+                         * Format: date
+                         * @description It can be to come
+                         */
+                        departsOn?: string | null;
                     };
                 };
             };
@@ -9728,6 +9880,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -9759,6 +9927,7 @@ export interface paths {
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -9778,11 +9947,120 @@ export interface paths {
                                         /** @enum {string} */
                                         source: "ecb" | "ec-monthly";
                                     };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                         };
                     };
                 };
@@ -9823,6 +10101,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -9854,6 +10148,7 @@ export interface paths {
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -9873,11 +10168,120 @@ export interface paths {
                                         /** @enum {string} */
                                         source: "ecb" | "ec-monthly";
                                     };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                         };
                     };
                 };
@@ -9901,7 +10305,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CITY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
                         };
                     };
                 };
@@ -9982,6 +10386,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -10013,6 +10433,7 @@ export interface paths {
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -10032,11 +10453,120 @@ export interface paths {
                                         /** @enum {string} */
                                         source: "ecb" | "ec-monthly";
                                     };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                         };
                     };
                 };
@@ -10148,6 +10678,32 @@ export interface paths {
                         confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
                         /** Format: uuid */
                         reportId?: string | null;
+                        /** @enum {string|null} */
+                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                        /** @description At the table, the owner included */
+                        people?: number | null;
+                        nights?: number | null;
+                        city?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        cityId?: number | null;
+                        /** @enum {string|null} */
+                        travelsBy?: "flight" | "train" | null;
+                        fromCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        fromCityId?: number | null;
+                        toCity?: string | null;
+                        /** @description The number of the city in the list of cities, with its name. Without it, the city was typed */
+                        toCityId?: number | null;
+                        /**
+                         * Format: date
+                         * @description As somebody said it, also when it is the day of the expense
+                         */
+                        bookedOn?: string | null;
+                        /**
+                         * Format: date
+                         * @description It can be to come
+                         */
+                        departsOn?: string | null;
                     };
                 };
             };
@@ -10189,6 +10745,22 @@ export interface paths {
                             receiptId: string | null;
                             confirmedFields: string[];
                             attendees: string[];
+                            /** @enum {string|null} */
+                            meal: "breakfast" | "lunch" | "dinner" | null;
+                            people: number | null;
+                            nights: number | null;
+                            city: string | null;
+                            cityId: number | null;
+                            /** @enum {string|null} */
+                            travelsBy: "flight" | "train" | null;
+                            fromCity: string | null;
+                            fromCityId: number | null;
+                            toCity: string | null;
+                            toCityId: number | null;
+                            bookedOn: string | null;
+                            departsOn: string | null;
+                            /** @description In a straight line between the two cities, as the server measured it */
+                            distanceKm: number | null;
                             lines: {
                                 vatRate: number;
                                 gross: number;
@@ -10220,6 +10792,7 @@ export interface paths {
                             } | null;
                             /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                             wasSent: boolean;
+                            /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                             missing: string[];
                             findings: {
                                 kind: string;
@@ -10239,11 +10812,120 @@ export interface paths {
                                         /** @enum {string} */
                                         source: "ecb" | "ec-monthly";
                                     };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
+                            /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                            ask: {
+                                manager: string | null;
+                                administrators: string[];
+                            } | null;
                             dropped: {
                                 lines: {
                                     vatRate: number;
@@ -10293,7 +10975,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
+                            code: "LINES_DO_NOT_ADD_UP" | "TAXES_TOO_HIGH" | "TAXES_IN_WRONG_PLACE" | "DATE_IN_FUTURE" | "UNKNOWN_COUNTRY" | "UNKNOWN_CITY" | "UNKNOWN_CURRENCY" | "UNKNOWN_CATEGORY" | "UNKNOWN_PROJECT" | "UNKNOWN_RECEIPT" | "UNKNOWN_REPORT" | "REPORT_FULL";
                         };
                     };
                 };
@@ -12557,6 +13239,22 @@ export interface paths {
                                 receiptId: string | null;
                                 confirmedFields: string[];
                                 attendees: string[];
+                                /** @enum {string|null} */
+                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                people: number | null;
+                                nights: number | null;
+                                city: string | null;
+                                cityId: number | null;
+                                /** @enum {string|null} */
+                                travelsBy: "flight" | "train" | null;
+                                fromCity: string | null;
+                                fromCityId: number | null;
+                                toCity: string | null;
+                                toCityId: number | null;
+                                bookedOn: string | null;
+                                departsOn: string | null;
+                                /** @description In a straight line between the two cities, as the server measured it */
+                                distanceKm: number | null;
                                 lines: {
                                     vatRate: number;
                                     gross: number;
@@ -12588,6 +13286,7 @@ export interface paths {
                                 } | null;
                                 /** @description Whether it was ever submitted. Deleting it then keeps what was sent */
                                 wasSent: boolean;
+                                /** @description The fields without which it cannot be sent, those that a rule of the policy which blocks needs included */
                                 missing: string[];
                                 findings: {
                                     /** @enum {string} */
@@ -12597,16 +13296,32 @@ export interface paths {
                                     /** @description The rule as it was when the report was sent. Null for a flag */
                                     rule: {
                                         kind: string;
-                                        category?: string;
+                                        /** @description Null for a rule of the policy that is for no category */
+                                        category?: string | null;
                                         max?: number;
                                         above?: number;
                                         currency?: string;
                                         days?: number;
+                                        rule?: string;
+                                        /** @enum {string} */
+                                        unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /** @enum {string|null} */
+                                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by?: "city" | "country" | "everywhere";
+                                        country?: string | null;
+                                        isOfTeam?: boolean;
+                                        /** @enum {string|null} */
+                                        flight?: "short" | "long" | null;
+                                        longFromKm?: number;
                                     } | null;
                                     /** @description Of a duplicate. Null when someone else has the other expense */
                                     otherExpenseId: string | null;
                                     explanation: string | null;
-                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For the policy: no field, and what was compared */
                                     detail?: {
                                         fields: {
                                             field: string;
@@ -12621,8 +13336,117 @@ export interface paths {
                                             /** @enum {string} */
                                             source: "ecb" | "ec-monthly";
                                         };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                 }[];
+                                /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                                policy: {
+                                    /** @description That of the company, in which all these amounts are */
+                                    currency: string;
+                                    /** @description One for each rule about amounts that applies */
+                                    amounts: {
+                                        /** @enum {string} */
+                                        rule: "meals" | "guests" | "hotels" | "limit";
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @description Of a further limit: the category that it is for */
+                                        category: string | null;
+                                        /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                        missing: ("city" | "nights" | "meal" | "people")[];
+                                        allowed: {
+                                            /**
+                                             * @description What the amount is for
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            /**
+                                             * @description Which one, for a limit of a single meal
+                                             * @enum {string|null}
+                                             */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            /** @description For one of `unit` */
+                                            amount: number;
+                                            /** @description How many nights or people there are, and else 1 */
+                                            times: number;
+                                            /** @description `amount` as many times as that */
+                                            limit: number;
+                                            /**
+                                             * @description For which place the amount was entered
+                                             * @enum {string}
+                                             */
+                                            by: "city" | "country" | "everywhere";
+                                            country: string | null;
+                                            city: string | null;
+                                            /** @description Whether the team of the person has it in place of the general one */
+                                            isOfTeam: boolean;
+                                            /** @description What counts against the limit, with this expense */
+                                            counted: number;
+                                            /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                            parts?: {
+                                                expenseId: string;
+                                                /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                                name: string | null;
+                                                spentOn: string | null;
+                                                /** @enum {string|null} */
+                                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                                amount: number;
+                                            }[];
+                                        }[];
+                                        above: {
+                                            /**
+                                             * @description Which of the limits
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            excess: number;
+                                            /** @description Of the limit. Null when that is zero */
+                                            percent: number | null;
+                                        } | null;
+                                    }[];
+                                    /** @description For a flight, whether it was booked early enough */
+                                    booking: {
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @enum {string|null} */
+                                        flight: "short" | "long" | null;
+                                        /** @description How many days before the departure the policy asks for */
+                                        asked: number | null;
+                                        /** @description How many it was */
+                                        days: number | null;
+                                        /** @description The last day that was early enough */
+                                        lastDay: string | null;
+                                        /** @description True only when it is certain */
+                                        late: boolean;
+                                        missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                    } | null;
+                                } | null;
+                                /** @description For the owner, when something keeps the expense from being sent: the names of those who can help */
+                                ask: {
+                                    manager: string | null;
+                                    administrators: string[];
+                                } | null;
                                 comments: {
                                     id: string;
                                     by: {
@@ -12966,16 +13790,32 @@ export interface paths {
                                 /** @description The rule as it was when the report was sent. Null for a flag */
                                 rule: {
                                     kind: string;
-                                    category?: string;
+                                    /** @description Null for a rule of the policy that is for no category */
+                                    category?: string | null;
                                     max?: number;
                                     above?: number;
                                     currency?: string;
                                     days?: number;
+                                    rule?: string;
+                                    /** @enum {string} */
+                                    unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                    /** @enum {string|null} */
+                                    meal?: "breakfast" | "lunch" | "dinner" | null;
+                                    /**
+                                     * @description For which place the amount was entered
+                                     * @enum {string}
+                                     */
+                                    by?: "city" | "country" | "everywhere";
+                                    country?: string | null;
+                                    isOfTeam?: boolean;
+                                    /** @enum {string|null} */
+                                    flight?: "short" | "long" | null;
+                                    longFromKm?: number;
                                 } | null;
                                 /** @description Of a duplicate. Null when someone else has the other expense */
                                 otherExpenseId: string | null;
                                 explanation: string | null;
-                                /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For the policy: no field, and what was compared */
                                 detail?: {
                                     fields: {
                                         field: string;
@@ -12989,6 +13829,23 @@ export interface paths {
                                         day: string;
                                         /** @enum {string} */
                                         source: "ecb" | "ec-monthly";
+                                    };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
                                     };
                                 };
                             }[];
@@ -13288,16 +14145,32 @@ export interface paths {
                                     /** @description The rule as it was when the report was sent. Null for a flag */
                                     rule: {
                                         kind: string;
-                                        category?: string;
+                                        /** @description Null for a rule of the policy that is for no category */
+                                        category?: string | null;
                                         max?: number;
                                         above?: number;
                                         currency?: string;
                                         days?: number;
+                                        rule?: string;
+                                        /** @enum {string} */
+                                        unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /** @enum {string|null} */
+                                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by?: "city" | "country" | "everywhere";
+                                        country?: string | null;
+                                        isOfTeam?: boolean;
+                                        /** @enum {string|null} */
+                                        flight?: "short" | "long" | null;
+                                        longFromKm?: number;
                                     } | null;
                                     /** @description Of a duplicate. Null when someone else has the other expense */
                                     otherExpenseId: string | null;
                                     explanation: string | null;
-                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent */
+                                    /** @description For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For the policy: no field, and what was compared */
                                     detail?: {
                                         fields: {
                                             field: string;
@@ -13311,6 +14184,23 @@ export interface paths {
                                             day: string;
                                             /** @enum {string} */
                                             source: "ecb" | "ec-monthly";
+                                        };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
                                         };
                                     };
                                 }[];
@@ -13394,6 +14284,8 @@ export interface paths {
                                     count: number;
                                 }[];
                                 flagged: boolean;
+                                /** @description Whether a limit of the policy was not checked, because something was missing. It is no finding, and the report is not approved with others all the same */
+                                notChecked: boolean;
                                 actingFor: {
                                     userId: string;
                                     name: string;
@@ -13858,11 +14750,26 @@ export interface paths {
                                         kind: string;
                                         /** @enum {string} */
                                         level: "warn" | "block";
-                                        category?: string;
+                                        category?: string | null;
                                         max?: number;
                                         above?: number;
                                         currency?: string;
                                         days?: number;
+                                        rule?: string;
+                                        /** @enum {string} */
+                                        unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /** @enum {string|null} */
+                                        meal?: "breakfast" | "lunch" | "dinner" | null;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by?: "city" | "country" | "everywhere";
+                                        country?: string | null;
+                                        isOfTeam?: boolean;
+                                        /** @enum {string|null} */
+                                        flight?: "short" | "long" | null;
+                                        longFromKm?: number;
                                     } | null;
                                     /** @description The other expense of a duplicate, once it was sent */
                                     otherExpenseId: string | null;
@@ -13881,8 +14788,112 @@ export interface paths {
                                             /** @enum {string} */
                                             source: "ecb" | "ec-monthly";
                                         };
+                                        /** @description For the two kinds of the policy */
+                                        policy?: {
+                                            city?: string | null;
+                                            times?: number;
+                                            limit?: number;
+                                            counted?: number;
+                                            excess?: number;
+                                            percent?: number | null;
+                                            /** @description How many other expenses are in the sum */
+                                            others?: number;
+                                            from?: string | null;
+                                            to?: string | null;
+                                            distanceKm?: number | null;
+                                            bookedOn?: string;
+                                            departsOn?: string;
+                                            days?: number;
+                                        };
                                     };
                                 }[];
+                                /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                                policy: {
+                                    /** @description That of the company, in which all these amounts are */
+                                    currency: string;
+                                    /** @description One for each rule about amounts that applies */
+                                    amounts: {
+                                        /** @enum {string} */
+                                        rule: "meals" | "guests" | "hotels" | "limit";
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @description Of a further limit: the category that it is for */
+                                        category: string | null;
+                                        /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                        missing: ("city" | "nights" | "meal" | "people")[];
+                                        allowed: {
+                                            /**
+                                             * @description What the amount is for
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            /**
+                                             * @description Which one, for a limit of a single meal
+                                             * @enum {string|null}
+                                             */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            /** @description For one of `unit` */
+                                            amount: number;
+                                            /** @description How many nights or people there are, and else 1 */
+                                            times: number;
+                                            /** @description `amount` as many times as that */
+                                            limit: number;
+                                            /**
+                                             * @description For which place the amount was entered
+                                             * @enum {string}
+                                             */
+                                            by: "city" | "country" | "everywhere";
+                                            country: string | null;
+                                            city: string | null;
+                                            /** @description Whether the team of the person has it in place of the general one */
+                                            isOfTeam: boolean;
+                                            /** @description What counts against the limit, with this expense */
+                                            counted: number;
+                                            /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                            parts?: {
+                                                expenseId: string;
+                                                /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                                name: string | null;
+                                                spentOn: string | null;
+                                                /** @enum {string|null} */
+                                                meal: "breakfast" | "lunch" | "dinner" | null;
+                                                amount: number;
+                                            }[];
+                                        }[];
+                                        above: {
+                                            /**
+                                             * @description Which of the limits
+                                             * @enum {string}
+                                             */
+                                            unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                            excess: number;
+                                            /** @description Of the limit. Null when that is zero */
+                                            percent: number | null;
+                                        } | null;
+                                    }[];
+                                    /** @description For a flight, whether it was booked early enough */
+                                    booking: {
+                                        /**
+                                         * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                         * @enum {string}
+                                         */
+                                        level: "inform" | "warn" | "block";
+                                        /** @enum {string|null} */
+                                        flight: "short" | "long" | null;
+                                        /** @description How many days before the departure the policy asks for */
+                                        asked: number | null;
+                                        /** @description How many it was */
+                                        days: number | null;
+                                        /** @description The last day that was early enough */
+                                        lastDay: string | null;
+                                        /** @description True only when it is certain */
+                                        late: boolean;
+                                        missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                    } | null;
+                                } | null;
                                 /** @description What the reading was not sure of */
                                 doubts: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
                                 lines: {
@@ -14127,11 +15138,26 @@ export interface paths {
                                     kind: string;
                                     /** @enum {string} */
                                     level: "warn" | "block";
-                                    category?: string;
+                                    category?: string | null;
                                     max?: number;
                                     above?: number;
                                     currency?: string;
                                     days?: number;
+                                    rule?: string;
+                                    /** @enum {string} */
+                                    unit?: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                    /** @enum {string|null} */
+                                    meal?: "breakfast" | "lunch" | "dinner" | null;
+                                    /**
+                                     * @description For which place the amount was entered
+                                     * @enum {string}
+                                     */
+                                    by?: "city" | "country" | "everywhere";
+                                    country?: string | null;
+                                    isOfTeam?: boolean;
+                                    /** @enum {string|null} */
+                                    flight?: "short" | "long" | null;
+                                    longFromKm?: number;
                                 } | null;
                                 /** @description The other expense of a duplicate, once it was sent */
                                 otherExpenseId: string | null;
@@ -14150,8 +15176,112 @@ export interface paths {
                                         /** @enum {string} */
                                         source: "ecb" | "ec-monthly";
                                     };
+                                    /** @description For the two kinds of the policy */
+                                    policy?: {
+                                        city?: string | null;
+                                        times?: number;
+                                        limit?: number;
+                                        counted?: number;
+                                        excess?: number;
+                                        percent?: number | null;
+                                        /** @description How many other expenses are in the sum */
+                                        others?: number;
+                                        from?: string | null;
+                                        to?: string | null;
+                                        distanceKm?: number | null;
+                                        bookedOn?: string;
+                                        departsOn?: string;
+                                        days?: number;
+                                    };
                                 };
                             }[];
+                            /** @description What the policy of the company says: now, for a draft, and as it was said when the expense was sent. Null where it says nothing */
+                            policy: {
+                                /** @description That of the company, in which all these amounts are */
+                                currency: string;
+                                /** @description One for each rule about amounts that applies */
+                                amounts: {
+                                    /** @enum {string} */
+                                    rule: "meals" | "guests" | "hotels" | "limit";
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @description Of a further limit: the category that it is for */
+                                    category: string | null;
+                                    /** @description What nobody said. The limit is then not checked, and nothing is above it. Of a rule that blocks, it is in the `missing` of the draft too, and has to be said before the expense can be sent. `city` is also here, and not there, when the one that was typed leaves open whether there is a limit */
+                                    missing: ("city" | "nights" | "meal" | "people")[];
+                                    allowed: {
+                                        /**
+                                         * @description What the amount is for
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        /**
+                                         * @description Which one, for a limit of a single meal
+                                         * @enum {string|null}
+                                         */
+                                        meal: "breakfast" | "lunch" | "dinner" | null;
+                                        /** @description For one of `unit` */
+                                        amount: number;
+                                        /** @description How many nights or people there are, and else 1 */
+                                        times: number;
+                                        /** @description `amount` as many times as that */
+                                        limit: number;
+                                        /**
+                                         * @description For which place the amount was entered
+                                         * @enum {string}
+                                         */
+                                        by: "city" | "country" | "everywhere";
+                                        country: string | null;
+                                        city: string | null;
+                                        /** @description Whether the team of the person has it in place of the general one */
+                                        isOfTeam: boolean;
+                                        /** @description What counts against the limit, with this expense */
+                                        counted: number;
+                                        /** @description For the owner alone: the last expenses that are counted, by day, this one at the end. When they come to less than `counted`, there are earlier ones */
+                                        parts?: {
+                                            expenseId: string;
+                                            /** @description The merchant, or the two places of a trip. Null when the expense is no longer what was counted */
+                                            name: string | null;
+                                            spentOn: string | null;
+                                            /** @enum {string|null} */
+                                            meal: "breakfast" | "lunch" | "dinner" | null;
+                                            amount: number;
+                                        }[];
+                                    }[];
+                                    above: {
+                                        /**
+                                         * @description Which of the limits
+                                         * @enum {string}
+                                         */
+                                        unit: "meal" | "night" | "expense" | "person" | "day" | "month" | "year";
+                                        excess: number;
+                                        /** @description Of the limit. Null when that is zero */
+                                        percent: number | null;
+                                    } | null;
+                                }[];
+                                /** @description For a flight, whether it was booked early enough */
+                                booking: {
+                                    /**
+                                     * @description What only informs is told to the owner of a draft, and is gone once the expense is sent
+                                     * @enum {string}
+                                     */
+                                    level: "inform" | "warn" | "block";
+                                    /** @enum {string|null} */
+                                    flight: "short" | "long" | null;
+                                    /** @description How many days before the departure the policy asks for */
+                                    asked: number | null;
+                                    /** @description How many it was */
+                                    days: number | null;
+                                    /** @description The last day that was early enough */
+                                    lastDay: string | null;
+                                    /** @description True only when it is certain */
+                                    late: boolean;
+                                    missing: ("travels-by" | "departure" | "cities" | "booking-day")[];
+                                } | null;
+                            } | null;
                             /** @description What the reading was not sure of */
                             doubts: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
                             lines: {

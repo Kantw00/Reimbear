@@ -14,8 +14,11 @@ import {
   mileageTrip,
   mileageWay,
   notice,
+  policy,
+  policyAmount,
   receipt,
   reportSubmission,
+  ruleFinding,
   vehicle,
 } from '../src/db/expense-schema.ts'
 import { companySettings } from '../src/db/schema.ts'
@@ -23,7 +26,7 @@ import { withCompany } from '../src/db/with-company.ts'
 import { errorCode } from '../src/error-code.ts'
 import { cleanUp } from '../src/receipts/cleanup.ts'
 import { seedBankAccount } from './support/accounting.ts'
-import { putOnWay, seedWay } from './support/expenses.ts'
+import { putOnWay, seedCategory, seedWay } from './support/expenses.ts'
 import { seedCompany, seedProvider, seedSession } from './support/identity.ts'
 import { createTestDatabase, type TestDatabase } from './support/postgres.ts'
 import { PASSWORD, type PrivacyCompany, privacyCompany, WORD } from './support/privacy.ts'
@@ -105,6 +108,19 @@ const inZurich = (days: number) => {
   return new Date(Date.parse(`${today}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
 }
 
+/** A night may cost CHF 10.00, and a flight is to be booked ten weeks before. Returns a category for hotels. */
+async function hotelsAreLimited(): Promise<string> {
+  const flights = {
+    shortFlightLevel: 'warn',
+    shortFlightDays: 70,
+    longFlightLevel: 'warn',
+    longFlightDays: 70,
+  } as const
+  await superDb.insert(policy).values({ companyId: acme.id, hotelsLevel: 'warn', ...flights })
+  await superDb.insert(policyAmount).values({ companyId: acme.id, subject: 'night', amount: 1_000 })
+  return seedCategory(superDb, acme.id, { kind: 'hotel' })
+}
+
 /**
  * A report with a lunch that has a receipt, a trip and a comment, sent twice, corrected, reviewed, exported and paid
  * after a first payment was cancelled.
@@ -116,6 +132,7 @@ async function wholeStory() {
   await superDb.insert(reading).values({ companyId: acme.id, receiptId, state: 'done', provider: 'anthropic', fields })
   const lunch = await acme.expense({
     receiptId,
+    categoryId: await hotelsAreLimited(),
     ...{ meal: 'dinner', people: 2, nights: 1, city: `${WORD} City`, cityId: 1, distanceKm: 6_201 },
     ...{ fromCity: `${WORD} Airport`, fromCityId: 2, toCity: `${WORD} Bay`, toCityId: 3 },
     ...{ travelsBy: 'flight', bookedOn: '2026-11-01', departsOn: '2026-12-24' },
@@ -156,6 +173,19 @@ describe('after the legal period', () => {
     }
     const [kept] = await superDb.select().from(receipt).where(eq(receipt.id, story.receiptId))
     expect(files()).toHaveLength(1)
+    const judged = () =>
+      superDb
+        .select()
+        .from(ruleFinding)
+        .where(and(eq(ruleFinding.expenseId, story.lunch), eq(ruleFinding.kind, 'policy-amount')))
+    expect(await judged()).toMatchObject([
+      { round: 1, detail: { policy: { city: `${WORD} City` } } },
+      { round: 2, detail: { policy: { city: `${WORD} City` } } },
+    ])
+    const [told] = before.expenses.filter(({ id }) => id === story.lunch)
+    expect(told?.policyAnswers).toMatchObject({ amounts: [{ rule: 'hotels' }], booking: { level: 'warn' } })
+    // It names no city, which would outlive the one of the expense.
+    expect(JSON.stringify(told?.policyAnswers)).not.toContain(WORD)
     expect(await placesOfTheWord()).toEqual([
       ...['approval', 'expense', 'mileage_trip', 'payment_batch', 'reading', 'receipt', 'report', 'report_comment'],
       ...['report_step', 'report_submission', 'rule_finding', 'vehicle'],
@@ -196,12 +226,16 @@ describe('after the legal period', () => {
     // Of what the policy asked for, the cities go with their numbers, and nothing else.
     const noCity = { city: null, cityId: null, fromCity: null, fromCityId: null, toCity: null, toCityId: null }
     const facts = { ...noCity, meal: 'dinner', people: 2, nights: 1, distanceKm: 6_201, departsOn: '2026-12-24' }
+    const nothingSaid = { ...facts, policyAnswers: null }
     const [erased] = await superDb.select().from(expense).where(eq(expense.id, story.lunch))
-    expect(erased).toMatchObject(facts)
+    expect(erased).toMatchObject(nothingSaid)
+    for (const { rule, detail } of await judged()) {
+      expect([rule, detail]).toEqual([expect.objectContaining({ rule: 'hotels', max: 1_000 }), null])
+    }
     for (const { content } of submissions) {
       expect(content).toMatchObject({
         expenses: expect.arrayContaining(
-          [{ ...facts }].map((row) => expect.objectContaining({ row: expect.objectContaining(row) })),
+          [nothingSaid].map((row) => expect.objectContaining({ row: expect.objectContaining(row) })),
         ),
       })
     }
@@ -327,8 +361,9 @@ describe('after the legal period', () => {
     ['of a hotel', { city: `${WORD} City`, cityId: 1 }],
     ['from which somebody left', { fromCity: `${WORD} Airport`, fromCityId: 2 }],
     ['to which somebody went', { toCity: `${WORD} Bay`, toCityId: 3 }],
-  ])('a city %s goes too when it is the only text left of an expense in no report', async (_, cities) => {
-    const id = await acme.expense(cities)
+    ['that nobody said, and what the policy said of that,', { nights: 1 }],
+  ])('a city %s goes too when nothing else is left of an expense in no report', async (_, cities) => {
+    const id = await acme.expense({ ...cities, categoryId: await hotelsAreLimited() })
     const reportId = await acme.submitted([id])
     await acme.refuse(reportId, 'Not this one')
     const row = async () => (await superDb.select().from(expense).where(eq(expense.id, id)))[0]
@@ -345,7 +380,7 @@ describe('after the legal period', () => {
     expect(await retention()).toMatchObject({ reports: 1, others: 1 })
     expect((await eraseDue()).body).toEqual({ reports: 1, expenses: 1, receipts: 0, more: false })
     const noCity = { city: null, cityId: null, fromCity: null, fromCityId: null, toCity: null, toCityId: null }
-    expect(await row()).toMatchObject(noCity)
+    expect(await row()).toMatchObject({ ...noCity, policyAnswers: null })
     expect(await placesOfTheWord()).toEqual([])
     expect(await retention()).toMatchObject({ reports: 0, others: 0 })
   })

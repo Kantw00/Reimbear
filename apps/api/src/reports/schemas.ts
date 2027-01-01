@@ -1,6 +1,7 @@
 import { report, reportStep, ruleFinding } from '../db/expense-schema.ts'
 import { expense } from '../expenses/schemas.ts'
 import { uuid } from '../id-schema.ts'
+import { comparedByPolicy, ruleOfPolicy } from '../policy/answer-schemas.ts'
 import { answer, closed, comparedRate, flag, level, listOf, nullable, text } from '../settings/schemas.ts'
 import { REPORT_ACTIONS } from './read.ts'
 import { RETURNS } from './whereabouts.ts'
@@ -48,7 +49,16 @@ export const newComment = closed(
 )
 
 const rule = {
-  ...nullable(answer({ kind: text }, { category: text, max: whole, above: whole, currency: text, days: whole })),
+  ...nullable(
+    answer(
+      { kind: text },
+      {
+        category: { ...nullable(text), description: 'Null for a rule of the policy that is for no category' },
+        ...{ max: whole, above: whole, currency: text, days: whole },
+        ...ruleOfPolicy,
+      },
+    ),
+  ),
   description: 'The rule as it was when the report was sent. Null for a flag',
 }
 const foundParts = {
@@ -62,10 +72,11 @@ const maybeFound = {
   detail: {
     ...answer(
       { fields: listOf(answer({ field: text, read: nullable(text), sent: text })) },
-      { official: comparedRate },
+      { official: comparedRate, policy: comparedByPolicy },
     ),
     description:
-      'For the flags of a reading: each field that the person changed or typed, what was read and what was sent',
+      'For the flags of a reading: each field that the person changed or typed, what was read and what was sent. For ' +
+      'the policy: no field, and what was compared',
   },
 }
 export const blocking = listOf(answer({ expenseId: text, ...foundParts }, maybeFound))

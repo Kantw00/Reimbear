@@ -17,6 +17,7 @@ const CONTENT_REFUSALS = refusal(
   'TAXES_IN_WRONG_PLACE',
   'DATE_IN_FUTURE',
   'UNKNOWN_COUNTRY',
+  'UNKNOWN_CITY',
   'UNKNOWN_CURRENCY',
   'UNKNOWN_CATEGORY',
   'UNKNOWN_PROJECT',
@@ -125,7 +126,7 @@ export async function expenseRoutes(app: FastifyInstance, deps: Deps): Promise<v
 }
 
 /** The schema of the answer leaves out the columns that it does not name. */
-function answerOf({ row, lines, taxes, trip, missing, findings }: ExpenseView) {
+function answerOf({ row, lines, taxes, trip, missing, findings, policy, ask }: ExpenseView) {
   const way = trip && {
     vehicleId: trip.vehicleId,
     from: trip.fromPlace,
@@ -133,5 +134,5 @@ function answerOf({ row, lines, taxes, trip, missing, findings }: ExpenseView) {
     ...shownDistance(trip),
     measured: measuredOf(trip),
   }
-  return { ...row, lines, taxes, trip: way, wasSent: row.lockedAt !== null, missing, findings }
+  return { ...row, lines, taxes, trip: way, wasSent: row.lockedAt !== null, missing, findings, policy, ask }
 }

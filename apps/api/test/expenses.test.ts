@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { NO_FACTS } from '@reimbear/core'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { reading } from '../src/db/accounting-schema.ts'
@@ -80,6 +81,9 @@ describe('a purchase', () => {
       trip: null,
       wasSent: false,
       missing: [],
+      // Without a policy, nothing is asked for it and nothing is said.
+      ...NO_FACTS,
+      ...{ policy: null, ask: null },
       findings: [],
     }
     expect(await ada.buy(body)).toEqual({ status: 201, body: stored })

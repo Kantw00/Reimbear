@@ -137,8 +137,9 @@ async function reverseExpenses(
       companyAmount: negative(row.companyAmount),
       // Part of an amount that is negative now.
       tip: null,
-      // A reversal is no duplicate of anything.
+      // A reversal is no duplicate of anything, and no rule judges it.
       merchantSha256: null,
+      policyAnswers: null,
       reversesId: row.id,
       lockedAt: sql`now()`,
     })),

@@ -44,6 +44,7 @@
   "TAXES_IN_WRONG_PLACE": "Taxes are entered differently at home and abroad. Check the country of the purchase, then enter the taxes again.",
   "DATE_IN_FUTURE": "This date is in the future. Enter the day when the money was spent or the trip was made.",
   "UNKNOWN_COUNTRY": "This country is not known. Choose one from the list.",
+  "UNKNOWN_CITY": "This city is not in the list. Choose it from the list again, or type only its name.",
   "UNKNOWN_CURRENCY": "This currency is not known. Choose one from the list.",
   "CURRENCY_REQUIRED": "The currency of the company is missing. Choose the one in which it keeps its accounts.",
   "TIME_ZONE_REQUIRED": "The time zone of the company is missing. Choose one: it decides which day it is.",

@@ -608,6 +608,7 @@ describe('the table', () => {
           rateDay: null,
           receiptId: read.receiptId,
           category: { id: categoryId, name: 'Lunch' },
+          policy: null,
           project: null,
           taxes: [],
           findings: [

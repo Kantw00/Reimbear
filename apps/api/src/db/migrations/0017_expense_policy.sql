@@ -146,6 +146,9 @@ ALTER TABLE app.expense
   ADD COLUMN departs_on date,
   -- In a straight line between the two cities, as the application calculated it.
   ADD COLUMN distance_km integer CHECK (distance_km BETWEEN 0 AND 20100),
+  -- What the rules that warn or block said when the expense was last sent, also of what was within a limit or could not
+  -- be checked. It names no city. Null where no rule applied.
+  ADD COLUMN policy_answers jsonb CHECK (jsonb_typeof(policy_answers) = 'object'),
   ADD CONSTRAINT expense_facts_check CHECK (
     kind <> 'mileage' OR num_nonnulls(
       meal, people, nights, city, city_id, travels_by, from_city, from_city_id, to_city, to_city_id, booked_on,
@@ -182,7 +185,7 @@ ALTER TABLE app.rule_finding
 -- The erasure
 -- ---------------------------------------------------------------------------------------------------------------------
 
--- The view and the functions below are those of before, with the cities of an expense.
+-- The view and the functions below are those of before, with the cities of an expense and what the policy said of it.
 
 CREATE OR REPLACE VIEW app.retention WITH (security_invoker = true) AS
   SELECT kept.company_id, kept.kind, kept.id, d.until, d.until < t.today AS due
@@ -233,7 +236,8 @@ CREATE OR REPLACE VIEW app.retention WITH (security_invoker = true) AS
     FROM app.expense AS e
     WHERE e.report_id IS NULL AND e.locked_at IS NOT NULL AND (
       num_nonnulls(
-        e.merchant, e.merchant_latin, e.note, e.date_printed, e.receipt_id, e.city, e.from_city, e.to_city
+        e.merchant, e.merchant_latin, e.note, e.date_printed, e.receipt_id, e.city, e.from_city, e.to_city,
+        e.policy_answers
       ) > 0
       OR e.attendees <> '{}'
       OR EXISTS (
@@ -316,7 +320,7 @@ DECLARE
   -- What goes after the legal period.
   erased_columns constant text[] := ARRAY[
     'merchant', 'merchant_latin', 'merchant_sha256', 'note', 'date_printed', 'attendees', 'receipt_id', 'reading_id',
-    'city', 'city_id', 'from_city', 'from_city_id', 'to_city', 'to_city_id'
+    'city', 'city_id', 'from_city', 'from_city_id', 'to_city', 'to_city_id', 'policy_answers'
   ];
   judged record;
   joined boolean := false;
@@ -362,7 +366,7 @@ AS $$
         'row', x.expense -> 'row' || '{
           "merchant": null, "merchantLatin": null, "note": null, "datePrinted": null, "attendees": [],
           "receiptId": null, "readingId": null, "city": null, "cityId": null, "fromCity": null, "fromCityId": null,
-          "toCity": null, "toCityId": null
+          "toCity": null, "toCityId": null, "policyAnswers": null
         }',
         'trip', CASE jsonb_typeof(x.expense -> 'trip')
           WHEN 'object' THEN x.expense -> 'trip' || '{
@@ -432,7 +436,7 @@ BEGIN
   UPDATE app.expense AS e
   SET merchant = NULL, merchant_latin = NULL, merchant_sha256 = NULL, note = NULL, date_printed = NULL,
     attendees = '{}', receipt_id = NULL, reading_id = NULL, city = NULL, city_id = NULL, from_city = NULL,
-    from_city_id = NULL, to_city = NULL, to_city_id = NULL
+    from_city_id = NULL, to_city = NULL, to_city_id = NULL, policy_answers = NULL
   WHERE e.company_id = company AND e.id = ANY (expense_ids);
   UPDATE app.expense_change AS c SET before = '{}', after = '{}'
   WHERE c.company_id = company AND c.expense_id = ANY (expense_ids);

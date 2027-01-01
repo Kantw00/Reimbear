@@ -1,4 +1,3 @@
-import type { ExpenseRule } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { type AnyColumn, and, asc, desc, eq, gte, inArray, lte, ne, type SQL, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
@@ -22,6 +21,7 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { sentAsPrinted } from '../expenses/printed.ts'
 import { shownDistance } from '../mileage/distance.ts'
+import { shownPolicy } from '../policy/answers.ts'
 import { IS_TRIP_OF_EXPENSE } from '../reports/load.ts'
 import type { Finding } from '../reports/shapes.ts'
 import { accountingOf } from '../settings/service.ts'
@@ -200,6 +200,7 @@ export async function reviewRows(tx: Tx, deps: Deps, companyId: string, ids: rea
         project,
         taxes: (taxesOf.get(id) ?? []).map(({ label, rate, amount }) => ({ label, rate, amount })),
         findings: findings.get(id) ?? [],
+        policy: shownPolicy(row, row.policyAnswers),
         doubts: doubtsOf(fields as Partial<ReceiptFields> | null),
         lines: own.map((line, index) => ({ position: line.position, ...ownPartOf(line), ...bookings[index] })),
       },
@@ -280,7 +281,7 @@ async function findingsOf(tx: Tx, companyId: string, ids: readonly string[]): Pr
       found.map(({ finding: { kind, level, rule, detail, otherExpenseId, explanation }, sentOther }) => ({
         kind,
         level,
-        rule: rule as ExpenseRule | null,
+        rule: rule as Finding['rule'],
         ...(detail === null ? {} : { detail: detail as NonNullable<Finding['detail']> }),
         // One that its owner has not sent, or took back, is theirs alone.
         otherExpenseId: sentOther === null ? null : otherExpenseId,

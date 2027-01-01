@@ -44,6 +44,7 @@
   "TAXES_IN_WRONG_PLACE": "Steuern werden im Inland und im Ausland unterschiedlich erfasst. Prüfen Sie das Land des Kaufs und erfassen Sie die Steuern erneut.",
   "DATE_IN_FUTURE": "Dieses Datum liegt in der Zukunft. Geben Sie den Tag der Ausgabe oder der Fahrt ein.",
   "UNKNOWN_COUNTRY": "Dieses Land ist nicht bekannt. Wählen Sie eines aus der Liste.",
+  "UNKNOWN_CITY": "Diese Stadt ist nicht in der Liste. Wählen Sie sie erneut aus der Liste oder geben Sie nur ihren Namen ein.",
   "UNKNOWN_CURRENCY": "Diese Währung ist nicht bekannt. Wählen Sie eine aus der Liste.",
   "CURRENCY_REQUIRED": "Die Währung des Unternehmens fehlt. Wählen Sie die, in der es seine Bücher führt.",
   "TIME_ZONE_REQUIRED": "Die Zeitzone des Unternehmens fehlt. Wählen Sie eine: Sie bestimmt, welcher Tag gilt.",

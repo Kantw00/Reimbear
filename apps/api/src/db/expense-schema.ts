@@ -28,6 +28,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
+import type { PolicyAnswers } from '../policy/answers.ts'
 
 // The tables of the expense workflow, reached by the role reimbear_app. As in ./schema.ts, these declarations give
 // queries their types and nothing else: the constraints, the grants, the policies and the triggers are in ./migrations.
@@ -527,6 +528,8 @@ export const expense = app.table(
     bookedOn: day('booked_on'),
     departsOn: day('departs_on'),
     distanceKm: integer('distance_km'),
+    /** What the policy said when it was last sent. See ../policy/answers.ts. */
+    policyAnswers: jsonb('policy_answers').$type<PolicyAnswers>(),
     reversesId: uuid('reverses_id'),
     /** The first submission. */
     lockedAt: time('locked_at'),

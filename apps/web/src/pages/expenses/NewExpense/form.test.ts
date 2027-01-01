@@ -1,5 +1,6 @@
 import { COUNTRIES, currencyOf, isCurrencyCode, latestDay, todayIn } from '@reimbear/core'
 import { expect, test } from 'vitest'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import {
   asking,
   blankForm,
@@ -60,6 +61,7 @@ const STORED: Expense = {
   taxes: [{ label: 'State tax', rate: 400, amount: 212 }],
   trip: null,
   wasSent: false,
+  ...WITHOUT_POLICY,
   missing: [],
   findings: [],
 }

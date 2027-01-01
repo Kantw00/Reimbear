@@ -1,4 +1,5 @@
 import { json, mockApi } from '../../../../test/api-mock.ts'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import type { Comment, Finding, ReportExpense, Step, WholeReport } from './reportData.ts'
 
 // The report of a test, and the answers of the API around it.
@@ -42,6 +43,7 @@ export function expenseOf(change: Partial<ReportExpense> = {}): ReportExpense {
     taxes: [],
     trip: null,
     wasSent: false,
+    ...WITHOUT_POLICY,
     missing: [],
     findings: [],
     comments: [],

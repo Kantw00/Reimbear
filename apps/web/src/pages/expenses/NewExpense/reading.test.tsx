@@ -6,6 +6,7 @@ import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
 import { mockUploads } from '../../../../test/upload-mock.ts'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import type { ReadingStatus } from '../../../expenses/reading/readingRoutes.ts'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
 import type { Changes, Expense } from './form.ts'
@@ -41,6 +42,7 @@ const DRAFT = {
   ...{ merchantLatin: null, note: null, categoryId: null, projectId: null, country: 'CH', currency: 'CHF' },
   ...{ currencyDigits: 2, amount: null, tip: null, companyAmount: null, rate: null, rateSource: null, rateDay: null },
   ...{ receiptId: RECEIPT, confirmedFields: [], attendees: [], lines: [], taxes: [], trip: null, missing: [] },
+  ...WITHOUT_POLICY,
   wasSent: false,
   findings: [],
 } as Expense

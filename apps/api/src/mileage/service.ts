@@ -8,7 +8,7 @@ import { lockExpenses, lockReports } from '../db/locks.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
-import { findingsOf, missingOf } from '../expenses/checks.ts'
+import { judge, missingOf } from '../expenses/checks.ts'
 import { merchantSha256 } from '../expenses/duplicates.ts'
 import { requirePlaceForExpense, withinHourlyLimit } from '../expenses/limits.ts'
 import { mapsSettingsOf, mapsStateOf } from '../maps/settings.ts'
@@ -352,7 +352,7 @@ async function readTrip(
   const lines = await tx.select().from(expenseLine).where(eq(expenseLine.expenseId, found.row.id))
   const none: Finding[] = []
   const full = { ...found, lines, taxes: [], reading: null, findings: none }
-  const findings = (await findingsOf(tx, deps, companyId, [full])).get(found.row.id) ?? none
+  const findings = (await judge(tx, deps, companyId, [full], 'draft')).get(found.row.id)?.findings ?? none
   return { ...full, findings, missing: missingOf({ ...full, findings }) }
 }
 

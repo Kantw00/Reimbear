@@ -9,14 +9,15 @@ import { type LargeCompany, seedTwoYears } from '../support/two-years.ts'
 import { changesOf } from './changes.ts'
 import { NOT_MEASURED, type Read, readsOf, type Who } from './reads.ts'
 
-// How long the server takes for what a person waits for, in a company of fifty people after two years. The database runs
-// on this machine and keeps nothing on a disk, and there is no network in between: these are the times of the queries
-// and of the code.
+// How long the server takes for what a person waits for, in a company of fifty people after two years, or of two hundred
+// with `SPEED_PEOPLE=200`. The database runs on this machine and keeps nothing on a disk, and there is no network in
+// between: these are the times of the queries and of the code.
 
 /** In milliseconds, for the median. The worst of a machine that does other things says little. */
 const READ_LIMIT = 300
 const CHANGE_LIMIT = 2000
 const TIMES = 10
+const PEOPLE = process.env.SPEED_PEOPLE === '200' ? 200 : 50
 
 let database: TestDatabase
 let superDb: Db
@@ -28,7 +29,7 @@ beforeAll(async () => {
   database = await createTestDatabase()
   superDb = createDb(database.superuserUrl)
   server = await startTestServer(database)
-  company = await seedTwoYears(superDb)
+  company = await seedTwoYears(superDb, PEOPLE)
   const cookieOf = async (who: Who) => (await seedSession(superDb, company[who], 'password+totp')).cookie
   cookies = {
     admin: await cookieOf('admin'),

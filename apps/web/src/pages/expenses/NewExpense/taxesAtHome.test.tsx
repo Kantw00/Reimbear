@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { json } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import { acme, idOf, signInTo } from '../configure/fakeCompany.ts'
 import type { Changes, Expense } from './form.ts'
 
@@ -16,6 +17,7 @@ const LUNCH: Expense = {
   ...{ country: 'US', currency: 'USD', currencyDigits: 2, amount: 4690, companyAmount: 4690 },
   lines: [{ vatRate: 0, gross: 4690, vat: 0 }],
   taxes: [{ label: 'Sales Tax', rate: null, amount: 382 }],
+  ...WITHOUT_POLICY,
 }
 
 /** Opens an expense of a company in this place, whose server takes each change with what it drops. */

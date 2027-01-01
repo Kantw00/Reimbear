@@ -1,4 +1,5 @@
 import { json as answer, type json } from '../../../../test/api-mock.ts'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import type { Comment, SentExpense, Waiting, WholeReport } from './reports.ts'
 
 // What the API answers about the reports of the tests: two that nothing was found in, and one to look at.
@@ -30,6 +31,7 @@ export function waiting(change: Partial<Waiting> = {}): Waiting {
     count: 3,
     findings: [],
     flagged: false,
+    notChecked: false,
     actingFor: null,
     level: 1,
     ...change,
@@ -67,6 +69,7 @@ export function expenseOf(change: Partial<SentExpense> = {}): SentExpense {
     currencyDigits: 2,
     confirmedFields: [],
     wasSent: false,
+    ...WITHOUT_POLICY,
     missing: [],
     kind: 'purchase',
     spentOn: '2026-03-09',

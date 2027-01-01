@@ -40,6 +40,7 @@ Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how 
 | Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects, and the taxes with their names |
 | The places of a trip, and the way that was measured between them | Its distance, in kilometres or in miles as it was sent |
 | The cities of an expense: that of a hotel, and those between which somebody travelled | The meal, how many people and nights, the days of the booking and of the departure, and the distance |
+| What the policy said of an expense, and what was compared with a limit | The rule that it was above, without a city |
 | Comments, explanations, and the reasons of decisions | Who decided, what and when |
 | The same texts in each version that was sent, and in the corrections of the accountant | The SHA-256 of each version |
 | The entries written for an export, once all its reports are erased | Accounts, booked amounts, and the numbers of the entries and of the export |
@@ -93,12 +94,12 @@ Where a company has the distance of its trips measured, a service finds the addr
 
 ## What an expense says for the expense policy
 
-Where a company has an expense policy, an expense can say more than its receipt: which meal it was and for how many people, the city of a hotel and the number of nights, and for a journey the two cities, the distance between them, and the days of the booking and of the departure. Each can be left empty. A trip by car has none of them.
+Where a company has an expense policy, an expense can say more than its receipt: which meal it was and for how many people, the city of a hotel and the number of nights, and for a journey the two cities, the distance between them, and the days of the booking and of the departure. Each can be left empty, except one that a rule which blocks needs: it is asked for before the expense can be sent. A trip by car has none of them.
 
 - Whoever sees the expense sees them, as its merchant and its day.
-- Where an expense was above a limit when it was sent, what was compared stays with it: the city, the sum and the limit. The sum of a day, a month or a year says how many other expenses are in it, and not which.
+- What the policy says is kept with an expense when it is sent: the limits that applied, the sums, and what could not be checked because nobody said it. Of a sum over a day, a month or a year, whoever approves and accounting see what it comes to and how many other expenses are in it. Only its owner sees which ones.
 - A rule that only informs leaves nothing at all.
-- The cities, and the numbers that stand for them, are erased with the merchant, also in what was compared and in each version that was sent.
+- The cities, and the numbers that stand for them, are erased with the merchant, in each version that was sent too. What the policy said and what was compared go with them.
 - The policy itself names nobody. Who changed it, from what and to what, is in the history of the settings.
 
 ## When someone leaves

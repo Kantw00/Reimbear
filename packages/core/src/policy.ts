@@ -105,8 +105,10 @@ export type CountedAmount = PolicyPlace & {
 export function isSameCity(one: PolicyPlace, other: PolicyPlace): boolean {
   if (one.city === null || other.city === null) return false
   if (one.cityId !== null && other.cityId !== null) return one.cityId === other.cityId
+  // First what costs nothing: a policy can hold 2,000 cities.
+  if (one.country !== other.country) return false
   const name = plainMerchant(one.city)
-  return name !== '' && one.country === other.country && name === plainMerchant(other.city)
+  return name !== '' && name === plainMerchant(other.city)
 }
 
 /**

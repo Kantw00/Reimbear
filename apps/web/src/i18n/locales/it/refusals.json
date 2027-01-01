@@ -44,6 +44,7 @@
   "TAXES_IN_WRONG_PLACE": "Le imposte si inseriscono in modo diverso nel Suo Paese e all’estero. Controlli il Paese dell’acquisto e inserisca di nuovo le imposte.",
   "DATE_IN_FUTURE": "Questa data è nel futuro. Inserisca il giorno della spesa o del viaggio.",
   "UNKNOWN_COUNTRY": "Questo Paese non è riconosciuto. Ne scelga uno dall’elenco.",
+  "UNKNOWN_CITY": "Questa città non è nell’elenco. La scelga di nuovo dall’elenco oppure scriva solo il suo nome.",
   "UNKNOWN_CURRENCY": "Questa valuta non è riconosciuta. Ne scelga una dall’elenco.",
   "CURRENCY_REQUIRED": "Manca la valuta dell’azienda. Scelga quella in cui tiene i conti.",
   "TIME_ZONE_REQUIRED": "Manca il fuso orario dell’azienda. Ne scelga uno: decide quale giorno conta.",

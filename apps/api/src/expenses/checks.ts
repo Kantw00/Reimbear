@@ -14,6 +14,8 @@ import { category, type ExpenseRow, expense } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import { mapsSettingsOf, mapsStateOf } from '../maps/settings.ts'
 import { distanceFindings } from '../mileage/measured.ts'
+import type { PolicyAnswers } from '../policy/answers.ts'
+import { judgeByPolicy, type Occasion } from '../policy/judge.ts'
 import { readingFindings } from '../reading/flags.ts'
 import { readingSettingsOf, stateOf } from '../reading/service.ts'
 import type { AccountingSettings, ExpenseFlag, Finding, FullExpense } from '../reports/shapes.ts'
@@ -67,24 +69,33 @@ export async function categoriesWithAttendees(tx: Tx, companyId: string): Promis
   return new Set(rows.map(({ id }) => id))
 }
 
+/** What is found in an expense, and what the policy says of it beside that. `policy` is null where none applies. */
+export type Judged = { findings: Finding[]; policy: PolicyAnswers | null }
+
 /**
- * What the rules of the company and the flags say of these expenses, by the id of the expense. Those of a trip that
- * concern its place in the year come from `fixMileage`, at its submission. The expenses are those that `tx` reads,
- * unchanged.
+ * What the rules of the company, its policy and the flags say of these expenses of one person, by the id of the
+ * expense. Those of a trip that concern its place in the year come from `fixMileage`, at its submission. The expenses
+ * are those that `tx` reads, unchanged.
+ *
+ * With `sending`, it locks what the person spends where a sum is limited: no other submission of theirs goes on then
+ * before `tx` ends.
  *
  * At most ten duplicates of an expense are given, those that were sent in another report first. Each names the other
  * expense, whoever has it. Use `hideOthers` before the answer reaches someone who may not know of it, the owner included.
  */
-export async function findingsOf(
+export async function judge(
   tx: Tx,
   deps: Deps,
   companyId: string,
   expenses: readonly FullExpense[],
-): Promise<Map<string, Finding[]>> {
+  occasion: Occasion,
+): Promise<Map<string, Judged>> {
   const judged = expenses.filter(({ row }) => row.kind !== 'reversal')
   if (judged.length === 0) return new Map()
   const settings = await accountingOf(tx, deps, companyId)
-  const rules = (await companyRules(tx)).map(({ rule }) => rule)
+  const byPolicy = await judgeByPolicy(tx, settings, judged, occasion)
+  // A policy has the same limits, and knows the amount that a team has in place of one.
+  const rules = (await companyRules(tx)).flatMap(({ rule }) => (byPolicy && rule.kind === 'limit' ? [] : rule))
   const hashes = await hashesOf(tx, companyId, judged)
   const duplicates = await possibleDuplicates(tx, companyId, judged)
   const submittedOn = todayIn(settings.timeZone, new Date())
@@ -92,22 +103,32 @@ export async function findingsOf(
   const areReceiptsRead = stateOf(deps, await readingSettingsOf(tx, companyId)) !== 'off'
   const areTripsMeasured = mapsStateOf(deps, await mapsSettingsOf(tx, companyId)) === 'working'
 
-  const findings = new Map<string, Finding[]>()
+  const all = new Map<string, Judged>()
   for (const full of judged) {
     const hash = full.row.receiptId === null ? null : (hashes.get(full.row.receiptId) ?? null)
     const others = duplicates.get(full.row.id) ?? []
-    const broken = brokenRules(full, hash, rules, { companyCurrency: settings.currency, submittedOn, others })
+    const said = byPolicy?.get(full.row.id)
+    const broken = blockingFirst([
+      ...brokenRules(full, hash, rules, { companyCurrency: settings.currency, submittedOn, others }),
+      ...(said?.findings ?? []),
+    ])
+    const add = (flags: Finding[]) =>
+      all.set(full.row.id, { findings: [...broken, ...flags], policy: said?.answers ?? null })
     if (full.trip) {
-      findings.set(full.row.id, [...broken, ...distanceFindings(full.trip, areTripsMeasured)])
+      add(distanceFindings(full.trip, areTripsMeasured))
       continue
     }
     const flags = await flagsOf(tx, settings, full)
     const byRate = settings.taxMode === 'printed' ? null : settings.country
-    const ofReading = readingFindings(full, byRate, areReceiptsRead)
-    findings.set(full.row.id, [...broken, ...flags, ...ofReading])
+    add([...flags, ...readingFindings(full, byRate, areReceiptsRead)])
   }
-  return findings
+  return all
 }
+
+const blockingFirst = (findings: readonly Finding[]): Finding[] => [
+  ...findings.filter(({ level }) => level === 'block'),
+  ...findings.filter(({ level }) => level === 'warn'),
+]
 
 /** The same findings for one person: another expense keeps its id only when it is theirs. */
 export async function hideOthers(
@@ -131,7 +152,7 @@ export async function hideOthers(
 
 type RuleContext = { companyCurrency: string; submittedOn: string; others: readonly CheckedExpense[] }
 
-/** Each rule is checked by itself, so that a finding holds the rule that it comes from. Blocking ones come first. */
+/** Each rule is checked by itself, so that a finding holds the rule that it comes from. */
 function brokenRules(
   full: FullExpense,
   receiptHash: string | null,
@@ -139,7 +160,7 @@ function brokenRules(
   context: RuleContext,
 ): Finding[] {
   const checked = checkedOf(full, receiptHash)
-  const findings = rules
+  return rules
     .filter((rule) => canBeChecked(rule, full))
     .flatMap((rule) =>
       checkExpense(checked, [rule], context).map(
@@ -152,7 +173,6 @@ function brokenRules(
         }),
       ),
     )
-  return [...findings.filter(({ level }) => level === 'block'), ...findings.filter(({ level }) => level === 'warn')]
 }
 
 function canBeChecked({ kind }: ExpenseRule, { row, trip }: FullExpense): boolean {

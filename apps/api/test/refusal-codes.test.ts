@@ -8,6 +8,7 @@ import openapi from '../../../packages/api-types/openapi.json' with { type: 'jso
 
 const EXPENSE = [
   ...['LINES_DO_NOT_ADD_UP', 'TAXES_TOO_HIGH', 'TAXES_IN_WRONG_PLACE', 'DATE_IN_FUTURE', 'UNKNOWN_COUNTRY'],
+  'UNKNOWN_CITY',
   ...['UNKNOWN_CURRENCY', 'UNKNOWN_CATEGORY', 'UNKNOWN_PROJECT', 'UNKNOWN_RECEIPT', 'UNKNOWN_REPORT'],
 ]
 const UNSENT = ['EXPENSES_INCOMPLETE', 'UNCONFIRMED_FIELDS', 'RULE_BLOCKS']

@@ -1,6 +1,7 @@
 import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { uuid } from '../id-schema.ts'
 import { measured, shownHundredths } from '../mileage/schemas.ts'
+import { ask, comparedByPolicy, policy, sentFacts, shownFacts } from '../policy/answer-schemas.ts'
 import { comparedRate } from '../settings/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
 
@@ -75,6 +76,7 @@ const parts = {
   receiptId: orNull(uuid),
   confirmedFields: { ...list(readField), uniqueItems: true },
   reportId: orNull(uuid),
+  ...sentFacts(day),
 }
 
 export const idParams = { type: 'object', required: ['id'], properties: { id: uuid } }
@@ -116,6 +118,7 @@ const stored = {
   receiptId: orNull(uuid),
   confirmedFields: list(text),
   attendees: list(text),
+  ...shownFacts,
   lines,
   taxes,
   /** Of an expense of kind `mileage`, which its own route changes. */
@@ -127,8 +130,11 @@ const stored = {
     type: ['object', 'null'],
   },
   wasSent: { type: 'boolean', description: 'Whether it was ever submitted. Deleting it then keeps what was sent' },
-  /** The fields without which it cannot be submitted. */
-  missing: list(text),
+  missing: {
+    ...list(text),
+    description:
+      'The fields without which it cannot be sent, those that a rule of the policy which blocks needs included',
+  },
   findings: list({
     type: 'object',
     required: ['kind', 'level', 'otherExpenseId', 'explanation'],
@@ -142,6 +148,7 @@ const stored = {
         properties: {
           fields: list(answer({ field: text, read: orNull(text), sent: text })),
           official: comparedRate,
+          policy: comparedByPolicy,
         },
       },
       /** Null in a duplicate: someone else has the other expense. */
@@ -149,6 +156,8 @@ const stored = {
       explanation: orNull(text),
     },
   }),
+  policy,
+  ask,
 }
 export const expense = answer(stored)
 export const changedExpense = answer({

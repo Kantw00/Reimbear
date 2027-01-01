@@ -1,4 +1,4 @@
-import { type ExpenseRule, inUnit, isCountry, NO_FACTS, type TaxMode, timeZoneOf, todayIn } from '@reimbear/core'
+import { type ExpenseFacts, inUnit, isCountry, NO_FACTS, type TaxMode, timeZoneOf, todayIn } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { and, asc, eq, getTableColumns, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
@@ -137,7 +137,7 @@ async function expensesOf(tx: Tx, { companyId, id, round, state }: ReportRow): P
     findings: (findingsOf.get(row.id) ?? []).map(({ kind, level, rule, detail, otherExpenseId, explanation }) => ({
       kind,
       level,
-      rule: rule as ExpenseRule | null,
+      rule: rule as Finding['rule'],
       ...(detail !== null && { detail: detail as NonNullable<Finding['detail']> }),
       otherExpenseId,
       explanation,
@@ -236,6 +236,9 @@ function shownColumns(stored: ExpenseRow): ExpenseRow {
   return row
 }
 
+/** What was sent before there were policies says nothing of these. */
+const BEFORE_POLICIES: Pick<ExpenseRow, keyof ExpenseFacts | 'policyAnswers'> = { ...NO_FACTS, policyAnswers: null }
+
 /** The report as it was sent in a round and until it was sent back, and nothing of what was changed or said since. */
 async function loadSent(tx: Tx, now: ReportRow, round: number, approvals: readonly ApprovalRow[]): Promise<FullReport> {
   const [sent] = await tx
@@ -255,8 +258,7 @@ async function loadSent(tx: Tx, now: ReportRow, round: number, approvals: readon
     // A trip that was sent before distances could be in miles does not say that it has none.
     trip: trip && { ...trip, hundredthsOfMile: trip.hundredthsOfMile ?? null },
     row: {
-      // What was sent before there was a policy says nothing of them.
-      ...NO_FACTS,
+      ...BEFORE_POLICIES,
       ...row,
       lockedAt: row.lockedAt === null ? null : new Date(row.lockedAt),
       withdrawnAt: row.withdrawnAt === null ? null : new Date(row.withdrawnAt),

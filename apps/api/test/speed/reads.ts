@@ -84,6 +84,8 @@ export async function readsOf(superDb: Db, { id: company, employee, manager }: L
     ...about('accountant', '/api/receipts/{id}', oldReceipt),
     ...read(EVERYONE, '/api/bank-account'),
     ...read(EVERYONE, '/api/reading'),
+    ...read('employee', '/api/maps'),
+    ...read('employee', '/api/about'),
     ...read('employee', '/api/vehicles'),
     ...read('employee', '/api/mileage/options', `?day=${today}`),
     ...read(EVERYONE, '/api/people/me'),
@@ -124,10 +126,10 @@ export async function readsOf(superDb: Db, { id: company, employee, manager }: L
     ...read('admin', '/api/audit-events', '?limit=50&before=30000'),
     ...read('admin', '/api/audit-events', '?limit=50&before=51'),
     ...read('admin', '/api/audit-events/check'),
-    // No page asks for these three yet.
+    // No page asks for the first two yet.
     ...read('admin', '/api/setting-changes', '', list),
     ...read('admin', '/api/privacy/retention'),
-    ...read('accountant', `/api/mileage/years/${today.slice(0, 4)}`),
+    ...read('accountant', '/api/mileage/years/{year}', '', { url: `/api/mileage/years/${today.slice(0, 4)}` }),
   ]
 }
 

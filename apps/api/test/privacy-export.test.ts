@@ -2,9 +2,9 @@ import { and, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { membership } from '../src/db/auth-schema.ts'
 import { createDb, type Db } from '../src/db/client.ts'
-import { notice, personSettings, receipt, report, vehicle } from '../src/db/expense-schema.ts'
+import { notice, personSettings, policy, policyAmount, receipt, report, vehicle } from '../src/db/expense-schema.ts'
 import { seedBankAccount } from './support/accounting.ts'
-import { putOnWay, seedExpense, seedWay } from './support/expenses.ts'
+import { putOnWay, seedCategory, seedExpense, seedWay } from './support/expenses.ts'
 import { seedCompany, seedMember, seedPerson, seedProvider, seedSession } from './support/identity.ts'
 import { createTestDatabase, type TestDatabase } from './support/postgres.ts'
 import { PASSWORD, type PrivacyCompany, privacyCompany } from './support/privacy.ts'
@@ -62,7 +62,10 @@ describe('a person downloads what the server knows of them', () => {
     await acme.must(eli.send('POST', `/reports/${elisReport}/submit`, { version: 1, explanations: [] }))
 
     receiptId = await acme.receipt(samePhoto)
-    const lunch = await acme.expense({ receiptId })
+    await superDb.insert(policy).values({ companyId: acme.id, mealsLevel: 'warn' })
+    await superDb.insert(policyAmount).values({ companyId: acme.id, subject: 'day', amount: 4_000 })
+    const categoryId = await seedCategory(superDb, acme.id, { kind: 'meal' })
+    const lunch = await acme.expense({ receiptId, categoryId, people: 1, meal: 'lunch' })
     const trip = await acme.expense({ kind: 'mileage', amount: 4500, tripMetres: 60_000 })
     await putOnWay(superDb, trip, await seedWay(superDb, acme.id, olga.id))
     await seedWay(superDb, acme.id, eli.id, { fromPlace: 'Home of Eli' })
@@ -112,6 +115,15 @@ describe('a person downloads what the server knows of them', () => {
     const merchants = data.expenses.map(({ merchant }: { merchant: string }) => merchant).sort()
     expect(merchants).toEqual(['Kiosk', 'Zebulon Café', 'Zebulon Café'])
     expect(data.expenses).toContainEqual(expect.objectContaining({ merchant: 'Kiosk', city: 'Basel', nights: 2 }))
+    // With what the policy said of each, and what was compared.
+    const [judged] = data.expenses.filter(({ meal }: { meal: string | null }) => meal === 'lunch')
+    expect(judged.policyAnswers.amounts).toMatchObject([{ rule: 'meals', above: { excess: 650 } }])
+    expect(judged.findings).toContainEqual(
+      expect.objectContaining({
+        kind: 'policy-amount',
+        detail: { fields: [], policy: expect.objectContaining({ counted: 4_650, excess: 650 }) },
+      }),
+    )
     const trips = data.expenses.flatMap(({ trip }: { trip: object | null }) => trip ?? [])
     const measured = { metres: 63_400, provider: 'Geoapify' }
     expect(trips).toMatchObject([{ from: 'Geneva', to: 'Lausanne', metres: 60_000, measured }])

@@ -8,6 +8,7 @@ import { ApiError, refusal } from '../errors.ts'
 import { uuid } from '../id-schema.ts'
 import { shownHundredths } from '../mileage/schemas.ts'
 import { noteOf } from '../mileage/texts.ts'
+import { comparedByPolicy, policy, ruleOfPolicy } from '../policy/answer-schemas.ts'
 import {
   amount,
   answer,
@@ -49,12 +50,18 @@ const finding = answer(
     kind: { type: 'string', enum: ruleFinding.kind.enumValues },
     level,
     rule: nullable(
-      answer({ kind: text, level }, { category: text, max: number, above: number, currency: text, days: number }),
+      answer(
+        { kind: text, level },
+        {
+          ...{ category: nullable(text), max: number, above: number, currency: text, days: number },
+          ...ruleOfPolicy,
+        },
+      ),
     ),
     otherExpenseId: { ...nullable(text), description: 'The other expense of a duplicate, once it was sent' },
     explanation: nullable(text),
   },
-  { detail: answer({ fields: listOf(changedField) }, { official: comparedRate }) },
+  { detail: answer({ fields: listOf(changedField) }, { official: comparedRate, policy: comparedByPolicy }) },
 )
 
 const booked = {
@@ -126,6 +133,7 @@ const row = answer({
   project: nullable(named),
   taxes: listOf(answer({ label: text, rate: nullable(number), amount: number })),
   findings: listOf(finding),
+  policy,
   doubts: { ...listOf({ type: 'string', enum: [...DOUBTED_FIELDS] }), description: 'What the reading was not sure of' },
   lines: listOf(line),
 })

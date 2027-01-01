@@ -3,6 +3,7 @@ import {
   type AmountSubject,
   amountFinding,
   amountFor,
+  askTravelsBy,
   type Booking,
   bookingFinding,
   checkAmounts,
@@ -184,6 +185,29 @@ describe('a hotel', () => {
     expect(answer(hotel({ ...dear, nights: null }))).toEqual({ ...none, missing: ['nights'] })
   })
 
+  test('in a town that shares its name with a city abroad has the more generous amount of the two', () => {
+    const inAustria = city('Vienna', 'AT', 2761369)
+    const expense = hotel({ ...city('Vienna', 'US'), elsewhere: inAustria, companyAmount: 20_001 })
+    const withVienna = (francs: number, exceptions: Policy['exceptions'] = []) =>
+      answer(expense, [], { ...ACME, exceptions, amounts: [...ACME.amounts, amount('night', francs, inAustria)] })
+    // 200 in the United States.
+    expect(withVienna(190)).toMatchObject({ allowed: [{ amount: 20_000, country: 'US' }], above: { excess: 1 } })
+    expect(withVienna(210)).toMatchObject({ allowed: [{ amount: 21_000, country: 'AT', by: 'city' }], above: null })
+    // The company entered an amount for the town itself.
+    const ofTown = [amount('night', 150, city('Vienna', 'US'))]
+    expect(withVienna(210, ofTown)).toMatchObject({ allowed: [{ amount: 15_000, country: 'US', by: 'city' }] })
+  })
+
+  test('in such a town is not checked when only one of the two has an amount', () => {
+    const inAustria = city('Vienna', 'AT', 2761369)
+    const expense = hotel({ ...city('Vienna', 'US'), elsewhere: inAustria, companyAmount: 900_000 })
+    const answers = (place: PolicyPlace) => checkAmounts({ ...ACME, amounts: [amount('night', 200, place)] }, expense)
+    const unsure = [{ rule: 'hotels', level: 'warn', missing: ['city'], allowed: [], above: null }]
+    expect(answers(inAustria)).toEqual(unsure)
+    expect(answers(country('US'))).toEqual(unsure)
+    expect(answers(country('PT'))).toEqual([])
+  })
+
   test('is not judged by a rule that is off or has no amount', () => {
     expect(checkAmounts({ ...ACME, hotels: { level: null } }, hotel({ companyAmount: 900_000 }))).toEqual([])
     expect(checkAmounts({ ...ACME, amounts: [] }, hotel({ city: null }))).toEqual([])
@@ -199,9 +223,9 @@ describe('a meal', () => {
     expect(answer(dinner({ companyAmount: 4_300 }), [breakfast, lunch]).above).toEqual({
       allowed: expect.objectContaining({ unit: 'day', meal: null, limit: 8_000 }),
       parts: [
-        { id: 'breakfast', meal: 'breakfast', amount: 1_700 },
-        { id: 'lunch', meal: 'lunch', amount: 2_900 },
-        { id: 'this', meal: 'dinner', amount: 4_300 },
+        { id: 'breakfast', spentOn: '2026-12-09', meal: 'breakfast', amount: 1_700 },
+        { id: 'lunch', spentOn: '2026-12-09', meal: 'lunch', amount: 2_900 },
+        { id: 'this', spentOn: '2026-12-09', meal: 'dinner', amount: 4_300 },
       ],
       ...{ counted: 8_900, excess: 900, percent: 11 },
     })
@@ -218,6 +242,20 @@ describe('a meal', () => {
     expect(answer(dinner({ companyAmount: 3_400 }), [breakfast, lunch])).toMatchObject({
       above: null,
       allowed: [{ unit: 'meal' }, { unit: 'day' }],
+    })
+  })
+
+  test('says what was counted for each limit, also below it and before the expense has an amount', () => {
+    expect(answer(dinner({ companyAmount: 3_000 }), [breakfast, lunch]).allowed).toMatchObject([
+      { unit: 'meal', counted: 3_000, parts: [{ id: 'this' }] },
+      { unit: 'day', counted: 7_600, parts: [{ id: 'breakfast' }, { id: 'lunch' }, { id: 'this' }] },
+    ])
+    expect(answer(dinner(), [breakfast, lunch])).toMatchObject({
+      above: null,
+      allowed: [
+        { unit: 'meal', counted: 0, parts: [] },
+        { unit: 'day', counted: 4_600, parts: [{ id: 'breakfast' }, { id: 'lunch' }] },
+      ],
     })
   })
 
@@ -262,6 +300,16 @@ describe('a meal', () => {
     expect(answer(dinner({ ...dear, meal: null, people: null }), [], onlyGuests)).toMatchObject({
       ...{ rule: 'guests', missing: ['people'] },
     })
+    // Without the number of people, neither rule is checked: the one that is stricter says so too.
+    const strictGuests = { ...ACME, guests: { level: 'block' } } as const
+    const nobodySaid = dinner({ ...dear, meal: null, people: null })
+    expect(checkAmounts(strictGuests, nobodySaid)).toMatchObject([
+      { rule: 'meals', level: 'warn', missing: ['meal', 'people'] },
+      { rule: 'guests', level: 'block', missing: ['people'], allowed: [], above: null },
+    ])
+    expect(checkAmounts({ ...strictGuests, meals: { level: 'inform' } }, nobodySaid)).toHaveLength(2)
+    expect(answer(nobodySaid, [], { ...strictGuests, meals: { level: 'block' } })).toMatchObject({ rule: 'meals' })
+    expect(answer(nobodySaid, [], { ...strictGuests, amounts: [amount('day', 80)] })).toMatchObject({ rule: 'meals' })
     // With an amount for the day alone, it does not matter which meal it was.
     const onlyDay = { ...ACME, amounts: [amount('day', 80)] }
     expect(answer(dinner({ meal: null, companyAmount: 8_100 }), [], onlyDay).above).toMatchObject({ excess: 100 })
@@ -390,6 +438,35 @@ describe('a flight', () => {
     })
     expect(booked({ departsOn: null, bookedOn: '2027-01-14' })).toMatchObject({ missing: ['departure'] })
     expect(booked({ ...unknown, departsOn: null })).toMatchObject({ missing: ['departure', 'cities'] })
+  })
+
+  test('warns before it is known whether it is long, as long as a rule that it can still break warns', () => {
+    const level = (short: 'inform' | 'warn', long: 'inform' | 'warn', input: Partial<Booking>) => {
+      const policy = {
+        ...ACME,
+        shortFlight: { ...ACME.shortFlight, level: short },
+        longFlight: { ...ACME.longFlight, level: long },
+      }
+      const facts = { ...unknown, bookedOn: null, spentOn: null, departsOn: '2027-01-15', ...input }
+      return checkBooking(policy, facts)?.level
+    }
+    // Two days before: late for a short flight, and for a long one.
+    expect(level('warn', 'inform', { bookedOn: '2027-01-13' })).toBe('warn')
+    expect(level('inform', 'warn', { bookedOn: '2027-01-13' })).toBe('warn')
+    expect(level('warn', 'inform', { departsOn: null })).toBe('warn')
+    expect(level('warn', 'inform', {})).toBe('warn')
+    // Ten days before is early enough for a short flight, whose rule is the one that warns.
+    expect(level('warn', 'inform', { bookedOn: '2027-01-05' })).toBe('inform')
+    expect(level('warn', 'inform', { spentOn: '2027-01-05' })).toBe('inform')
+    // Early enough for any: it was checked by the rule that warns too.
+    expect(level('warn', 'inform', { bookedOn: '2026-12-01' })).toBe('warn')
+  })
+
+  test('is asked about first when nobody said whether the journey was one', () => {
+    const off = { level: null, days: 7, travelClass: null }
+    expect(askTravelsBy(ACME)).toMatchObject({ level: 'warn', late: false, missing: ['travels-by'] })
+    expect(askTravelsBy({ ...ACME, longFlight: off })).toMatchObject({ level: 'inform' })
+    expect(askTravelsBy({ ...ACME, shortFlight: off, longFlight: off })).toBeNull()
   })
 
   test('is not judged where no rule asks for days', () => {

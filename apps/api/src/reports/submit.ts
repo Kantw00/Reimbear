@@ -19,7 +19,7 @@ import { lockReports } from '../db/locks.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
-import { categoriesWithAttendees, findingsOf, hideOthers, missingOf } from '../expenses/checks.ts'
+import { categoriesWithAttendees, hideOthers, judge, missingOf } from '../expenses/checks.ts'
 import { sameCase } from '../expenses/content.ts'
 import { lockFiles } from '../expenses/duplicates.ts'
 import { convertPaid } from '../expenses/money.ts'
@@ -27,6 +27,7 @@ import { partsOf } from '../expenses/view.ts'
 import { fixMileage } from '../mileage/slots.ts'
 import { noteOf } from '../mileage/texts.ts'
 import type { HeldEmail } from '../notices/notify.ts'
+import { answersToKeep, factsToGive, type PolicyAnswers } from '../policy/answers.ts'
 import { keptUntil } from '../review/retention.ts'
 import { heldAccountingOf } from '../settings/service.ts'
 import { lockHeld } from './drafts.ts'
@@ -141,16 +142,25 @@ export async function prepare(
   requireConfirmed(read)
 
   await lockFiles(tx, companyId, read)
-  const found = await findingsOf(tx, deps, companyId, read)
+  const judged = await judge(tx, deps, companyId, read, 'sending')
+  refuseIncomplete(read.map(({ row }) => ({ id: row.id, missing: factsToGive(row, judged.get(row.id)?.policy) })))
   const expenses = read.map((full) => {
     const { id } = full.row
-    const findings = [...(found.get(id) ?? []), ...(flags.get(id) ?? [])]
+    const findings = [...(judged.get(id)?.findings ?? []), ...(flags.get(id) ?? [])]
     return {
       ...full,
       findings: findings.map((each) => ({ ...each, explanation: explained.get(keyOf(id, each.kind)) ?? null })),
     }
   })
   await refuseBlocked(tx, member, expenses)
+  await keepAnswers(
+    tx,
+    companyId,
+    fixed.map((row) => {
+      const answers = judged.get(row.id)?.policy ?? null
+      return { row, answers: answers && answersToKeep(answers) }
+    }),
+  )
 
   const seen = new Map(rows.map((row) => [row.id, row.companyAmount]))
   const changedAmounts = expenses.flatMap(({ row: { id: expenseId, companyAmount } }) => {
@@ -265,12 +275,16 @@ async function renewRate(tx: Tx, { currency: companyCurrency }: AccountingSettin
 
 async function requireComplete(tx: Tx, settings: AccountingSettings, expenses: readonly FullExpense[]): Promise<void> {
   const withAttendees = await categoriesWithAttendees(tx, settings.companyId)
-  const incomplete = expenses
-    .map((full) => ({
+  refuseIncomplete(
+    expenses.map((full) => ({
       id: full.row.id,
       missing: missingOf(full, withAttendees.has(full.row.categoryId ?? ''), settings),
-    }))
-    .filter(({ missing }) => missing.length > 0)
+    })),
+  )
+}
+
+function refuseIncomplete(expenses: readonly { id: string; missing: readonly string[] }[]): void {
+  const incomplete = expenses.filter(({ missing }) => missing.length > 0)
   if (incomplete.length > 0) throw new ApiError(422, 'EXPENSES_INCOMPLETE', { expenses: incomplete })
 }
 
@@ -308,6 +322,21 @@ async function fixReadings(
       .where(and(eq(expense.companyId, companyId), eq(expense.id, id)))
   }
   return fields
+}
+
+/** Says for good what the policy says of each expense. The rules can change tomorrow, and the sums too. */
+async function keepAnswers(
+  tx: Tx,
+  companyId: string,
+  said: readonly { row: ExpenseRow; answers: PolicyAnswers | null }[],
+): Promise<void> {
+  const changed = said.filter(({ row, answers }) => answers !== null || row.policyAnswers !== null)
+  if (changed.length === 0) return
+  const rows = JSON.stringify(changed.map(({ row: { id }, answers }) => ({ id, answers })))
+  await tx.execute(sql`
+    update app.expense as e set policy_answers = nullif(s.answers, 'null'::jsonb)
+    from jsonb_to_recordset(${rows}::jsonb) as s (id uuid, answers jsonb)
+    where e.company_id = ${companyId}::uuid and e.id = s.id`)
 }
 
 /** Refuses what was read with a doubt and that the person did not look at. Where nothing was read, they typed it. */

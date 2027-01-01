@@ -44,6 +44,7 @@
   "TAXES_IN_WRONG_PLACE": "Les taxes ne se saisissent pas de la même façon dans votre pays et à l’étranger. Vérifiez le pays de l’achat, puis saisissez à nouveau les taxes.",
   "DATE_IN_FUTURE": "Cette date est dans le futur. Saisissez le jour de la dépense ou du trajet.",
   "UNKNOWN_COUNTRY": "Ce pays est inconnu. Choisissez-en un dans la liste.",
+  "UNKNOWN_CITY": "Cette ville n’est pas dans la liste. Choisissez-la à nouveau dans la liste, ou saisissez seulement son nom.",
   "UNKNOWN_CURRENCY": "Cette monnaie est inconnue. Choisissez-en une dans la liste.",
   "CURRENCY_REQUIRED": "La monnaie de l’entreprise manque. Choisissez celle dans laquelle elle tient ses comptes.",
   "TIME_ZONE_REQUIRED": "Le fuseau horaire de l’entreprise manque. Choisissez-en un : il décide du jour qui compte.",

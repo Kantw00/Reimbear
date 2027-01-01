@@ -8,6 +8,7 @@ import { colleaguesOf } from '../db/people.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import type { Named } from '../people/service.ts'
+import { wasNotChecked } from '../policy/answers.ts'
 import type { Finding } from '../reports/shapes.ts'
 import { accountingOf } from '../settings/service.ts'
 
@@ -32,6 +33,11 @@ export type Waiting = {
   findings: (Pick<Finding, 'kind' | 'level'> & { count: number })[]
   /** Whether anything was found. The report is then not approved with others: it has to be opened. */
   flagged: boolean
+  /**
+   * Whether a limit of the policy was not checked, because a fact was missing. Nothing is held against anybody, and it
+   * is not within the policy either: the report has to be opened too.
+   */
+  notChecked: boolean
   /** The absent person whom the caller replaces for this report. */
   actingFor: Named | null
   level: 1 | 2
@@ -128,6 +134,7 @@ async function describe(tx: Tx, companyId: string, candidates: readonly Candidat
       currency: report.currency,
       level: report.level,
       count: count(expense.id),
+      notChecked: sql<boolean>`bool_or(${wasNotChecked})`,
     })
     .from(report)
     .leftJoin(expense, and(eq(expense.companyId, report.companyId), eq(expense.reportId, report.id)))
@@ -179,7 +186,7 @@ async function describe(tx: Tx, companyId: string, candidates: readonly Candidat
     const row = rowOf.get(id)
     // It moved since the first query: it may be a draft again, or wait for someone else.
     if (!row || row.version !== version || row.total === null || row.submittedAt === null) return []
-    const { number, title, single, ownerId, submittedAt, total, currency, count, level } = row
+    const { number, title, single, ownerId, submittedAt, total, currency, count, notChecked, level } = row
     const found = (findingsOf.get(id) ?? []).map(({ reportId: _, ...finding }) => finding)
     return [
       {
@@ -196,6 +203,7 @@ async function describe(tx: Tx, companyId: string, candidates: readonly Candidat
         count,
         findings: found,
         flagged: found.length > 0,
+        notChecked,
         actingFor: actingFor === null ? null : person(actingFor),
         level,
       },

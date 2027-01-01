@@ -9,6 +9,7 @@ import type { Deps } from '../deps.ts'
 import { hideOthers } from '../expenses/checks.ts'
 import { type ExpenseView, viewsOf } from '../expenses/view.ts'
 import type { Named } from '../people/service.ts'
+import { partsIn, shownPolicy } from '../policy/answers.ts'
 import { accountingOf } from '../settings/service.ts'
 import { approversFor, canReadReport } from './access.ts'
 import { type Corrections, correctionsOf } from './corrected.ts'
@@ -259,7 +260,22 @@ async function expensesFor(tx: Tx, deps: Deps, member: Member, full: FullReport)
     )
   }
   const findings = await hideOthers(tx, member, new Map(expenses.map((each) => [each.row.id, each.findings])))
-  return expenses.map((each) => ({ ...each, findings: findings.get(each.row.id) ?? [], missing: [] }))
+  // What else the owner spent is for nobody else, and what is in a sum would tell of it.
+  const named =
+    row.ownerId === member.userId
+      ? await partsIn(
+          tx,
+          member,
+          expenses.map((each) => each.row.policyAnswers),
+        )
+      : undefined
+  return expenses.map((each) => ({
+    ...each,
+    findings: findings.get(each.row.id) ?? [],
+    missing: [],
+    policy: shownPolicy(each.row, each.row.policyAnswers, named),
+    ask: null,
+  }))
 }
 
 /** What a member can do with a report that they read as it is now. Each route checks it again. */

@@ -1,5 +1,14 @@
 import { isDeepStrictEqual } from 'node:util'
-import { isAnyCountry, isCurrencyCode, keepsTaxesAsPrinted, latestDay, minorDigits, vatOf } from '@reimbear/core'
+import {
+  type ExpenseFacts,
+  isAnyCountry,
+  isCurrencyCode,
+  keepsTaxesAsPrinted,
+  latestDay,
+  minorDigits,
+  NO_FACTS,
+  vatOf,
+} from '@reimbear/core'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { category, type ExpenseRow, type expense, project, receipt } from '../db/expense-schema.ts'
@@ -7,6 +16,7 @@ import { ApiError } from '../errors.ts'
 import { nameWithin, noteOf } from '../mileage/texts.ts'
 import type { AccountingSettings, FullExpense } from '../reports/shapes.ts'
 import { merchantSha256 } from './duplicates.ts'
+import { type FactsInput, factsWith } from './facts.ts'
 import { type Converted, convertPaid, type OwnRate } from './money.ts'
 import { readingsOf } from './view.ts'
 
@@ -14,7 +24,7 @@ export type Line = { vatRate: number; gross: number; vat: number }
 export type Tax = { label: string; rate: number | null; amount: number }
 
 /** The parts of an expense that its owner can send. Null removes one, and one that is left out stays as it was. */
-export type ExpenseInput = {
+export type ExpenseInput = FactsInput & {
   spentOn?: string | null
   merchant?: string | null
   merchantLatin?: string | null
@@ -58,6 +68,7 @@ type Columns = Pick<
   | 'receiptId'
   | 'confirmedFields'
   | 'attendees'
+  | keyof ExpenseFacts
 >
 /** `merchantSha256` is written with the merchant, and never read. */
 type WrittenColumns = Columns & Partial<Pick<typeof expense.$inferInsert, 'merchantSha256'>>
@@ -103,6 +114,7 @@ const EMPTY: Columns = {
   receiptId: null,
   confirmedFields: [],
   attendees: [],
+  ...NO_FACTS,
 }
 
 /** What a purchase becomes with these parts, all of it checked. `stored` is null for a new one. */
@@ -125,6 +137,7 @@ export async function purchaseWith(
     ...common,
     ...paid,
     ...converted,
+    ...factsWith(settings, input, before),
     currencyDigits: paid.amount === null || paid.currency === null ? null : minorDigits(paid.currency),
     merchant: name(input.merchant, before.merchant),
     merchantLatin: name(input.merchantLatin, before.merchantLatin),

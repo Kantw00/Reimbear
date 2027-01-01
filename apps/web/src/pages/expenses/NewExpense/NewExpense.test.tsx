@@ -6,6 +6,7 @@ import { held, json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
 import { mockUploads } from '../../../../test/upload-mock.ts'
+import { WITHOUT_POLICY } from '../../../../test/without-policy.ts'
 import type { Changes, Expense } from './form.ts'
 import type { ReportOfExpense, SubmitResult } from './reportRoutes.ts'
 
@@ -70,6 +71,7 @@ const EMPTY: Expense = {
   taxes: [],
   trip: null,
   wasSent: false,
+  ...WITHOUT_POLICY,
   missing: [],
   findings: [],
 }
