@@ -1,6 +1,6 @@
-import { type Country, todayIn } from '@reimbear/core'
 import { useState } from 'react'
 import { api } from '../../../api/client.ts'
+import { companyDay } from '../../../api/companyTime.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, TextField, useToast } from '../../../components/index.ts'
@@ -67,7 +67,7 @@ function Content({ settings, categories, isAccountant, onChanged }: ContentProps
   const { t } = useTranslation()
   const toast = useToast()
   const errorText = useErrorText()
-  const day = todayIn(settings.country as Country, new Date())
+  const day = companyDay(settings)
   const vatRates = useApi(() => api.GET('/api/vat-rates', { params: { query: { day } } }), [day])
   const [edits, setEdits] = useState<Edits>(NO_EDITS)
   const [isAsked, setAsked] = useState(false)

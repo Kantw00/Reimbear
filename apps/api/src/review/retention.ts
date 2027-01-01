@@ -5,16 +5,24 @@ import { expense, receipt } from '../db/expense-schema.ts'
 import type { AccountingSettings } from '../reports/shapes.ts'
 
 /**
- * Keeps the receipts of a report that is reviewed today for the period of the company, counted from the end of this
- * year. One that is kept for longer already stays so.
+ * The last day on which a receipt is kept that is sent or reviewed now: the period of the company, counted from the end
+ * of this year. Null without a period: the receipt gets its day when the company enters one.
  */
-export async function keepReceipts(
-  tx: Tx,
-  { companyId, country, retentionYears }: AccountingSettings,
-  reportId: string,
-): Promise<void> {
-  const year = Number(todayIn(country, new Date()).slice(0, 4))
-  const until = `${year + retentionYears}-12-31`
+export function keptUntil(
+  { timeZone, retentionYears }: Pick<AccountingSettings, 'timeZone' | 'retentionYears'>,
+  now: Date,
+): string | null {
+  return retentionYears === null ? null : `${Number(todayIn(timeZone, now).slice(0, 4)) + retentionYears}-12-31`
+}
+
+/**
+ * Keeps the receipts of a report that is reviewed today for the period of the company, counted from the end of this
+ * year. One that is kept for longer already stays so. `settings` are those of `heldAccountingOf`.
+ */
+export async function keepReceipts(tx: Tx, settings: AccountingSettings, reportId: string): Promise<void> {
+  const { companyId } = settings
+  const until = keptUntil(settings, new Date())
+  if (until === null) return
   const inReport = tx
     .select({ id: expense.receiptId })
     .from(expense)

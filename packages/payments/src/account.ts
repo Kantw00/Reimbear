@@ -1,4 +1,3 @@
-import type { Currency } from '@reimbear/core'
 import { ibanCountry, isIban, isQrIban, isSwissIban } from './iban.ts'
 
 /** Why an account cannot be paid. Someone who types an IBAN can be told before any batch is made. */
@@ -19,7 +18,7 @@ const SEPA_COUNTRIES = new Set(
  * Tells why an account cannot be paid in a currency, or `null` when it can. The IBAN is in its electronic form. Francs
  * stay in Switzerland and Liechtenstein, and euros in the SEPA. The other currencies have no file, so no limit is known.
  */
-export function accountProblem(iban: string, currency: Currency): AccountProblem | null {
+export function accountProblem(iban: string, currency: string): AccountProblem | null {
   if (!isIban(iban)) return 'invalid'
   if (isQrIban(iban)) return 'qr-iban'
   // Beyond the two countries a payment in francs is of another type, which needs the bank of the creditor.

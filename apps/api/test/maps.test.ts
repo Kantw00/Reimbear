@@ -248,7 +248,7 @@ describe('the key of the installation', () => {
     // Another company has its own day, and this one has the next.
     const other = await newCompany({ key: false })
     expect((await search(other.ada, 'parliament', hosted)).status).toBe(200)
-    const day = todayIn('CH', new Date())
+    const day = todayIn('Europe/Zurich', new Date())
     expect(await superDb.select().from(mapsUse).where(eq(mapsUse.companyId, id))).toEqual([
       { companyId: id, day, requests: 3 },
     ])

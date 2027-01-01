@@ -1,0 +1,34 @@
+{
+  "name": "@reimbear/places",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The cities of the world with their names in several languages, and official amounts for hotel nights and meals",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "files": [
+    "data",
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "make-cities": "node --conditions=development scripts/make-cities.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@reimbear/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import { todayIn } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { canonicalJson } from '../audit/canonical-json.ts'
@@ -28,7 +27,8 @@ import { partsOf } from '../expenses/view.ts'
 import { fixMileage } from '../mileage/slots.ts'
 import { noteOf } from '../mileage/texts.ts'
 import type { HeldEmail } from '../notices/notify.ts'
-import { accountingOf } from '../settings/service.ts'
+import { keptUntil } from '../review/retention.ts'
+import { heldAccountingOf } from '../settings/service.ts'
 import { lockHeld } from './drafts.ts'
 import { moveReport } from './engine.ts'
 import { countSending } from './limits.ts'
@@ -127,7 +127,7 @@ export async function prepare(
 ): Promise<Prepared> {
   const { companyId } = member
   const ids = rows.map(({ id }) => id)
-  const settings = await accountingOf(tx, deps, companyId)
+  const settings = await heldAccountingOf(tx, companyId)
   for (const row of rows) await renewRate(tx, settings, row)
   await requireComplete(tx, companyId, await partsOf(tx, companyId, await readRows(tx, companyId, ids)))
   const flags = await fixMileage(tx, deps, companyId, ids)
@@ -335,13 +335,15 @@ async function refuseBlocked(tx: Tx, member: Member, expenses: readonly FullExpe
 
 /**
  * Keeps the expenses and their receipts from being deleted from now on: the receipts until the end of the year in which
- * the period of the company ends, or later if that was decided before. Returns the SHA-256 of each receipt.
+ * the period of the company ends, or later if that was decided before. Without a period they have no last day, and stay.
+ * Returns the SHA-256 of each receipt.
  */
 async function lockForGood(
   tx: Tx,
-  { companyId, country, retentionYears }: AccountingSettings,
+  settings: AccountingSettings,
   expenses: readonly FullExpense[],
 ): Promise<Map<string, Buffer>> {
+  const { companyId } = settings
   const ids = expenses.map(({ row }) => row.id)
   await tx
     .update(expense)
@@ -358,7 +360,7 @@ async function lockForGood(
     .where(areSent)
     .orderBy(receipt.id)
     .for('no key update')
-  const until = `${Number(todayIn(country, new Date()).slice(0, 4)) + retentionYears}-12-31`
+  const until = keptUntil(settings, new Date())
   await tx
     .update(receipt)
     .set({

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>Open source expense management for European companies, on your own server or <a href="https://reimbear.com/#prices">hosted by us</a>.</strong>
+  <strong>Open source expense management for companies anywhere in the world, on your own server or <a href="https://reimbear.com/#prices">hosted by us</a>.</strong>
 </p>
 
 <p align="center">
@@ -28,16 +28,16 @@
 An employee photographs a receipt, a manager approves the expense, and accounting exports the entries and prepares the file that pays the money back. On a server with Docker, two commands [install it](#install-it).
 
 > [!IMPORTANT]
-> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. The rules of each country come from public sources, not all of them official, and no accountant has confirmed them yet.
+> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. For the European Union and Switzerland, the tax and mileage rates come from public sources, not all of them official, and no accountant has confirmed them yet. In every other country, your company enters its own.
 
 ## The way of a receipt
 
 1. **Photograph.** Take a photo, or add a PDF or a screenshot, from any country, in any language and currency. An AI reads it and fills in the fields. That needs [a key of your company](docs/self-hosting.md#receipt-reading); without one, people type them. For a trip by car, one chooses two addresses, and [the kilometres come by themselves](docs/self-hosting.md#the-distance-of-trips). It is paid at the official rate or scale of the country, or at the rate of the company.
 2. **Check.** The person compares the fields with the receipt and can change each one. What was hard to read waits for their answer. An expense goes alone, or with others in a report.
 3. **Approve.** The manager sees the receipt, and what was changed by hand. Rules for limits, missing receipts, delays and duplicates warn or block. A substitute takes over during absences, and a second person can approve above an amount. Nobody approves their own expenses.
-4. **Review.** Accounting checks the account and the VAT of each line, and corrects them in the table.
+4. **Review.** Accounting checks the account and the tax of each line, and corrects them in the table.
 5. **Export.** The entries leave as CSV, or as FEC for France, with the receipts in a ZIP if you want them.
-6. **Pay back.** Reimbear prepares the file for the bank: SEPA in euros, or the Swiss standard in francs. In the six other currencies of the European Union, it is a list of payments. Reimbear never holds or moves money.
+6. **Pay back.** Reimbear prepares the file for the bank: SEPA in euros, or the Swiss standard in francs. Everywhere else, and in every other currency, it is a list of payments to pay from. Reimbear never holds or moves money.
 
 **What the manager sees.** The amount is not the one on the receipt, and Reimbear says so.
 
@@ -57,7 +57,7 @@ An employee photographs a receipt, a manager approves the expense, and accountin
   <img src="docs/images/my-expenses.png" width="830" alt="The list “My expenses”, with one line for each expense: two that wait for the person, two that are not sent yet, and four on their way, from “Sent” to “Reimbursed”. In the middle stands “You get back EUR 251.21”.">
 </p>
 
-**A trip by car.** Two addresses, and the kilometres come by themselves. They can be changed, and whoever approves then sees both.
+**A trip by car.** Two addresses, and the kilometres or the miles come by themselves. They can be changed, and whoever approves then sees both.
 
 <p align="center">
   <img src="docs/images/trip.png" width="830" alt="A trip by car in Reimbear, from the town hall of Hamburg to that of Lübeck, there and back. The distance, 135.2 km, was measured by the usual road. Beside the form stands what the trip pays, at the rate of the country.">
@@ -77,7 +77,7 @@ The people, the shops and the amounts on these pictures are invented. The [user 
 
 - **On your own server.** Your receipts and your database stay there, with encrypted backups. [What leaves it](#where-the-data-goes) is a short list.
 - **Free on your own server,** for any number of users. If you want receipts read, you pay the AI provider directly: about $1 for 1,000 receipts. Every feature is open source, and the version that we host has the same ones, for [a yearly price per company and per user](https://reimbear.com).
-- **The European Union and Switzerland.** The VAT rates of the 28 countries are there, and the mileage rates where a country publishes one.
+- **Any country.** A company chooses its country, its currency and its time zone, and counts in kilometres or in miles. For the European Union and Switzerland, Reimbear brings the VAT rates of the 28 countries, and the mileage rates where a country publishes one. Everywhere else, taxes stay in the cost as the receipt prints them, until your company enters its own rates. We host for companies in the European Union and Switzerland; on your own server, it runs wherever you are.
 - **Four languages:** English, French, German and Italian.
 - **Sign-in** with a password and a second factor, or with [single sign-on](docs/self-hosting.md#single-sign-on) (SAML and OpenID Connect), without a surcharge.
 - **Teams and roles:** employee, manager, accountant and administrator. Someone who is invited into a team with a manager has the right approver from the first day.
@@ -158,4 +158,5 @@ Copyright (C) 2026 the Reimbear authors, who hold the rights to the code, the na
 
 - The code is under the [GNU Affero General Public License v3.0](LICENSE).
 - The name, the logo and the bear fall under the [trademark policy](TRADEMARK.md). The files of the logo, in [`brand/logo/`](brand/logo/), are not under the AGPL-3.0. The code that draws the bear in the app is, and the bear that it draws stays a mark.
-- The software by others that Reimbear holds keeps its own licences. The build writes those of its packages, the font, the image libraries, age and Node.js in `THIRD-PARTY-NOTICES.txt`, which is in the image, in the app and with each release. The system packages of Alpine Linux in the image keep theirs too: `apk list --installed` names them there.
+- The software by others that Reimbear holds keeps its own licences. The build writes those of its packages, the font, the image libraries, the list of cities, age and Node.js in `THIRD-PARTY-NOTICES.txt`, which is in the image, in the app and with each release. The system packages of Alpine Linux in the image keep theirs too: `apk list --installed` names them there.
+- The list of cities comes from [GeoNames](https://www.geonames.org/), under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/), and was changed for Reimbear. The codes of airports come from [OurAirports](https://ourairports.com/data/), in the public domain.

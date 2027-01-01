@@ -1,5 +1,5 @@
 import { buffer } from 'node:stream/consumers'
-import { todayIn } from '@reimbear/core'
+import { latestDay } from '@reimbear/core'
 import {
   type FailureReason,
   type ReadResult,
@@ -45,8 +45,9 @@ const NOTHING_USED: Usage = { inputTokens: 0, outputTokens: 0 }
 
 type Begun = {
   row: ReadingRow
-  /** Of the receipt and of today, in the country of the company. */
+  /** The latest day that had begun somewhere when the receipt arrived: a day without a year is none after it. */
   receivedOn: string
+  /** The latest day that its expense may have: a later one is a doubt. */
   today: string
   pages: ReceiptPageRow[]
   /** What the files of the company open with. */
@@ -131,11 +132,10 @@ async function begin(
     .from(receipt)
     .where(and(eq(receipt.companyId, companyId), eq(receipt.id, row.receiptId)))
   if (!read) throw new Error('The receipt of a reading was not found')
-  const { country } = await companyOf(tx, companyId)
   return {
     row,
-    receivedOn: todayIn(country, read.receivedAt),
-    today: todayIn(country, new Date()),
+    receivedOn: latestDay(read.receivedAt),
+    today: latestDay(new Date()),
     pages: (await receiptPages(tx, row.receiptId)).slice(0, MOST_PAGES),
     fileKey,
     apiKey,

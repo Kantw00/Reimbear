@@ -1,4 +1,4 @@
-import { COUNTRY_CODES, type Country, CURRENCIES, type Role } from '@reimbear/core'
+import { ANY_COUNTRY_CODES, DISTANCE_UNITS, type Role, TAX_MODES } from '@reimbear/core'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { sessionCookieName, setSessionCookie } from '../auth/cookies.ts'
 import type { Member } from '../auth/guard.ts'
@@ -29,16 +29,31 @@ import {
   setUp,
   setupState,
 } from './service.ts'
+import { START_REFUSALS } from './start.ts'
 
 const text = { type: 'string' }
 const nullableText = { type: ['string', 'null'] }
 const flag = { type: 'boolean' }
 const time = { type: 'string', format: 'date-time' }
 const locale = { type: 'string', enum: ['en', 'fr', 'de', 'it'] satisfies Locale[] }
-const country = { type: 'string', enum: COUNTRY_CODES }
+const country = { type: 'string', enum: ANY_COUNTRY_CODES }
+const distanceUnit = { type: 'string', enum: DISTANCE_UNITS }
+const taxMode = { type: 'string', enum: TAX_MODES }
 const role = { type: 'string', enum: ['employee', 'manager', 'accountant', 'admin'] satisfies Role[] }
 const roles = { type: 'array', items: role }
 const chosenRoles = { ...roles, minItems: 1, uniqueItems: true }
+
+/** What can be left out when a company is made. The first two are required where we have no rules for the country. */
+const choices = {
+  currency: { ...text, description: 'By ISO 4217. Without it, that of the country, if we have rules for it' },
+  timeZone: {
+    ...text,
+    description: 'By its IANA name. Without it, that of the capital, if we have rules for the country',
+  },
+  distanceUnit,
+  taxMode,
+}
+const CHOICES = Object.keys(choices)
 
 /** The schema of an object. Without `optional`, every property is always there. */
 function object(properties: Record<string, object>, optional: string[] = []): object {
@@ -98,13 +113,16 @@ function addSetup(app: FastifyInstance, deps: Deps): void {
       config: { access: 'public', rateLimit: { max: 5, windowSeconds: 60, counts: 'failures' } },
       schema: {
         summary: 'Makes the first company and its administrator, with the setup token of the server',
-        body: object({ token: text, companyName: text, country, locale, name: text, email: text, password: text }),
+        body: object(
+          { token: text, companyName: text, country, ...choices, locale, name: text, email: text, password: text },
+          CHOICES,
+        ),
         response: {
           201: object({ companyId: id, next: { type: 'string', enum: ['second-factor-setup'] } }),
           400: invalid,
           403: refusal('SETUP_TOKEN_INVALID'),
           409: refusal('ALREADY_SET_UP', 'ACCOUNT_EXISTS'),
-          422: refusal('WEAK_PASSWORD'),
+          422: refusal('WEAK_PASSWORD', ...START_REFUSALS),
           429: limited,
         },
       },
@@ -133,14 +151,14 @@ function addCompanies(app: FastifyInstance, deps: Deps): void {
   )
 
   if (deps.config.signups === 'open') {
-    app.post<{ Body: { name: string; country: Country; locale: Locale } }>(
+    app.post<{ Body: Parameters<typeof createCompany>[2] }>(
       '/api/companies',
       {
         config: { access: 'session:password' },
         schema: {
           summary: 'Makes a company, administered by the person who asks',
-          body: object({ name: text, country, locale }),
-          response: { 201: object({ id }), 400: invalid, 429: limited },
+          body: object({ name: text, country, ...choices, locale }, CHOICES),
+          response: { 201: object({ id }), 400: invalid, 422: refusal(...START_REFUSALS), 429: limited },
         },
       },
       async (request, reply) => {
@@ -157,7 +175,16 @@ function addCompanies(app: FastifyInstance, deps: Deps): void {
       schema: {
         summary: 'Shows the company, and what the person is in it',
         response: {
-          200: object({ ...summary, country, currency: { type: 'string', enum: CURRENCIES }, locale, memberId: id }),
+          200: object({
+            ...summary,
+            country,
+            currency: text,
+            timeZone: text,
+            distanceUnit,
+            taxMode,
+            locale,
+            memberId: id,
+          }),
         },
       },
     },
@@ -180,14 +207,17 @@ function addCompanies(app: FastifyInstance, deps: Deps): void {
     },
   )
 
-  app.patch<{ Body: { locale: Locale } }>(
+  app.patch<{ Body: Parameters<typeof changeSettings>[2] }>(
     '/api/companies/current/settings',
     {
       config: { access: 'settings.manage', personLimit: SETTINGS },
       schema: {
-        summary: 'Changes the language of the company',
-        body: object({ locale }),
-        response: { 200: changed },
+        summary: 'Changes the language of the company, its time zone, or the unit of its distances',
+        body: {
+          ...object({ locale, timeZone: text, distanceUnit }, ['locale', 'timeZone', 'distanceUnit']),
+          minProperties: 1,
+        },
+        response: { 200: changed, 422: refusal('UNKNOWN_TIME_ZONE') },
       },
     },
     async (request) => {

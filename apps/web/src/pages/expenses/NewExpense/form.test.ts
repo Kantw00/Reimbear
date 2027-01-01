@@ -1,4 +1,4 @@
-import { COUNTRIES, isCurrencyCode } from '@reimbear/core'
+import { COUNTRIES, currencyOf, isCurrencyCode, latestDay, todayIn } from '@reimbear/core'
 import { expect, test } from 'vitest'
 import {
   blankForm,
@@ -16,13 +16,13 @@ import {
   textOf,
 } from './form.ts'
 import { heldOf } from './held.ts'
-import { countriesIn, currencyOf } from './places.ts'
+import { countriesIn } from './places.ts'
 
 const SWISS: FormContext = {
   home: 'CH',
   companyCurrency: 'CHF',
   locale: 'de-CH',
-  today: '2026-03-10',
+  latestDay: '2026-03-10',
   standardRate: 810,
   asksWho: new Set(['meal']),
 }
@@ -101,6 +101,17 @@ test('a tip carries no VAT, wherever it stands', () => {
   const stored = { ...STORED, country: 'CH', currency: 'CHF', amount: 5800, tip: 500, taxes: [] }
   const again = (vat: number) => formOf({ ...stored, lines: [{ vatRate: 810, gross: 5800, vat }] }, SWISS).lines[0]?.vat
   expect([again(397), again(435)]).toEqual(['calculated', 435])
+})
+
+test('somebody in Auckland enters the day that has begun there, for a company in Los Angeles', () => {
+  const now = new Date('2026-12-31T11:30:00Z')
+  expect(todayIn('America/Los_Angeles', now)).toBe('2026-12-31')
+  expect(todayIn('Pacific/Auckland', now)).toBe('2027-01-01')
+  const american = { ...SWISS, home: 'US', companyCurrency: 'USD', latestDay: latestDay(now) }
+  const spentOn = (day: string) => problemsOf(form({ country: 'NZ', currency: 'NZD', spentOn: day }), american)
+  expect(spentOn('2027-01-01')).toEqual({})
+  // It has begun nowhere.
+  expect(spentOn('2027-01-02')).toEqual({ spentOn: 'dateInFuture' })
 })
 
 test('what does not fit is said, and never sent', () => {
@@ -197,7 +208,8 @@ test('a country proposes its currency, and every country can be chosen', () => {
   for (const [country, currency] of Object.entries(COUNTRIES)) expect(currencyOf(country), country).toBe(currency)
   expect(['US', 'JP', 'ZW', 'AQ'].map(currencyOf)).toEqual(['USD', 'JPY', 'ZWG', null])
   const countries = countriesIn('fr-FR')
-  expect(countries).toHaveLength(249)
+  // Those of ISO 3166, and Kosovo.
+  expect(countries).toHaveLength(250)
   expect(countries.find(({ code }) => code === 'DE')?.name).toBe('Allemagne')
   const proposed = countries.map(({ code }) => currencyOf(code)).filter((code) => code !== null)
   expect(proposed.filter((code) => !isCurrencyCode(code))).toEqual([])

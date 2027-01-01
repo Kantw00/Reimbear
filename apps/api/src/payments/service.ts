@@ -100,9 +100,9 @@ async function writeBatch(
 ): Promise<void> {
   const { companyId, userId } = member
   if (reportIds.length > MAX_REPORTS) throw new ApiError(422, 'TOO_MANY')
-  const { country, currency } = await companyOf(tx, companyId)
+  const { timeZone, currency } = await companyOf(tx, companyId)
   const now = new Date()
-  const today = todayIn(country, now)
+  const today = todayIn(timeZone, now)
   if (executeOn < today || executeOn > addDays(today, MAX_DAYS_AHEAD)) throw new ApiError(400, 'INVALID_REQUEST')
 
   const reports = await lockReports(tx, reportIds)

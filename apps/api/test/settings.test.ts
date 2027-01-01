@@ -767,7 +767,7 @@ describe('VAT rates', () => {
     expect(await add('2026-01-01', undefined, 501)).toEqual([201])
     expect(await add('2026-02-01', '2026-01-31', 502)).toEqual([400, 'INVALID_REQUEST'])
     expect(await add('2026-02-30', undefined, 502)).toEqual([400, 'INVALID_REQUEST'])
-    expect(await add('2026-02-01', undefined, 3_001)).toEqual([400, 'INVALID_REQUEST'])
+    expect(await add('2026-02-01', undefined, 10_001)).toEqual([400, 'INVALID_REQUEST'])
     const [first] = await superDb
       .select()
       .from(vatRate)

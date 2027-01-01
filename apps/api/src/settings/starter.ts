@@ -1,4 +1,4 @@
-import type { Country } from '@reimbear/core'
+import { type AnyCountry, type Country, isCountry, type TimeZone, timeZoneOf } from '@reimbear/core'
 import type { ExpenseKind } from '@reimbear/reading'
 import { eq } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
@@ -38,6 +38,15 @@ const WITHOUT_RECOVERY: Partial<Record<Country, readonly StarterKey[]>> = {
   FR: ['hotel', 'trainAndFlight', 'taxiAndPublicTransport'],
 }
 
+/**
+ * The part of the VAT that a category starts with, in percent. Where we have no rules, nothing is recovered until the
+ * accounting of the company says so: money that nobody owes is not claimed by default.
+ */
+export function recoveryIn(country: AnyCountry, key?: StarterKey): number {
+  if (!isCountry(country)) return 0
+  return key !== undefined && WITHOUT_RECOVERY[country]?.includes(key) ? 0 : 100
+}
+
 /** All of them warn, and none blocks. */
 const RULES = [
   { kind: 'duplicate' },
@@ -46,17 +55,23 @@ const RULES = [
 ] as const satisfies readonly Partial<typeof expenseRule.$inferInsert>[]
 
 export type StoredSettings = typeof accountingSettings.$inferSelect
-export type CompanySettings = Pick<typeof companySettings.$inferSelect, 'companyId' | 'country' | 'currency' | 'locale'>
+export type CompanySettings = Pick<
+  typeof companySettings.$inferSelect,
+  'companyId' | 'country' | 'currency' | 'locale' | 'distanceUnit' | 'taxMode'
+> & {
+  /** That of the company, or else that of the rules of its country. */
+  timeZone: TimeZone
+}
 
 /** What the company of `tx` said when it was made. */
 export async function companyOf(tx: Tx, companyId?: string): Promise<CompanySettings> {
-  const { companyId: id, country, currency, locale } = companySettings
+  const { companyId: id, country, currency, locale, timeZone, distanceUnit, taxMode } = companySettings
   const [company] = await tx
-    .select({ companyId: id, country, currency, locale })
+    .select({ companyId: id, country, currency, locale, timeZone, distanceUnit, taxMode })
     .from(companySettings)
     .where(companyId === undefined ? undefined : eq(id, companyId))
   if (!company) throw new Error('The settings of the company were not found')
-  return company
+  return { ...company, timeZone: timeZoneOf(company) }
 }
 
 /**
@@ -80,13 +95,12 @@ export async function settingsOf(tx: Tx, company: CompanySettings): Promise<Stor
 
 async function addStarters(tx: Tx, { companyId, country, locale }: CompanySettings): Promise<void> {
   const names = NAMES[locale]
-  const withoutRecovery = WITHOUT_RECOVERY[country] ?? []
   const categories = CATEGORIES.map(({ key, kind }, index) => ({
     companyId,
     name: names[key],
     kind,
     position: index + 1,
-    vatRecoveryPercent: withoutRecovery.includes(key) ? 0 : 100,
+    vatRecoveryPercent: recoveryIn(country, key),
   }))
   await tx.insert(category).values(categories).onConflictDoNothing()
   const rules = RULES.map((rule) => ({ companyId, level: 'warn' as const, ...rule }))

@@ -51,8 +51,11 @@ const {
   memberView,
   mileageTrip,
   personSettings,
+  policy,
+  policyAmount,
   receipt,
   report,
+  ruleFinding,
   settingChange,
   team,
 } = expenseSchema
@@ -196,6 +199,10 @@ async function fillCompany() {
   await superDb
     .insert(expenseSchema.expenseRule)
     .values({ companyId: A, kind: 'limit', categoryId, amount: 5000, level: 'warn' })
+  await superDb.insert(policy).values({ companyId: A, mealsLevel: 'warn' })
+  await superDb
+    .insert(policyAmount)
+    .values({ companyId: A, subject: 'limit', teamId, categoryId, unit: 'expense', amount: 9000 })
   await superDb.insert(expenseSchema.receiptPage).values({
     companyId: A,
     receiptId,
@@ -381,6 +388,8 @@ test('each role has exactly its rights', async () => {
       "app.notice: DELETE, INSERT, SELECT, UPDATE",
       "app.notice_preference: DELETE, INSERT, SELECT, UPDATE",
       "app.person_settings: INSERT, SELECT, UPDATE",
+      "app.policy: INSERT, SELECT, UPDATE",
+      "app.policy_amount: DELETE, INSERT, SELECT, UPDATE",
       "app.project: INSERT, SELECT, UPDATE",
       "app.receipt: DELETE, INSERT, SELECT, UPDATE (locked_at, page_count, preview_error, preview_state, retain_until)",
       "app.receipt_page: DELETE, INSERT, SELECT",
@@ -510,7 +519,7 @@ test('an expense holds what is right, and any part of a draft can be missing', a
     { kind: 'reversal' as const },
     { lines: [{ vat: 4651 }] },
     { lines: [{ vat: -348 }] },
-    { lines: [{ vatRate: 3001 }] },
+    { lines: [{ vatRate: 10_001 }] },
   ]) {
     await expect(seedExpense(superDb, A, ada.id, input), JSON.stringify(input)).rejects.toMatchObject(
       refusedWith('23514'),
@@ -1585,4 +1594,128 @@ test('a category has one of the kinds that a reading gives, or none', async () =
   await expect(superDb.execute(sql`update app.category set kind = 'gifts' where id = ${id}`)).rejects.toMatchObject(
     refusedWith('23514'),
   )
+})
+
+describe('the policy', () => {
+  let company: string
+  let teamId: string
+  let categoryId: string
+  type Amount = Partial<typeof policyAmount.$inferInsert>
+
+  beforeAll(async () => {
+    company = await insertCompany(superDb, 'Policy')
+    teamId = randomUUID()
+    await superDb.insert(team).values({ id: teamId, companyId: company, name: 'Sales' })
+    categoryId = await seedCategory(superDb, company)
+  })
+
+  const inPolicy = <T>(change: (tx: Tx) => Promise<T>) => withCompany(db, company, change)
+  const add = (values: Amount) =>
+    outcomeOf(
+      inPolicy((tx) =>
+        tx.insert(policyAmount).values({ companyId: company, subject: 'night', amount: 100, ...values }),
+      ),
+    )
+  const geneva = { country: 'CH', city: 'Geneva', cityKey: 'GENEVA', cityId: 2660646 }
+
+  test('exists once, and a rule that is on has its number', async () => {
+    const change = (values: Partial<typeof policy.$inferInsert>) =>
+      outcomeOf(inPolicy((tx) => tx.update(policy).set(values)))
+    await inPolicy((tx) => tx.insert(policy).values({ companyId: company }))
+    expect(await outcomeOf(inPolicy((tx) => tx.insert(policy).values({ companyId: company })))).toBe('23505')
+    const refused: Partial<typeof policy.$inferInsert>[] = [
+      ...[
+        { longFlightLevel: 'warn' as const },
+        { shortFlightLevel: 'inform' as const, shortFlightClass: 'first' as const },
+      ],
+      ...[{ trainLevel: 'inform' as const }, { receiptLevel: 'inform' as const }, { delayLevel: 'inform' as const }],
+      ...[{ hotelBookingLevel: 'inform' as const }, { city: 'Geneva' }, { cityId: 1 }, { neverPaid: [''] }],
+      { longFlightFromKm: 0 },
+    ]
+    for (const values of refused) expect(await change(values), JSON.stringify(values)).toBe('23514')
+    expect(await change({ longFlightLevel: 'warn', longFlightDays: 30 })).toBe('ok')
+    // A ticket is bought already, and what is only read cannot warn.
+    for (const column of ['long_flight_level', 'short_flight_level', 'hotel_booking_level', 'train_level']) {
+      const block = sql`update app.policy set ${sql.identifier(column)} = 'block' where company_id = ${company}`
+      expect(await outcomeOf(superDb.execute(block)), column).toBe('23514')
+    }
+    expect(await outcomeOf(inPolicy((tx) => tx.delete(policy)))).toBe('42501')
+  })
+
+  test('has one amount for each place, and a team one of its own', async () => {
+    const steps: [Amount, string][] = [
+      ...([
+        [{}, 'ok'],
+        [{}, '23505'],
+        [{ teamId }, 'ok'],
+        [{ teamId }, '23505'],
+      ] as [Amount, string][]),
+      ...([
+        [{ country: 'CH' }, 'ok'],
+        [{ country: 'CH' }, '23505'],
+        [geneva, 'ok'],
+      ] as [Amount, string][]),
+      // The same city under another name, and another city of that name.
+      [{ ...geneva, city: 'Genève', cityKey: 'GENEVE' }, '23505'],
+      [{ ...geneva, cityId: 5 }, 'ok'],
+      [{ ...geneva, teamId }, 'ok'],
+    ]
+    for (const [values, outcome] of steps) expect(await add(values), JSON.stringify(values)).toBe(outcome)
+  })
+
+  test('has no amount that says too little, or something that does not belong together', async () => {
+    const limit = { subject: 'limit', categoryId, unit: 'month' } as const
+    const refused: Amount[] = [
+      ...[{ amount: null }, { amount: -1 }, { country: 'ch' }, { cityId: 7 }, { city: 'Bern', cityKey: 'BERN' }],
+      ...[{ country: 'CH', city: 'Bern' }, { level: 'warn' as const }, { categoryId }, { unit: 'day' as const }],
+      ...[
+        { ...limit, unit: null },
+        { ...limit, categoryId: null },
+        { ...limit, country: 'CH' },
+      ],
+      // The level of a team is that of everybody, and a limit for one expense that warns is a rule.
+      ...[
+        { ...limit, teamId, level: 'warn' as const },
+        { ...limit, unit: 'expense' as const, level: 'warn' as const },
+      ],
+      ...[{ subject: 'long-flight' as const, teamId }, { travelClass: 'first' as const }],
+      { subject: 'long-flight', amount: null, travelClass: 'business' },
+    ]
+    for (const values of refused) expect(await add(values), JSON.stringify(values)).toBe('23514')
+    expect(await add({ ...limit, level: 'block' })).toBe('ok')
+    expect(await add({ ...limit, unit: 'expense', level: 'inform' })).toBe('ok')
+    expect(await add({ subject: 'long-flight', teamId, amount: null, travelClass: 'business' })).toBe('ok')
+  })
+
+  test('asks facts of a purchase, and none of a trip', async () => {
+    const seed = (values: ExpenseInput) => outcomeOf(seedExpense(superDb, A, ada.id, values))
+    expect(await seed({ city: 'Paris', cityId: 2988507, nights: 2, people: 1, meal: 'dinner' })).toBe('ok')
+    expect(await seed({ travelsBy: 'flight', fromCity: 'Geneva', toCity: 'Paris', departsOn: '2099-01-01' })).toBe('ok')
+    const refused: ExpenseInput[] = [
+      ...[{ nights: 0 }, { people: 0 }, { cityId: 1 }, { toCityId: 1 }, { fromCityId: 1 }, { distanceKm: -1 }],
+      { kind: 'mileage', city: 'Paris' },
+    ]
+    for (const values of refused) expect(await seed(values), JSON.stringify(values)).toBe('23514')
+  })
+
+  test('leaves findings that warn or block', async () => {
+    const expenseId = await seedExpense(superDb, A, ada.id)
+    const found = { companyId: A, expenseId, round: 1 }
+    for (const kind of ['policy-amount', 'policy-booking'] as const) {
+      expect(await outcomeOf(inA((tx) => tx.insert(ruleFinding).values({ ...found, kind, level: 'warn' })))).toBe('ok')
+    }
+    const informs = sql`insert into app.rule_finding (company_id, expense_id, round, kind, level)
+      values (${A}, ${expenseId}, 1, 'policy-amount', 'inform')`
+    expect(await outcomeOf(inA((tx) => tx.execute(informs)))).toBe('23514')
+  })
+
+  test('has its sums from an index', async () => {
+    const plan = await inA(async (tx) => {
+      await tx.execute(sql`set local enable_seqscan = off`)
+      return tx.execute(sql`explain select sum(company_amount) from app.expense
+        where company_id = ${A} and owner_id = ${ada.id} and category_id = ${randomUUID()}
+          and spent_on between '2026-01-01' and '2026-12-31' and withdrawn_at is null and kind <> 'reversal'`)
+    })
+    expect(JSON.stringify(plan.rows)).toContain('expense_spent_idx')
+  })
 })

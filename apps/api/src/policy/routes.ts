@@ -1,0 +1,312 @@
+import { can, todayIn } from '@reimbear/core'
+import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import type { FastifyInstance } from 'fastify'
+import type { Member } from '../auth/guard.ts'
+import { SETTINGS } from '../auth/person-limits.ts'
+import { memberOf } from '../business/ids.ts'
+import type { Tx } from '../db/client.ts'
+import { category, team } from '../db/expense-schema.ts'
+import { withCompany } from '../db/with-company.ts'
+import type { Deps } from '../deps.ts'
+import { refusal } from '../errors.ts'
+import { answer, type IdParams, idParams, noContent, text } from '../settings/schemas.ts'
+import { accountingOf } from '../settings/service.ts'
+import { levelOf } from './changed.ts'
+import {
+  addException,
+  changeException,
+  type ExceptionChange,
+  type NewException,
+  removeException,
+} from './exceptions.ts'
+import { addPlace, changePlace, removePlace, takeList } from './places.ts'
+import * as schema from './schemas.ts'
+import { type SentSheet, saveSheet } from './sheet.ts'
+import { type Sheet, type StoredException, type StoredPlace, storedPolicy, teamOf } from './stored.ts'
+
+const mayChange = ({ roles }: Member) => can(roles, 'settings.manage')
+const changes = { access: 'settings.manage', personLimit: SETTINGS } as const
+const forbidden = refusal('FORBIDDEN')
+const made = { 200: answer({ id: text }), 201: answer({ id: text }) }
+
+/** Adds the routes of the expense policy: what people read before they buy, and what administrators write. */
+export async function policyRoutes(app: FastifyInstance, deps: Deps): Promise<void> {
+  sheetRoutes(app, deps)
+  placeRoutes(app, deps)
+  exceptionRoutes(app, deps)
+}
+
+function sheetRoutes(app: FastifyInstance, deps: Deps): void {
+  app.get(
+    '/api/policy',
+    {
+      config: { access: 'member' },
+      schema: {
+        summary: 'Reads the expense policy: the rules for everybody, and what the team of the person has instead',
+        response: { 200: schema.policyAnswer },
+      },
+    },
+    async (request) => {
+      const member = memberOf(request)
+      return withCompany(deps.db, member.companyId, (tx) => policyAnswer(tx, deps, member))
+    },
+  )
+
+  app.put<{ Body: SentSheet & { version: number } }>(
+    '/api/policy',
+    {
+      config: changes,
+      schema: {
+        summary:
+          'Saves the whole policy, but for the amounts of hotel nights and of teams, if it is still the one that was ' +
+          'seen. What a team has in place of a limit goes with the limit. A country without any amount for a meal is ' +
+          'left out',
+        body: schema.newSheet,
+        response: {
+          200: schema.policyAnswer,
+          403: forbidden,
+          409: refusal('CHANGED_MEANWHILE'),
+          422: schema.namedRefusal(
+            ...['UNKNOWN_CATEGORY', 'UNKNOWN_COUNTRY', 'LIMIT_TWICE', 'RULE_INCOMPLETE'],
+            ...['AMOUNT_INVALID', 'PLACE_INVALID', 'PLACE_TWICE'],
+          ),
+        },
+      },
+    },
+    async (request) => {
+      const member = memberOf(request)
+      return saveSheet(deps, member, request.body, (tx) => policyAnswer(tx, deps, member))
+    },
+  )
+}
+
+function placeRoutes(app: FastifyInstance, deps: Deps): void {
+  app.get(
+    '/api/policy/places',
+    {
+      config: { access: 'member' },
+      schema: {
+        summary:
+          'Lists the amounts for a night in a hotel: everywhere else first, then by country. Whoever may not change ' +
+          'them sees none while the rule is off',
+        response: { 200: schema.places },
+      },
+    },
+    async (request) => {
+      const member = memberOf(request)
+      return withCompany(deps.db, member.companyId, async (tx) => {
+        const { currency } = await accountingOf(tx, deps, member.companyId)
+        const { sheet, places } = await storedPolicy(tx, member.companyId)
+        return { currency, places: mayChange(member) || sheet.hotels.level !== null ? places : [] }
+      })
+    },
+  )
+
+  app.post<{ Body: StoredPlace }>(
+    '/api/policy/places',
+    {
+      config: changes,
+      schema: {
+        summary: 'Adds an amount for a night: for a city, for a whole country, or without both for everywhere else',
+        body: schema.newPlace,
+        response: {
+          ...made,
+          403: forbidden,
+          409: refusal('ID_ALREADY_USED', 'PLACE_EXISTS', 'LIMIT_REACHED'),
+          422: schema.namedRefusal('UNKNOWN_COUNTRY'),
+        },
+      },
+    },
+    async (request, reply) => {
+      const isNew = await addPlace(deps, memberOf(request), request.body)
+      return reply.code(isNew ? 201 : 200).send({ id: request.body.id.toLowerCase() })
+    },
+  )
+
+  app.put<{ Body: { mode: 'add' | 'replace'; places: Omit<StoredPlace, 'id'>[] } }>(
+    '/api/policy/places',
+    {
+      config: changes,
+      schema: {
+        summary: 'Takes a whole list of places with their amounts. Those that are not in it stay',
+        body: schema.placeList,
+        response: {
+          200: schema.listOutcome,
+          403: forbidden,
+          409: refusal('LIMIT_REACHED'),
+          422: schema.namedRefusal('UNKNOWN_COUNTRY', 'AMOUNT_INVALID', 'PLACE_INVALID', 'PLACE_TWICE'),
+        },
+      },
+    },
+    async (request) => takeList(deps, memberOf(request), request.body),
+  )
+
+  app.patch<IdParams & { Body: { amount: number; expectedAmount?: number } }>(
+    '/api/policy/places/:id',
+    {
+      config: changes,
+      schema: {
+        summary: 'Changes the amount of a place, if it is still the expected one',
+        params: idParams,
+        body: schema.placeChange,
+        response: {
+          200: schema.placeAnswer,
+          403: forbidden,
+          404: refusal('NOT_FOUND'),
+          409: refusal('CHANGED_MEANWHILE'),
+        },
+      },
+    },
+    async (request) => changePlace(deps, memberOf(request), { ...request.body, id: request.params.id }),
+  )
+
+  app.delete<IdParams & { Querystring: { expectedAmount?: number } }>(
+    '/api/policy/places/:id',
+    {
+      config: changes,
+      schema: {
+        summary:
+          'Removes a place, if its amount is still the expected one. That of its country or of everywhere counts then',
+        params: idParams,
+        querystring: schema.seenPlace,
+        response: {
+          204: noContent,
+          403: forbidden,
+          404: refusal('NOT_FOUND'),
+          409: refusal('CHANGED_MEANWHILE'),
+        },
+      },
+    },
+    async (request, reply) => {
+      await removePlace(deps, memberOf(request), { ...request.query, id: request.params.id })
+      return reply.code(204).send()
+    },
+  )
+}
+
+function exceptionRoutes(app: FastifyInstance, deps: Deps): void {
+  app.post<{ Body: NewException }>(
+    '/api/policy/exceptions',
+    {
+      config: changes,
+      schema: {
+        summary: 'Gives a team an amount or a class of its own in place of a rule. The level stays as for everybody',
+        body: schema.newException,
+        response: {
+          ...made,
+          403: forbidden,
+          409: refusal('ID_ALREADY_USED', 'EXCEPTION_EXISTS', 'LIMIT_REACHED'),
+          422: schema.namedRefusal('UNKNOWN_TEAM', 'UNKNOWN_COUNTRY', 'UNKNOWN_CATEGORY', 'UNKNOWN_LIMIT'),
+        },
+      },
+    },
+    async (request, reply) => {
+      const isNew = await addException(deps, memberOf(request), request.body)
+      return reply.code(isNew ? 201 : 200).send({ id: request.body.id.toLowerCase() })
+    },
+  )
+
+  type Seen = { expectedAmount?: number; expectedClass?: NonNullable<ExceptionChange['travelClass']> }
+  app.patch<IdParams & { Body: ExceptionChange & Seen }>(
+    '/api/policy/exceptions/:id',
+    {
+      config: changes,
+      schema: {
+        summary: 'Changes the amount or the class of a team, if it is still the expected one',
+        params: idParams,
+        body: schema.exceptionChange,
+        response: {
+          200: schema.exception,
+          403: forbidden,
+          404: refusal('NOT_FOUND'),
+          409: refusal('CHANGED_MEANWHILE'),
+        },
+      },
+    },
+    async (request) => changeException(deps, memberOf(request), { ...request.body, id: request.params.id }),
+  )
+
+  app.delete<IdParams & { Querystring: Seen }>(
+    '/api/policy/exceptions/:id',
+    {
+      config: changes,
+      schema: {
+        summary: 'Makes a rule for a team the same as for everybody again, if the exception is still the expected one',
+        params: idParams,
+        querystring: schema.seenException,
+        response: {
+          204: noContent,
+          403: forbidden,
+          404: refusal('NOT_FOUND'),
+          409: refusal('CHANGED_MEANWHILE'),
+        },
+      },
+    },
+    async (request, reply) => {
+      await removeException(deps, memberOf(request), { ...request.query, id: request.params.id })
+      return reply.code(204).send()
+    },
+  )
+}
+
+/** The policy as a person may read it. A rule that is off is nobody's business but that of whoever writes it. */
+async function policyAnswer(tx: Tx, deps: Deps, member: Member) {
+  const { companyId } = member
+  const { currency, timeZone } = await accountingOf(tx, deps, companyId)
+  const { row, version, sheet, places, exceptions } = await storedPolicy(tx, companyId)
+  const isWriter = mayChange(member)
+  const categories = await tx
+    .select({ id: category.id, name: category.name, archived: sql<boolean>`${category.archivedAt} is not null` })
+    .from(category)
+    .where(eq(category.companyId, companyId))
+    .orderBy(asc(category.position), asc(category.createdAt), asc(category.id))
+  const isArchived = (id: string | null) => categories.some((each) => each.id === id && each.archived)
+  const rules = isWriter ? sheet : withoutOff(sheet, isArchived)
+  const isRead = (each: StoredException) => isWriter || (levelOf(sheet, each) !== null && !isArchived(each.categoryId))
+  const ofTeam = ({ id, name }: { id: string; name: string }) => ({
+    ...{ id, name },
+    exceptions: exceptions.filter((each) => each.teamId === id && isRead(each)),
+  })
+  const own = await teamOf(tx, member)
+  const elsewhere = places.find((place) => place.country === null)
+  const hasNights = isWriter || sheet.hotels.level !== null
+  return {
+    isSet: row !== null,
+    changedOn: row && todayIn(timeZone, row.changedAt),
+    currency,
+    rules,
+    nights: {
+      elsewhere: hasNights ? (elsewhere?.amount ?? null) : null,
+      places: hasNights ? places.length - (elsewhere ? 1 : 0) : 0,
+    },
+    categories: categories.filter(({ id }) => rules.limits.some(({ categoryId }) => categoryId === id)),
+    team: own && ofTeam(own),
+    ...(isWriter && { version, teams: (await teamsOf(tx, companyId)).map(ofTeam) }),
+  }
+}
+
+async function teamsOf(tx: Tx, companyId: string): Promise<{ id: string; name: string }[]> {
+  return tx
+    .select({ id: team.id, name: team.name })
+    .from(team)
+    .where(and(eq(team.companyId, companyId), isNull(team.archivedAt)))
+    .orderBy(asc(sql`lower(${team.name})`), asc(team.id))
+}
+
+function withoutOff(sheet: Sheet, isArchived: (id: string) => boolean): Sheet {
+  const { meals, guests, hotelBooking, shortFlight, longFlight, train, receipt, delay } = sheet
+  const noFlight = { level: null, days: null, travelClass: null }
+  const noMeals = { country: null, breakfast: null, lunch: null, dinner: null, day: null }
+  return {
+    ...sheet,
+    meals: meals.level === null ? { level: null, amounts: [noMeals] } : meals,
+    guests: guests.level === null ? { level: null, amount: null } : guests,
+    hotelBooking: hotelBooking.level === null ? { level: null, days: null } : hotelBooking,
+    shortFlight: shortFlight.level === null ? noFlight : shortFlight,
+    longFlight: longFlight.level === null ? noFlight : longFlight,
+    train: train.level === null ? { level: null, travelClass: null } : train,
+    limits: sheet.limits.filter(({ level, categoryId }) => level !== null && !isArchived(categoryId)),
+    receipt: receipt.level === null ? { level: null, above: null } : receipt,
+    delay: delay.level === null ? { level: null, days: null } : delay,
+  }
+}

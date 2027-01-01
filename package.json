@@ -2,7 +2,7 @@
   "name": "reimbear",
   "version": "1.0.0",
   "private": true,
-  "description": "Open source expense management for European companies",
+  "description": "Open source expense management for companies anywhere in the world",
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.30.1",
   "engines": {

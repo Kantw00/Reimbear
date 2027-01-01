@@ -1,7 +1,8 @@
 import {
+  currencyOf,
   formatAmount,
   formatPrice,
-  isCountryCode,
+  isAnyCountry,
   isCurrencyCode,
   linesOfTaxes,
   type RegionalLocale,
@@ -19,7 +20,6 @@ import {
   rateText,
   textOf,
 } from './form.ts'
-import { currencyOf } from './places.ts'
 
 export const READ_FIELDS = ['merchant', 'country', 'date', 'total', 'currency', 'taxes', 'tip', 'kind'] as const
 
@@ -103,7 +103,7 @@ function propose(read: ReadingFields, form: Form, isOpen: (name: FormField) => b
   if (date.value !== null && isOpen('date')) put('date', { spentOn: date.value })
 
   const { value: country } = read.country
-  if (isCountryCode(country) && isOpen('country')) put('country', { country })
+  if (isAnyCountry(country) && isOpen('country')) put('country', { country })
   const { value: currency } = read.currency
   if (currency !== null && isCurrencyCode(currency) && isOpen('currency')) {
     put('currency', { currency })

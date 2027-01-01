@@ -19,6 +19,14 @@
   "OWN_BANK_ACCOUNT": "This account is yours, or you entered it, so someone else has to check it. Ask another accountant or an administrator.",
   "RETENTION_TOO_SHORT": "Receipts have to be kept longer than this. Enter at least the number of years shown for your country.",
   "RULE_EXISTS": "Your company already has this rule. Change the one that is there.",
+  "LIMIT_TWICE": "The same limit is there twice. Remove one of the two, then save again.",
+  "RULE_INCOMPLETE": "A rule that is on has no number yet. Fill it in, or turn the rule off, then save again.",
+  "PLACE_EXISTS": "This place already has an amount. Change the amount that is there.",
+  "PLACE_TWICE": "The same place is in your list twice. Remove one of the two lines, then try again.",
+  "AMOUNT_INVALID": "One of the amounts is not valid. Correct it, then try again.",
+  "PLACE_INVALID": "The name of a city cannot be read, or its country is missing. Correct it, then try again.",
+  "EXCEPTION_EXISTS": "This team already has an exception for this rule. Change the one that is there.",
+  "UNKNOWN_LIMIT": "This limit no longer exists. Load the page again, then choose another one.",
   "RATE_EXISTS": "Your company already has this rate for some of these days. Choose other days, or delete the rate that is there first.",
   "NOTICE_NOT_OPTIONAL": "This email protects your company, so it cannot be turned off. You can turn off the others.",
   "HEIC_NOT_SUPPORTED": "Reimbear cannot open photos in the HEIC format. Save the photo as JPEG, then add it again.",
@@ -36,6 +44,9 @@
   "DATE_IN_FUTURE": "This date is in the future. Enter the day when the money was spent or the trip was made.",
   "UNKNOWN_COUNTRY": "This country is not known. Choose one from the list.",
   "UNKNOWN_CURRENCY": "This currency is not known. Choose one from the list.",
+  "CURRENCY_REQUIRED": "The currency of the company is missing. Choose the one in which it keeps its accounts.",
+  "TIME_ZONE_REQUIRED": "The time zone of the company is missing. Choose one: it decides which day it is.",
+  "UNKNOWN_TIME_ZONE": "This time zone is not known. Choose one from the list.",
   "UNKNOWN_CATEGORY": "This category no longer exists. Load the page again, then choose another one.",
   "UNKNOWN_PROJECT": "This project no longer exists. Load the page again, then choose another one.",
   "UNKNOWN_REPORT": "This report no longer exists, or you do not have access to it. Load the page again, then choose another one.",
@@ -79,6 +90,7 @@
   "ACCOUNTING_SETTINGS_MISSING": "Nothing can be exported yet: the employees’ account, the journal or one of their names is missing. Enter them in the accounting settings.",
   "FEC_ACCOUNT_INVALID": "In France, an account number starts with three digits, and at least one here does not. Correct the accounts in the settings, then try again.",
   "FEC_ONLY_IN_FRANCE": "The FEC file is only for companies in France. Download the CSV file instead.",
+  "FEC_ONLY_IN_EUROS": "The FEC file is only for books in euros, and those of your company are in another currency. Download the CSV file instead.",
   "SIREN_MISSING": "The name of the FEC file starts with the SIREN of your company, which is missing. Enter its nine digits in the accounting settings.",
   "CLOSING_DATE_MISSING": "The FEC file needs the last day of the financial year. Enter it, then download the file again.",
   "ALREADY_IN_A_BATCH": "Some of this is already in another payment, and nothing is paid twice. Load the page again to see what is left.",
@@ -158,7 +170,9 @@
     "rate-set-by-driver": "The person who made this trip also chose its mileage rate: they set it, or removed the one that applied. Check that the rate is right.",
     "mileage-year-set-right": "A trip of this vehicle was taken back or changed after others were paid. So this trip is paid what the scale gives for the whole year, less what the others were paid: far from what it is worth alone, or even less than nothing. Check that the trip belongs to this vehicle and this year.",
     "distance-changed": "The distance is not the one that was measured between the two addresses. Compare both, and look for a reason, such as a detour.",
-    "distance-not-measured": "This distance was typed by hand and not measured. Check that it fits the two places."
+    "distance-not-measured": "This distance was typed by hand and not measured. Check that it fits the two places.",
+    "policy-amount": "The amount is above the limit of the expense policy. Check the amount and the reason given.",
+    "policy-booking": "The flight was booked later than the expense policy asks for. Check the reason given."
   },
   "places": {
     "proof": {

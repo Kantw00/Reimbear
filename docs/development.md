@@ -86,6 +86,28 @@ A test fails when they are out of date. Another one fails when a refusal has a n
 
 They are written as in the country of the company, in the language of the person: `localeOf` of `@reimbear/core` decides how. In the web app, take the locale from `useLocale`, and write a day with `writeDay` and several with `writeDays`. The numbers that `t` is given, such as a `count`, are written so by themselves; those that only name something, such as the number of a payment, are listed in `apps/web/src/i18n/numbers.ts` and stay as they are. Never give the language alone to `Intl` or to `formatAmount`: a test fails when a file does.
 
+## The cities, and the official nights
+
+`packages/places` holds the cities of the world, by which an expense policy finds a place, and an official list of amounts for hotel nights. The server reads both from files of the package and asks nobody.
+
+The cities come from [GeoNames](https://www.geonames.org/) and the codes of their airports from [OurAirports](https://ourairports.com/data/). Make the list again before a release, from files of the same day. They take about 1 GB, so keep them outside the repository:
+
+```sh
+folder=$(mktemp -d)
+for file in cities500.zip alternateNamesV2.zip countryInfo.txt admin1CodesASCII.txt admin2Codes.txt; do
+  curl --fail --location --output "$folder/$file" "https://download.geonames.org/export/dump/$file"
+done
+curl --fail --location --output "$folder/airports.csv" https://davidmegginson.github.io/ourairports-data/airports.csv
+unzip -d "$folder" "$folder/cities500.zip"
+unzip -o -d "$folder" "$folder/alternateNamesV2.zip"
+pnpm --filter @reimbear/places make-cities "$folder" "$(date +%F)"
+pnpm --filter @reimbear/places test
+```
+
+It writes `data/cities.tsv` and `data/regions.tsv`. Look at the difference before you commit it: a policy keeps the identifiers of its cities, so a city that goes is one that somebody may have chosen. The script stops when a correction in `scripts/by-hand.ts` no longer fits. It names the large airports that are near no city, and every airport that is more than 45 km from the city that it was given: look at each new one, and correct it by hand when it is for another city.
+
+`data/official-nights-2026.tsv` is the list of the German Finance Ministry for 2026, in the order of its letter and in its words. For the letter of another year, write a new file in the same form, compare it row by row with the one before, and change its source in `src/official-nights.ts` and the count in the test. The amounts stay as they are printed. Do not take a list whose terms do not allow it to be passed on.
+
 ## Checks
 
 ```sh

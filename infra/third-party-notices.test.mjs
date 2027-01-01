@@ -170,6 +170,16 @@ test('Node.js is there, and the notices say what they leave out', () => {
   assert.match(introduction, /are not in this file/)
 })
 
+test('data of others is there with who made it and its licence', () => {
+  const kept = folderOf({
+    ...PROGRAMS,
+    'data/Maps/NOTICE.txt': 'Made by Ada',
+    'data/Maps/LICENCE.txt': 'Free to share',
+  })
+  const document = notices([packageOf('one', '1.0.0', { LICENSE: 'Text' })], kept)
+  for (const text of ['Made by Ada', 'Free to share']) assert.deepEqual(namesAbove(document, text), ['Maps'])
+})
+
 test('it fails when the licence of a program is not kept', () => {
   const packages = [packageOf('one', '1.0.0', { LICENSE: 'Text' })]
   assert.throws(() => notices(packages, folderOf({ 'age-1.0.0/LICENSE': 'age' })), /licence of node is not kept/)
@@ -201,6 +211,11 @@ test('the notices of Reimbear itself hold what the API and the web app ship', ()
   }
   assert.match(document, /SIL OPEN FONT LICENSE Version 1\.1/i)
   assert.match(document, /GNU LESSER GENERAL PUBLIC LICENSE/)
+  // The licence of the list of cities asks for the name of who made it, its address, and that changes are said.
+  assert.deepEqual(namesAbove(document, 'https://www.geonames.org/'), ['GeoNames'])
+  assert.match(document, /https:\/\/creativecommons\.org\/licenses\/by\/4\.0\//)
+  assert.match(document, /Changed for Reimbear/)
+  assert.match(document, /Creative Commons Attribution 4\.0 International Public License/)
   // What builds and tests Reimbear is not in it, and neither are its own packages.
   for (const name of ['vite', 'vitest', 'typescript', '@reimbear/core']) {
     assert.ok(!packages.some((one) => one.name === name), name)

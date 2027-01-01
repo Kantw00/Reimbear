@@ -64,7 +64,8 @@ describe('reviewReading', () => {
     expect(doubts({ country: sure(country), taxes: sure([]) })).toEqual(['country'])
   })
 
-  it.each(['JP', 'VN', 'TW', 'ET', 'GB'])('knows the country %s', (country) => {
+  // The last one is Kosovo, which has no code in ISO 3166.
+  it.each(['JP', 'VN', 'TW', 'ET', 'GB', 'XK'])('knows the country %s', (country) => {
     expect(doubts({ country: sure(country) })).toEqual([])
   })
 

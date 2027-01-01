@@ -97,6 +97,17 @@
     "nameMissing": "Inserisca il nome dell’azienda.",
     "language": "Lingua",
     "languageHint": "Per gli inviti, e per gli account di cui non si conosce la lingua.",
+    "timeZone": "Fuso orario dell’azienda",
+    "zoneMoves": {
+      "title": "Che cosa cambia con il fuso orario",
+      "text": "Le note spese verificate e non ancora esportate possono passare al giorno prima o dopo, e quindi a un altro mese o anno della contabilità. Le esporti prima, se devono restare dove sono. Ciò che è esportato non cambia."
+    },
+    "unit": "Distanze",
+    "unitHint": "Per i viaggi con il proprio veicolo.",
+    "units": {
+      "km": "Chilometri",
+      "mile": "Miglia"
+    },
     "saved": "L’azienda è salvata.",
     "fixed": "Paese e valuta",
     "fixedHint": "Sono stati definiti alla creazione dell’azienda e non possono essere cambiati.",
@@ -110,12 +121,20 @@
     "kept": "Conservato",
     "forGood": "Non è possibile annullare.",
     "period": {
-      "country": "La legge di questo Paese ({{country}}) chiede di conservare i giustificativi per {{years}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
-      "unconfirmed": "Non abbiamo potuto confermare per quanto tempo la legge di questo Paese ({{country}}) chiede di conservare i giustificativi: Reimbear conta quindi {{years}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
+      "country_one": "La legge di questo Paese ({{country}}) chiede di conservare i giustificativi per {{count}} anno. Si conta dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
+      "country_other": "La legge di questo Paese ({{country}}) chiede di conservare i giustificativi per {{count}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
+      "unconfirmed_one": "Non abbiamo potuto confermare per quanto tempo la legge di questo Paese ({{country}}) chiede di conservare i giustificativi: Reimbear conta quindi {{count}} anno. Si conta dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
+      "unconfirmed_other": "Non abbiamo potuto confermare per quanto tempo la legge di questo Paese ({{country}}) chiede di conservare i giustificativi: Reimbear conta quindi {{count}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi.",
       "source": "Dove lo dice la legge:",
       "same": "{{company}} li conserva altrettanto a lungo.",
-      "longer": "{{company}} ha scelto di conservarli più a lungo: {{years}} anni.",
-      "where": "Un amministratore può scegliere un periodo più lungo, mai più breve, in Regole:"
+      "longer_one": "{{company}} ha scelto di conservarli più a lungo: {{count}} anno.",
+      "longer_other": "{{company}} ha scelto di conservarli più a lungo: {{count}} anni.",
+      "where": "Un amministratore può scegliere un periodo più lungo, mai più breve, in Regole:",
+      "own_one": "{{company}} conserva i giustificativi per {{count}} anno. Si conta dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi. Reimbear non ha regole per questo Paese ({{country}}) e quindi non sa per quanto tempo lo chiede la legge.",
+      "own_other": "{{company}} conserva i giustificativi per {{count}} anni. Si contano dalla fine dell’anno in cui la nota spese è stata inviata, o verificata se è avvenuto più tardi. Reimbear non ha regole per questo Paese ({{country}}) e quindi non sa per quanto tempo lo chiede la legge.",
+      "none": "Non si cancella nulla finché non inserisce per quanto tempo la Sua azienda conserva i giustificativi. Reimbear non ha regole per questo Paese ({{country}}), e un giustificativo cancellato non torna.",
+      "whereToEnter": "Un amministratore inserisce il periodo in Regole:",
+      "whereToChange": "Un amministratore può modificare il periodo in Regole:"
     },
     "due": {
       "nothing": "Nulla ha superato questo periodo.",

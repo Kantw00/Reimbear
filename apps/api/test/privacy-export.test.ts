@@ -71,7 +71,7 @@ describe('a person downloads what the server knows of them', () => {
     await acme.must(marc.send('POST', `/reports/${reportId}/comments`, { body: 'I will look at it tonight' }))
     await acme.refuse(reportId, 'Which client was it?')
     await acme.submit(reportId)
-    await acme.expense({ merchant: 'Kiosk', amount: 700, companyAmount: 700 })
+    await acme.expense({ merchant: 'Kiosk', amount: 700, companyAmount: 700, city: 'Basel', nights: 2 })
     await seedBankAccount(superDb, acme.id, olga.id, { details: { name: 'Olga Example' } })
   })
 
@@ -100,6 +100,7 @@ describe('a person downloads what the server knows of them', () => {
     expect(sent.submissions[0].expenses).toHaveLength(2)
     const merchants = data.expenses.map(({ merchant }: { merchant: string }) => merchant).sort()
     expect(merchants).toEqual(['Kiosk', 'Zebulon Café', 'Zebulon Café'])
+    expect(data.expenses).toContainEqual(expect.objectContaining({ merchant: 'Kiosk', city: 'Basel', nights: 2 }))
     const trips = data.expenses.flatMap(({ trip }: { trip: object | null }) => trip ?? [])
     const measured = { metres: 63_400, provider: 'Geoapify' }
     expect(trips).toMatchObject([{ from: 'Geneva', to: 'Lausanne', metres: 60_000, measured }])

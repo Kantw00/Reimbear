@@ -1,7 +1,22 @@
 import { expect, test } from 'vitest'
-import { COUNTRIES, COUNTRY_CODES, CURRENCIES, isCountry, isCountryCode } from '../src/index.ts'
+import {
+  ANY_COUNTRY_CODES,
+  type AnyCountry,
+  COUNTRIES,
+  COUNTRY_CODES,
+  type Country,
+  CURRENCIES,
+  CURRENCIES_IN_FORCE,
+  currencyOf,
+  distanceUnitOf,
+  isAnyCountry,
+  isCountry,
+  isCountryCode,
+  isCurrencyInForce,
+  taxModeOf,
+} from '../src/index.ts'
 
-test('version 1 covers the 27 countries of the European Union and Switzerland', () => {
+test('there are rules for the 27 countries of the European Union and Switzerland', () => {
   expect(COUNTRY_CODES).toHaveLength(28)
   expect(COUNTRY_CODES).toEqual(COUNTRY_CODES.toSorted())
   const names = new Intl.DisplayNames(['en'], { type: 'region' })
@@ -61,4 +76,40 @@ test.each([null, undefined, 756, {}, ['CH'], new String('CH')])('%j is not the c
 test('a value that passes is a text for the compiler too', () => {
   const value: unknown = JSON.parse('"JP"')
   expect(isCountryCode(value) && value.toLowerCase()).toBe('jp')
+})
+
+test('a company can be in any country of ISO 3166, and in Kosovo', () => {
+  expect(ANY_COUNTRY_CODES).toHaveLength(250)
+  expect(new Set(ANY_COUNTRY_CODES).size).toBe(250)
+  expect(ANY_COUNTRY_CODES).toEqual(ANY_COUNTRY_CODES.toSorted())
+  expect(ANY_COUNTRY_CODES.filter((code) => !isCountryCode(code))).toEqual(['XK'])
+  expect(ANY_COUNTRY_CODES.every(isAnyCountry)).toBe(true)
+  expect(['UK', 'EU', 'EL', 'ZZ', 'us', 'USA', '', null, undefined].filter(isAnyCountry)).toEqual([])
+})
+
+test('the compiler takes no other country for one with rules', () => {
+  const covered: Country = 'CH'
+  const anywhere: AnyCountry = covered
+  // @ts-expect-error There are no rules for it to be sure of.
+  const back: Country = anywhere as AnyCountry
+  expect(isCountry(back)).toBe(true)
+  // @ts-expect-error A misspelt country is none.
+  expect(isAnyCountry('UK' satisfies AnyCountry)).toBe(false)
+})
+
+test('a currency is proposed wherever there are shops, and it is one of today', () => {
+  for (const country of COUNTRY_CODES) expect(currencyOf(country), country).toBe(COUNTRIES[country])
+  expect(['US', 'JP', 'KE', 'KW', 'GB', 'XK'].map(currencyOf)).toEqual(['USD', 'JPY', 'KES', 'KWD', 'GBP', 'EUR'])
+  expect(ANY_COUNTRY_CODES.filter((code) => currencyOf(code) === null)).toEqual(['AQ', 'BV', 'GS', 'HM', 'TF', 'UM'])
+  const proposed = ANY_COUNTRY_CODES.map(currencyOf).filter((code) => code !== null)
+  expect(proposed.filter((code) => !isCurrencyInForce(code))).toEqual([])
+  expect(['ITL', 'HRK', 'XXX', 'usd', ''].filter(isCurrencyInForce)).toEqual([])
+  expect(CURRENCIES_IN_FORCE).toEqual(CURRENCIES_IN_FORCE.filter(isCurrencyInForce).toSorted())
+  // No country proposes these, and a company can keep its accounts in them.
+  expect(CURRENCIES_IN_FORCE).toEqual(expect.arrayContaining([...new Set(proposed), 'SVC', 'VED', 'CHE', 'UYW']))
+})
+
+test('a company starts in miles where people drive in miles, and with its taxes as printed where we know none', () => {
+  expect(ANY_COUNTRY_CODES.filter((code) => distanceUnitOf(code) === 'mile')).toEqual(['GB', 'LR', 'MM', 'US'])
+  expect(ANY_COUNTRY_CODES.filter((code) => taxModeOf(code) === 'rates')).toEqual(COUNTRY_CODES)
 })

@@ -19,14 +19,14 @@ const IN_SETTINGS = ['ACCOUNTING_SETTINGS_MISSING', 'FEC_ACCOUNT_INVALID', 'SIRE
 
 type ExportFormProps = {
   ready: Ready
-  isFrench: boolean
+  offersFec: boolean
   creation: ReturnType<typeof useCreation<{ reportIds: string[] }>>
   /** Asks the lists again, whatever the answer was: it can have been lost on the way. */
   onAnswer: () => Promise<void>
 }
 
 /** What is reviewed and not exported yet, to choose from. */
-export function ExportForm({ ready, isFrench, creation, onAnswer }: ExportFormProps) {
+export function ExportForm({ ready, offersFec, creation, onAnswer }: ExportFormProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const toast = useToast()
@@ -112,7 +112,7 @@ export function ExportForm({ ready, isFrench, creation, onAnswer }: ExportFormPr
           onChange={(event) => setFec(event.target.value === 'fec')}
         >
           <option value="csv">{t('accounting.export.ready.csv')}</option>
-          {isFrench && <option value="fec">{t('accounting.export.ready.fec')}</option>}
+          {offersFec && <option value="fec">{t('accounting.export.ready.fec')}</option>}
         </Select>
         {isFec && (
           <DateField

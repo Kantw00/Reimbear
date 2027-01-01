@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../../api/client.ts'
+import { zoneOf } from '../../../api/companyTime.ts'
 import { useSession } from '../../../api/session.tsx'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Stamp } from '../../../components/index.ts'
@@ -92,7 +93,7 @@ export function Payments() {
               />
               <NewPayment
                 ready={ready.data}
-                country={company.data.country}
+                timeZone={zoneOf(company.data)}
                 creation={creation}
                 onAnswer={reload}
                 onSend={() => setReimbursed(null)}

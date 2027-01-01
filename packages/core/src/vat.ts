@@ -1,5 +1,8 @@
 import { assertWhole, divideRounded, toNumber } from './money.ts'
 
+/** The highest rate that a company or a line can have, in hundredths of a percent. The database has the same limit. */
+export const HIGHEST_TAX_RATE = 10_000
+
 /** What was paid at one VAT rate, VAT included. The rate is in hundredths of a percent: 8.1% is 810. */
 export type VatLine = { rate: number; gross: number }
 

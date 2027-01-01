@@ -1,9 +1,11 @@
-import { Checkbox, Switch } from '../../components/index.ts'
+import { useState } from 'react'
+import { Checkbox, RadioGroup, Switch } from '../../components/index.ts'
 import { useTranslation } from '../../i18n/index.ts'
 import { Example, Section } from './Section.tsx'
 
 export function ChoiceSections() {
   const { t } = useTranslation()
+  const [answer, setAnswer] = useState<'no' | 'yes'>('no')
   return (
     <>
       <Section name="Checkbox">
@@ -19,6 +21,20 @@ export function ChoiceSections() {
         <Example label={t('gallery.state.disabled')} stretch>
           <Checkbox label={t('gallery.sample.emailCopy')} disabled />
           <Checkbox label={t('gallery.sample.codesSaved')} disabled defaultChecked />
+        </Example>
+      </Section>
+
+      <Section name="RadioGroup">
+        <Example label={t('gallery.state.ticked')} stretch>
+          <RadioGroup
+            label={t('auth.setup.taxes.question')}
+            choices={[
+              { value: 'no', label: t('auth.setup.taxes.no'), hint: t('auth.setup.taxes.noHint') },
+              { value: 'yes', label: t('auth.setup.taxes.yes'), hint: t('auth.setup.taxes.yesHint') },
+            ]}
+            value={answer}
+            onChange={setAnswer}
+          />
         </Example>
       </Section>
 

@@ -1,4 +1,4 @@
-import { TIME_ZONES, todayIn } from '@reimbear/core'
+import { todayIn } from '@reimbear/core'
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { readingUse } from '../db/accounting-schema.ts'
 import type { Tx } from '../db/client.ts'
@@ -8,13 +8,12 @@ import { notify } from '../notices/notify.ts'
 import type { CompanySettings } from '../settings/starter.ts'
 import { administratorsOf } from './service.ts'
 
-type Company = Pick<CompanySettings, 'companyId' | 'country'>
+type Company = Pick<CompanySettings, 'companyId' | 'timeZone'>
 type Percent = 80 | 100
 
-/** Since when a use belongs to this day or this month, in the country of the company. */
-function startOf(period: 'day' | 'month', { country }: Company) {
-  const zone = TIME_ZONES[country]
-  return sql`date_trunc(${period}, now() at time zone ${zone}) at time zone ${zone}`
+/** Since when a use belongs to this day or this month, in the time zone of the company. */
+function startOf(period: 'day' | 'month', { timeZone }: Company) {
+  return sql`date_trunc(${period}, now() at time zone ${timeZone}) at time zone ${timeZone}`
 }
 
 /**
@@ -53,8 +52,8 @@ export async function readingsToday(tx: Tx, company: Company, personId: string):
  * again when the budget was changed. Call it under the lock on the settings of reading, which is what makes it once.
  */
 export async function tellBudget(tx: Tx, deps: Deps, company: Company, limit: number, percent: Percent): Promise<void> {
-  const { companyId, country } = company
-  const about = { month: todayIn(country, new Date()).slice(0, 7), limit: String(limit) }
+  const { companyId, timeZone } = company
+  const about = { month: todayIn(timeZone, new Date()).slice(0, 7), limit: String(limit) }
   const told = await tx.$count(
     notice,
     and(

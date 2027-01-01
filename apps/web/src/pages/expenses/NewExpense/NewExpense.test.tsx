@@ -285,6 +285,35 @@ test('the page starts with the receipt, and says when none is needed', async () 
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
 
+test('a day that has begun where the person is can be entered, before it has where the company is', async () => {
+  // It is 00:30 on 1 January in Auckland, and 03:30 on 31 December in Los Angeles.
+  vi.setSystemTime(new Date('2026-12-31T11:30:00Z'))
+  const asked: (string | null)[] = []
+  const { saves } = serve(null, {
+    'GET /api/accounting-settings': () =>
+      json({ country: 'US', currency: 'USD', timeZone: 'America/Los_Angeles', taxMode: 'printed' }),
+    'GET /api/vat-rates': (_body, { url }) => {
+      asked.push(new URL(url).searchParams.get('day'))
+      return json({ country: null, own: [], ownOnOtherDays: [] })
+    },
+  })
+  const { user } = await byHand()
+  // Without a date, the rates are those of the day of the company.
+  expect(new Set(asked)).toEqual(new Set(['2026-12-31']))
+  expect(field('Date')).toHaveAttribute('max', '2027-01-01')
+  await user.type(field('Date'), '2027-01-01')
+  await user.tab()
+  expect(field('Date')).not.toHaveAccessibleDescription(/in the future/)
+  await pause()
+  await waitFor(() => expect(saves().at(-1)?.body).toMatchObject({ spentOn: '2027-01-01' }))
+  await user.clear(field('Date'))
+  await user.type(field('Date'), '2027-01-02')
+  await user.tab()
+  expect(field('Date')).toHaveAccessibleDescription(/in the future/)
+  await pause()
+  expect(saves().map(({ body }) => (body as Changes).spentOn)).not.toContain('2027-01-02')
+})
+
 test('an expense is typed by hand, saved on a pause, and sent on its own', async () => {
   const { saves, calls } = serve()
   const { user, location, container } = await byHand()

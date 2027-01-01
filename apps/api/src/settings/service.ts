@@ -3,7 +3,7 @@ import { RatesUnknown, retentionYears, vatRatesOn } from '@reimbear/countries'
 import type { ExpenseKind } from '@reimbear/reading'
 import { and, asc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
-import { category, expenseRule, vatRate } from '../db/expense-schema.ts'
+import { accountingSettings, category, expenseRule, vatRate } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import type { AccountingSettings } from '../reports/shapes.ts'
 import { type CompanySettings, companyOf, type StoredSettings, settingsOf } from './starter.ts'
@@ -12,6 +12,24 @@ import { type CompanySettings, companyOf, type StoredSettings, settingsOf } from
 export async function accountingOf(tx: Tx, _deps: Deps, companyId: string): Promise<AccountingSettings> {
   const company = await companyOf(tx, companyId)
   return inForce(await settingsOf(tx, company), company)
+}
+
+/**
+ * The same, which nobody can change until `tx` ends. Whoever sends or reviews gives receipts their last day by the period
+ * read here, and a new period gives every receipt that was sent its own: without the lock, each could miss the other.
+ * Take it before anything is recorded in the activity log, which a change of the settings takes after this row.
+ */
+export async function heldAccountingOf(tx: Tx, companyId: string): Promise<AccountingSettings> {
+  const company = await companyOf(tx, companyId)
+  // They are made at their first use.
+  await settingsOf(tx, company)
+  const [stored] = await tx
+    .select()
+    .from(accountingSettings)
+    .where(eq(accountingSettings.companyId, companyId))
+    .for('share')
+  if (!stored) throw new Error('The accounting settings were not found')
+  return inForce(stored, company)
 }
 
 /** The settings with the period that is kept, chosen by the company or else that of its country. */

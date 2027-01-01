@@ -10,6 +10,7 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError, refusal } from '../errors.ts'
 import { uuid } from '../id-schema.ts'
+import { followRule } from '../policy/changed.ts'
 import { changeSettings, differences, tellApprovalRulesChanged, wasMadeBy } from './change.ts'
 import { amount, answer, closed, type IdParams, idParams, level, listOf, noContent, nullable, text } from './schemas.ts'
 import { accountingOf } from './service.ts'
@@ -128,8 +129,14 @@ export function ruleRoutes(app: FastifyInstance, deps: Deps): void {
             )
           if (same.length > 0) throw new ApiError(409, 'RULE_EXISTS')
           await tx.insert(expenseRule).values({ id, companyId, kind, categoryId, amount, days, level })
+          const gone = await followRule(tx, companyId, { kind, categoryId }, 'added')
           if (level === 'block') await tellApprovalRulesChanged(tx, deps, member)
-          await recordSettingChange(tx, deps, { companyId, actorId, area: 'rule', targetId: id, before: null, after })
+          await recordSettingChange(tx, deps, {
+            ...{ companyId, actorId, area: 'rule', targetId: id },
+            // Nothing was there under this id, by which the same request is known when it comes again.
+            before: null,
+            after: { ...after, ...gone },
+          })
           return true
         },
       )
@@ -180,6 +187,7 @@ export function ruleRoutes(app: FastifyInstance, deps: Deps): void {
               .update(expenseRule)
               .set({ amount: next.amount, days: next.days, level: next.level })
               .where(and(eq(expenseRule.companyId, companyId), eq(expenseRule.id, row.id)))
+            await followRule(tx, companyId, row, 'changed')
             if (blocks(current) || blocks(next)) await tellApprovalRulesChanged(tx, deps, member)
             await recordSettingChange(tx, deps, { companyId, actorId, area: 'rule', targetId: row.id, ...change })
           }
@@ -218,13 +226,14 @@ export function ruleRoutes(app: FastifyInstance, deps: Deps): void {
           const before = stateOf(row)
           requireSeen(before, request.query)
           await tx.delete(expenseRule).where(and(eq(expenseRule.companyId, companyId), eq(expenseRule.id, row.id)))
+          const gone = await followRule(tx, companyId, row, 'removed')
           if (blocks(before)) await tellApprovalRulesChanged(tx, deps, member)
           await recordSettingChange(tx, deps, {
             companyId,
             actorId,
             area: 'rule',
             targetId: row.id,
-            before,
+            before: { ...before, ...gone },
             after: null,
           })
         },

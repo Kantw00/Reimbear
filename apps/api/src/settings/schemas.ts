@@ -7,7 +7,7 @@ import { uuid } from '../id-schema.ts'
 // What the schemas of the settings routes share, and the checks that a schema cannot make.
 
 /** The highest amount that the database takes for an expense, in the smallest unit of a currency. */
-const MAX_AMOUNT = 10_000_000_000_000
+export const MAX_AMOUNT = 10_000_000_000_000
 
 export const day = { type: 'string', format: 'date', pattern: '^[12]' } as const
 export const amount = { type: 'integer', minimum: 0, maximum: MAX_AMOUNT } as const

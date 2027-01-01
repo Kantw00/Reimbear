@@ -1,4 +1,13 @@
-import type { Country, Currency, ExpenseRule, Level } from '@reimbear/core'
+import type {
+  AnyCountry,
+  DistanceUnit,
+  ExpenseRule,
+  Level,
+  PolicyDetail,
+  PolicyRule,
+  TaxMode,
+  TimeZone,
+} from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import type {
   ApprovalRow,
@@ -47,11 +56,14 @@ export type ChangedField = {
 
 /** `rule` is the rule as it was, and null for a flag. */
 export type Finding = {
-  kind: ExpenseRule['kind'] | ExpenseFlag
+  kind: ExpenseRule['kind'] | PolicyRule['kind'] | ExpenseFlag
   level: Level
-  rule: ExpenseRule | null
-  /** For the three flags of a reading, and for `distance-changed`. `typed-by-hand` has none when nothing was read. */
-  detail?: { fields: ChangedField[] }
+  rule: ExpenseRule | PolicyRule | null
+  /**
+   * For the three flags of a reading, and for `distance-changed`. `typed-by-hand` has none when nothing was read. For the
+   * two kinds of the policy, `fields` is empty and `policy` says what was compared.
+   */
+  detail?: { fields: ChangedField[]; policy?: PolicyDetail }
   otherExpenseId: string | null
   explanation: string | null
 }
@@ -106,11 +118,18 @@ export type BookedExpense = {
 }
 
 export type AccountingSettings = Omit<typeof accountingSettings.$inferSelect, 'retentionYears'> & {
-  country: Country
-  currency: Currency
+  country: AnyCountry
+  currency: string
   locale: Locale
-  /** The period in force: the one that the company chose, or else that of its country. */
-  retentionYears: number
+  /** It decides which day it is for the company. */
+  timeZone: TimeZone
+  distanceUnit: DistanceUnit
+  taxMode: TaxMode
+  /**
+   * The period in force: the one that the company chose, or else that of its country. Null where there is neither, and
+   * nothing is then ever erased.
+   */
+  retentionYears: number | null
 }
 
 /** Who moves a report, and in what capacity. `actingFor` is the absent person whom a substitute replaces. */

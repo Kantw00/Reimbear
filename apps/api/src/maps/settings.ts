@@ -83,7 +83,7 @@ export async function mapsOverview(deps: Deps, { companyId, roles }: Member) {
 const dailyRequestsOf = ({ config }: Deps) => (config.mapsApiKey === null ? null : config.mapsRequestsPerCompany)
 
 async function dayOf(tx: Tx, companyId: string): Promise<string> {
-  return todayIn((await companyOf(tx, companyId)).country, new Date())
+  return todayIn((await companyOf(tx, companyId)).timeZone, new Date())
 }
 
 /** Counts one request in the day of the company, or refuses it when the day is used up. It says nothing of whose. */

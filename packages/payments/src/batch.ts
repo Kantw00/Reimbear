@@ -1,4 +1,4 @@
-import { type Currency, minorDigits } from '@reimbear/core'
+import { minorDigits } from '@reimbear/core'
 import { isIban, isQrIban } from './iban.ts'
 
 /** Somebody who pays or is paid. The country is the ISO 3166-1 code of any country. */
@@ -21,7 +21,7 @@ export type PaymentBatch = {
   createdAt: Date
   /** The day the bank is asked to pay, as `YYYY-MM-DD`. */
   executeOn: string
-  currency: Currency
+  currency: string
   debtor: Party & { iban: string }
   payments: readonly {
     id: string
@@ -29,7 +29,7 @@ export type PaymentBatch = {
     /** In the smallest unit of the currency. */
     amount: number
     /** The currency of the amount, where the caller knows it. It has to be the one of the batch. */
-    currency?: Currency
+    currency?: string
     text: string
   }[]
 }
@@ -150,7 +150,7 @@ function isReference(value: string): boolean {
 }
 
 /** An amount as a decimal text, with all the decimals of its currency. */
-export function decimalAmount(amount: number | bigint, currency: Currency): string {
+export function decimalAmount(amount: number | bigint, currency: string): string {
   const digits = minorDigits(currency)
   const text = String(amount).padStart(digits + 1, '0')
   return digits === 0 ? text : `${text.slice(0, -digits)}.${text.slice(-digits)}`

@@ -47,7 +47,7 @@ export type Ready = {
 /** The exported reports that no batch holds, by person, with all that would stand in the way of paying them. */
 export async function readyPayments(deps: Deps, { companyId }: Member): Promise<Ready> {
   return withCompany(deps.db, companyId, async (tx) => {
-    const { country, currency } = await companyOf(tx, companyId)
+    const { timeZone, currency } = await companyOf(tx, companyId)
     const reports = await unpaidReports(tx, companyId)
     const owners = [...new Set(reports.map(({ ownerId }) => ownerId))]
     const accounts = await readAccounts(tx, deps, companyId, owners)
@@ -55,7 +55,7 @@ export async function readyPayments(deps: Deps, { companyId }: Member): Promise<
     const payer = accounts.get(null) ?? NO_ACCOUNT
     // The file is written to learn what it refuses, and is thrown away.
     const now = new Date()
-    const header = { id: randomUUID(), createdAt: now, executeOn: todayIn(country, now), currency }
+    const header = { id: randomUUID(), createdAt: now, executeOn: todayIn(timeZone, now), currency }
     const { problems } = writeFile(header, payer, planned)
 
     const people = await peopleOf(tx, companyId, owners)

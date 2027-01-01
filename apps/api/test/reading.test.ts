@@ -8,10 +8,11 @@ import { reading, readingSettings, readingUse } from '../src/db/accounting-schem
 import { membership } from '../src/db/auth-schema.ts'
 import { createDb, type Db } from '../src/db/client.ts'
 import { category, notice, personSettings, settingChange } from '../src/db/expense-schema.ts'
+import { companySettings } from '../src/db/schema.ts'
 import { withCompany } from '../src/db/with-company.ts'
 import type { Attempt } from '../src/jobs/queue.ts'
 import { tokensThisMonth } from '../src/reading/budget.ts'
-import { runReading } from '../src/reading/run.ts'
+import { runReading, type StoredFields } from '../src/reading/run.ts'
 import { saveKey } from '../src/reading/service.ts'
 import { prepareReceipt } from '../src/receipts/prepare.ts'
 import { queuedEmails, seedCompany, seedMember, seedPerson, seedSession } from './support/identity.ts'
@@ -404,6 +405,35 @@ describe('reading a receipt', () => {
     })
   })
 
+  test('takes the day that has begun for a person ahead of their company, and doubts only a later one', async () => {
+    const { id, ada } = await newCompany()
+    const place = { country: 'US', currency: 'USD', timeZone: 'America/Los_Angeles' } as const
+    await superDb.update(companySettings).set(place).where(eq(companySettings.companyId, id))
+    // Half past midnight on 1 January in Auckland, and still the morning before in Los Angeles.
+    const now = new Date('2026-12-31T11:30:00Z')
+    const dateOf = async (changes: object) => {
+      const receiptId = await upload(ada)
+      await superDb.execute(
+        sql`update app.receipt set received_at = ${now.toISOString()} where company_id = ${id} and id = ${receiptId}`,
+      )
+      provider.reply = reads(changes)
+      vi.useFakeTimers({ toFake: ['Date'], now })
+      try {
+        await run(ada, receiptId)
+      } finally {
+        vi.useRealTimers()
+      }
+      return ((await readingOf(receiptId))?.fields as StoredFields | null)?.date
+    }
+    const printed = (day: string) => ({ date: { value: day, certain: true } })
+    const undated = (monthDay: string) => ({ date: { value: null, certain: false }, month_day: monthDay })
+
+    expect(await dateOf(undated('01-01'))).toEqual({ value: '2027-01-01', certain: false })
+    expect(await dateOf(undated('01-02'))).toEqual({ value: '2026-01-02', certain: false })
+    expect(await dateOf(printed('2027-01-01'))).toEqual({ value: '2027-01-01', certain: true })
+    expect(await dateOf(printed('2027-01-02'))).toEqual({ value: '2027-01-02', certain: false })
+  })
+
   test('doubts what cannot be right, whoever read it', async () => {
     const { ada } = await newCompany()
     const total = { value: 0, certain: true }
@@ -526,7 +556,9 @@ describe('when it fails', () => {
   describe('because the provider takes too long', () => {
     const silence: Reply = () => {}
     const tokensOf = async (company: string) =>
-      withCompany(server.deps.db, company, (tx) => tokensThisMonth(tx, { companyId: company, country: 'CH' }))
+      withCompany(server.deps.db, company, (tx) =>
+        tokensThisMonth(tx, { companyId: company, timeZone: 'Europe/Zurich' }),
+      )
     const slowDown = (timeoutMs = 100) => {
       useProvider(server, { timeoutMs })
       provider.reply = silence

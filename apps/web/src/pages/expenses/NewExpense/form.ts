@@ -55,7 +55,8 @@ export type FormContext = {
   companyCurrency: string
   /** How what is stored is written where a person types. */
   locale: RegionalLocale
-  today: string
+  /** The latest day that the server takes: the one that has begun somewhere on earth, where the person can be. */
+  latestDay: string
   /** The usual VAT rate of the country on that day. */
   standardRate: number | null
   /** The categories that ask who took part. */
@@ -253,7 +254,7 @@ export function problemsOf(form: Form, context: FormContext): Problems {
         ? null
         : !hasLikelyYear(spentOn)
           ? 'yearUnclear'
-          : spentOn > context.today
+          : spentOn > context.latestDay
             ? 'dateInFuture'
             : null,
     amount: amount !== null && amount > HIGHEST_AMOUNT ? 'amountTooHigh' : null,

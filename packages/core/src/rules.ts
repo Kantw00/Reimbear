@@ -1,3 +1,4 @@
+import { dayNumber } from './days.ts'
 import { assertWhole } from './money.ts'
 
 /** What a finding does: a warning is shown, a blocking one keeps the expense from being submitted. */
@@ -72,16 +73,6 @@ function isAbove(expense: CheckedExpense, amount: number, currency: string, cont
   assertWhole(amount, 'the amount of the rule')
   assertWhole(expense.companyAmount, 'the amount of the expense')
   return expense.companyAmount > amount
-}
-
-/** The number of a calendar day, so that two days can be subtracted whatever the time zone and the season. */
-function dayNumber(date: string): number {
-  const time = Date.parse(`${date}T00:00:00Z`)
-  // A day that does not exist, such as 30 February, is moved to the next month instead of being refused.
-  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== date) {
-    throw new RangeError(`Not a date written as YYYY-MM-DD: ${JSON.stringify(date)}`)
-  }
-  return time / 86_400_000
 }
 
 function isDuplicate(expense: CheckedExpense, other: CheckedExpense): boolean {

@@ -1,5 +1,5 @@
 import type { paths } from '@reimbear/api-types'
-import { type Country, formatAmount, formatNumber, todayIn } from '@reimbear/core'
+import { formatAmount, formatNumber, type TimeZone, todayIn } from '@reimbear/core'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../../api/client.ts'
@@ -36,7 +36,8 @@ function lastDay(today: string): string {
 
 type NewPaymentProps = {
   ready: Ready
-  country: Country
+  /** That of the company, which decides what today is. */
+  timeZone: TimeZone
   creation: ReturnType<typeof useCreation<NewPaymentContent>>
   /** Asks the lists again, whatever the answer was: it can have been lost on the way. */
   onAnswer: () => Promise<void>
@@ -47,7 +48,7 @@ type NewPaymentProps = {
  * The people who are owed something, to choose from. What a person gets is always all that one payment can take of it,
  * less what they owe.
  */
-export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPaymentProps) {
+export function NewPayment({ ready, timeZone, creation, onAnswer, onSend }: NewPaymentProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const errorText = useErrorText('payment')
@@ -55,7 +56,7 @@ export function NewPayment({ ready, country, creation, onAnswer, onSend }: NewPa
   const { currency, companyAccount } = ready
   const people = useMemo(() => ready.people.map(withinOnePayment), [ready.people])
   const isList = fileKindOf(currency) === 'csv'
-  const today = todayIn(country, new Date())
+  const today = todayIn(timeZone, new Date())
   const { kept } = creation
   /** The reports that are ticked, or null for all of them. */
   const [chosen, setChosen] = useState<readonly string[] | null>(kept?.reportIds ?? null)

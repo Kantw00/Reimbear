@@ -1,0 +1,225 @@
+# The lump sums for nights and meals abroad of the German Finance Ministry, valid from 1 January 2026, in whole euros and in
+# the order of the letter. "Steuerliche Behandlung von Reisekosten und Reisekostenvergütungen bei betrieblich und beruflich
+# veranlassten Auslandsreisen ab 1. Januar 2026", Bundesministerium der Finanzen, letter of 5 December 2025,
+# IV C 5 - S 2353/00094/007/012. The copy that was read on 2026-12-31:
+#   https://www.ihk-muenchen.de/ihk/documents/Recht-Steuern/Steuerrecht/Einkommensteuer/2025-12-05-steuerliche-behandlung-reisekosten-2026.pdf
+# An official notice is free to use, https://www.gesetze-im-internet.de/urhg/__5.html. The amounts are not changed.
+#
+# "written" and "place" are the words of the letter, where "im Übrigen" is the rest of the country. "cities" are
+# identifiers of cities.tsv, or a region of regions.tsv. The letter names Hong Kong under China; here it is a country.
+# "night" is for one night, "day" for a day of 24 hours, "part" for the day of arrival or departure.
+country	written	place	cities	night	day	part
+EG	Ägypten			112	50	33
+ET	Äthiopien			159	44	29
+GQ	Äquatorialguinea			166	42	28
+AL	Albanien			116	33	22
+DZ	Algerien			120	47	32
+AD	Andorra			135	45	30
+AO	Angola			368	40	27
+AR	Argentinien			119	42	28
+AM	Armenien			107	29	20
+AZ	Aserbaidschan			88	44	29
+AU	Australien	Canberra	2172517	186	74	49
+AU	Australien	Sydney	2147714	173	57	38
+AU	Australien	im Übrigen		173	57	38
+BH	Bahrain			153	48	32
+BD	Bangladesch			189	46	31
+BB	Barbados			206	54	36
+BE	Belgien			141	59	40
+BJ	Benin			168	40	27
+BT	Bhutan			176	27	18
+BO	Bolivien			108	46	31
+BA	Bosnien und Herzegowina			109	32	21
+BW	Botsuana			105	40	27
+BR	Brasilien	Brasilia	3469058	88	51	34
+BR	Brasilien	Rio de Janeiro	3451190	140	69	46
+BR	Brasilien	Sao Paulo	3448439	151	46	31
+BR	Brasilien	im Übrigen		88	46	31
+BN	Brunei			110	45	30
+BG	Bulgarien			109	38	25
+BF	Burkina Faso			230	39	26
+BI	Burundi			102	58	39
+CL	Chile			154	44	29
+HK	China	Hongkong		209	83	56
+CN	China	Peking	1816670	184	57	38
+CN	China	Shanghai	1796236	142	48	32
+CN	China	im Übrigen		142	48	32
+CR	Costa Rica			127	60	40
+CI	Côte d’Ivoire			171	60	40
+DK	Dänemark			183	75	50
+DO	Dominikanische Republik			167	50	33
+DJ	Dschibuti			255	77	52
+EC	Ecuador			103	27	18
+SV	El Salvador			161	65	44
+ER	Eritrea			78	46	31
+EE	Estland			125	39	26
+FJ	Fidschi			183	32	21
+FI	Finnland			171	54	36
+FR	Frankreich	Paris sowie die Departments 77, 78, 91 bis 95	2988507 paris-region	159	58	39
+FR	Frankreich	im Übrigen		105	53	36
+GA	Gabun			263	64	43
+GM	Gambia			161	40	27
+GE	Georgien			87	45	30
+GH	Ghana			203	46	31
+GR	Griechenland	Athen	264371	139	40	27
+GR	Griechenland	im Übrigen		150	36	24
+GT	Guatemala			124	46	31
+GN	Guinea			140	59	40
+GW	Guinea-Bissau			113	32	21
+HN	Honduras			198	57	38
+IN	Indien	Bangalore	1277333	155	42	28
+IN	Indien	Chennai	1264527	80	22	15
+IN	Indien	Kalkutta	1275004	167	32	21
+IN	Indien	Mumbai	1275339	218	53	36
+IN	Indien	Neu Delhi	1261481 1273294	211	46	31
+IN	Indien	im Übrigen		80	22	15
+ID	Indonesien			179	45	30
+IR	Iran			196	33	22
+IE	Irland			164	64	43
+IS	Island			187	62	41
+IL	Israel			268	59	40
+IT	Italien	Mailand	3173435	191	42	28
+IT	Italien	Rom	3169070	150	48	32
+IT	Italien	im Übrigen		150	42	28
+JM	Jamaika			171	39	26
+JP	Japan	Tokio	1850147	285	50	33
+JP	Japan	Osaka	1853909	141	33	22
+JP	Japan	im Übrigen		141	33	22
+JO	Jordanien			134	57	38
+KH	Kambodscha			108	42	28
+CM	Kamerun			275	56	37
+CA	Kanada	Ottawa	6094817	214	62	41
+CA	Kanada	Toronto	6167865	392	54	36
+CA	Kanada	Vancouver	6173331	304	63	42
+CA	Kanada	im Übrigen		214	54	36
+CV	Kap Verde			90	38	25
+KZ	Kasachstan			108	33	22
+QA	Katar			128	81	54
+KE	Kenia			217	48	32
+KG	Kirgisistan			80	35	24
+CO	Kolumbien			123	34	23
+CG	Kongo, Republik			215	53	36
+CD	Kongo, Demokratische Republik			337	65	44
+KR	Korea, Republik			130	39	26
+XK	Kosovo			71	24	16
+HR	Kroatien			191	46	31
+CU	Kuba			170	51	34
+KW	Kuwait			224	63	42
+LA	Laos			71	35	24
+LS	Lesotho			104	28	19
+LV	Lettland			119	46	31
+LB	Libanon			146	69	46
+LR	Liberia			173	65	44
+LI	Liechtenstein			234	57	38
+LT	Litauen			124	48	32
+LU	Luxemburg			139	63	42
+MG	Madagaskar			116	33	22
+MW	Malawi			109	41	28
+MY	Malaysia			86	36	24
+MV	Malediven			200	70	47
+ML	Mali			141	42	28
+MT	Malta			191	59	40
+MA	Marokko			87	41	28
+MH	Marshall Inseln			112	45	30
+MR	Mauretanien			86	35	24
+MU	Mauritius			172	44	29
+MX	Mexiko			337	40	27
+MD	Moldau, Republik			73	26	17
+MC	Monaco			187	52	35
+MN	Mongolei			92	23	16
+ME	Montenegro			85	32	21
+MZ	Mosambik			208	51	34
+MM	Myanmar			103	23	16
+NA	Namibia			146	28	19
+NP	Nepal			125	33	22
+NZ	Neuseeland			148	58	39
+NI	Nicaragua			105	46	31
+NL	Niederlande			167	58	39
+NE	Niger			131	42	28
+NG	Nigeria			202	52	35
+MK	Nordmazedonien			89	27	18
+NO	Norwegen			139	75	50
+AT	Österreich			117	50	33
+OM	Oman			141	64	43
+PK	Pakistan			199	41	28
+PW	Palau			193	51	34
+PA	Panama			82	41	28
+PG	Papua-Neuguinea			159	59	40
+PY	Paraguay			124	39	26
+PE	Peru			128	52	35
+PH	Philippinen			140	41	28
+PL	Polen	Breslau	3081368	124	34	23
+PL	Polen	Warschau	756135	143	40	27
+PL	Polen	im Übrigen		124	34	23
+PT	Portugal			111	32	21
+RW	Ruanda			117	44	29
+RO	Rumänien			103	38	25
+RU	Russische Föderation	Moskau	524901	235	30	20
+RU	Russische Föderation	St. Petersburg	498817	133	28	19
+RU	Russische Föderation	im Übrigen		133	28	19
+ZM	Sambia			105	38	25
+WS	Samoa			105	39	26
+SM	San Marino			79	34	23
+ST	São Tomé – Príncipe			147	36	24
+SA	Saudi-Arabien	Djidda	105343	181	57	38
+SA	Saudi-Arabien	Riad	108410	186	56	37
+SA	Saudi-Arabien	im Übrigen		181	56	37
+SE	Schweden			140	66	44
+CH	Schweiz	Bern	2661552	195	82	55
+CH	Schweiz	Genf	2660646	197	70	47
+CH	Schweiz	im Übrigen		195	70	47
+SN	Senegal			160	48	32
+RS	Serbien			97	27	18
+SL	Sierra Leone			145	57	38
+ZW	Simbabwe			198	63	42
+SG	Singapur			277	71	48
+SK	Slowakische Republik			121	33	22
+SI	Slowenien			126	38	25
+ES	Spanien	Barcelona	3128760	144	34	23
+ES	Spanien	Kanarische Inseln	canary-islands	103	36	24
+ES	Spanien	Madrid	3117735	131	42	28
+ES	Spanien	Palma de Mallorca	2512989	142	44	29
+ES	Spanien	im Übrigen		103	34	23
+LK	Sri Lanka			112	36	24
+ZA	Südafrika	Kapstadt	3369157	130	33	22
+ZA	Südafrika	Johannesburg	993800	129	36	24
+ZA	Südafrika	im Übrigen		109	29	20
+SS	Südsudan			159	51	34
+TJ	Tadschikistan			85	27	18
+TW	Taiwan			174	51	34
+TZ	Tansania			97	44	29
+TH	Thailand			114	36	24
+TG	Togo			144	36	24
+TO	Tonga			102	29	20
+TT	Trinidad und Tobago			203	66	44
+TD	Tschad			155	42	28
+CZ	Tschechische Republik			77	32	21
+TR	Türkei	Ankara	323786	110	32	21
+TR	Türkei	Izmir	311046	120	44	29
+TR	Türkei	im Übrigen		107	24	16
+TN	Tunesien			144	40	27
+TM	Turkmenistan			135	28	19
+UG	Uganda			207	45	30
+UA	Ukraine			180	33	22
+HU	Ungarn			85	32	21
+UY	Uruguay			113	40	27
+UZ	Usbekistan			133	32	21
+VA	Vatikanstaat			150	48	32
+VE	Venezuela			178	51	34
+AE	Vereinigte Arabische Emirate			169	81	54
+US	Vereinigte Staaten von Amerika (USA)	Atlanta	4180439	182	77	52
+US	Vereinigte Staaten von Amerika (USA)	Boston	4930956	333	63	42
+US	Vereinigte Staaten von Amerika (USA)	Chicago	4887398	233	65	44
+US	Vereinigte Staaten von Amerika (USA)	Houston	4699066	204	62	41
+US	Vereinigte Staaten von Amerika (USA)	Los Angeles	5368361	262	64	43
+US	Vereinigte Staaten von Amerika (USA)	Miami	4164138	256	65	44
+US	Vereinigte Staaten von Amerika (USA)	New York City	5128581	308	66	44
+US	Vereinigte Staaten von Amerika (USA)	San Francisco	5391959	327	59	40
+US	Vereinigte Staaten von Amerika (USA)	Washington, D. C.	4140963	203	66	44
+US	Vereinigte Staaten von Amerika (USA)	im Übrigen		182	59	40
+GB	Vereinigtes Königreich von Großbritannien und Nordirland	London	2643743	163	66	44
+GB	Vereinigtes Königreich von Großbritannien und Nordirland	im Übrigen		99	52	35
+VN	Vietnam			111	36	24
+BY	Weißrussland			148	21	14
+CF	Zentralafrikanische Republik			210	53	36
+CY	Zypern			125	42	28

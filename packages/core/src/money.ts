@@ -76,15 +76,25 @@ const WITHDRAWN: readonly (readonly [digits: number, currencies: string])[] = [
   ],
 ]
 
-const DIGITS = new Map(
-  [...IN_FORCE, ...WITHDRAWN].flatMap(([digits, currencies]) =>
-    currencies.split(/\s+/).map((currency) => [currency, digits] as const),
-  ),
-)
+const digitsIn = (list: typeof IN_FORCE) =>
+  new Map(
+    list.flatMap(([digits, currencies]) => currencies.split(/\s+/).map((currency) => [currency, digits] as const)),
+  )
+
+const DIGITS_IN_FORCE = digitsIn(IN_FORCE)
+const DIGITS = new Map([...DIGITS_IN_FORCE, ...digitsIn(WITHDRAWN)])
 
 /** Tells whether a code is that of a currency with amounts, in force or withdrawn. */
 export function isCurrencyCode(code: string): boolean {
   return DIGITS.has(code)
+}
+
+/** The currencies of today by their code, the units of account of some countries among them, in the order of the codes. */
+export const CURRENCIES_IN_FORCE: readonly string[] = [...DIGITS_IN_FORCE.keys()].sort()
+
+/** Tells whether a code is that of a currency of today, in which a company can keep its accounts. */
+export function isCurrencyInForce(code: string): boolean {
+  return DIGITS_IN_FORCE.has(code)
 }
 
 /** How many decimals the amounts of a currency have in ISO 4217: 2 for the euro and the forint, 0 for the yen. */

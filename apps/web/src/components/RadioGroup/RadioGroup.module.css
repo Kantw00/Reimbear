@@ -1,0 +1,55 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Two classes, because a form can give the legends of its parts a style of their own. */
+.group > legend:first-child {
+  margin-bottom: var(--rb-space-1);
+  padding: 0;
+  font-size: var(--rb-font-size-body);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+/* The whole row takes a press, and is as high as a finger needs. */
+.row {
+  display: flex;
+  gap: var(--rb-space-3);
+  align-items: flex-start;
+  min-height: var(--rb-target-size);
+  padding-block: calc((var(--rb-target-size) - 1.5rem) / 2);
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border: var(--rb-line-width) solid var(--rb-text);
+  border-radius: 50%;
+  background: var(--rb-background);
+  appearance: none;
+  cursor: inherit;
+  transition: border-width var(--rb-duration) var(--rb-ease);
+}
+
+/* A thick ring around the ground, which also stays where the system chooses the colours. */
+.input:checked {
+  border-width: 0.4375rem;
+  border-color: var(--rb-primary);
+}
+
+.hint {
+  margin-inline-start: calc(1.5rem + var(--rb-space-3));
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}

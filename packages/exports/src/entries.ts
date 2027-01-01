@@ -1,4 +1,4 @@
-import { type Currency, isCurrencyCode } from '@reimbear/core'
+import { isCurrencyCode } from '@reimbear/core'
 import { requireDate } from './values.ts'
 
 /**
@@ -35,7 +35,7 @@ export type EntryOptions = {
   firstNumber: number
   employeesAccountName: string
   /** The currency of the company. The files need it to place the decimals of the amounts. */
-  currency: Currency
+  currency: string
 }
 
 /** One line of an entry. Either `debit` or `credit` is zero, and neither is ever negative. */
@@ -67,7 +67,7 @@ export type Entry = {
   expenseId: string
   reportId: string
   employee: { id: string; name: string }
-  currency: Currency
+  currency: string
   lines: readonly EntryLine[]
 }
 

@@ -64,7 +64,30 @@
     "setUp": {
       "title": "Completi la configurazione: aggiunga la chiave IA",
       "text": "Reimbear legge ogni giustificativo e compila la spesa. Per farlo ha bisogno della chiave della Sua azienda presso Anthropic. Finché non c’è, i giustificativi sono conservati e aspettano.",
-      "action": "Aggiungere la chiave IA"
+      "action": "Aggiungere la chiave IA",
+      "own": {
+        "title": "Completi la configurazione",
+        "text": "Reimbear non ha regole per questo Paese ({{country}}) e non indovina nulla. Manca ancora:",
+        "key": {
+          "name": "Chiave IA",
+          "text": "Finché non c’è, i giustificativi sono conservati e aspettano."
+        },
+        "taxes": {
+          "name": "Aliquote",
+          "text": "Non si recupera nulla finché un contabile non le inserisce.",
+          "action": "Aprire le aliquote"
+        },
+        "mileage": {
+          "name": "Indennità chilometrica",
+          "text": "I viaggi aspettano finché non ce n’è una.",
+          "action": "Fissare un’indennità"
+        },
+        "retention": {
+          "name": "Durata di conservazione dei giustificativi",
+          "text": "Non si cancella nulla finché non la inserisce.",
+          "action": "Inserire la durata"
+        }
+      }
     },
     "lines": {
       "select": "Selezionare {{name}}",

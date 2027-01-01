@@ -1,5 +1,5 @@
 import type { paths } from '@reimbear/api-types'
-import { COUNTRY_CODES, type Country } from '@reimbear/core'
+import { type AnyCountry, COUNTRY_CODES } from '@reimbear/core'
 import { type FormEvent, useId, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
@@ -14,7 +14,7 @@ type Account = paths['/api/payments/ready']['get']['responses'][200]['content'][
 type CompanyAccountProps = {
   account: Account
   /** Whose account it is, and where: what the form starts with. */
-  company: { name: string; country: Country }
+  company: { name: string; country: AnyCountry }
   onEntered: () => void
 }
 

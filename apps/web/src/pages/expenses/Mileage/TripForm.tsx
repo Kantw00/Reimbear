@@ -1,8 +1,8 @@
-import { type Country, todayIn } from '@reimbear/core'
 import { type SubmitEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../../api/client.ts'
+import { companyDay } from '../../../api/companyTime.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
@@ -73,8 +73,8 @@ export function TripForm(props: TripFormProps) {
   const toast = useToast()
   const navigate = useNavigate()
 
-  // As the server has it: the day of the country of the company, wherever the person is.
-  const today = () => todayIn(settings.country as Country, new Date())
+  // As the server has it: the day where the company is, wherever the person is.
+  const today = () => companyDay(settings)
 
   const isMeasuring = maps?.on === true
   const trip = useDistance({ stored, isOn: isMeasuring, kind: vehicle?.kind, locale })

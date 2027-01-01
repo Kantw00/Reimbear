@@ -1,4 +1,4 @@
-import type { Country, Dated, MileageRule, VatRates } from '@reimbear/core'
+import type { AnyCountry, Dated, MileageRule, VatRates } from '@reimbear/core'
 
 /** One way to be paid for the kilometres of a business trip in a private vehicle. */
 export type MileageOption = {
@@ -50,7 +50,7 @@ export type RuleSource = {
 
 /** The rules of one country. Every list is sorted by date, and a value that no official text confirms is left out. */
 export type CountryRules = {
-  country: Country
+  country: AnyCountry
   vat: readonly Dated<VatRates>[]
   /** All the options in force from each date. `null` when no rate per kilometre could be confirmed. */
   mileage: readonly Dated<readonly MileageOption[]>[] | null

@@ -1,10 +1,16 @@
-import { type Country, localeOf, type RegionalLocale } from '@reimbear/core'
+import { type AnyCountry, localeOf, type RegionalLocale, type TimeZone } from '@reimbear/core'
 import { createContext, useContext, useMemo } from 'react'
 import { useTranslation as useTexts } from 'react-i18next'
 import { withNumbers } from './numbers.ts'
 
 /** The country of the company that this tab works in, which the frame of the app gives. Null where none is known. */
-export const CompanyCountry = createContext<Country | null>(null)
+export const CompanyCountry = createContext<AnyCountry | null>(null)
+
+/** Its time zone, which decides what day it is there. Null where none is known. */
+export const CompanyTimeZone = createContext<TimeZone | null>(null)
+
+/** Asks the server again what the frame knows of the company, after one of these has changed. */
+export const AskCompanyAgain = createContext<() => Promise<void>>(async () => {})
 
 /**
  * How numbers, amounts and days are written here: as in the country of the company, in the language of the interface.

@@ -11,10 +11,10 @@ import { TextButton } from './TextButton.tsx'
 
 type Export = paths['/api/exports']['get']['responses'][200]['content']['application/json']['exports'][number]
 
-type ExportListProps = { exports: Export[]; currency: string; isFrench: boolean }
+type ExportListProps = { exports: Export[]; currency: string; offersFec: boolean }
 
 /** The exports that were made. Their files can be taken again at any time: the numbers in them never change. */
-export function ExportList({ exports, currency, isFrench }: ExportListProps) {
+export function ExportList({ exports, currency, offersFec }: ExportListProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const toast = useToast()
@@ -73,7 +73,7 @@ export function ExportList({ exports, currency, isFrench }: ExportListProps) {
                   <TextButton {...rest} onClick={() => void save(one.id, { format: 'csv' })}>
                     {t('accounting.export.past.csv')}
                   </TextButton>
-                  {isFrench && (
+                  {offersFec && (
                     <TextButton {...rest} onClick={() => setAsked(one)}>
                       {t('accounting.export.past.fec')}
                     </TextButton>

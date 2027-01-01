@@ -148,6 +148,8 @@
     "rate-set-by-driver": "Indennità fissata da sé",
     "mileage-year-set-right": "Pareggia l’anno",
     "distance-changed": "Distanza modificata",
-    "distance-not-measured": "Distanza non misurata"
+    "distance-not-measured": "Distanza non misurata",
+    "policy-amount": "Oltre il limite",
+    "policy-booking": "Prenotato tardi"
   }
 }

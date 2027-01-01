@@ -64,7 +64,30 @@
     "setUp": {
       "title": "Terminez la configuration : ajoutez la clé IA",
       "text": "Reimbear lit chaque justificatif et remplit la dépense. Pour cela, il lui faut la clé de votre entreprise chez Anthropic. En attendant, les justificatifs sont conservés.",
-      "action": "Ajouter la clé IA"
+      "action": "Ajouter la clé IA",
+      "own": {
+        "title": "Terminez la configuration",
+        "text": "Reimbear n’a pas de règles pour ce pays ({{country}}) et ne devine rien. Il manque encore :",
+        "key": {
+          "name": "Clé IA",
+          "text": "En attendant, les justificatifs sont conservés."
+        },
+        "taxes": {
+          "name": "Taux de taxe",
+          "text": "Rien n’est récupéré tant qu’un comptable ne les a pas saisis.",
+          "action": "Ouvrir les taux de taxe"
+        },
+        "mileage": {
+          "name": "Indemnité kilométrique",
+          "text": "Les trajets attendent qu’il y en ait une.",
+          "action": "Fixer une indemnité"
+        },
+        "retention": {
+          "name": "Durée de conservation des justificatifs",
+          "text": "Rien n’est effacé tant que vous ne l’avez pas saisie.",
+          "action": "Saisir la durée"
+        }
+      }
     },
     "lines": {
       "select": "Sélectionner {{name}}",

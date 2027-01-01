@@ -34,7 +34,7 @@ export async function readRetention(deps: Deps, { companyId }: Member) {
       sql`select years from app.retention_rule where company_id = ${companyId}`,
     )
     const due = { ...(await dueIn(tx, companyId)), dueSince: await dueSince(tx, companyId) }
-    return { retentionYears: rows[0]?.years ?? 0, ...due, leavers: await leaversOf(tx, companyId) }
+    return { retentionYears: rows[0]?.years ?? null, ...due, leavers: await leaversOf(tx, companyId) }
   })
 }
 

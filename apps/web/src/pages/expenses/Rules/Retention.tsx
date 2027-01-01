@@ -10,9 +10,10 @@ import { TextButton } from '../configure/TextButton.tsx'
 import styles from './Rules.module.css'
 
 type RetentionProps = {
-  years: number
-  /** The least that a company of this country can choose. */
-  minimum: number
+  /** Null while the company has no period, and nothing is erased. */
+  years: number | null
+  /** The least that a company of this country can choose, or null where we have no rules and any period is taken. */
+  minimum: number | null
   isAdmin: boolean
   /** Reads the settings again. */
   onChanged: () => Promise<void>
@@ -28,8 +29,16 @@ export function Retention({ years, minimum, isAdmin, onChanged }: RetentionProps
     <Section id="retention" title={title} titleRef={titleRef}>
       <div className={styles.kept}>
         <div className={listStyles.words}>
-          <p>{t('configure.rules.retention.text', { years })}</p>
-          <p>{t('configure.rules.retention.minimum', { minimum })}</p>
+          <p>
+            {years === null
+              ? t('configure.rules.retention.none')
+              : t('configure.rules.retention.text', { count: years })}
+          </p>
+          <p>
+            {minimum === null
+              ? t('configure.rules.retention.noMinimum')
+              : t('configure.rules.retention.minimum', { count: minimum })}
+          </p>
         </div>
         {isAdmin && (
           <TextButton aria-label={t('configure.parts.changeOf', { name: title })} onClick={() => setOpen(true)}>
@@ -51,15 +60,16 @@ function RetentionDialog({ years, minimum, onClose, onChanged }: RetentionDialog
   const toast = useToast()
   const errorText = useErrorText()
   const formId = useId()
-  const [text, setText] = useState(String(years))
+  const [text, setText] = useState(years === null ? '' : String(years))
   const [error, setError] = useState<string>()
   const [isSaving, setSaving] = useState(false)
 
   async function save(event: FormEvent) {
     event.preventDefault()
     const retentionYears = /^\d{1,2}$/.test(text.trim()) ? Number(text) : 0
-    if (retentionYears < minimum || retentionYears > 30) {
-      return setError(t('configure.rules.retention.wrong', { minimum }))
+    const least = minimum ?? 1
+    if (retentionYears < least || retentionYears > 30) {
+      return setError(t('configure.rules.retention.wrong', { minimum: least }))
     }
     setError(undefined)
     setSaving(true)
@@ -70,8 +80,8 @@ function RetentionDialog({ years, minimum, onClose, onChanged }: RetentionDialog
     }
     await onChanged()
     onClose()
-    const saved = retentionYears < years ? 'savedShorter' : 'saved'
-    toast.show({ kind: 'success', message: t(`configure.rules.retention.${saved}`, { years: retentionYears }) })
+    const saved = years !== null && retentionYears < years ? 'savedShorter' : 'saved'
+    toast.show({ kind: 'success', message: t(`configure.rules.retention.${saved}`, { count: retentionYears }) })
   }
 
   return (
@@ -93,7 +103,11 @@ function RetentionDialog({ years, minimum, onClose, onChanged }: RetentionDialog
       <form id={formId} className={listStyles.form} onSubmit={(event) => void save(event)} noValidate>
         <TextField
           label={t('configure.rules.retention.years')}
-          hint={t('configure.rules.retention.hint', { minimum })}
+          hint={
+            minimum === null
+              ? t('configure.rules.retention.hintNoMinimum')
+              : t('configure.rules.retention.hint', { minimum })
+          }
           inputMode="numeric"
           value={text}
           error={error}

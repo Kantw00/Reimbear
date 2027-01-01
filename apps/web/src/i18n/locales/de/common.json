@@ -10,6 +10,25 @@
     "label": "Sprache",
     "current": "Sprache: {{name}}"
   },
+  "timeZone": {
+    "label": "Zeitzone",
+    "now": "Dort ist es jetzt {{time}} Uhr, {{day}}.",
+    "choose": "Zeitzone wählen",
+    "device": "Dieses Gerät",
+    "all": "Alle Zeitzonen",
+    "areas": {
+      "Africa": "Afrika",
+      "America": "Amerika",
+      "Antarctica": "Antarktis",
+      "Arctic": "Arktis",
+      "Asia": "Asien",
+      "Atlantic": "Atlantik",
+      "Australia": "Australien",
+      "Europe": "Europa",
+      "Indian": "Indischer Ozean",
+      "Pacific": "Pazifik"
+    }
+  },
   "theme": {
     "label": "Darstellung",
     "system": "System",

@@ -8,7 +8,7 @@ In the app, each person finds their copy under "Your data" on the page "Account"
 
 Every member of a company can download what Reimbear knows of them in that company: `POST /api/privacy/export`. The answer is a ZIP that holds:
 
-- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
+- `data.json`, with the account and the membership, the sessions, the settings, the expenses with their trips and with what each says for the expense policy, the reports with every version that was sent and every decision on them, the comments, the decisions and the notices of the person, their vehicles, the ways that were measured for their trips with both addresses and where these are on the map, their bank accounts by the end of the IBAN, what they were paid, and a list of what they did and when;
 - the folder `receipts`, with each receipt exactly as it was sent.
 
 Nobody else is named in it. Where a manager or an accountant did something with a report, the file says what and when, with the reason that they gave, and not who. A manager finds their own decisions there with the number of each report, and nothing of whose it was. The comments of other people are not in it, and the page of each report still shows them. A reason or a comment is a free text: the person who wrote it can have named someone.
@@ -34,6 +34,7 @@ Nothing goes by itself. `GET /api/privacy/retention` tells an administrator how 
 | Receipts, their pages and what was read on them | The SHA-256 of each receipt |
 | Merchants, notes, attendees and titles | Amounts, currencies, days, categories and projects |
 | The places of a trip, and the way that was measured between them | Its distance |
+| The cities of an expense: that of a hotel, and those between which somebody travelled | The meal, how many people and nights, the days of the booking and of the departure, and the distance |
 | Comments, explanations, and the reasons of decisions | Who decided, what and when |
 | The same texts in each version that was sent, and in the corrections of the accountant | The SHA-256 of each version |
 | The entries written for an export, once all its reports are erased | Accounts, booked amounts, and the numbers of the entries and of the export |
@@ -62,6 +63,16 @@ Where a company has the distance of its trips measured, a service finds the addr
 - A way that no trip uses is deleted after thirty days. A way that a trip uses goes with the last trip that has it: when that trip is deleted, or when its places are erased.
 - How many requests a company made is counted for each day, and not whose they were.
 - No address is written in a log.
+
+## What an expense says for the expense policy
+
+Where a company has an expense policy, an expense can say more than its receipt: which meal it was and for how many people, the city of a hotel and the number of nights, and for a journey the two cities, the distance between them, and the days of the booking and of the departure. Each can be left empty. A trip by car has none of them.
+
+- Whoever sees the expense sees them, as its merchant and its day.
+- Where an expense was above a limit when it was sent, what was compared stays with it: the city, the sum and the limit. The sum of a day, a month or a year says how many other expenses are in it, and not which.
+- A rule that only informs leaves nothing at all.
+- The cities, and the numbers that stand for them, are erased with the merchant, also in what was compared and in each version that was sent.
+- The policy itself names nobody. Who changed it, from what and to what, is in the history of the settings.
 
 ## When someone leaves
 

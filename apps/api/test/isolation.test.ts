@@ -12,7 +12,16 @@ import { createTestDatabase, type TestDatabase, tablesWithoutForcedRls } from '.
 
 const A = '0193b3a0-7c1e-7000-8000-00000000000a'
 const B = '0193b3a0-7c1e-7000-8000-00000000000b'
-const defaults = { country: 'CH', currency: 'CHF', locale: 'en', ssoRequired: false } as const
+const defaults = {
+  country: 'CH',
+  currency: 'CHF',
+  locale: 'en',
+  ssoRequired: false,
+  timeZone: null,
+  timeZoneChanged: false,
+  distanceUnit: 'km',
+  taxMode: 'rates',
+} as const
 
 /** What `public.schema_migration` holds once every migration file has been applied, read in the order of the names. */
 const EVERY_MIGRATION = readdirSync(new URL('../src/db/migrations/', import.meta.url))

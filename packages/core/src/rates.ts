@@ -1,5 +1,3 @@
-import type { Currency } from './countries.ts'
-
 /** A value and the day it came into force, as `YYYY-MM-DD`. It holds until the next value of its list starts. */
 export type Dated<T> = { from: string; value: T }
 
@@ -11,8 +9,7 @@ export type VatRates = { standard: number; reduced: readonly number[] }
  * is lost before the rounding at the end.
  */
 export type MileageRule =
-  | { kind: 'rate'; currency: Currency; perKm: string }
-  | { kind: 'scale'; currency: Currency; bands: readonly MileageBand[] }
+  { kind: 'rate'; currency: string; perKm: string } | { kind: 'scale'; currency: string; bands: readonly MileageBand[] }
 
 /**
  * One band of a yearly scale: a year of `d` kilometres that ends in this band pays `d × perKm + plus` in total. The

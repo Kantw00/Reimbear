@@ -114,7 +114,12 @@ async function wholeStory() {
   const receiptId = await acme.receipt()
   const fields = { ...readFields(), merchant: { value: `${WORD} as read`, certain: true } }
   await superDb.insert(reading).values({ companyId: acme.id, receiptId, state: 'done', provider: 'anthropic', fields })
-  const lunch = await acme.expense({ receiptId })
+  const lunch = await acme.expense({
+    receiptId,
+    ...{ meal: 'dinner', people: 2, nights: 1, city: `${WORD} City`, cityId: 1, distanceKm: 6_201 },
+    ...{ fromCity: `${WORD} Airport`, fromCityId: 2, toCity: `${WORD} Bay`, toCityId: 3 },
+    ...{ travelsBy: 'flight', bookedOn: '2026-11-01', departsOn: '2026-12-24' },
+  })
   const trip = await acme.expense({ kind: 'mileage', merchant: null, amount: 4500, tripMetres: 60_000 })
   await superDb
     .update(mileageTrip)
@@ -187,6 +192,18 @@ describe('after the legal period', () => {
     expect(JSON.stringify(before.submissions)).not.toContain('merchantSha256')
     for (const { merchantSha256, purchaseSha256, receiptSha256 } of await expensesOf(superDb, story.reportId)) {
       expect([merchantSha256, purchaseSha256, receiptSha256]).toEqual([null, null, null])
+    }
+    // Of what the policy asked for, the cities go with their numbers, and nothing else.
+    const noCity = { city: null, cityId: null, fromCity: null, fromCityId: null, toCity: null, toCityId: null }
+    const facts = { ...noCity, meal: 'dinner', people: 2, nights: 1, distanceKm: 6_201, departsOn: '2026-12-24' }
+    const [erased] = await superDb.select().from(expense).where(eq(expense.id, story.lunch))
+    expect(erased).toMatchObject(facts)
+    for (const { content } of submissions) {
+      expect(content).toMatchObject({
+        expenses: expect.arrayContaining(
+          [{ ...facts }].map((row) => expect.objectContaining({ row: expect.objectContaining(row) })),
+        ),
+      })
     }
     const [change] = await superDb.select().from(expenseChange).where(eq(expenseChange.expenseId, story.lunch))
     expect(change).toMatchObject({ before: {}, after: {} })
@@ -304,6 +321,33 @@ describe('after the legal period', () => {
     // It was never submitted, so it is not kept for the accounts: Olga can delete it herself.
     expect(left).toMatchObject([{ id: second, lockedAt: null }])
     expect((await acme.olga.send('DELETE', `/receipts/${second}`)).status).toBe(204)
+  })
+
+  test.each([
+    ['of a hotel', { city: `${WORD} City`, cityId: 1 }],
+    ['from which somebody left', { fromCity: `${WORD} Airport`, fromCityId: 2 }],
+    ['to which somebody went', { toCity: `${WORD} Bay`, toCityId: 3 }],
+  ])('a city %s goes too when it is the only text left of an expense in no report', async (_, cities) => {
+    const id = await acme.expense(cities)
+    const reportId = await acme.submitted([id])
+    await acme.refuse(reportId, 'Not this one')
+    const row = async () => (await superDb.select().from(expense).where(eq(expense.id, id)))[0]
+    const nothing = { merchant: null, merchantLatin: null, note: null, attendees: [] }
+    await acme.must(acme.olga.send('PATCH', `/expenses/${id}`, { version: (await row())?.version, ...nothing }))
+    // Only the reading of a receipt writes it.
+    await superDb.update(expense).set({ datePrinted: null }).where(eq(expense.id, id))
+    await acme.must(acme.olga.send('DELETE', `/expenses/${id}`))
+    expect(await row()).toMatchObject({ ...nothing, ...cities, reportId: null, withdrawnAt: expect.any(Date) })
+
+    await acme.age(10)
+    expect(await retention()).toMatchObject({ reports: 0, others: 0 })
+    await acme.age(1)
+    expect(await retention()).toMatchObject({ reports: 1, others: 1 })
+    expect((await eraseDue()).body).toEqual({ reports: 1, expenses: 1, receipts: 0, more: false })
+    const noCity = { city: null, cityId: null, fromCity: null, fromCityId: null, toCity: null, toCityId: null }
+    expect(await row()).toMatchObject(noCity)
+    expect(await placesOfTheWord()).toEqual([])
+    expect(await retention()).toMatchObject({ reports: 0, others: 0 })
   })
 
   test('an old draft stays while it holds an expense that is not past its own date, or was never sent', async () => {

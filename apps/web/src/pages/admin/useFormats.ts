@@ -1,6 +1,5 @@
-import { TIME_ZONES } from '@reimbear/core'
 import { useMemo } from 'react'
-import { useCompanyCountry } from '../../api/useCompanyCountry.ts'
+import { useCompanyTimeZone } from '../../api/companyTime.ts'
 import { writeDay } from '../../i18n/days.ts'
 import { useLocale } from '../../i18n/index.ts'
 
@@ -37,6 +36,5 @@ export function useFormats(timeZone?: string) {
 
 /** The same, with the days and the times of where the company is: its colleagues abroad read the same ones. */
 export function useCompanyFormats() {
-  const country = useCompanyCountry()
-  return useFormats(country === null ? undefined : TIME_ZONES[country])
+  return useFormats(useCompanyTimeZone() ?? undefined)
 }

@@ -1,5 +1,5 @@
 // Writes the licences of the work of others that Reimbear ships: every production dependency of the API and of the web
-// app, the font, the image libraries that sharp brings, age and Node.js. Fails when one of them has no licence text. The
+// app, the font, the image libraries that sharp brings, the list of cities, age and Node.js. Fails when one of them has no licence text. The
 // system packages of the image are not in it, and the introduction says so.
 //
 // Usage: node infra/third-party-notices.mjs <file>
@@ -119,13 +119,23 @@ function ageEntries(kept) {
   })
 }
 
+/** The data of others in our own packages: who made it, what was changed, and its licence. */
+function dataEntries(kept) {
+  const folder = join(kept, 'data')
+  if (!existsSync(folder)) return []
+  return readdirSync(folder)
+    .sort(byCode)
+    .map((name) => ({ label: name, texts: textsIn(join(folder, name)), isComplete: true }))
+}
+
 function introduction(packages) {
   const sources = packages
     .filter(({ name }) => name.startsWith(IMAGE_LIBRARIES))
     .map(({ version }) => `  https://github.com/lovell/sharp-libvips/tree/v${version}`)
   return [
     'Reimbear holds the work of others. Here are the licences of the packages of its server and of its web app, of the',
-    'font, of the image libraries, of age and of Node.js, each once, under the names of what it covers.',
+    'font, of the image libraries, of the list of cities, of age and of Node.js, each once, under the names of what it',
+    'covers.',
     'The licence of Reimbear itself, the AGPL-3.0, is in the file LICENSE.',
     '',
     'The image of Reimbear also holds the system packages of Alpine Linux, such as BusyBox, apk-tools, musl and OpenSSL.',
@@ -155,6 +165,7 @@ export function notices(packages, kept = KEPT) {
     ...packages.flatMap((one) =>
       one.name.startsWith(IMAGE_LIBRARIES) ? imageLibraryEntries(one, kept) : [packageEntry(one, kept)],
     ),
+    ...dataEntries(kept),
     ...ageEntries(kept),
     nodeEntry(kept),
   ]

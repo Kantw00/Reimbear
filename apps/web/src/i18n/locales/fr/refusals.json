@@ -19,6 +19,14 @@
   "OWN_BANK_ACCOUNT": "Ce compte est le vôtre, ou vous l’avez saisi : une autre personne doit le vérifier. Adressez-vous à un autre comptable ou à un administrateur.",
   "RETENTION_TOO_SHORT": "Les justificatifs doivent être conservés plus longtemps. Saisissez au moins le nombre d’années indiqué pour votre pays.",
   "RULE_EXISTS": "Votre entreprise a déjà cette règle. Modifiez celle qui existe.",
+  "LIMIT_TWICE": "La même limite apparaît deux fois. Retirez l’une des deux, puis enregistrez de nouveau.",
+  "RULE_INCOMPLETE": "Une règle active n’a pas encore de nombre. Indiquez-le ou désactivez la règle, puis enregistrez de nouveau.",
+  "PLACE_EXISTS": "Ce lieu a déjà un montant. Modifiez celui qui existe.",
+  "PLACE_TWICE": "Le même lieu figure deux fois dans votre liste. Retirez l’une des deux lignes, puis réessayez.",
+  "AMOUNT_INVALID": "L’un des montants n’est pas valable. Corrigez-le, puis réessayez.",
+  "PLACE_INVALID": "Le nom d’une ville est illisible, ou son pays manque. Corrigez cette indication, puis réessayez.",
+  "EXCEPTION_EXISTS": "Cette équipe a déjà une exception pour cette règle. Modifiez celle qui existe.",
+  "UNKNOWN_LIMIT": "Cette limite n’existe plus. Rechargez la page, puis choisissez-en une autre.",
   "RATE_EXISTS": "Votre entreprise a déjà ce taux pour une partie de ces jours. Choisissez d’autres dates, ou supprimez d’abord le taux existant.",
   "NOTICE_NOT_OPTIONAL": "Cet e-mail protège votre entreprise : il ne peut pas être désactivé. Vous pouvez désactiver les autres.",
   "HEIC_NOT_SUPPORTED": "Reimbear ne peut pas ouvrir les photos au format HEIC. Enregistrez la photo en JPEG, puis ajoutez-la à nouveau.",
@@ -36,6 +44,9 @@
   "DATE_IN_FUTURE": "Cette date est dans le futur. Saisissez le jour de la dépense ou du trajet.",
   "UNKNOWN_COUNTRY": "Ce pays est inconnu. Choisissez-en un dans la liste.",
   "UNKNOWN_CURRENCY": "Cette monnaie est inconnue. Choisissez-en une dans la liste.",
+  "CURRENCY_REQUIRED": "La monnaie de l’entreprise manque. Choisissez celle dans laquelle elle tient ses comptes.",
+  "TIME_ZONE_REQUIRED": "Le fuseau horaire de l’entreprise manque. Choisissez-en un : il décide du jour qui compte.",
+  "UNKNOWN_TIME_ZONE": "Ce fuseau horaire est inconnu. Choisissez-en un dans la liste.",
   "UNKNOWN_CATEGORY": "Cette catégorie n’existe plus. Rechargez la page, puis choisissez-en une autre.",
   "UNKNOWN_PROJECT": "Ce projet n’existe plus. Rechargez la page, puis choisissez-en un autre.",
   "UNKNOWN_REPORT": "Cette note de frais n’existe plus, ou vous n’y avez pas accès. Rechargez la page, puis choisissez-en une autre.",
@@ -79,6 +90,7 @@
   "ACCOUNTING_SETTINGS_MISSING": "Rien ne peut encore être exporté : le compte du personnel, le journal ou l’un de leurs noms manque. Saisissez-les dans les paramètres de comptabilité.",
   "FEC_ACCOUNT_INVALID": "En France, un numéro de compte commence par trois chiffres, et au moins un compte ne le fait pas ici. Corrigez les comptes dans les paramètres, puis réessayez.",
   "FEC_ONLY_IN_FRANCE": "Le fichier FEC est réservé aux entreprises en France. Téléchargez plutôt le fichier CSV.",
+  "FEC_ONLY_IN_EUROS": "Le fichier FEC est réservé aux comptabilités en euros, et celle de votre entreprise est dans une autre monnaie. Téléchargez plutôt le fichier CSV.",
   "SIREN_MISSING": "Le nom du fichier FEC commence par le SIREN de votre entreprise, qui manque. Saisissez ses neuf chiffres dans les paramètres de comptabilité.",
   "CLOSING_DATE_MISSING": "Le fichier FEC a besoin du dernier jour de l’exercice. Saisissez-le, puis téléchargez à nouveau le fichier.",
   "ALREADY_IN_A_BATCH": "Une partie se trouve déjà dans un autre paiement, et rien n’est payé deux fois. Rechargez la page pour voir ce qui reste.",
@@ -158,7 +170,9 @@
     "rate-set-by-driver": "La personne qui a fait ce trajet a aussi choisi son indemnité kilométrique : elle l’a fixée, ou a supprimé celle qui s’appliquait. Vérifiez que l’indemnité est correcte.",
     "mileage-year-set-right": "Un trajet de ce véhicule a été extourné ou modifié alors que d’autres étaient déjà payés. Celui-ci reçoit donc ce que le barème donne pour toute l’année, moins ce que les autres ont reçu : loin de ce qu’il vaut seul, ou même moins que zéro. Vérifiez qu’il concerne bien ce véhicule et cette année.",
     "distance-changed": "La distance n’est pas celle qui a été mesurée entre les deux adresses. Comparez les deux et cherchez un motif, par exemple un détour.",
-    "distance-not-measured": "Cette distance a été saisie à la main, sans être mesurée. Vérifiez qu’elle correspond aux deux lieux."
+    "distance-not-measured": "Cette distance a été saisie à la main, sans être mesurée. Vérifiez qu’elle correspond aux deux lieux.",
+    "policy-amount": "Le montant dépasse la limite de la politique de dépenses. Vérifiez le montant et le motif indiqué.",
+    "policy-booking": "Le vol a été réservé plus tard que ne le demande la politique de dépenses. Vérifiez le motif indiqué."
   },
   "places": {
     "proof": {

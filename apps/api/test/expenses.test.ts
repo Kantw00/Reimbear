@@ -209,7 +209,8 @@ describe('a purchase', () => {
       [{ country: 'XX' }, 422, 'UNKNOWN_COUNTRY'],
       [{ country: 'EU' }, 422, 'UNKNOWN_COUNTRY'],
       [{ currency: 'XXX' }, 422, 'UNKNOWN_CURRENCY'],
-      [{ spentOn: '2026-12-27' }, 422, 'DATE_IN_FUTURE'],
+      // At noon UTC the 27th has begun in New Zealand, and the 28th nowhere.
+      [{ spentOn: '2026-12-28' }, 422, 'DATE_IN_FUTURE'],
       [{ categoryId: other.categoryId }, 422, 'UNKNOWN_CATEGORY'],
       [{ categoryId: archived }, 422, 'UNKNOWN_CATEGORY'],
       [{ projectId: randomUUID() }, 422, 'UNKNOWN_PROJECT'],
@@ -227,7 +228,11 @@ describe('a purchase', () => {
     expect((await ada.read(body.id)).body).toEqual(body)
   })
 
-  test('is not in the future by the day of the company, not by that of the server', async () => {
+  test('is no day that has begun nowhere, and can be one that has not begun where the company is', async () => {
+    vi.setSystemTime(new Date('2026-12-26T09:59:00Z')) // One minute before midnight on the Line Islands.
+    expect(await ada.buy({ ...lunch, spentOn: '2026-12-27' })).toEqual(refused(422, 'DATE_IN_FUTURE'))
+    vi.setSystemTime(new Date('2026-12-26T10:00:00Z'))
+    expect(await ada.buy({ ...lunch, spentOn: '2026-12-27' })).toMatchObject({ status: 201 })
     vi.setSystemTime(new Date('2026-12-26T23:30:00Z')) // Past midnight in Zurich.
     expect(await ada.buy({ ...lunch, spentOn: '2026-12-27' })).toMatchObject({ status: 201 })
     expect(await ada.buy({ ...lunch, spentOn: '2026-12-28' })).toEqual(refused(422, 'DATE_IN_FUTURE'))

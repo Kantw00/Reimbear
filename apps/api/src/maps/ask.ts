@@ -1,4 +1,4 @@
-import type { Country } from '@reimbear/core'
+import type { AnyCountry } from '@reimbear/core'
 import type { Maps, MapsFailure } from '@reimbear/maps'
 import type { RateLimitRule } from '../auth/rate-limit.ts'
 import { companyKey } from '../crypto/secrets.ts'
@@ -22,7 +22,7 @@ export async function limitPerson(deps: Deps, rule: RateLimitRule, userId: strin
 export async function askProvider<Answer extends { ok: true } | { ok: false; reason: MapsFailure | 'no-way' }>(
   deps: Deps,
   companyId: string,
-  ask: (maps: Maps, country: Country) => Promise<Answer>,
+  ask: (maps: Maps, country: AnyCountry) => Promise<Answer>,
 ): Promise<Extract<Answer, { ok: true }> | null> {
   const { apiKey, usedKey, country } = await withCompany(deps.db, companyId, async (tx) => {
     const settings = await mapsSettingsOf(tx, companyId)

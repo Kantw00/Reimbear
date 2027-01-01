@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useSession } from '../../../api/session.tsx'
 import { Button, Checkbox, Dialog, Select, Tabs, TextField } from '../../../components/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { hasFec } from '../configure/accounts.ts'
 import { Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
 import { countryName } from '../configure/format.ts'
@@ -57,7 +58,7 @@ export function ExportFile({
   )
   return (
     <Section id="file" title={t('configure.accounting.file.title')} text={t('configure.accounting.file.text')}>
-      {country !== 'FR' ? (
+      {!hasFec(country, currency) ? (
         csv
       ) : (
         <Tabs

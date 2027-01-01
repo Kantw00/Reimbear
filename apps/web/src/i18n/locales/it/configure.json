@@ -170,28 +170,65 @@
     "save": "Salvare le regole",
     "saved": "Regole salvate. Valgono per tutto ciò che non è ancora inviato.",
     "country": {
-      "title": "Paese",
+      "title": "Che cosa sa Reimbear del Suo Paese",
       "fixed": "Stabilito alla creazione dell’azienda. Non si può modificare.",
       "checked": "Un contabile di questo Paese ha verificato queste regole.",
       "unchecked": "Nessun contabile del Paese ha ancora verificato queste regole. Le riveda con il Suo contabile.",
+      "none": "Reimbear non ha regole proprie per questo Paese. Vale ciò che inserisce la Sua azienda, e ciò che nessuno ha inserito non si indovina mai.",
       "abroad": "Si possono comunque aggiungere giustificativi di qualsiasi Paese e in qualsiasi valuta. Una spesa usa l’aliquota del suo giorno.",
-      "vat": "IVA: {{country}}",
-      "vatOther": "Un’aliquota che manca qui è aggiunta da un contabile, nelle impostazioni contabili.",
-      "vatLink": "Aprire le impostazioni contabili",
-      "mileage": "Viaggi con il proprio veicolo",
-      "mileageText": "L’indennità per chilometro ha una pagina propria. Anche i contabili e i responsabili possono modificarla.",
-      "mileageLink": "Aprire le indennità chilometriche",
-      "sources": "Da dove vengono queste regole"
+      "state": {
+        "ours": "Da Reimbear",
+        "yours": "La Sua azienda",
+        "missing": "Manca"
+      },
+      "taxes": {
+        "name": "Imposte",
+        "ours": "Queste sono le aliquote di oggi. Un contabile aggiunge quella che manca.",
+        "printed": "Restano come le stampa ogni giustificativo e fanno parte del costo. Il Suo contabile può dirLe che cosa si può recuperare.",
+        "yours": "La Sua contabilità ha inserito queste aliquote: {{rates}}.",
+        "missing": "La Sua azienda recupera l’imposta, e nessuno ha ancora inserito le sue aliquote. Finché un contabile non lo fa, non si recupera nulla.",
+        "action": "Aprire le aliquote"
+      },
+      "mileage": {
+        "name": "Chilometri",
+        "ours": "Le indennità ufficiali del Paese. I contabili e i responsabili possono fissarne altre.",
+        "yours": "La Sua azienda ha fissato le proprie indennità.",
+        "missing": "Nessuno ha ancora fissato un’indennità. I viaggi aspettano finché non ce n’è una.",
+        "action": "Aprire le indennità chilometriche"
+      },
+      "retention": {
+        "name": "Conservazione dei giustificativi",
+        "ours_one": "La legge chiede almeno {{count}} anno.",
+        "ours_other": "La legge chiede almeno {{count}} anni.",
+        "unconfirmed_one": "Non abbiamo potuto confermare che cosa chiede la legge: Reimbear conta quindi almeno {{count}} anno.",
+        "unconfirmed_other": "Non abbiamo potuto confermare che cosa chiede la legge: Reimbear conta quindi almeno {{count}} anni.",
+        "yours_one": "La Sua azienda li conserva per {{count}} anno.",
+        "yours_other": "La Sua azienda li conserva per {{count}} anni.",
+        "missing": "Nessuno ha inserito una durata. Finché un amministratore non lo fa, non si cancella nulla.",
+        "action": "Andare alla durata"
+      },
+      "bank": {
+        "name": "File per la banca",
+        "file": "Un file di pagamento nel formato pain.001, che le banche accettano, in {{currency}}.",
+        "list": "Nessun file per la Sua banca. Riceve un elenco da ricopiare, con il nome, il conto, l’importo e il riferimento."
+      }
     },
     "retention": {
       "title": "Per quanto si conservano i giustificativi",
-      "text": "{{years}} anni, contati dalla fine dell’anno in cui sono stati inviati.",
-      "minimum": "Il minimo per il Suo Paese è di {{minimum}} anni. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "text_one": "{{count}} anno, contato dalla fine dell’anno in cui sono stati inviati.",
+      "text_other": "{{count}} anni, contati dalla fine dell’anno in cui sono stati inviati.",
+      "minimum_one": "Il minimo per il Suo Paese è di {{count}} anno. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "minimum_other": "Il minimo per il Suo Paese è di {{count}} anni. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
       "years": "Numero di anni",
       "wrong": "Inserisca un numero intero da {{minimum}} a 30.",
       "hint": "Almeno {{minimum}} per il Suo Paese. Un periodo più lungo vale anche per i giustificativi già inviati. Uno più breve vale solo per quelli inviati da ora in poi: gli altri mantengono quello più lungo.",
-      "saved": "Salvato. I giustificativi si conservano per {{years}} anni.",
-      "savedShorter": "Salvato. I giustificativi inviati da ora in poi si conservano per {{years}} anni. Quelli già inviati mantengono il periodo più lungo."
+      "saved_one": "Salvato. I giustificativi si conservano per {{count}} anno.",
+      "saved_other": "Salvato. I giustificativi si conservano per {{count}} anni.",
+      "savedShorter_one": "Salvato. I giustificativi inviati da ora in poi si conservano per {{count}} anno. Quelli già inviati mantengono il periodo più lungo.",
+      "savedShorter_other": "Salvato. I giustificativi inviati da ora in poi si conservano per {{count}} anni. Quelli già inviati mantengono il periodo più lungo.",
+      "none": "Non si cancella nulla finché non inserisce per quanto tempo la Sua azienda conserva i giustificativi.",
+      "noMinimum": "Reimbear non ha regole per il Suo Paese. Il Suo contabile può dirLe per quanto tempo lo chiede la legge. Dopo il passaggio a un periodo più breve, i giustificativi già inviati mantengono quello più lungo.",
+      "hintNoMinimum": "Reimbear non ha regole per il Suo Paese: chieda al Suo contabile. Gli anni si contano dalla fine dell’anno civile. Se i Suoi conti si chiudono un altro giorno, scelga un anno in più. Un periodo più lungo vale anche per i giustificativi già inviati, uno più breve solo per quelli inviati da ora in poi."
     }
   },
   "accounting": {

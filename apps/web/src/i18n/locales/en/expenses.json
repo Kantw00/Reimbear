@@ -64,7 +64,30 @@
     "setUp": {
       "title": "Finish the set-up: add the AI key",
       "text": "Reimbear reads each receipt and fills in its expense. For that it needs the key of your company at Anthropic. Until it is there, receipts are kept and wait.",
-      "action": "Add the AI key"
+      "action": "Add the AI key",
+      "own": {
+        "title": "Finish the set-up",
+        "text": "Reimbear has no rules for {{country}}, and guesses nothing. This is still missing:",
+        "key": {
+          "name": "AI key",
+          "text": "Receipts are kept and wait until it is there."
+        },
+        "taxes": {
+          "name": "Tax rates",
+          "text": "Nothing is claimed back until an accountant enters them.",
+          "action": "Open the tax rates"
+        },
+        "mileage": {
+          "name": "Mileage rate",
+          "text": "Trips wait until there is one.",
+          "action": "Set a mileage rate"
+        },
+        "retention": {
+          "name": "Period for keeping receipts",
+          "text": "Nothing is erased until you enter it.",
+          "action": "Enter the period"
+        }
+      }
     },
     "lines": {
       "select": "Select {{name}}",

@@ -52,6 +52,19 @@ const REFUSALS: Record<string, readonly string[]> = {
   'DELETE /mileage/rates/{id}': ['RATE_IN_THE_PAST', 'CHANGED_MEANWHILE'],
   'PATCH /rules/{id}': ['CHANGED_MEANWHILE'],
   'DELETE /rules/{id}': ['CHANGED_MEANWHILE'],
+  'PUT /policy': [
+    ...['CHANGED_MEANWHILE', 'UNKNOWN_CATEGORY', 'UNKNOWN_COUNTRY', 'LIMIT_TWICE', 'RULE_INCOMPLETE'],
+    ...['AMOUNT_INVALID', 'PLACE_INVALID', 'PLACE_TWICE'],
+  ],
+  'POST /policy/places': ['PLACE_EXISTS', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY'],
+  'PUT /policy/places': ['PLACE_TWICE', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY', 'AMOUNT_INVALID', 'PLACE_INVALID'],
+  'PATCH /policy/places/{id}': ['CHANGED_MEANWHILE'],
+  'DELETE /policy/places/{id}': ['CHANGED_MEANWHILE'],
+  'POST /policy/exceptions': [
+    ...['EXCEPTION_EXISTS', 'LIMIT_REACHED', 'UNKNOWN_TEAM', 'UNKNOWN_COUNTRY', 'UNKNOWN_CATEGORY', 'UNKNOWN_LIMIT'],
+  ],
+  'PATCH /policy/exceptions/{id}': ['CHANGED_MEANWHILE'],
+  'DELETE /policy/exceptions/{id}': ['CHANGED_MEANWHILE'],
   'POST /reports': ['EXPENSE_IN_REPORT', 'UNKNOWN_EXPENSE', 'REPORT_FULL'],
   'PATCH /reports/{id}': ['REPORT_NOT_DRAFT', 'REPORT_IS_SINGLE', 'UNKNOWN_EXPENSE', 'REPORT_FULL'],
   'DELETE /reports/{id}': ['REPORT_NOT_DRAFT', 'REPORT_WAS_SUBMITTED', 'REPORT_IS_SINGLE'],
@@ -71,7 +84,13 @@ const REFUSALS: Record<string, readonly string[]> = {
   'POST /exports': [
     ...['ALREADY_EXPORTED', 'NOT_REVIEWED', 'TOO_MANY', 'ACCOUNTING_SETTINGS_MISSING', 'FEC_ACCOUNT_INVALID'],
   ],
-  'GET /exports/{id}/file': ['FEC_ONLY_IN_FRANCE', 'FEC_ACCOUNT_INVALID', 'SIREN_MISSING', 'CLOSING_DATE_MISSING'],
+  'GET /exports/{id}/file': [
+    'FEC_ONLY_IN_FRANCE',
+    'FEC_ONLY_IN_EUROS',
+    'FEC_ACCOUNT_INVALID',
+    'SIREN_MISSING',
+    'CLOSING_DATE_MISSING',
+  ],
   'POST /payments': [
     ...['ALREADY_IN_A_BATCH', 'BATCH_REFUSED', 'REVERSAL_LEFT_OUT', 'COMPANY_ACCOUNT_MISSING', 'COMPANY_ACCOUNT_HELD'],
     'TOO_MANY',

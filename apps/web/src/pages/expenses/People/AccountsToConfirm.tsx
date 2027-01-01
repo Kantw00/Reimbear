@@ -1,12 +1,12 @@
 import type { paths } from '@reimbear/api-types'
-import { type Country, can, TIME_ZONES } from '@reimbear/core'
+import { can, type TimeZone } from '@reimbear/core'
 import { useEffect, useEffectEvent, useId, useState } from 'react'
 import { keepForReturn, type Owner, takeAfterReturn } from '../../../api/after-sign-in.ts'
 import { api } from '../../../api/client.ts'
 import { useCompany } from '../../../api/company.tsx'
+import { useCompanyTimeZone } from '../../../api/companyTime.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import { useSession } from '../../../api/session.tsx'
-import { useCompanyCountry } from '../../../api/useCompanyCountry.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { useAddressed } from '../../../app/useAddressed.ts'
 import { Alert, Button, useToast } from '../../../components/index.ts'
@@ -48,7 +48,7 @@ function Waiting({ companyName, owner }: { companyName: string; owner: Owner }) 
   const [toDecide, setToDecide] = useState<ToDecide | null>(null)
   const [loading, setLoading] = useState(false)
   const [code, setCode] = useState<string | null>(null)
-  const country = useCompanyCountry()
+  const timeZone = useCompanyTimeZone()
   const keep = () => keepForReturn(SHOWN, owner, true)
 
   // They had decided to look before they had to sign in again, and come back to the same accounts.
@@ -87,7 +87,7 @@ function Waiting({ companyName, owner }: { companyName: string; owner: Owner }) 
           key={account.id}
           account={account}
           companyName={companyName}
-          country={country}
+          timeZone={timeZone}
           onDecided={() => void show()}
           onLeave={keep}
         />
@@ -103,13 +103,13 @@ type OneAccountProps = {
   account: Account
   companyName: string
   /** That of the company, whose time counts. */
-  country: Country | null
+  timeZone: TimeZone | null
   onDecided: () => void
   /** Called before the person leaves to sign in again. */
   onLeave: () => void
 }
 
-function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAccountProps) {
+function OneAccount({ account, companyName, timeZone, onDecided, onLeave }: OneAccountProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const errorText = useErrorText()
@@ -121,7 +121,7 @@ function OneAccount({ account, companyName, country, onDecided, onLeave }: OneAc
   const params = { path: { id: account.id } }
   const date = new Intl.DateTimeFormat(locale, {
     ...{ dateStyle: 'long', timeStyle: 'short' },
-    ...(country && { timeZone: TIME_ZONES[country] }),
+    ...(timeZone && { timeZone }),
   }).format(new Date(enteredAt))
 
   const proof = useProof(async (password) => {

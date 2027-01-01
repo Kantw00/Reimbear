@@ -1,11 +1,11 @@
-import { type Country, can, TIME_ZONES } from '@reimbear/core'
+import { type AnyCountry, can, DISTANCE_UNITS, TAX_MODES } from '@reimbear/core'
 import { retentionYears, rulesOf } from '@reimbear/countries'
 import { and, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { TOLD_TO_OTHERS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
-import { accountingSettings, expense, memberView, receipt, report } from '../db/expense-schema.ts'
+import { accountingSettings, expense, memberView, receipt, report, reportSubmission } from '../db/expense-schema.ts'
 import { recordSettingChange } from '../db/setting-changes.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
@@ -60,14 +60,24 @@ const settingsAnswer = answer(
   {
     country: text,
     currency: text,
+    timeZone: { ...text, description: 'It decides which day it is for the company' },
+    distanceUnit: { type: 'string', enum: DISTANCE_UNITS },
+    taxMode: {
+      ...{ type: 'string', enum: TAX_MODES },
+      description:
+        'How the taxes at home are written down: one on each line by its rate, or as the receipt prints them',
+    },
     vatRegistered: flag,
-    retentionYears: { type: 'integer' },
+    retentionYears: {
+      ...nullable({ type: 'integer' }),
+      description: 'Null when neither the company nor the rules of its country say a period: nothing is erased then',
+    },
     secondApprovalAbove: nullable({ type: 'integer' }),
     secondApproverId: nullable(text),
     countryRules: answer({
       checked: flag,
-      // The shortest period that a company of this country can choose.
-      retentionYears: { type: 'integer' },
+      // The shortest period that a company of this country can choose. Null where we have no rules: any is taken.
+      retentionYears: nullable({ type: 'integer' }),
       sources: listOf(answer({ topic: text, url: text, readOn: text, confirmed: flag })),
     }),
   },
@@ -145,7 +155,8 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
           if (approvalChange?.secondApproverId)
             await requireApprover(tx, member.companyId, approvalChange.secondApproverId)
           const years = retentionChange?.retentionYears
-          if (years != null && years < retentionYears(company.country)) throw new ApiError(422, 'RETENTION_TOO_SHORT')
+          if (years != null && years < (retentionYears(company.country) ?? 0))
+            throw new ApiError(422, 'RETENTION_TOO_SHORT')
 
           const after = { ...approvalChange, ...retentionChange, ...accountsChange }
           if (Object.keys(after).length > 0) {
@@ -155,7 +166,11 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
               .where(eq(accountingSettings.companyId, member.companyId))
           }
           const settings = inForce({ ...stored, ...after }, company)
-          if (settings.retentionYears > inForce(stored, company).retentionYears) await keepLonger(tx, settings)
+          // Without a period until now, no receipt has a last day. Each gets one with the first period.
+          const yearsBefore = inForce(stored, company).retentionYears ?? 0
+          if (settings.retentionYears !== null && settings.retentionYears > yearsBefore) {
+            await keepLonger(tx, member.companyId, settings.retentionYears)
+          }
           if (approvalChange) await tellApprovalRulesChanged(tx, deps, member)
           for (const { area, change } of changes) {
             if (change) {
@@ -175,11 +190,15 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
 }
 
 function shown(settings: AccountingSettings, withAccounts: boolean) {
-  const { country, currency, vatRegistered, retentionYears, secondApprovalAbove, secondApproverId } = settings
+  const { country, currency, timeZone, distanceUnit, taxMode } = settings
+  const { vatRegistered, retentionYears, secondApprovalAbove, secondApproverId } = settings
   const { employeesAccount, employeesAccountName, journal, journalName, exportFormat, siren } = settings
   return {
     country,
     currency,
+    timeZone,
+    distanceUnit,
+    taxMode,
     vatRegistered,
     retentionYears,
     secondApprovalAbove,
@@ -189,7 +208,7 @@ function shown(settings: AccountingSettings, withAccounts: boolean) {
   }
 }
 
-function countryRules(country: Country) {
+function countryRules(country: AnyCountry) {
   const { checked, sources } = rulesOf(country)
   return { checked, retentionYears: retentionYears(country), sources }
 }
@@ -205,12 +224,29 @@ async function requireApprover(tx: Tx, companyId: string, userId: string): Promi
 
 /**
  * Moves the end of the period of every receipt that was submitted, never to an earlier day. The period is counted from
- * the end of the year of the submission, or of the review when that came later, in the country of the company. It is
- * calculated again from there: adding to the day that is stored would add twice after a period that went down and up.
+ * the end of the year of the last submission, or of the review when that came later. It is calculated again from there:
+ * adding to the day that is stored would add twice after a period that went down and up.
+ *
+ * `lockedAt` is only the first submission. The last one is found in what was sent, because a receipt can have been sent
+ * again and then left its expense, and without a period no day was written down for it then.
  */
-async function keepLonger(tx: Tx, { companyId, country, retentionYears }: AccountingSettings): Promise<void> {
-  const started = sql`greatest(${receipt.lockedAt}, max(${report.reviewedAt})) at time zone ${TIME_ZONES[country]}`
+async function keepLonger(tx: Tx, companyId: string, retentionYears: number): Promise<void> {
+  const sent = tx.$with('sent').as(
+    tx
+      .select({
+        receiptId: sql<string>`(each.expense #>> '{row,receiptId}')::uuid`.as('receipt_id'),
+        at: sql<Date>`max(${reportSubmission.at})`.as('last_sent_at'),
+      })
+      .from(reportSubmission)
+      .crossJoin(sql`jsonb_array_elements(${reportSubmission.content} -> 'expenses') as each (expense)`)
+      .where(eq(reportSubmission.companyId, companyId))
+      .groupBy(sql`1`),
+  )
+  // The zone in which the erasure counts the same year.
+  const timeZone = sql`(select time_zone from app.retention_rule where company_id = ${companyId})`
+  const started = sql`greatest(${receipt.lockedAt}, max(${sent.at}), max(${report.reviewedAt})) at time zone ${timeZone}`
   const kept = tx
+    .with(sent)
     .select({
       id: receipt.id,
       until: sql<string>`make_date(extract(year from ${started})::integer + ${retentionYears}::integer, 12, 31)`.as(
@@ -218,6 +254,7 @@ async function keepLonger(tx: Tx, { companyId, country, retentionYears }: Accoun
       ),
     })
     .from(receipt)
+    .leftJoin(sent, eq(sent.receiptId, receipt.id))
     .leftJoin(expense, and(eq(expense.companyId, receipt.companyId), eq(expense.receiptId, receipt.id)))
     .leftJoin(report, and(eq(report.companyId, expense.companyId), eq(report.id, expense.reportId)))
     .where(and(eq(receipt.companyId, companyId), sql`${receipt.lockedAt} is not null`))

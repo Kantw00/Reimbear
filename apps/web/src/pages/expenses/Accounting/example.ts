@@ -1,4 +1,4 @@
-import { bookLines, type Currency, vatOf } from '@reimbear/core'
+import { bookLines, vatOf } from '@reimbear/core'
 import { buildCsv, buildFec, type CsvFormat, type Entry, entriesOf, isFrenchAccount } from '@reimbear/exports'
 import { type Draft, shareOf } from './draft.ts'
 
@@ -71,7 +71,7 @@ export function entryOf({ row, gross }: Example, draft: Draft, { currency, vatRa
       journalName: orMissing(draft.texts.journalName),
       firstNumber: 1,
       employeesAccountName: orMissing(draft.texts.employeesAccountName),
-      currency: currency as Currency,
+      currency,
     },
   )
   if (!entry) throw new Error('The example was not booked')

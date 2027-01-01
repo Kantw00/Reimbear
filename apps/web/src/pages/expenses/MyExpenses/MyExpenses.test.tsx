@@ -962,6 +962,78 @@ test.each<[string, Role[], Home['reading']]>([
   expect(screen.queryByText(SET_UP)).not.toBeInTheDocument()
 })
 
+const SET_UP_OWN = 'Finish the set-up'
+
+/** What the server says to an administrator of a company in a country, with what it has entered. */
+function companyIn(country: string, entered: { taxMode?: string; years?: number; vat?: object[]; mileage?: object[] }) {
+  const { taxMode = 'rates', years = null, vat = [], mileage = [] } = entered
+  const place = { country, currency: 'KES', timeZone: 'Africa/Nairobi' }
+  return {
+    'GET /api/companies/current': () => json(place),
+    'GET /api/accounting-settings': () => json({ ...place, taxMode, retentionYears: years }),
+    'GET /api/vat-rates': () => json({ country: null, own: vat, ownOnOtherDays: [] }),
+    'GET /api/mileage/rates': () => json({ rates: mileage, changes: [], country: { options: [], checked: false } }),
+  } satisfies Answers
+}
+const missing = () =>
+  within(screen.getByRole('region', { name: SET_UP_OWN }))
+    .getAllByRole('link')
+    .map((link) => [link.textContent, link.getAttribute('href')])
+const TAXES = ['Open the tax rates', '/settings/accounting#vat-rates']
+const MILEAGE = ['Set a mileage rate', '/settings/mileage']
+const PERIOD = ['Enter the period', '/settings/rules#retention']
+
+test('an administrator in Kenya is told all that nobody has entered, with the way to each', async () => {
+  open({ reading: NO_KEY }, { roles: ['admin'], more: companyIn('KE', {}) })
+  const part = await screen.findByRole('region', { name: SET_UP_OWN })
+  expect(part).toHaveTextContent('Reimbear has no rules for Kenya, and guesses nothing.')
+  expect(part).toHaveTextContent('Tax rates Nothing is claimed back until an accountant enters them.')
+  expect(part).toHaveTextContent('Period for keeping receipts Nothing is erased until you enter it.')
+  expect(missing()).toEqual([['Add the AI key', '/settings/reading'], TAXES, MILEAGE, PERIOD])
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+const RATE = { id: newId(), vehicleKind: 'car', fromDay: '2026-01-01', perKm: '45' }
+const VAT = { id: newId(), label: 'VAT', rate: 1600, from: '2026-01-01', until: null }
+
+test.each([
+  ['its taxes are as printed', { taxMode: 'printed' }, [MILEAGE, PERIOD]],
+  ['its rates are entered', { vat: [VAT] }, [MILEAGE, PERIOD]],
+  ['a mileage rate is set', { mileage: [RATE] }, [TAXES, PERIOD]],
+  [
+    'a mileage rate was taken back',
+    { mileage: [RATE, { ...RATE, fromDay: '2026-01-02', perKm: null }], years: 7 },
+    [TAXES, MILEAGE],
+  ],
+])('a company in Kenya is asked only for what is still missing when %s', async (_when, entered, left) => {
+  open({}, { roles: ['admin'], more: companyIn('KE', entered) })
+  await screen.findByRole('region', { name: SET_UP_OWN })
+  expect(missing()).toEqual(left)
+})
+
+test.each<{ when: string; roles: Role[]; answers: Answers; isAsked: boolean }>([
+  {
+    when: 'all is entered in Kenya',
+    roles: ['admin'],
+    answers: companyIn('KE', { vat: [VAT], mileage: [RATE], years: 7 }),
+    isAsked: true,
+  },
+  { when: 'the person is an employee in Kenya', roles: ['employee'], answers: companyIn('KE', {}), isAsked: false },
+  { when: 'the company is in Switzerland', roles: ['admin'], answers: companyIn('CH', {}), isAsked: false },
+])('nothing is said to be missing when $when', async ({ roles, answers, isAsked }) => {
+  const { calls } = open({}, { roles, more: answers })
+  expect(await screen.findByText('No expenses yet')).toBeInTheDocument()
+  await waitFor(() => expect(calls.some(({ key }) => key === 'GET /api/vat-rates')).toBe(isAsked))
+  expect(screen.queryByRole('region', { name: SET_UP_OWN })).not.toBeInTheDocument()
+})
+
+test('a company in Switzerland without the AI key is told of the key alone, as before', async () => {
+  const { calls } = open({ reading: NO_KEY }, { roles: ['admin'], more: companyIn('CH', {}) })
+  expect(await screen.findByRole('region', { name: SET_UP })).toBeInTheDocument()
+  expect(screen.queryByText(SET_UP_OWN)).not.toBeInTheDocument()
+  expect(calls.map(({ key }) => key)).not.toContain('GET /api/mileage/rates')
+})
+
 test('what a person gets back says where it goes, what is taken off and what comes later', async () => {
   const taken = reportOf({
     title: 'Taxi Morgenrot',

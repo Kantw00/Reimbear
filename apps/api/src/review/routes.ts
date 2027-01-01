@@ -1,3 +1,4 @@
+import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import type { FastifyInstance } from 'fastify'
 import { CORRECTIONS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
@@ -32,7 +33,7 @@ const version = { type: 'integer', minimum: 1 }
 /** An empty one is refused with a code of its own. */
 const reason = { type: 'string', maxLength: 1000 }
 const percent = { type: 'integer', minimum: 0, maximum: 100 }
-const vatRate = { type: 'integer', minimum: 0, maximum: 3000, description: 'In hundredths of a percent' }
+const vatRate = { type: 'integer', minimum: 0, maximum: HIGHEST_TAX_RATE, description: 'In hundredths of a percent' }
 const days = { from: day, to: day }
 
 const number = { type: 'integer' }

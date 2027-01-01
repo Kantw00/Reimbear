@@ -1,3 +1,4 @@
+import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { uuid } from '../id-schema.ts'
 import { measured } from '../mileage/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
@@ -51,10 +52,14 @@ const parts = {
   /** Without `vat`, it is calculated from the rate, which is in hundredths of a percent. */
   lines: {
     ...list(
-      closed({ vatRate: { type: 'integer', minimum: 0, maximum: 3000 }, gross: amount(1), vat: orNull(amount(0)) }, [
-        'vatRate',
-        'gross',
-      ]),
+      closed(
+        {
+          vatRate: { type: 'integer', minimum: 0, maximum: HIGHEST_TAX_RATE },
+          gross: amount(1),
+          vat: orNull(amount(0)),
+        },
+        ['vatRate', 'gross'],
+      ),
     ),
     maxItems: 10,
   },

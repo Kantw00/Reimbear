@@ -1,3 +1,4 @@
+import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { and, asc, eq, gte, isNull, lte, or } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { SETTINGS } from '../auth/person-limits.ts'
@@ -17,7 +18,7 @@ const LABEL_LENGTH = 100
 
 type State = { rate: number; label: string; from: string; until: string | null }
 
-const rate = { type: 'integer', minimum: 0, maximum: 3_000 }
+const rate = { type: 'integer', minimum: 0, maximum: HIGHEST_TAX_RATE }
 const ownRate = answer({ id: text, rate: { type: 'integer' }, label: text, from: text, until: nullable(text) })
 
 export function vatRateRoutes(app: FastifyInstance, deps: Deps): void {

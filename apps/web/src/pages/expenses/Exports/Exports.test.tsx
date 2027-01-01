@@ -68,14 +68,14 @@ const file = (name: string) =>
 
 type Answers = Parameters<typeof mockApi>[0]
 
-function signIn(own: Answers = {}, country = 'CH') {
+function signIn(own: Answers = {}, country = 'CH', currency = country === 'FR' ? 'EUR' : 'CHF') {
   const user = { id: jonas.userId, name: jonas.name, email: 'jonas@acme.test', locale: i18n.language }
   const answers: Answers = {
     'GET /api/setup': () => json({ setupNeeded: false, signups: 'closed' }),
     'GET /api/session': () => json({ user, method: 'password+totp', next: null, ssoCompanyId: null }),
     'GET /api/companies': () =>
       json({ companies: [{ id: COMPANY, name: 'Acme', roles: ['accountant'], ssoRequired: false }] }),
-    'GET /api/companies/current': () => json({ country, currency: 'CHF' }),
+    'GET /api/companies/current': () => json({ country, currency }),
     'GET /api/exports/ready': () => json(READY),
     'GET /api/exports': () => json(past()),
     ...own,
@@ -276,6 +276,15 @@ test('a company elsewhere is not offered the FEC, and a file that is refused say
   expect((await screen.findAllByText(/^Your roles do not allow this/)).length).toBeGreaterThan(0)
   expect(saved).toEqual([])
   expect(screen.queryByRole('button', { name: /FEC/ })).not.toBeInTheDocument()
+})
+
+test('a company in France that counts in another currency is not offered the FEC', async () => {
+  signIn({ 'GET /api/exports': () => json(past(pastExport(7))) }, 'FR', 'CHF')
+  renderApp('/exports')
+  expect(await button('CSV of export 7')).toBeInTheDocument()
+  expect(await screen.findByRole('combobox', { name: 'Format' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /FEC/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('option', { name: /FEC/ })).not.toBeInTheDocument()
 })
 
 test('older exports follow the first page', async () => {

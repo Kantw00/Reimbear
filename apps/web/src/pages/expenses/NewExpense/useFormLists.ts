@@ -1,6 +1,7 @@
-import { isCountry, todayIn } from '@reimbear/core'
+import { latestDay } from '@reimbear/core'
 import { useMemo } from 'react'
 import { api } from '../../../api/client.ts'
+import { companyDay } from '../../../api/companyTime.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { useLocale } from '../../../i18n/index.ts'
 import { draftReports } from './reportRoutes.ts'
@@ -25,7 +26,9 @@ export function useFormLists() {
       home: country,
       companyCurrency: currency,
       locale,
-      today: isCountry(country) ? todayIn(country, new Date()) : new Date().toISOString().slice(0, 10),
+      /** Where the company is. It decides which VAT rates a form without a date offers. */
+      today: companyDay(settings.data),
+      latestDay: latestDay(new Date()),
       categories: found,
       asksWho: new Set(found.filter(({ needsAttendees }) => needsAttendees).map(({ id }) => id)),
       projects: projects.data.projects,

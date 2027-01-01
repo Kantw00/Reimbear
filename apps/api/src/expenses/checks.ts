@@ -73,7 +73,7 @@ export async function findingsOf(
   const rules = (await companyRules(tx)).map(({ rule }) => rule)
   const hashes = await hashesOf(tx, companyId, judged)
   const duplicates = await possibleDuplicates(tx, companyId, judged)
-  const submittedOn = todayIn(settings.country, new Date())
+  const submittedOn = todayIn(settings.timeZone, new Date())
   // Also while a key that the company gave does not work: whoever approves expects to be told what nobody read.
   const areReceiptsRead = stateOf(deps, await readingSettingsOf(tx, companyId)) !== 'off'
   const areTripsMeasured = mapsStateOf(deps, await mapsSettingsOf(tx, companyId)) === 'working'
@@ -184,7 +184,8 @@ async function vatFlags(tx: Tx, settings: AccountingSettings, { row, lines }: Fu
       if (!lines.every(({ vatRate }) => isUsual(vatRate))) flags.push('unusual-rate')
     }
   }
-  if (settings.country === 'FR' && needsCompanyName(row, lines)) flags.push('invoice-needs-company-name')
+  const isInEuros = settings.currency === 'EUR'
+  if (settings.country === 'FR' && isInEuros && needsCompanyName(row, lines)) flags.push('invoice-needs-company-name')
   return flags
 }
 

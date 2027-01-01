@@ -66,6 +66,9 @@ export function acme(): Company {
     settings: {
       country: 'CH',
       currency: 'CHF',
+      timeZone: 'Europe/Zurich',
+      distanceUnit: 'km',
+      taxMode: 'rates',
       vatRegistered: true,
       retentionYears: 10,
       secondApprovalAbove: null,

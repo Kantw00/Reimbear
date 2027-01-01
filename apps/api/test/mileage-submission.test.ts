@@ -245,7 +245,7 @@ describe('a rate that was set by the person who drove', () => {
   async function managers() {
     const company = await companyIn(superDb, 'FR')
     const [max, nina] = [await company.person('Max', ['manager']), await company.person('Nina', ['manager'])]
-    const today = todayIn('FR', new Date())
+    const today = todayIn('Europe/Paris', new Date())
     const [driving, other] = [driver(server, superDb, max), driver(server, superDb, nina)]
     const set = async (by: typeof driving, perKm: string | null, vehicleKind = 'car') =>
       expect(await by.send('PUT', '/mileage/rates', { vehicleKind, fromDay: today, perKm })).toMatchObject({
@@ -277,7 +277,7 @@ describe('a rate that was set by the person who drove', () => {
     const company = await companyIn(superDb, 'FR')
     const [ada, max] = [await company.person('Ada', ['admin']), await company.person('Max', ['manager'])]
     const [admin, driving] = [driver(server, superDb, ada), driver(server, superDb, max)]
-    const today = todayIn('FR', new Date())
+    const today = todayIn('Europe/Paris', new Date())
     const [yesterday, tomorrow] = [-1, 1].map((days) => {
       const day = new Date(`${today}T12:00:00Z`)
       day.setUTCDate(day.getUTCDate() + days)

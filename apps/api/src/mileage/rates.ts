@@ -1,5 +1,5 @@
-import { type Country, can, todayIn } from '@reimbear/core'
-import { type MileageOption, mileageOn, rulesOf } from '@reimbear/countries'
+import { can, todayIn } from '@reimbear/core'
+import { type MileageOption, rulesOf } from '@reimbear/countries'
 import { and, asc, desc, eq, lte } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { stillAllowed } from '../auth/still-allowed.ts'
@@ -12,7 +12,9 @@ import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { notify } from '../notices/notify.ts'
+import { type CompanySettings, companyOf } from '../settings/starter.ts'
 import {
+  officialOptionsOn,
   ownRateOn,
   type Payer,
   type PayRule,
@@ -79,8 +81,8 @@ export async function optionsOn(
   return { options, source: options[0]?.source ?? null, checked: rulesOf(payer.country).checked }
 }
 
-function countryOptionsOn({ country }: Payer, day: string): OfferedOption[] {
-  return (mileageOn(country, day) ?? []).map((option) => {
+function countryOptionsOn(payer: Payer, day: string): OfferedOption[] {
+  return officialOptionsOn(payer, day).map((option) => {
     const { id, vehicle, variant, system, purpose, limits, knownUntil } = option
     const rule = ruleOfOption(option)
     return { id, vehicle, variant, system, purpose, source: 'country', rule, limits, knownUntil }
@@ -113,7 +115,7 @@ export async function listRates(
       if (!last) throw new Error('A rate has no change in the history')
       return { id: rate.id, ...valuesOf(rate), setBy: last.by, setAt: last.at }
     })
-    const options = countryOptionsOn(payer, todayIn(payer.country, new Date()))
+    const options = countryOptionsOn(payer, todayIn(payer.timeZone, new Date()))
     return { rates, changes, country: { options, checked: rulesOf(payer.country).checked } }
   })
 }
@@ -166,9 +168,9 @@ export async function changeRate(deps: Deps, member: Member, input: RateInput & 
   const { companyId, userId: actorId } = member
   const { vehicleKind, fromDay, perKm } = input
   return withCompany(deps.db, companyId, async (tx) => {
-    const country = await lockRates(tx, member)
-    await requireRight(tx, member, country, fromDay)
-    if (perKm === null && !hasOfficialRate(country, vehicleKind, fromDay)) {
+    const company = await lockRates(tx, member)
+    await requireRight(tx, member, company, fromDay)
+    if (perKm === null && !hasOfficialRate(company, vehicleKind, fromDay)) {
       throw new ApiError(422, 'MILEAGE_RATE_MISSING')
     }
     const [before] = await tx
@@ -209,7 +211,7 @@ export async function changeRate(deps: Deps, member: Member, input: RateInput & 
       before: before ? valuesOf(before) : null,
       after: valuesOf(after),
     })
-    await requireRight(tx, member, country, fromDay)
+    await requireRight(tx, member, company, fromDay)
     return { id: after.id, ...valuesOf(after) }
   })
 }
@@ -232,14 +234,14 @@ export async function deleteRate(
 ): Promise<void> {
   const { companyId, userId: actorId } = member
   await withCompany(deps.db, companyId, async (tx) => {
-    const country = await lockRates(tx, member)
+    const company = await lockRates(tx, member)
     const [before] = await tx
       .delete(mileageRate)
       .where(and(eq(mileageRate.companyId, companyId), eq(mileageRate.id, id)))
       .returning()
     if (!before) throw notFound()
     // The rate comes back with the transaction.
-    await requireRight(tx, member, country, before.fromDay)
+    await requireRight(tx, member, company, before.fromDay)
     if (expectedPerKm !== undefined) requireSeen(before.perKm, expectedPerKm)
     await tellRateChanged(tx, deps, member, { before })
     await recordSettingChange(tx, deps, {
@@ -250,31 +252,30 @@ export async function deleteRate(
       before: valuesOf(before),
       after: null,
     })
-    await requireRight(tx, member, country, before.fromDay)
+    await requireRight(tx, member, company, before.fromDay)
   })
 }
 
 /** Makes the changes of the rates of a company follow one another, so that each records the values that it replaced. */
-async function lockRates(tx: Tx, member: Member): Promise<Country> {
-  const [settings] = await tx
-    .select({ country: companySettings.country })
+async function lockRates(tx: Tx, member: Member): Promise<CompanySettings> {
+  await tx
+    .select({ companyId: companySettings.companyId })
     .from(companySettings)
     .where(eq(companySettings.companyId, member.companyId))
     .for('no key update')
-  if (!settings) throw new Error('The settings of the company were not found')
-  return settings.country
+  return companyOf(tx, member.companyId)
 }
 
-function hasOfficialRate(country: Country, kind: VehicleKind, day: string): boolean {
-  return (mileageOn(country, day) ?? []).some(({ vehicle }) => vehicle === kind)
+function hasOfficialRate(company: CompanySettings, kind: VehicleKind, day: string): boolean {
+  return officialOptionsOn(company, day).some(({ vehicle }) => vehicle === kind)
 }
 
 /**
  * Refuses someone who may not change what goes from this day on. It is asked under the lock, and once more after the
  * change is recorded, which may have waited for the activity log.
  */
-async function requireRight(tx: Tx, member: Member, country: Country, fromDay: string): Promise<void> {
-  const isPast = fromDay < todayIn(country, new Date())
+async function requireRight(tx: Tx, member: Member, { timeZone }: CompanySettings, fromDay: string): Promise<void> {
+  const isPast = fromDay < todayIn(timeZone, new Date())
   await stillAllowed(tx, member, (may) => {
     if (!may('mileage-rate.manage')) return false
     if (isPast && !may('settings.manage')) throw new ApiError(422, 'RATE_IN_THE_PAST')

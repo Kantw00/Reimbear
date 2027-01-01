@@ -28,7 +28,7 @@ const REFUSALS = [
   ...['REPORT_NOT_APPROVED', 'ACCOUNT_MISSING', 'ACCOUNT_INVALID', 'VAT_ACCOUNT_MISSING'],
   ...['ALREADY_REVERSED', 'NOT_REVIEWED', 'IS_A_REVERSAL'],
   ...['ALREADY_EXPORTED', 'TOO_MANY', 'ACCOUNTING_SETTINGS_MISSING', 'FEC_ACCOUNT_INVALID', 'FEC_ONLY_IN_FRANCE'],
-  ...['SIREN_MISSING', 'CLOSING_DATE_MISSING'],
+  ...['FEC_ONLY_IN_EUROS', 'SIREN_MISSING', 'CLOSING_DATE_MISSING'],
   ...['ALREADY_IN_A_BATCH', 'BATCH_REFUSED', 'REVERSAL_LEFT_OUT', 'COMPANY_ACCOUNT_MISSING', 'BATCH_CLOSED'],
   ...['COMPANY_ACCOUNT_HELD'],
   ...[
@@ -42,6 +42,8 @@ const REFUSALS = [
   ],
   ...['MAPS_OFF', 'MAPS_DOWN', 'MAPS_LIMIT', 'MAPS_KEY_REFUSED', 'MAPS_KEY_MISSING', 'MAPS_KEY_OF_INSTALLATION'],
   ...['UNKNOWN_PLACE', 'UNKNOWN_WAY', 'NO_WAY'],
+  ...['LIMIT_TWICE', 'RULE_INCOMPLETE', 'PLACE_EXISTS', 'PLACE_TWICE', 'EXCEPTION_EXISTS', 'UNKNOWN_LIMIT'],
+  ...['AMOUNT_INVALID', 'PLACE_INVALID'],
   ...['FORBIDDEN', 'NOT_FOUND', 'INVALID_REQUEST'],
 ]
 
@@ -93,7 +95,7 @@ const FLAGS = [
   ...['charged-far-from-rate', 'rate-not-verified', 'vat-differs', 'unusual-rate', 'rates-unknown'],
   ...['differs-from-reading', 'doubted-by-reading', 'typed-by-hand', 'invoice-needs-company-name'],
   ...['new-vehicle', 'vehicle-changed', 'mileage-limit', 'rate-set-by-driver', 'mileage-year-set-right'],
-  ...['distance-changed', 'distance-not-measured'],
+  ...['distance-changed', 'distance-not-measured', 'policy-amount', 'policy-booking'],
 ]
 
 function group(language: Language, name: string): Catalogue {

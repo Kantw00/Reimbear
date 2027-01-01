@@ -128,7 +128,13 @@ export async function exportRoutes(app: FastifyInstance, deps: Deps): Promise<vo
           400: refusal('INVALID_REQUEST'),
           404: refusal('NOT_FOUND'),
           422: {
-            ...refusal('FEC_ONLY_IN_FRANCE', 'SIREN_MISSING', 'CLOSING_DATE_MISSING', 'FEC_ACCOUNT_INVALID'),
+            ...refusal(
+              'FEC_ONLY_IN_FRANCE',
+              'FEC_ONLY_IN_EUROS',
+              'SIREN_MISSING',
+              'CLOSING_DATE_MISSING',
+              'FEC_ACCOUNT_INVALID',
+            ),
             description: FOREIGN_ACCOUNTS,
           },
         },

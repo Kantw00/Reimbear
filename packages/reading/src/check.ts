@@ -1,4 +1,4 @@
-import { isCountry, isCountryCode, isCurrencyCode } from '@reimbear/core'
+import { isAnyCountry, isCountry, isCurrencyCode } from '@reimbear/core'
 import type { Field, ReadingHints, ReceiptFields, Tax } from './types.ts'
 
 const OLDEST_YEARS = 2
@@ -21,7 +21,7 @@ export function reviewReading(fields: ReceiptFields, hints: ReadingHints): Recei
 
   return {
     ...fields,
-    country: doubtIf(country, (value) => !isCountryCode(value)),
+    country: doubtIf(country, (value) => !isAnyCountry(value)),
     date: doubtIf(date, (value) => value > hints.today || value < yearsBefore(hints.today, OLDEST_YEARS)),
     total: doubtIf(total, (value) => value <= 0 || tooMuchTax || tooMuchTip),
     currency: doubtIf(currency, (value) => !isCurrencyCode(value)),

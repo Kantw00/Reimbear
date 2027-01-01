@@ -1,6 +1,6 @@
-import { type Country, todayIn } from '@reimbear/core'
 import { useState } from 'react'
 import { api } from '../../../api/client.ts'
+import { companyDay } from '../../../api/companyTime.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Table, type TableColumn } from '../../../components/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
@@ -68,8 +68,8 @@ function Content({ data, settings, isAdmin, onChanged }: ContentProps) {
   const locale = useLocale()
   const { rates, changes, country } = data
   const { currency, countryRules } = settings
-  // The day in the country of the company, as the server counts it.
-  const today = todayIn(settings.country as Country, new Date())
+  // The day where the company is, as the server counts it.
+  const today = companyDay(settings)
   const [changed, setChanged] = useState<{ vehicle: VehicleKind; back: boolean } | null>(null)
   const [removedId, setRemovedId] = useState<string | null>(null)
   // As it is now: somebody else can change it while the dialog is open.
@@ -127,7 +127,7 @@ function Content({ data, settings, isAdmin, onChanged }: ContentProps) {
           amountOf={amountOf}
           currency={currency}
           // The day where the company is, wherever whoever reads it is.
-          dayOf={(at) => todayIn(settings.country as Country, new Date(at))}
+          dayOf={(at) => companyDay(settings, new Date(at))}
         />
       </Section>
       {country.options.length > 0 && (

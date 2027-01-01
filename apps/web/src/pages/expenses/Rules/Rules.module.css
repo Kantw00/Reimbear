@@ -19,7 +19,8 @@
 }
 
 .rules h3,
-.countryPart h3 {
+.countryPart h3,
+.topics h3 {
   font-size: var(--rb-font-size-body);
   line-height: 1.4;
   letter-spacing: 0;
@@ -68,13 +69,6 @@
   font-size: var(--rb-font-size-small);
 }
 
-.country {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--rb-space-5) var(--rb-space-6);
-  align-items: start;
-}
-
 .countryPart {
   display: flex;
   flex-direction: column;
@@ -83,16 +77,53 @@
   min-width: 0;
 }
 
+.topics {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rb-border);
+  list-style: none;
+}
+
+/* A topic, what is known about it, and who it comes from. */
+.topics > li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  align-items: baseline;
+  padding-block: var(--rb-space-3);
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.topicText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-3);
+  align-items: baseline;
+  min-width: 0;
+  max-width: 44rem;
+}
+
+/* The rates come before the words, and the sources after them. */
+.topicText > :is(dl, ul) {
+  flex-basis: 100%;
+}
+
+.topicText > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+}
+
 .rates {
-  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
   margin: 0;
 }
 
 .rates > div {
   display: flex;
-  justify-content: space-between;
-  padding-block: var(--rb-space-2);
-  border-bottom: 1px solid var(--rb-border);
+  gap: var(--rb-space-2);
 }
 
 .rates dd {
@@ -106,14 +137,6 @@
   flex-wrap: wrap;
   gap: 0 var(--rb-space-4);
   align-items: center;
-}
-
-.sourceList summary {
-  width: fit-content;
-  /* With its line of text, the height that a finger needs. */
-  padding-block: calc((var(--rb-target-size) - 1.5em) / 2);
-  font-weight: 700;
-  cursor: pointer;
 }
 
 @media (max-width: 45rem) {
@@ -134,5 +157,10 @@
 
   .more {
     padding-block-end: 0;
+  }
+
+  .topics > li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
   }
 }

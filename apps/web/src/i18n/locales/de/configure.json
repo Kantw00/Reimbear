@@ -170,28 +170,65 @@
     "save": "Regeln speichern",
     "saved": "Regeln gespeichert. Sie gelten für alles, was noch nicht gesendet ist.",
     "country": {
-      "title": "Land",
+      "title": "Was Reimbear über Ihr Land weiss",
       "fixed": "Bei der Erstellung des Unternehmens festgelegt. Es kann nicht geändert werden.",
       "checked": "Eine Fachperson dieses Landes hat diese Regeln geprüft.",
       "unchecked": "Noch keine Fachperson des Landes hat diese Regeln geprüft. Gehen Sie sie mit Ihrer Buchhaltung durch.",
+      "none": "Reimbear hat für dieses Land keine eigenen Regeln. Es zählt, was Ihr Unternehmen eingibt, und was niemand eingegeben hat, wird nie geraten.",
       "abroad": "Belege aus jedem Land und in jeder Währung können trotzdem hinzugefügt werden. Eine Ausgabe verwendet den Satz ihres eigenen Tages.",
-      "vat": "Mehrwertsteuer: {{country}}",
-      "vatOther": "Ein Satz, der hier fehlt, wird von der Buchhaltung in den Buchhaltungseinstellungen hinzugefügt.",
-      "vatLink": "Buchhaltungseinstellungen öffnen",
-      "mileage": "Fahrten mit dem eigenen Fahrzeug",
-      "mileageText": "Was ein Kilometer vergütet, hat eine eigene Seite. Buchhaltung und Vorgesetzte können es ebenfalls ändern.",
-      "mileageLink": "Kilometersätze öffnen",
-      "sources": "Woher diese Regeln stammen"
+      "state": {
+        "ours": "Von Reimbear",
+        "yours": "Ihr Unternehmen",
+        "missing": "Fehlt"
+      },
+      "taxes": {
+        "name": "Steuern",
+        "ours": "Das sind die Sätze von heute. Einen Satz, der fehlt, fügt die Buchhaltung hinzu.",
+        "printed": "Sie werden so festgehalten, wie der Beleg sie nennt, und gehören zu den Kosten. Ihre Buchhaltung kann Ihnen sagen, was Sie zurückfordern können.",
+        "yours": "Ihre Buchhaltung hat diese Sätze eingegeben: {{rates}}.",
+        "missing": "Ihr Unternehmen bekommt Steuern zurück, und niemand hat bisher seine Sätze eingegeben. Bis die Buchhaltung das tut, wird nichts zurückgefordert.",
+        "action": "Steuersätze öffnen"
+      },
+      "mileage": {
+        "name": "Kilometer",
+        "ours": "Die offiziellen Sätze des Landes. Buchhaltung und Vorgesetzte können andere festlegen.",
+        "yours": "Ihr Unternehmen hat eigene Sätze festgelegt.",
+        "missing": "Bisher hat niemand einen Satz festgelegt. Fahrten warten, bis es einen gibt.",
+        "action": "Kilometersätze öffnen"
+      },
+      "retention": {
+        "name": "Aufbewahrung der Belege",
+        "ours_one": "Das Gesetz verlangt mindestens {{count}} Jahr.",
+        "ours_other": "Das Gesetz verlangt mindestens {{count}} Jahre.",
+        "unconfirmed_one": "Wir konnten nicht bestätigen, was das Gesetz verlangt. Reimbear rechnet deshalb mit mindestens {{count}} Jahr.",
+        "unconfirmed_other": "Wir konnten nicht bestätigen, was das Gesetz verlangt. Reimbear rechnet deshalb mit mindestens {{count}} Jahren.",
+        "yours_one": "Ihr Unternehmen bewahrt sie {{count}} Jahr auf.",
+        "yours_other": "Ihr Unternehmen bewahrt sie {{count}} Jahre auf.",
+        "missing": "Niemand hat eine Dauer eingegeben. Bis die Administration das tut, wird nichts gelöscht.",
+        "action": "Zur Dauer"
+      },
+      "bank": {
+        "name": "Dateien für die Bank",
+        "file": "Eine Zahlungsdatei im Format pain.001, das Banken annehmen, in {{currency}}.",
+        "list": "Keine Datei für Ihre Bank. Sie erhalten eine Liste zum Abtippen, mit Name, Konto, Betrag und Referenz."
+      }
     },
     "retention": {
       "title": "Wie lange Belege aufbewahrt werden",
-      "text": "{{years}} Jahre, ab Ende des Jahres, in dem sie gesendet wurden.",
-      "minimum": "Das Minimum für Ihr Land sind {{minimum}} Jahre. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "text_one": "{{count}} Jahr, ab Ende des Jahres, in dem sie gesendet wurden.",
+      "text_other": "{{count}} Jahre, ab Ende des Jahres, in dem sie gesendet wurden.",
+      "minimum_one": "Das Minimum für Ihr Land ist {{count}} Jahr. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "minimum_other": "Das Minimum für Ihr Land sind {{count}} Jahre. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
       "years": "Anzahl Jahre",
       "wrong": "Geben Sie eine ganze Zahl von {{minimum}} bis 30 ein.",
       "hint": "Mindestens {{minimum}} für Ihr Land. Eine längere Dauer gilt auch für bereits gesendete Belege. Eine kürzere gilt nur für Belege, die ab jetzt gesendet werden: Bereits gesendete behalten die längere.",
-      "saved": "Gespeichert. Belege werden {{years}} Jahre aufbewahrt.",
-      "savedShorter": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{years}} Jahre aufbewahrt. Bereits gesendete behalten die längere Dauer."
+      "saved_one": "Gespeichert. Belege werden {{count}} Jahr aufbewahrt.",
+      "saved_other": "Gespeichert. Belege werden {{count}} Jahre aufbewahrt.",
+      "savedShorter_one": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{count}} Jahr aufbewahrt. Bereits gesendete behalten die längere Dauer.",
+      "savedShorter_other": "Gespeichert. Belege, die ab jetzt gesendet werden, werden {{count}} Jahre aufbewahrt. Bereits gesendete behalten die längere Dauer.",
+      "none": "Es wird nichts gelöscht, bis Sie eingeben, wie lange Ihr Unternehmen Belege aufbewahrt.",
+      "noMinimum": "Reimbear hat keine Regeln für Ihr Land. Ihre Buchhaltung kann Ihnen sagen, wie lange das Gesetz es verlangt. Nach dem Wechsel zu einer kürzeren Dauer behalten bereits gesendete Belege die längere.",
+      "hintNoMinimum": "Reimbear hat keine Regeln für Ihr Land: Fragen Sie Ihre Buchhaltung. Die Jahre zählen ab dem Ende des Kalenderjahres. Wenn Ihre Bücher an einem anderen Tag schliessen, wählen Sie ein Jahr mehr. Eine längere Dauer gilt auch für bereits gesendete Belege, eine kürzere nur für Belege, die ab jetzt gesendet werden."
     }
   },
   "accounting": {

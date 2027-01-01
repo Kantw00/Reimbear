@@ -30,6 +30,33 @@
   font-size: var(--rb-font-size-card-title);
 }
 
+/* One line for each thing that is missing, with the way to it. */
+.missing {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missing li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--rb-border);
+}
+
+.missing p {
+  padding-block: var(--rb-space-2);
+}
+
+.missing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rb-target-size);
+}
+
 /* A link, because it leads to a page, in the shape of the main action. */
 .action {
   display: inline-flex;

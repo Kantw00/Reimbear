@@ -64,7 +64,30 @@
     "setUp": {
       "title": "Einrichtung abschliessen: KI-Schlüssel hinzufügen",
       "text": "Reimbear liest jeden Beleg und füllt die Ausgabe aus. Dafür braucht es den Schlüssel Ihres Unternehmens bei Anthropic. Bis er da ist, werden die Belege aufbewahrt und warten.",
-      "action": "KI-Schlüssel hinzufügen"
+      "action": "KI-Schlüssel hinzufügen",
+      "own": {
+        "title": "Einrichtung abschliessen",
+        "text": "Reimbear hat keine Regeln für dieses Land ({{country}}) und rät nichts. Es fehlt noch:",
+        "key": {
+          "name": "KI-Schlüssel",
+          "text": "Bis er da ist, werden die Belege aufbewahrt und warten."
+        },
+        "taxes": {
+          "name": "Steuersätze",
+          "text": "Bis die Buchhaltung sie eingibt, wird nichts zurückgefordert.",
+          "action": "Steuersätze öffnen"
+        },
+        "mileage": {
+          "name": "Kilometersatz",
+          "text": "Fahrten warten, bis es einen gibt.",
+          "action": "Kilometersatz festlegen"
+        },
+        "retention": {
+          "name": "Aufbewahrungsdauer der Belege",
+          "text": "Bis Sie sie eingeben, wird nichts gelöscht.",
+          "action": "Dauer eingeben"
+        }
+      }
     },
     "lines": {
       "select": "{{name}} auswählen",

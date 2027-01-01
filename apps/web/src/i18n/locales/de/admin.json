@@ -97,6 +97,17 @@
     "nameMissing": "Geben Sie den Namen des Unternehmens ein.",
     "language": "Sprache",
     "languageHint": "Für Einladungen und für Konten, deren Sprache nicht bekannt ist.",
+    "timeZone": "Zeitzone des Unternehmens",
+    "zoneMoves": {
+      "title": "Was sich mit der Zeitzone ändert",
+      "text": "Spesenabrechnungen, die geprüft und noch nicht exportiert sind, können auf den Tag davor oder danach fallen, und damit in einen anderen Monat oder ein anderes Jahr der Buchhaltung. Exportieren Sie sie zuerst, wenn sie bleiben sollen, wo sie sind. Was exportiert ist, ändert sich nicht."
+    },
+    "unit": "Distanzen",
+    "unitHint": "Für Fahrten mit dem eigenen Fahrzeug.",
+    "units": {
+      "km": "Kilometer",
+      "mile": "Meilen"
+    },
     "saved": "Das Unternehmen ist gespeichert.",
     "fixed": "Land und Währung",
     "fixedHint": "Sie wurden beim Erstellen des Unternehmens festgelegt und können nicht geändert werden.",
@@ -110,12 +121,20 @@
     "kept": "Behalten",
     "forGood": "Das kann nicht rückgängig gemacht werden.",
     "period": {
-      "country": "Das Gesetz dieses Landes ({{country}}) verlangt, Belege {{years}} Jahre aufzubewahren. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
-      "unconfirmed": "Wir konnten nicht bestätigen, wie lange das Gesetz dieses Landes ({{country}}) verlangt, Belege aufzubewahren. Reimbear rechnet deshalb mit {{years}} Jahren. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
+      "country_one": "Das Gesetz dieses Landes ({{country}}) verlangt, Belege {{count}} Jahr aufzubewahren. Es zählt ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
+      "country_other": "Das Gesetz dieses Landes ({{country}}) verlangt, Belege {{count}} Jahre aufzubewahren. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
+      "unconfirmed_one": "Wir konnten nicht bestätigen, wie lange das Gesetz dieses Landes ({{country}}) verlangt, Belege aufzubewahren. Reimbear rechnet deshalb mit {{count}} Jahr. Es zählt ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
+      "unconfirmed_other": "Wir konnten nicht bestätigen, wie lange das Gesetz dieses Landes ({{country}}) verlangt, Belege aufzubewahren. Reimbear rechnet deshalb mit {{count}} Jahren. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war.",
       "source": "Wo das Gesetz es sagt:",
       "same": "{{company}} bewahrt sie gleich lange auf.",
-      "longer": "{{company}} bewahrt sie länger auf: {{years}} Jahre.",
-      "where": "Eine Person mit Administrationsrechten kann eine längere Frist wählen, nie eine kürzere, unter Regeln:"
+      "longer_one": "{{company}} bewahrt sie länger auf: {{count}} Jahr.",
+      "longer_other": "{{company}} bewahrt sie länger auf: {{count}} Jahre.",
+      "where": "Eine Person mit Administrationsrechten kann eine längere Frist wählen, nie eine kürzere, unter Regeln:",
+      "own_one": "{{company}} bewahrt Belege {{count}} Jahr auf. Es zählt ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war. Reimbear hat keine Regeln für dieses Land ({{country}}) und weiss deshalb nicht, wie lange das Gesetz es verlangt.",
+      "own_other": "{{company}} bewahrt Belege {{count}} Jahre auf. Sie zählen ab dem Ende des Jahres, in dem die Spesenabrechnung gesendet wurde, oder geprüft, wenn das später war. Reimbear hat keine Regeln für dieses Land ({{country}}) und weiss deshalb nicht, wie lange das Gesetz es verlangt.",
+      "none": "Es wird nichts gelöscht, bis Sie eingeben, wie lange Ihr Unternehmen Belege aufbewahrt. Reimbear hat keine Regeln für dieses Land ({{country}}), und ein gelöschter Beleg kommt nicht zurück.",
+      "whereToEnter": "Eine Person mit Administrationsrechten gibt die Frist ein, unter Regeln:",
+      "whereToChange": "Eine Person mit Administrationsrechten kann die Frist ändern, unter Regeln:"
     },
     "due": {
       "nothing": "Nichts hat diese Frist überschritten.",

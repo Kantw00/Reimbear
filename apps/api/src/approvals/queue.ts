@@ -96,9 +96,9 @@ async function decidableBy(
     .orderBy(desc(report.submittedAt), desc(report.id))
   if (waiting.length === 0) return []
 
-  const { country, secondApproverId } = await accountingOf(tx, deps, companyId)
+  const { timeZone, secondApproverId } = await accountingOf(tx, deps, companyId)
   const colleagues = await colleaguesOf(tx)
-  const today = todayIn(country, new Date())
+  const today = todayIn(timeZone, new Date())
   return waiting.flatMap(({ id, at, version, ownerId, level, otherLevelApproverId }) => {
     const { approvers } = approversOf({ ownerId, level, today, secondApproverId, otherLevelApproverId, colleagues })
     const own = approvers.find((each) => each.userId === userId)

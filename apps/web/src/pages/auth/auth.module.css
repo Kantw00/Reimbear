@@ -58,6 +58,12 @@
   letter-spacing: -0.015em;
 }
 
+/* What the company enters by itself later. */
+.note {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
 .steps {
   display: flex;
   flex-direction: column;

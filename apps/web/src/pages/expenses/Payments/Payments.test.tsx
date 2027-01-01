@@ -21,7 +21,7 @@ const COMPANY = id('a01')
 const jonas = { userId: id('c03'), name: 'Jonas Weber' }
 const [LUC, NADIA, CAMILLE] = [id('c04'), id('c05'), id('c06')]
 const [ZURICH, LUNCH, TAXI, OSAKA, LYON] = [id('e01'), id('e02'), id('e03'), id('e04'), id('e05')]
-const today = todayIn('CH', new Date())
+const today = todayIn('Europe/Zurich', new Date())
 
 const reportOf = (reportId: string, number: number, title: string, amount: number): Person['reports'][number] => ({
   ...{ id: reportId, number, title, amount },

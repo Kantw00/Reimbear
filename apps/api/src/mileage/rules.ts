@@ -1,4 +1,4 @@
-import { type Country, type Currency, withSupplement } from '@reimbear/core'
+import { type AnyCountry, type TimeZone, timeZoneOf, withSupplement } from '@reimbear/core'
 import { electricSupplementOn, type MileageOption, mileageOn, rulesOf, type TripRule } from '@reimbear/countries'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
@@ -21,8 +21,9 @@ type RemovedRate = Pick<RateRow, 'vehicleKind' | 'fromDay'> & { removedBy: strin
 /** What a company pays by: the rules of its country, and its own rates, from the oldest. */
 export type Payer = {
   companyId: string
-  country: Country
-  currency: Currency
+  country: AnyCountry
+  currency: string
+  timeZone: TimeZone
   rates: SetRate[]
   removed: RemovedRate[]
 }
@@ -49,7 +50,11 @@ export type FoundRule = {
 
 export async function payerOf(tx: Tx, companyId: string): Promise<Payer> {
   const [settings] = await tx
-    .select({ country: companySettings.country, currency: companySettings.currency })
+    .select({
+      country: companySettings.country,
+      currency: companySettings.currency,
+      timeZone: companySettings.timeZone,
+    })
     .from(companySettings)
     .where(eq(companySettings.companyId, companyId))
   if (!settings) throw new Error('The settings of the company were not found')
@@ -61,7 +66,7 @@ export async function payerOf(tx: Tx, companyId: string): Promise<Payer> {
     .where(eq(mileageRate.companyId, companyId))
     .orderBy(asc(mileageRate.fromDay))
   const rates = rows.map(({ rate, setBy }) => ({ ...rate, setBy }))
-  return { companyId, ...settings, rates, removed: await removedRates(tx, companyId) }
+  return { companyId, ...settings, timeZone: timeZoneOf(settings), rates, removed: await removedRates(tx, companyId) }
 }
 
 /** The rates that were removed, each with who did it last. Only the history still knows them. */
@@ -120,7 +125,7 @@ export function ruleOfOption({ rule, includesFuel, roundsUpKilometre }: MileageO
 
 /** The rule of a vehicle on a day: the company's own rate, or else that of the country. Throws when there is none. */
 export function ruleFor(payer: Payer, vehicle: VehicleRow, day: string): FoundRule {
-  const option = countryOption(payer.country, vehicle, day)
+  const option = countryOption(payer, vehicle, day)
   const limits = option?.limits ?? null
   const last = lastRateOn(payer, vehicle.kind, day)
   // A rate with a later first day than the one that is left would be the rate of this day, had it not been removed.
@@ -141,15 +146,23 @@ export function ruleFor(payer: Payer, vehicle: VehicleRow, day: string): FoundRu
   return { rule: paid, source: 'country', chosenBy, from, limits }
 }
 
-function countryOption(country: Country, vehicle: VehicleRow, day: string): MileageOption | undefined {
-  const options = (mileageOn(country, day) ?? []).filter((option) => option.vehicle === vehicle.kind)
+/**
+ * The official rates of a day. They are amounts in the currency of the country, so a company that keeps its accounts in
+ * another one has none: it sets its own.
+ */
+export function officialOptionsOn({ country, currency }: Pick<Payer, 'country' | 'currency'>, day: string) {
+  return (mileageOn(country, day) ?? []).filter(({ rule }) => rule.currency === currency)
+}
+
+function countryOption(payer: Payer, vehicle: VehicleRow, day: string): MileageOption | undefined {
+  const options = officialOptionsOn(payer, day).filter((option) => option.vehicle === vehicle.kind)
   if (vehicle.optionId !== null) return options.find(({ id }) => id === vehicle.optionId)
   // Where a country has one rate for this kind of vehicle, there was nothing to choose.
   return options.length === 1 ? options[0] : undefined
 }
 
 /** Whether a country has, or had, this option for this kind of vehicle. */
-export function isOption(country: Country, kind: VehicleKind, optionId: string): boolean {
+export function isOption(country: AnyCountry, kind: VehicleKind, optionId: string): boolean {
   const options = (rulesOf(country).mileage ?? []).flatMap(({ value }) => value)
   return options.some(({ id, vehicle }) => id === optionId && vehicle === kind)
 }

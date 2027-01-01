@@ -433,7 +433,7 @@ The build reads the commit from the folder `.git` of the clone. If you got the c
 
 If you offer your version to others, give it its own name and logo too: see the [trademark policy](../TRADEMARK.md).
 
-The same place links to the licences of the software by others that Reimbear holds. The build writes them, in `THIRD-PARTY-NOTICES.txt`: those of the packages, the font, the image libraries, age and Node.js. The system packages of Alpine Linux, which the image also holds, keep their own licences: `docker compose exec app apk list --installed` names them. If you give the image to someone, leave this file and `LICENSE` in it, and see what the licences of the system packages ask of you: several are under the GPL.
+The same place links to the licences of the software by others that Reimbear holds. The build writes them, in `THIRD-PARTY-NOTICES.txt`: those of the packages, the font, the image libraries, the list of cities, age and Node.js. The system packages of Alpine Linux, which the image also holds, keep their own licences: `docker compose exec app apk list --installed` names them. If you give the image to someone, leave this file and `LICENSE` in it, and see what the licences of the system packages ask of you: several are under the GPL.
 
 ### Several companies
 

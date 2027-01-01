@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import type { Currency } from '@reimbear/core'
 import {
   accountProblem,
   type BatchProblemCode,
@@ -46,12 +45,12 @@ export type PlannedPayment = {
   reports: ReportRow[]
 }
 
-type BatchHeader = Pick<PaymentBatch, 'id' | 'createdAt' | 'executeOn'> & { currency: Currency }
+type BatchHeader = Pick<PaymentBatch, 'id' | 'createdAt' | 'executeOn'> & { currency: string }
 
 /** The two currencies whose banks share a format. The others get a list for a spreadsheet. */
-const FILE_KINDS: Partial<Record<Currency, 'pain.001'>> = { CHF: 'pain.001', EUR: 'pain.001' }
+const FILE_KINDS: Partial<Record<string, 'pain.001'>> = { CHF: 'pain.001', EUR: 'pain.001' }
 
-export const fileKindOf = (currency: Currency) => FILE_KINDS[currency] ?? 'csv'
+export const fileKindOf = (currency: string) => FILE_KINDS[currency] ?? 'csv'
 
 export const NO_ACCOUNT: Account = { state: 'none', ibanEnd: null, details: null }
 
@@ -149,7 +148,7 @@ export const payerProblem = ({ state }: Account) =>
   state === 'held' ? 'COMPANY_ACCOUNT_HELD' : 'COMPANY_ACCOUNT_MISSING'
 
 /** Why a person cannot be paid as planned, before the file has its say. */
-function problemOf(payment: PlannedPayment, currency: Currency): PersonProblem | null {
+function problemOf(payment: PlannedPayment, currency: string): PersonProblem | null {
   // The database refuses it too, also for whoever is paid another way.
   if (payment.reports.some((report) => report.currency !== currency)) return 'other-currency'
   if (payment.amount < 0) return 'PAYMENT_NEGATIVE'

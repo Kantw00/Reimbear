@@ -19,6 +19,14 @@
   "OWN_BANK_ACCOUNT": "Dieses Konto gehört Ihnen, oder Sie haben es erfasst. Jemand anderes muss es prüfen: Wenden Sie sich an eine andere Person aus der Buchhaltung oder an die Administration.",
   "RETENTION_TOO_SHORT": "Belege müssen länger aufbewahrt werden. Geben Sie mindestens die Anzahl Jahre ein, die für Ihr Land angezeigt wird.",
   "RULE_EXISTS": "Ihr Unternehmen hat diese Regel bereits. Ändern Sie die vorhandene.",
+  "LIMIT_TWICE": "Dieselbe Limite ist zweimal vorhanden. Entfernen Sie eine der beiden und speichern Sie erneut.",
+  "RULE_INCOMPLETE": "Einer eingeschalteten Regel fehlt noch die Zahl. Tragen Sie sie ein oder schalten Sie die Regel aus, und speichern Sie erneut.",
+  "PLACE_EXISTS": "Dieser Ort hat bereits einen Betrag. Ändern Sie den vorhandenen.",
+  "PLACE_TWICE": "Derselbe Ort steht zweimal in Ihrer Liste. Entfernen Sie eine der beiden Zeilen und versuchen Sie es erneut.",
+  "AMOUNT_INVALID": "Einer der Beträge ist ungültig. Korrigieren Sie ihn und versuchen Sie es erneut.",
+  "PLACE_INVALID": "Der Name einer Stadt ist nicht lesbar, oder ihr Land fehlt. Korrigieren Sie die Angabe und versuchen Sie es erneut.",
+  "EXCEPTION_EXISTS": "Dieses Team hat für diese Regel bereits eine Ausnahme. Ändern Sie die vorhandene.",
+  "UNKNOWN_LIMIT": "Diese Limite gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie eine andere.",
   "RATE_EXISTS": "Ihr Unternehmen hat diesen Satz für einen Teil dieser Tage bereits. Wählen Sie andere Tage oder löschen Sie zuerst den vorhandenen Satz.",
   "NOTICE_NOT_OPTIONAL": "Diese E-Mail schützt Ihr Unternehmen und lässt sich deshalb nicht abschalten. Sie können die anderen abschalten.",
   "HEIC_NOT_SUPPORTED": "Reimbear kann Fotos im Format HEIC nicht öffnen. Speichern Sie das Foto als JPEG und fügen Sie es erneut hinzu.",
@@ -36,6 +44,9 @@
   "DATE_IN_FUTURE": "Dieses Datum liegt in der Zukunft. Geben Sie den Tag der Ausgabe oder der Fahrt ein.",
   "UNKNOWN_COUNTRY": "Dieses Land ist nicht bekannt. Wählen Sie eines aus der Liste.",
   "UNKNOWN_CURRENCY": "Diese Währung ist nicht bekannt. Wählen Sie eine aus der Liste.",
+  "CURRENCY_REQUIRED": "Die Währung des Unternehmens fehlt. Wählen Sie die, in der es seine Bücher führt.",
+  "TIME_ZONE_REQUIRED": "Die Zeitzone des Unternehmens fehlt. Wählen Sie eine: Sie bestimmt, welcher Tag gilt.",
+  "UNKNOWN_TIME_ZONE": "Diese Zeitzone ist nicht bekannt. Wählen Sie eine aus der Liste.",
   "UNKNOWN_CATEGORY": "Diese Kategorie gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie eine andere.",
   "UNKNOWN_PROJECT": "Dieses Projekt gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie ein anderes.",
   "UNKNOWN_REPORT": "Diese Spesenabrechnung gibt es nicht mehr, oder Sie haben keinen Zugriff darauf. Laden Sie die Seite neu und wählen Sie eine andere.",
@@ -79,6 +90,7 @@
   "ACCOUNTING_SETTINGS_MISSING": "Es kann noch nichts exportiert werden: Das Konto der Mitarbeitenden, das Journal oder einer der Namen dazu fehlt. Erfassen Sie sie in den Buchhaltungseinstellungen.",
   "FEC_ACCOUNT_INVALID": "In Frankreich beginnt eine Kontonummer mit drei Ziffern, und mindestens ein Konto hier tut das nicht. Korrigieren Sie die Konten in den Einstellungen und versuchen Sie es dann erneut.",
   "FEC_ONLY_IN_FRANCE": "Die FEC-Datei ist nur für Unternehmen in Frankreich. Laden Sie stattdessen die CSV-Datei herunter.",
+  "FEC_ONLY_IN_EUROS": "Die FEC-Datei gibt es nur für eine Buchhaltung in Euro, und die Ihres Unternehmens ist in einer anderen Währung. Laden Sie stattdessen die CSV-Datei herunter.",
   "SIREN_MISSING": "Der Name der FEC-Datei beginnt mit der SIREN Ihres Unternehmens, und diese fehlt. Erfassen Sie die neun Ziffern in den Buchhaltungseinstellungen.",
   "CLOSING_DATE_MISSING": "Die FEC-Datei braucht den letzten Tag des Geschäftsjahres. Geben Sie ihn ein und laden Sie die Datei erneut herunter.",
   "ALREADY_IN_A_BATCH": "Ein Teil davon ist bereits in einer anderen Zahlung, und nichts wird zweimal bezahlt. Laden Sie die Seite neu, um zu sehen, was noch offen ist.",
@@ -158,7 +170,9 @@
     "rate-set-by-driver": "Wer diese Fahrt gemacht hat, hat auch ihren Kilometersatz bestimmt: ihn festgelegt oder den gelöscht, der galt. Prüfen Sie, ob der Satz stimmt.",
     "mileage-year-set-right": "Eine Fahrt mit diesem Fahrzeug wurde storniert oder geändert, nachdem andere bezahlt waren. Diese Fahrt erhält deshalb, was die Skala für das ganze Jahr ergibt, abzüglich dessen, was für die anderen bezahlt wurde: weit von ihrem eigenen Wert entfernt oder sogar weniger als null. Prüfen Sie, ob sie zu diesem Fahrzeug und diesem Jahr gehört.",
     "distance-changed": "Die Strecke ist nicht die, die zwischen den beiden Adressen gemessen wurde. Vergleichen Sie beide und achten Sie auf einen Grund, zum Beispiel einen Umweg.",
-    "distance-not-measured": "Diese Strecke wurde von Hand eingegeben und nicht gemessen. Prüfen Sie, ob sie zu den beiden Orten passt."
+    "distance-not-measured": "Diese Strecke wurde von Hand eingegeben und nicht gemessen. Prüfen Sie, ob sie zu den beiden Orten passt.",
+    "policy-amount": "Der Betrag liegt über der Limite der Spesenrichtlinie. Prüfen Sie den Betrag und den angegebenen Grund.",
+    "policy-booking": "Der Flug wurde später gebucht, als es die Spesenrichtlinie verlangt. Prüfen Sie den angegebenen Grund."
   },
   "places": {
     "proof": {

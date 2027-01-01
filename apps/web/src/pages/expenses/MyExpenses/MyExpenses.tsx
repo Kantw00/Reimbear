@@ -1,4 +1,4 @@
-import { can } from '@reimbear/core'
+import { type AnyCountry, can } from '@reimbear/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useCompany } from '../../../api/company.tsx'
@@ -71,7 +71,9 @@ export function MyExpenses() {
         </h1>
         {!isFirstVisit && add}
       </div>
-      {data?.isKeyMissing && can(current?.roles ?? [], 'settings.manage') && <FinishSetUp />}
+      {data && can(current?.roles ?? [], 'settings.manage') && (
+        <FinishSetUp country={data.country as AnyCountry | null} isKeyMissing={data.isKeyMissing} />
+      )}
       {data === null || sorted === null ? (
         <Loading />
       ) : isFirstVisit ? (

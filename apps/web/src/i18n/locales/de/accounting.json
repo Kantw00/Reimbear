@@ -197,6 +197,8 @@
       "mileage-year-set-right": "Gleicht das Jahr aus",
       "distance-changed": "Strecke geändert",
       "distance-not-measured": "Strecke nicht gemessen",
+      "policy-amount": "Über der Limite",
+      "policy-booking": "Spät gebucht",
       "unsure": "Schwer lesbar",
       "other": "Etwas Ungewöhnliches"
     },

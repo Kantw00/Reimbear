@@ -10,6 +10,25 @@
     "label": "Langue",
     "current": "Langue : {{name}}"
   },
+  "timeZone": {
+    "label": "Fuseau horaire",
+    "now": "Il y est maintenant {{time}}, {{day}}.",
+    "choose": "Choisir un fuseau horaire",
+    "device": "Cet appareil",
+    "all": "Tous les fuseaux horaires",
+    "areas": {
+      "Africa": "Afrique",
+      "America": "Amérique",
+      "Antarctica": "Antarctique",
+      "Arctic": "Arctique",
+      "Asia": "Asie",
+      "Atlantic": "Atlantique",
+      "Australia": "Australie",
+      "Europe": "Europe",
+      "Indian": "Océan Indien",
+      "Pacific": "Pacifique"
+    }
+  },
   "theme": {
     "label": "Apparence",
     "system": "Système",

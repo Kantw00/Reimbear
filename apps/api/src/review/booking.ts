@@ -1,4 +1,4 @@
-import { bookLines, type Country } from '@reimbear/core'
+import { type AnyCountry, bookLines } from '@reimbear/core'
 import { isFrenchAccount } from '@reimbear/exports'
 import { asc, eq, sql } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
@@ -105,7 +105,7 @@ export function bookedOf(line: ExpenseLineRow): LineBooking {
 }
 
 /** `vat` is null where no VAT is recovered. */
-function problemsOf(cost: Account, vat: Account | null, country: Country): BookingProblem[] {
+function problemsOf(cost: Account, vat: Account | null, country: AnyCountry): BookingProblem[] {
   // A reviewed report has no way back, and the export of an account that a FEC cannot name is refused.
   const isInvalid = ({ account }: Account) => country === 'FR' && account !== null && !isFrenchAccount(account)
   const found: Record<BookingProblem, boolean> = {

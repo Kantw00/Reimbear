@@ -1,4 +1,4 @@
-import { minorDigits, todayIn } from '@reimbear/core'
+import { latestDay, minorDigits } from '@reimbear/core'
 import { and, eq, gt, isNull, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { type Created, createOnce, notFound, versionGuard } from '../business/ids.ts'
@@ -308,7 +308,8 @@ async function priceTrip(
 ) {
   const payer = await payerOf(tx, companyId)
   const { country, currency } = payer
-  if (spentOn > todayIn(country, new Date())) throw new ApiError(422, 'DATE_IN_FUTURE')
+  // Whoever drives can be where the next day has begun already.
+  if (spentOn > latestDay(new Date())) throw new ApiError(422, 'DATE_IN_FUTURE')
   const found: FoundRule = ruleFor(payer, vehicle, spentOn)
   const year = yearOf(spentOn)
   const submitted = await submittedTrips(tx, { years: [year], vehicleId: vehicle.id })

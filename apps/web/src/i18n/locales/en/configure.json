@@ -170,28 +170,65 @@
     "save": "Save rules",
     "saved": "Rules saved. They count for everything that is not sent yet.",
     "country": {
-      "title": "Country",
+      "title": "What Reimbear knows about your country",
       "fixed": "Set when the company was created. It cannot be changed.",
       "checked": "An accountant of this country has checked these rules.",
       "unchecked": "No local accountant has checked these rules yet. Go through them with your accountant.",
+      "none": "Reimbear has no rules of its own for this country. What your company enters counts, and what nobody has entered is never guessed.",
       "abroad": "People can still add receipts from any country and in any currency. An expense uses the rate of its own day.",
-      "vat": "VAT in {{country}}",
-      "vatOther": "A rate that is missing here is added by an accountant, in the accounting settings.",
-      "vatLink": "Open the accounting settings",
-      "mileage": "Trips by own vehicle",
-      "mileageText": "What a kilometre pays has a page of its own. Accountants and managers can change it too.",
-      "mileageLink": "Open the mileage rates",
-      "sources": "Where these rules come from"
+      "state": {
+        "ours": "From Reimbear",
+        "yours": "Your company",
+        "missing": "Missing"
+      },
+      "taxes": {
+        "name": "Taxes",
+        "ours": "These are the rates of today. An accountant adds one that is missing.",
+        "printed": "Kept as each receipt prints them, and part of the cost. Your accountant can tell you what you may claim.",
+        "yours": "Your accounting entered these rates: {{rates}}.",
+        "missing": "Your company gets tax back, and nobody has entered its rates yet. Nothing is claimed until an accountant does.",
+        "action": "Open the tax rates"
+      },
+      "mileage": {
+        "name": "Mileage",
+        "ours": "The official rates of the country. Accountants and managers can set others.",
+        "yours": "Your company set its own rates.",
+        "missing": "Nobody has set a rate yet. Trips wait until there is one.",
+        "action": "Open the mileage rates"
+      },
+      "retention": {
+        "name": "Keeping receipts",
+        "ours_one": "The law asks for at least {{count}} year.",
+        "ours_other": "The law asks for at least {{count}} years.",
+        "unconfirmed_one": "We could not confirm what the law asks for, so Reimbear counts at least {{count}} year.",
+        "unconfirmed_other": "We could not confirm what the law asks for, so Reimbear counts at least {{count}} years.",
+        "yours_one": "Your company keeps them for {{count}} year.",
+        "yours_other": "Your company keeps them for {{count}} years.",
+        "missing": "Nobody has entered how long. Nothing is erased until an administrator does.",
+        "action": "Go to the period"
+      },
+      "bank": {
+        "name": "Bank files",
+        "file": "A payment file in the format pain.001, which banks take, in {{currency}}.",
+        "list": "No file for your bank. You get a list to type from, with the name, the account, the amount and the reference."
+      }
     },
     "retention": {
       "title": "How long receipts are kept",
-      "text": "{{years}} years, counted from the end of the year in which they were sent.",
-      "minimum": "The minimum for your country is {{minimum}} years. After a change to a shorter period, receipts already sent keep the longer one.",
+      "text_one": "{{count}} year, counted from the end of the year in which they were sent.",
+      "text_other": "{{count}} years, counted from the end of the year in which they were sent.",
+      "minimum_one": "The minimum for your country is {{count}} year. After a change to a shorter period, receipts already sent keep the longer one.",
+      "minimum_other": "The minimum for your country is {{count}} years. After a change to a shorter period, receipts already sent keep the longer one.",
       "years": "Number of years",
       "wrong": "Enter a whole number from {{minimum}} to 30.",
       "hint": "At least {{minimum}} for your country. A longer period also counts for receipts already sent. A shorter one counts only for receipts sent from now on: those already sent keep the longer one.",
-      "saved": "Saved. Receipts are kept for {{years}} years.",
-      "savedShorter": "Saved. Receipts sent from now on are kept for {{years}} years. Those already sent keep the longer period."
+      "saved_one": "Saved. Receipts are kept for {{count}} year.",
+      "saved_other": "Saved. Receipts are kept for {{count}} years.",
+      "savedShorter_one": "Saved. Receipts sent from now on are kept for {{count}} year. Those already sent keep the longer period.",
+      "savedShorter_other": "Saved. Receipts sent from now on are kept for {{count}} years. Those already sent keep the longer period.",
+      "none": "Nothing is erased until you enter how long your company keeps receipts.",
+      "noMinimum": "Reimbear has no rules for your country. Your accountant can tell you how long the law asks for. After a change to a shorter period, receipts already sent keep the longer one.",
+      "hintNoMinimum": "Reimbear has no rules for your country: ask your accountant. The years are counted from the end of the calendar year. If your books close on another day, choose one year more. A longer period also counts for receipts already sent, a shorter one only for those sent from now on."
     }
   },
   "accounting": {

@@ -3,6 +3,7 @@ import { type FormEvent, useId, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
 import type { useApi } from '../../../api/useApi.ts'
+import { useAddressed } from '../../../app/useAddressed.ts'
 import {
   Alert,
   Badge,
@@ -35,6 +36,7 @@ export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesPr
   const locale = useLocale()
   const toast = useToast()
   const errorText = useErrorText()
+  const titleRef = useAddressed<HTMLHeadingElement>('vat-rates')
   const [isAdding, setAdding] = useState(false)
   const [removed, setRemoved] = useState<OwnVatRate | null>(null)
 
@@ -96,6 +98,7 @@ export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesPr
   return (
     <Section
       id="vat-rates"
+      titleRef={titleRef}
       title={t('configure.accounting.vat.title')}
       text={t('configure.accounting.vat.text')}
       action={

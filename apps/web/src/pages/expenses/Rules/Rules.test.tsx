@@ -5,7 +5,7 @@ import { expect, test } from 'vitest'
 import { json } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
-import { acme, idOf, signInTo } from '../configure/fakeCompany.ts'
+import { acme, idOf, ownRate, signInTo } from '../configure/fakeCompany.ts'
 
 async function open(roles: Role[], company = acme(), answers = {}) {
   const user = userEvent.setup()
@@ -278,16 +278,117 @@ test('a rule is one line, and what else is to be known about it opens under it',
   expect(screen.queryByRole('button', { name: 'More: Late expense' })).not.toBeInTheDocument()
 })
 
-test('the rules of the country stand with who checked them, and each source', async () => {
+const PART = 'What Reimbear knows about your country'
+/** The line of a topic in that part. */
+const topic = (name: string) => {
+  const line = within(screen.getByRole('region', { name: PART }))
+    .getByRole('heading', { level: 3, name })
+    .closest('li')
+  if (line === null) throw new Error(`${name} is not on a line`)
+  return line
+}
+const linkIn = (name: string, text: string) => within(topic(name)).getByRole('link', { name: text })
+
+/** Kenya, for which there are no rules, and where nobody has entered anything yet. */
+function inKenya(taxMode: 'printed' | 'rates' = 'printed') {
+  const company = acme()
+  Object.assign(company.settings, {
+    ...{ country: 'KE', currency: 'KES', timeZone: 'Africa/Nairobi', taxMode, retentionYears: null },
+    countryRules: { checked: false, retentionYears: null, sources: [] },
+  })
+  company.vatRates = { country: null, own: [], ownOnOtherDays: [] }
+  company.mileage.country.options = []
+  return company
+}
+
+test('what comes from us stands on a line for each topic, with its source and who checked it', async () => {
   await open(['admin'])
   expect(screen.getByText('Switzerland, CHF')).toBeInTheDocument()
   expect(screen.getByText('Not checked yet')).toBeInTheDocument()
+  expect(screen.getByText(/^No local accountant has checked these rules yet/)).toBeInTheDocument()
   expect(await screen.findByText('8.1%')).toBeInTheDocument()
-  expect(screen.getByText('2.6%')).toBeInTheDocument()
-  const source = screen.getByRole('link', { name: /tax\.example.*vat/ })
-  expect(source).toHaveAttribute('href', 'https://tax.example/vat')
-  expect(source.closest('li')).toHaveTextContent('VAT')
-  expect(screen.getByRole('link', { name: /law\.example/ }).closest('li')).toHaveTextContent('gives no certain value')
+  expect(topic('Taxes')).toHaveTextContent(/2\.6%.*From Reimbear$/)
+  expect(linkIn('Taxes', 'Open the tax rates')).toHaveAttribute('href', '/settings/accounting#vat-rates')
+  expect(within(topic('Taxes')).getByRole('link', { name: /tax\.example.*vat/ })).toHaveAttribute(
+    'href',
+    'https://tax.example/vat',
+  )
+  await waitFor(() => expect(topic('Mileage')).toHaveTextContent('The official rates of the country.'))
+  expect(linkIn('Mileage', 'Open the mileage rates')).toHaveAttribute('href', '/settings/mileage')
+  expect(within(topic('Mileage')).getByRole('link', { name: /tax\.example.*mileage/ })).toBeInTheDocument()
+  expect(topic('Keeping receipts')).toHaveTextContent(/could not confirm what the law asks for.*at least 10 years/)
+  expect(topic('Keeping receipts')).toHaveTextContent(/law\.example.*gives no certain value/)
+  expect(topic('Bank files')).toHaveTextContent(/pain\.001, which banks take, in CHF/)
+  expect(within(screen.getByRole('region', { name: PART })).queryByText('Missing')).not.toBeInTheDocument()
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+test('a period that the law was found to ask for is said as such, beside the longer one of the company', async () => {
+  const company = acme()
+  company.settings.retentionYears = 12
+  const { sources } = company.settings.countryRules
+  company.settings.countryRules.sources = sources.map((source) => ({ ...source, confirmed: true }))
+  await open(['accountant'], company)
+  expect(topic('Keeping receipts')).toHaveTextContent(
+    /The law asks for at least 10 years\..*Your company keeps them for 12 years\./,
+  )
+})
+
+test('where we have no rules, each line says what is missing and leads to where it is entered', async () => {
+  await open(['admin'], inKenya('rates'))
+  expect(screen.getByText('Kenya, KES')).toBeInTheDocument()
+  // There is nothing that an accountant could have checked.
+  expect(screen.queryByText('Not checked yet')).not.toBeInTheDocument()
+  expect(screen.queryByText(/has checked these rules/)).not.toBeInTheDocument()
+  expect(screen.getByText(/^Reimbear has no rules of its own for this country\./)).toBeInTheDocument()
+  await waitFor(() => expect(topic('Taxes')).toHaveTextContent(/nobody has entered its rates yet.*Missing$/))
+  expect(linkIn('Taxes', 'Open the tax rates')).toHaveAttribute('href', '/settings/accounting#vat-rates')
+  await waitFor(() => expect(topic('Mileage')).toHaveTextContent(/Nobody has set a rate yet\..*Missing$/))
+  expect(linkIn('Mileage', 'Open the mileage rates')).toHaveAttribute('href', '/settings/mileage')
+  expect(topic('Keeping receipts')).toHaveTextContent(/Nobody has entered how long\..*Missing$/)
+  await userEvent.click(linkIn('Keeping receipts', 'Go to the period'))
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'How long receipts are kept' })).toHaveFocus())
+  expect(topic('Bank files')).toHaveTextContent(/No file for your bank\. You get a list to type from/)
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+})
+
+test('where we have no rules, what the company entered is said to be its own', async () => {
+  const company = inKenya('rates')
+  company.vatRates.own = [{ id: idOf(31), label: 'VAT', rate: 1600, from: '2026-01-01', until: null }]
+  company.mileage.rates = [ownRate(41, {})]
+  company.settings.retentionYears = 1
+  await open(['accountant'], company)
+  await waitFor(() => expect(topic('Taxes')).toHaveTextContent(/entered these rates: 16%\..*Your company$/))
+  await waitFor(() => expect(topic('Mileage')).toHaveTextContent(/Your company set its own rates\..*Your company$/))
+  expect(topic('Keeping receipts')).toHaveTextContent(/keeps them for 1 year\..*Your company$/)
+  expect(screen.getByText('1 year, counted from the end of the year in which they were sent.')).toBeInTheDocument()
+})
+
+test('a company that keeps its taxes as printed misses no rates, and one in euros outside the 28 has no file', async () => {
+  const company = inKenya()
+  Object.assign(company.settings, { country: 'MC', currency: 'EUR' })
+  await open(['admin'], company)
+  expect(topic('Taxes')).toHaveTextContent(/^TaxesKept as each receipt prints them, and part of the cost\./)
+  expect(topic('Taxes')).not.toHaveTextContent('Missing')
+  expect(topic('Bank files')).toHaveTextContent('No file for your bank.')
+})
+
+test('in a country without rules, the page says what is not known, and takes any period', async () => {
+  const company = inKenya()
+  const { user, sent } = await open(['admin'], company)
+  expect(await screen.findByText('Kenya, KES')).toBeInTheDocument()
+  expect(screen.getByText(/^Nothing is erased until you enter/)).toBeInTheDocument()
+  expect(screen.getByText(/^Reimbear has no rules for your country\./)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Change: How long receipts are kept' }))
+  const years = screen.getByLabelText('Number of years')
+  expect(years).toHaveValue('')
+  expect(years).toHaveAccessibleDescription(/choose one year more/)
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }))
+  expect(years).toHaveAccessibleDescription(/Enter a whole number from 1 to 30\./)
+  await user.type(years, '7')
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(sent()).toEqual([{ key: 'PATCH /api/accounting-settings', body: { retentionYears: 7 } }]))
+  expect(await screen.findByText('Saved. Receipts are kept for 7 years.')).toBeInTheDocument()
 })
 
 test('receipts are not kept for less than the country asks, which the page and the dialog say', async () => {

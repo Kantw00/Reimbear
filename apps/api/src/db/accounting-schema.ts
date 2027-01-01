@@ -74,6 +74,8 @@ export const accountingExport = app.table(
     bodySha256: bytea('body_sha256').notNull(),
     createdBy: uuid('created_by').notNull(),
     createdAt: createdAt(),
+    /** The day of the export for the company. Null for one that was made before a company could change its zone. */
+    validatedOn: day('validated_on'),
   },
   (table) => [primaryKey({ columns: [table.companyId, table.id] })],
 )

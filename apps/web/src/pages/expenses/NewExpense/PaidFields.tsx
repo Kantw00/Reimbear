@@ -1,3 +1,4 @@
+import { currencyOf } from '@reimbear/core'
 import { useMemo, useState } from 'react'
 import { Select, TextField } from '../../../components/index.ts'
 import { AmountField, DateField } from '../../../expenses/index.ts'
@@ -7,7 +8,7 @@ import { Converted } from './Converted.tsx'
 import { Dropped } from './Dropped.tsx'
 import { type FormContext, isOtherScript, MERCHANT_LENGTH, problemsOf } from './form.ts'
 import styles from './NewExpense.module.css'
-import { countriesIn, currenciesIn, currencyOf } from './places.ts'
+import { countriesIn, currenciesIn } from './places.ts'
 import { ReadMark, WasRead } from './ReadMark.tsx'
 import { amountRead } from './readingFields.ts'
 import type { Draft } from './useDraft.ts'
@@ -31,7 +32,7 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
   const { read, edit } = reading
   const countries = useMemo(() => countriesIn(locale), [locale])
   const currencies = useMemo(() => currenciesIn(locale), [locale])
-  const { home, companyCurrency, today } = context
+  const { home, companyCurrency, latestDay } = context
   // While the year is typed it starts with zeros, which is only wrong once the person goes on.
   const [isDateLeft, setDateLeft] = useState(false)
   const isYearUnclear = isDateLeft && problemsOf(form, context).spentOn === 'yearUnclear'
@@ -84,7 +85,7 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
         <DateField
           label={t('expenses.form.date')}
           value={form.spentOn}
-          max={today}
+          max={latestDay}
           onChange={(spentOn) => {
             setDateLeft(false)
             edit('date', () => ({ spentOn }))

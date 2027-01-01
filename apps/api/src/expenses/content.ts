@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { isCountryCode, isCurrencyCode, minorDigits, todayIn, vatOf } from '@reimbear/core'
+import { isAnyCountry, isCurrencyCode, latestDay, minorDigits, vatOf } from '@reimbear/core'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { category, type ExpenseRow, type expense, project, receipt } from '../db/expense-schema.ts'
@@ -118,7 +118,7 @@ export async function purchaseWith(
   if (receiptId !== null && receiptId !== before.receiptId) {
     await checkReceipt(tx, { companyId: settings.companyId, ownerId }, receiptId)
   }
-  const paid = paidWith(settings, input, before)
+  const paid = paidWith(input, before)
   if (stored) checkDecimals(settings, input, stored, paid)
   const { converted, droppedRate } = await convertedWith(tx, settings, input, before, paid)
   const columns: Columns = {
@@ -171,7 +171,7 @@ async function commonColumns(tx: Tx, companyId: string, input: ExpenseInput, bef
 
 type PaidColumns = Pick<Columns, 'spentOn' | 'country' | 'currency' | 'amount' | 'tip'>
 
-function paidWith(settings: AccountingSettings, input: ExpenseInput, before: Columns): PaidColumns {
+function paidWith(input: ExpenseInput, before: Columns): PaidColumns {
   const paid = {
     spentOn: orKept(input.spentOn, before.spentOn),
     country: orKept(input.country, before.country),
@@ -180,12 +180,13 @@ function paidWith(settings: AccountingSettings, input: ExpenseInput, before: Col
     tip: orKept(input.tip, before.tip),
   }
   const { spentOn, country, currency, amount, tip } = paid
-  if (country !== null && !isCountryCode(country)) throw new ApiError(422, 'UNKNOWN_COUNTRY')
+  if (country !== null && !isAnyCountry(country)) throw new ApiError(422, 'UNKNOWN_COUNTRY')
   if (currency !== null && !isCurrencyCode(currency)) throw new ApiError(422, 'UNKNOWN_CURRENCY')
   // A number without its currency is not an amount.
   if (amount !== null && currency === null) throw invalid()
   if (amount !== null && tip !== null && tip > amount) throw invalid()
-  if (spentOn !== null && spentOn !== before.spentOn && spentOn > todayIn(settings.country, new Date())) {
+  // Whoever spends can be where the next day has begun already.
+  if (spentOn !== null && spentOn !== before.spentOn && spentOn > latestDay(new Date())) {
     throw new ApiError(422, 'DATE_IN_FUTURE')
   }
   return paid

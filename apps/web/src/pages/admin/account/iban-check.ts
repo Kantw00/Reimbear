@@ -1,4 +1,3 @@
-import { CURRENCIES } from '@reimbear/core'
 import { accountProblem, formatIban, ibanLength } from '@reimbear/payments'
 
 export type IbanCheck =
@@ -29,8 +28,6 @@ export function checkIban(text: string, currency: string): IbanCheck {
   if (length === null) return { state: 'country' }
   if (iban.length < length) return { state: 'typing', typed: iban.length, length }
   if (iban.length > length) return { state: 'long' }
-  const known = CURRENCIES.find((one) => one === currency)
-  if (known === undefined) throw new Error('The company has a currency that is not known')
-  const problem = accountProblem(iban, known)
+  const problem = accountProblem(iban, currency)
   return { state: problem === null ? 'good' : STATES[problem] }
 }

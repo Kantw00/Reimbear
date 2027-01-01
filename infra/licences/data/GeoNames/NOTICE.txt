@@ -1,0 +1,7 @@
+The list of cities of Reimbear is made from the geographical database of GeoNames, https://www.geonames.org/.
+It is licensed under the Creative Commons Attribution 4.0 International licence,
+https://creativecommons.org/licenses/by/4.0/, whose text is in this file. GeoNames provides the data "as is", without
+warranty or any representation of accuracy, timeliness or completeness.
+Changed for Reimbear: a part of the cities and of their names was chosen, some names were corrected, positions were
+rounded, and the codes of airports of OurAirports, https://ourairports.com/data/, which are in the public domain, were
+added. GeoNames does not endorse Reimbear.

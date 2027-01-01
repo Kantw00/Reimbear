@@ -47,7 +47,7 @@ function signIn(...companies: ReturnType<typeof companyOf>[]) {
     'GET /api/setup': () => json({ setupNeeded: false, signups: 'closed' }),
     'GET /api/session': () => json({ user: ada, method: 'password+totp', next: null, ssoCompanyId: null }),
     'GET /api/companies': () => json({ companies }),
-    'GET /api/companies/current': () => json({}),
+    'GET /api/companies/current': () => json({ country: 'CH', currency: 'CHF', timeZone: 'Europe/Zurich' }),
     'GET /api/approvals': () => json({ reports: [], next: null }),
     'GET /api/look/draft': () => json({ draft: NO_LOOK, adjusted: [] }),
     'GET /api/exports/ready': () => json({ currency: 'CHF', months: [] }),

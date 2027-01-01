@@ -107,6 +107,8 @@
     "mileage-year-set-right": "Remet l’année à niveau",
     "distance-changed": "Distance modifiée",
     "distance-not-measured": "Distance non mesurée",
+    "policy-amount": "Au-dessus de la limite",
+    "policy-booking": "Réservé tard",
     "other": "À vérifier"
   },
   "missing": {

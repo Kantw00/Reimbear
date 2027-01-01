@@ -20,6 +20,9 @@ export function emptiedOf(was: ExpenseAccount, now: ExpenseAccount): (keyof Expe
   return (['account', 'accountName'] as const).filter((field) => !isBlank(was[field]) && isBlank(now[field]))
 }
 
+/** Whether a company can have a FEC, the French file of the entries. It holds amounts in euros only. */
+export const hasFec = (country: string, currency: string) => country === 'FR' && currency === 'EUR'
+
 /** The accounts that a company of this country cannot use, each once. */
 export function notValidIn(country: string, accounts: readonly Text[]): string[] {
   if (country !== 'FR') return []

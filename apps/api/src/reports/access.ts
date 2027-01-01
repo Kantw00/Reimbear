@@ -9,7 +9,7 @@ import { accountingOf } from '../settings/service.ts'
 import type { AccountingSettings } from './shapes.ts'
 
 /** What decides who can approve a report, beside the people, for a caller that has read it already in `tx`. */
-export type Known = Pick<AccountingSettings, 'country' | 'secondApproverId'> & { approvals: readonly ApprovalRow[] }
+export type Known = Pick<AccountingSettings, 'timeZone' | 'secondApproverId'> & { approvals: readonly ApprovalRow[] }
 
 /**
  * Who can approve a report at the level that it waits for, asked again each time. Nobody can when it does not wait for
@@ -23,13 +23,13 @@ export async function approversFor(
 ): Promise<ReturnType<typeof approversOf>> {
   const { companyId, ownerId, level, round, state } = report
   if (state !== 'submitted') return { approvers: [], fallback: false }
-  const { country, secondApproverId } = known ?? (await accountingOf(tx, deps, companyId))
+  const { timeZone, secondApproverId } = known ?? (await accountingOf(tx, deps, companyId))
   const approvals = known?.approvals ?? (await approvalsOf(tx, report))
   const other = approvals.find((each) => each.round === round && each.level !== level && each.decision === 'approved')
   return approversOf({
     ownerId,
     level,
-    today: todayIn(country, new Date()),
+    today: todayIn(timeZone, new Date()),
     secondApproverId,
     otherLevelApproverId: other?.actorId ?? null,
     colleagues: await colleaguesOf(tx),
