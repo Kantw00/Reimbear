@@ -2,8 +2,6 @@
 
 This guide installs Reimbear on your own server with Docker Compose: a proxy, the application and its database.
 
-> **This is the first version.** Try it beside your present way of working for one month, and have an accountant check your settings before you rely on it. What Reimbear does and does not do yet is in the [README](../README.md).
-
 1. [Install](#install) Reimbear with two commands.
 2. [Create your company](#create-your-company) in the browser.
 3. [Make the teams and invite people](#teams-and-people).

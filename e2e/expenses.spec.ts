@@ -49,6 +49,8 @@ let ana: Person
 let emma: Person
 /** Another company, which Emma has besides. */
 let abeille: string
+/** A company of Eve that keeps its accounts in euros. A person founds five companies a day at most, so tests share it. */
+let inEuros: string
 
 test('an administrator prepares the company', async ({ browser }) => {
   eve = await foundCompany(browser, { company: 'Boréal', country: 'FR', name: 'Eve Admin', email: 'eve@boreal.test' })
@@ -649,7 +651,7 @@ test('a large amount fits on a phone, and one in dinars that can mean two is ask
   await checkPage(page, 'My expenses')
 
   // The same for what was paid in another currency, which stands small beside an amount that is short.
-  const inEuros = await foundAnother(eve, 'Accounts in euros', 'FR')
+  inEuros = await foundAnother(eve, 'Accounts in euros', 'FR')
   const paid = { ...hotel('IDR', 1_234_567_890_100), id: newId(), merchant: 'Hotel Majapahit', chargedAmount: 617_28 }
   await answerOf(eve.ask('POST', '/api/expenses', paid, inEuros))
   await page.goto(`/?company=${inEuros}`)
@@ -779,7 +781,7 @@ test('on a phone the camera comes first, and the home screen gets the app with i
 })
 
 test('on a small phone, no message lies on the buttons of a dialog', async ({ browser }) => {
-  const company = await foundAnother(eve, 'Two cafés', 'FR')
+  const company = inEuros
   for (const merchant of ['Café Un', 'Café Deux']) {
     const body = { id: newId(), merchant, spentOn: SPENT_ON, country: 'FR', currency: 'EUR', amount: 4_50 }
     await answerOf(eve.ask('POST', '/api/expenses', body, company))
