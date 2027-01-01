@@ -10,7 +10,7 @@
       "**",
       "!packages/api-types/openapi.json",
       "!!packages/api-types/src/api.generated.ts",
-      "!apps/api/test/fixtures/v1.0.0/*.json"
+      "!apps/api/test/fixtures/v*/*.json"
     ],
     "ignoreUnknown": true
   },
