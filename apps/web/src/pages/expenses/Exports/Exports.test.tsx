@@ -348,3 +348,16 @@ test.each(['en', 'fr', 'de', 'it'])('the page passes the accessibility rules (%s
   expect(screen.getByRole('main')).not.toHaveTextContent('accounting.')
   expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
 })
+
+test('a company that keeps its taxes as printed reads beside the export where they are', async () => {
+  const company = { country: 'US', currency: 'USD', timeZone: 'America/New_York' }
+  const sentence = 'Taxes are in the cost. What your company may claim back, it claims outside Reimbear.'
+  signIn({ 'GET /api/companies/current': () => json({ ...company, taxMode: 'printed' }) })
+  const { unmount } = renderApp('/exports')
+  expect(await screen.findByText(sentence)).toBeInTheDocument()
+  unmount()
+  signIn({ 'GET /api/companies/current': () => json({ ...company, taxMode: 'rates' }) })
+  renderApp('/exports')
+  await button('Export 6 entries')
+  expect(screen.queryByText(sentence)).not.toBeInTheDocument()
+})

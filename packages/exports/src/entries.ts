@@ -18,7 +18,8 @@ export type ReviewedExpense = {
   lines: readonly {
     account: string
     accountName: string
-    vatRate: number
+    /** Null where none is known, as for taxes that are kept as printed. */
+    vatRate: number | null
     net: number
     vat: number
     /** Null when the VAT cannot be recovered: it is then part of the expense. */
@@ -105,7 +106,7 @@ function entryOf(expense: ReviewedExpense, options: EntryOptions, number: number
 
   let gross = 0
   for (const { account, accountName, vatRate, net, vat, vatAccount, vatAccountName, project } of expense.lines) {
-    if (!Number.isSafeInteger(vatRate) || vatRate < 0) {
+    if (vatRate !== null && (!Number.isSafeInteger(vatRate) || vatRate < 0)) {
       throw new RangeError(`The expense ${id}: the VAT rate ${vatRate} is not in hundredths of a percent`)
     }
     const total = whole(whole(net, id) + whole(vat, id), id)

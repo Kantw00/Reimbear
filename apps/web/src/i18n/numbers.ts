@@ -18,10 +18,10 @@ export const numbersInTexts: FormatterModule = {
   },
 }
 
-/** The same `t`, whose texts have their numbers written as a locale writes them. */
-export function withNumbers(t: TFunction, locale: RegionalLocale): TFunction {
+/** The same `t`, whose texts have their numbers written as a locale writes them. `others` go with each text too. */
+export function withNumbers(t: TFunction, locale: RegionalLocale, others: object = {}): TFunction {
   const texts = t as (key: string, options: object) => string
-  const written = (key: string, options?: object) => texts(key, { numbersIn: locale, ...options })
+  const written = (key: string, options?: object) => texts(key, { numbersIn: locale, ...others, ...options })
   // `t` has properties of its own, which say its language and its texts.
   return Object.assign(written, t) as unknown as TFunction
 }

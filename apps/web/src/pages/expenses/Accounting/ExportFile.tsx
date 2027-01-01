@@ -29,7 +29,7 @@ type ExportFileProps = {
   country: string
   currency: string
   /** The rate of the examples, in hundredths of a percent. */
-  vatRate: number
+  vatRate: number | null
   today: string
   isSirenWrong: boolean
   readOnly: boolean

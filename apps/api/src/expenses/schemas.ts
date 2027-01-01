@@ -1,6 +1,7 @@
 import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { uuid } from '../id-schema.ts'
 import { measured, shownHundredths } from '../mileage/schemas.ts'
+import { comparedRate } from '../settings/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
 
 // The JSON schemas of the routes of expenses. Those of bodies and queries are closed.
@@ -135,7 +136,14 @@ const stored = {
       kind: text,
       level: { type: 'string', enum: ['warn', 'block'] },
       /** For the flags of a reading: the fields that they are about, with what was read and what was sent. */
-      detail: answer({ fields: list(answer({ field: text, read: orNull(text), sent: text })) }),
+      detail: {
+        type: 'object',
+        required: ['fields'],
+        properties: {
+          fields: list(answer({ field: text, read: orNull(text), sent: text })),
+          official: comparedRate,
+        },
+      },
       /** Null in a duplicate: someone else has the other expense. */
       otherExpenseId: orNull(uuid),
       explanation: orNull(text),

@@ -5628,7 +5628,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Changes the approval and the retention, as an administrator, or the accounting, as an accountant */
+        /** Changes the approval and the retention, as an administrator, the accounting, as an accountant, or how taxes are written down, as either */
         patch: {
             parameters: {
                 query?: never;
@@ -5643,6 +5643,8 @@ export interface paths {
                         /** Format: uuid */
                         secondApproverId?: string | null;
                         retentionYears?: number;
+                        /** @enum {string} */
+                        taxMode?: "rates" | "printed";
                         vatRegistered?: boolean;
                         employeesAccount?: string | null;
                         employeesAccountName?: string | null;
@@ -5722,6 +5724,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {string} */
                             code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATES_IN_USE";
                         };
                     };
                 };
@@ -9304,6 +9318,14 @@ export interface paths {
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
                                     };
                                     /** Format: uuid */
                                     otherExpenseId: string | null;
@@ -9463,6 +9485,14 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
@@ -9550,6 +9580,14 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
@@ -9701,6 +9739,14 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
@@ -9900,6 +9946,14 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
                                 };
                                 /** Format: uuid */
                                 otherExpenseId: string | null;
@@ -12274,6 +12328,14 @@ export interface paths {
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
                                     };
                                 }[];
                                 comments: {
@@ -12635,6 +12697,14 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
                                 };
                             }[];
                         };
@@ -12949,6 +13019,14 @@ export interface paths {
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
                                     };
                                 }[];
                             }[];
@@ -13441,6 +13519,8 @@ export interface paths {
                                     expenses: number;
                                     /** @description What all of them come to, in the currency of the company */
                                     amount: number;
+                                    /** @description There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known */
+                                    sentAsPrinted?: boolean;
                                 };
                                 owner: {
                                     userId: string;
@@ -13508,6 +13588,14 @@ export interface paths {
                                             read: string | null;
                                             sent: string;
                                         }[];
+                                        /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                        official?: {
+                                            rate: string;
+                                            /** Format: date */
+                                            day: string;
+                                            /** @enum {string} */
+                                            source: "ecb" | "ec-monthly";
+                                        };
                                     };
                                 }[];
                                 /** @description What the reading was not sure of */
@@ -13700,6 +13788,8 @@ export interface paths {
                                 expenses: number;
                                 /** @description What all of them come to, in the currency of the company */
                                 amount: number;
+                                /** @description There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known */
+                                sentAsPrinted?: boolean;
                             };
                             owner: {
                                 userId: string;
@@ -13767,6 +13857,14 @@ export interface paths {
                                         read: string | null;
                                         sent: string;
                                     }[];
+                                    /** @description For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day */
+                                    official?: {
+                                        rate: string;
+                                        /** Format: date */
+                                        day: string;
+                                        /** @enum {string} */
+                                        source: "ecb" | "ec-monthly";
+                                    };
                                 };
                             }[];
                             /** @description What the reading was not sure of */

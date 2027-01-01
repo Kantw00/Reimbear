@@ -1,5 +1,13 @@
 import type { paths } from '@reimbear/api-types'
-import { formatNumber, type RegionalLocale, vatOf } from '@reimbear/core'
+import {
+  formatNumber,
+  keepsTaxesAsPrinted,
+  linesOfTaxes,
+  type RegionalLocale,
+  type TaxMode,
+  vatOf,
+} from '@reimbear/core'
+import { highestRate } from '../../../expenses/highestRate.ts'
 
 export type Expense = paths['/api/expenses/{id}']['get']['responses'][200]['content']['application/json']
 export type Dropped = NonNullable<
@@ -25,8 +33,11 @@ export type LineDraft = {
   vat: number | null | 'calculated'
 }
 
-/** A tax as a receipt from another country prints it. The rate is what was typed. */
+/** A tax as the receipt prints it. The rate is what was typed. */
 export type TaxDraft = { key: number; label: string; rate: string; amount: number | null }
+
+/** A field that asks which of two amounts is meant. Until it is answered, its value is null. */
+export type Question = { part: 'amount' | 'companyAmount' | 'lines' | 'taxes' | 'tip'; field: string }
 
 /** An expense in the hands of its owner. Amounts are in the smallest unit of the currency. */
 export type Form = {
@@ -46,12 +57,15 @@ export type Form = {
   attendees: string[]
   receiptId: string | null
   confirmed: ReadField[]
+  questions: readonly Question[]
 }
 
 /** What the content of a form depends on beside the form. */
 export type FormContext = {
   /** The country of the company. Its VAT is entered by rate, the taxes of any other as printed. */
   home: string
+  /** Whether the taxes at home are as printed too. A server of version 1.0 does not say it, and has rates. */
+  taxMode?: TaxMode | undefined
   companyCurrency: string
   /** How what is stored is written where a person types. */
   locale: RegionalLocale
@@ -80,10 +94,14 @@ export type Problem =
   | 'taxesTooHigh'
   | 'rateUnclear'
   | 'tipTooHigh'
+  | 'twoAmounts'
 
 /** The parts of the form where something can be wrong before the server is asked. */
 export type Problems = Partial<
-  Record<'merchant' | 'merchantLatin' | 'spentOn' | 'amount' | 'lines' | 'taxes' | 'tip' | 'attendees', Problem>
+  Record<
+    'merchant' | 'merchantLatin' | 'spentOn' | 'amount' | 'companyAmount' | 'lines' | 'taxes' | 'tip' | 'attendees',
+    Problem
+  >
 >
 export type PartWithProblem = keyof Problems
 
@@ -91,7 +109,6 @@ export type PartWithProblem = keyof Problems
 export const MERCHANT_LENGTH = 200
 export const LABEL_LENGTH = 100
 export const PERSON_LENGTH = 100
-export const HIGHEST_VAT_RATE = 3000
 const HIGHEST_AMOUNT = 10_000_000_000_000
 
 export const newLine = (key: number): LineDraft => ({ key, rate: null, gross: null, vat: 'calculated' })
@@ -116,12 +133,14 @@ export function blankForm(home: string, companyCurrency: string): Form {
     attendees: [],
     receiptId: null,
     confirmed: [],
+    questions: [],
   }
 }
 
 /** The form of an expense as the server has it. */
-export function formOf(expense: Expense, { home, locale }: Pick<FormContext, 'home' | 'locale'>): Form {
-  const lines = isAbroad(expense.country, home) ? [] : expense.lines
+export function formOf(expense: Expense, context: Pick<FormContext, 'home' | 'taxMode' | 'locale'>): Form {
+  const { locale } = context
+  const lines = linesIn(expense, context)
   const proposed = proposedVat(
     lines.map(({ vatRate: rate, gross }) => ({ rate, gross })),
     expense.tip,
@@ -158,10 +177,23 @@ export function formOf(expense: Expense, { home, locale }: Pick<FormContext, 'ho
     attendees: expense.attendees,
     receiptId: expense.receiptId,
     confirmed: expense.confirmedFields as ReadField[],
+    questions: [],
   }
 }
 
-export const isAbroad = (country: string | null, home: string): boolean => country !== null && country !== home
+/** Whether the taxes of a purchase in this country are entered as printed, and not by rate. */
+export const isAsPrinted = (country: string | null, { home, taxMode }: Pick<FormContext, 'home' | 'taxMode'>) =>
+  keepsTaxesAsPrinted(country, { country: home, taxMode })
+
+/**
+ * The lines that the form starts with. An expense that was written down as printed before the company had rates gets
+ * those that its taxes explain, for its owner to check.
+ */
+function linesIn({ country, amount, lines, taxes }: Expense, context: Pick<FormContext, 'home' | 'taxMode'>) {
+  if (isAsPrinted(country, context)) return []
+  if (taxes.length === 0) return lines
+  return country === null || amount === null ? [] : (linesOfTaxes(amount, taxes) ?? [])
+}
 
 type Taxed = { rate: number | null; gross: number | null }
 
@@ -242,6 +274,7 @@ const namedPeople = ({ categoryId, attendees }: Form, { asksWho }: FormContext):
 /** What does not fit together or what the server would refuse, by the part of the form where it is corrected. */
 export function problemsOf(form: Form, context: FormContext): Problems {
   const { spentOn, amount, tip } = form
+  const asks = (part: Question['part']) => (form.questions.some((one) => one.part === part) ? 'twoAmounts' : null)
   const names = {
     merchant: nameProblem(form.merchant, MERCHANT_LENGTH),
     merchantLatin: isOtherScript(form.merchant) ? nameProblem(form.merchantLatin, MERCHANT_LENGTH) : null,
@@ -257,11 +290,12 @@ export function problemsOf(form: Form, context: FormContext): Problems {
           : spentOn > context.latestDay
             ? 'dateInFuture'
             : null,
-    amount: amount !== null && amount > HIGHEST_AMOUNT ? 'amountTooHigh' : null,
-    tip: amount !== null && tip !== null && tip > amount ? 'tipTooHigh' : null,
-    ...(isAbroad(form.country, context.home)
-      ? { lines: null, taxes: taxesProblem(form) }
-      : { lines: linesProblem(form, context), taxes: null }),
+    amount: asks('amount') ?? (amount !== null && amount > HIGHEST_AMOUNT ? 'amountTooHigh' : null),
+    companyAmount: asks('companyAmount'),
+    tip: asks('tip') ?? (amount !== null && tip !== null && tip > amount ? 'tipTooHigh' : null),
+    ...(isAsPrinted(form.country, context)
+      ? { lines: null, taxes: asks('taxes') ?? taxesProblem(form) }
+      : { lines: asks('lines') ?? linesProblem(form, context), taxes: null }),
   }
   return Object.fromEntries(Object.entries(found).filter(([, problem]) => problem !== null))
 }
@@ -277,9 +311,9 @@ function taxesProblem(form: Form): Problem | null {
   return taxes.some(({ label, amount }) => textOf(label) === null || amount === null) ? 'taxesUnfinished' : null
 }
 
-function linesProblem(form: Form, { standardRate }: FormContext): Problem | null {
+function linesProblem(form: Form, { home, standardRate }: FormContext): Problem | null {
   const lines = linesOf(form, standardRate)
-  if (lines.some(({ rate }) => rate !== null && rate > HIGHEST_VAT_RATE)) return 'rateTooHigh'
+  if (lines.some(({ rate }) => rate !== null && rate > highestRate(home))) return 'rateTooHigh'
   if (!form.amount) return null
   if (lines.some(({ gross, isLast }) => isLast && gross !== null && gross < 1)) return 'linesTooHigh'
   if (lines.some(({ gross, vat }) => gross !== null && vat !== null && vat > gross)) return 'vatTooHigh'
@@ -294,7 +328,7 @@ export function leftOut(form: Form, context: FormContext): PartWithProblem[] {
     others.length === 0 && first?.vat === 'calculated' && [null, context.standardRate].includes(first.rate as number)
   if (isProposal) parts.delete('lines')
   // The VAT is about an amount, and an amount is about a currency.
-  else if (!form.amount && !isAbroad(form.country, context.home)) parts.add('lines')
+  else if (!form.amount && !isAsPrinted(form.country, context)) parts.add('lines')
   if (form.amount && form.currency === null) parts.add('amount')
   return [...parts]
 }
@@ -306,9 +340,9 @@ const sumOf = (amounts: readonly number[]) => amounts.reduce((sum, amount) => su
  * `leftOut` that it is not saved. What the server holds of such a part (`held`) stays there while it still fits.
  */
 export function contentOf(form: Form, context: FormContext, held: Content | null = null): Content {
-  const { home, companyCurrency, standardRate } = context
+  const { companyCurrency, standardRate } = context
   const problems = problemsOf(form, context)
-  const abroad = isAbroad(form.country, home)
+  const asPrinted = isAsPrinted(form.country, context)
   const amount = form.currency === null || problems.amount ? null : form.amount || null
   // An amount is a number of the smallest unit, which another currency does not share.
   const heldPaid = amount !== null && held?.currency === form.currency ? held : null
@@ -326,7 +360,7 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
     }))
   }
   const taxes = () => {
-    if (problems.taxes === 'taxesTooHigh') {
+    if (problems.taxes === 'taxesTooHigh' || problems.taxes === 'twoAmounts') {
       return sumOf(heldTaxes.map((tax) => tax.amount)) <= (amount ?? 0) ? heldTaxes : []
     }
     return usedTaxes(form).flatMap(({ label, rate, amount }) => {
@@ -349,10 +383,15 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
     country: form.country,
     currency: form.currency,
     amount,
-    chargedAmount: form.currency === companyCurrency ? undefined : form.charged || null,
+    chargedAmount:
+      form.currency === companyCurrency
+        ? undefined
+        : problems.companyAmount
+          ? (heldPaid?.chargedAmount ?? null)
+          : form.charged || null,
     tip: !problems.tip ? form.tip : heldTip !== null && heldTip <= (amount ?? 0) ? heldTip : null,
-    lines: abroad ? undefined : lines(),
-    taxes: abroad ? taxes() : undefined,
+    lines: asPrinted ? undefined : lines(),
+    taxes: asPrinted ? taxes() : undefined,
     categoryId: form.categoryId,
     projectId: form.projectId,
     // Nobody is named without knowing it.
@@ -363,6 +402,14 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
     confirmedFields: form.confirmed,
   }
 }
+
+/** The form once one of its fields begins to ask, or no longer does. */
+export const asking =
+  (part: Question['part'], field: string, isAsking: boolean) =>
+  ({ questions }: Form): Pick<Form, 'questions'> => {
+    const others = questions.filter((one) => one.part !== part || one.field !== field)
+    return { questions: isAsking ? [...others, { part, field }] : others }
+  }
 
 /** Whether a name has letters that whoever approves may not be able to read. */
 export const isOtherScript = (name: string): boolean => /(?!\p{Script=Latin})\p{L}/u.test(name)

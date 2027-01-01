@@ -90,7 +90,7 @@
     "paid": {
       "plain": "Pagato {{amount}}.",
       "ecb": "Pagato {{amount}}, al cambio di {{rate}} del {{day}}, della Banca centrale europea.",
-      "ec-monthly": "Pagato {{amount}}, al cambio di {{rate}}, cambio mensile della Commissione europea.",
+      "ec-monthly": "Pagato {{amount}}, al cambio di {{rate}}, cambio mensile della Commissione europea ({{day}}).",
       "card": "Pagato {{amount}}. Conta l’importo addebitato sulla carta.",
       "typed": "Pagato {{amount}}, al cambio di {{rate}}, inserito a mano."
     },

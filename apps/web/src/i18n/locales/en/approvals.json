@@ -90,7 +90,7 @@
     "paid": {
       "plain": "Paid as {{amount}}.",
       "ecb": "Paid as {{amount}}, at {{rate}} on {{day}}, a rate of the European Central Bank.",
-      "ec-monthly": "Paid as {{amount}}, at {{rate}}, the monthly rate of the European Commission.",
+      "ec-monthly": "Paid as {{amount}}, at {{rate}}, the monthly rate of the European Commission for {{day}}.",
       "card": "Paid as {{amount}}. What the card was charged counts.",
       "typed": "Paid as {{amount}}, at {{rate}}, a rate that was typed by hand."
     },

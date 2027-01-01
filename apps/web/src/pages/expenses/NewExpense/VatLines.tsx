@@ -90,6 +90,7 @@ export function VatLines({ form, context, rates, reading, error, tipError }: Vat
                   currency={currency}
                   value={gross}
                   onChange={(next) => changeLine(key, { gross: next, vat: 'calculated' })}
+                  onAsk={(isAsking) => reading.ask('lines', `${key} gross`, isAsking)}
                 />
               ))}
             <AmountField
@@ -97,6 +98,7 @@ export function VatLines({ form, context, rates, reading, error, tipError }: Vat
               currency={currency}
               value={gross === null || rate === null ? null : vat}
               onChange={(next) => changeLine(key, { vat: next })}
+              onAsk={(isAsking) => reading.ask('lines', `${key} vat`, isAsking)}
               // An empty field goes back to what the rate gives.
               onBlur={() => vat === null && changeLine(key, { vat: 'calculated' })}
             />

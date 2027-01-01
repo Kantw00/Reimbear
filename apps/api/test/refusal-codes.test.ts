@@ -31,7 +31,7 @@ const REFUSALS: Record<string, readonly string[]> = {
     ...['FORBIDDEN', 'PROOF_NEEDED', 'INVALID_CREDENTIALS', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
   ],
   'POST /bank-accounts/{id}/refuse': ['FORBIDDEN', 'OWN_BANK_ACCOUNT', 'ALREADY_DECIDED'],
-  'PATCH /accounting-settings': ['APPROVER_NOT_ALLOWED', 'RETENTION_TOO_SHORT'],
+  'PATCH /accounting-settings': ['APPROVER_NOT_ALLOWED', 'RETENTION_TOO_SHORT', 'RATES_IN_USE'],
   'POST /categories': ['NAME_TAKEN', 'LIMIT_REACHED'],
   'PATCH /categories/{id}': ['NAME_TAKEN'],
   'POST /projects': ['NAME_TAKEN', 'LIMIT_REACHED'],

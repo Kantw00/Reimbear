@@ -104,30 +104,6 @@ export function minorDigits(currency: string): number {
   return digits
 }
 
-/** Thousands in groups of three, all with the same separator, which is not the one of the decimals. */
-const GROUPED = /^(?<whole>[1-9]\d{0,2}(?<group>[.,' ])\d{3}(?:\k<group>\d{3})*)(?:(?!\k<group>)[.,](?<fraction>\d+))?$/
-const UNGROUPED = /^(?<whole>\d+)(?:[.,](?<fraction>\d+))?$/
-
-/**
- * Reads an amount that a person typed, in the writing of any of the four languages, into the smallest unit of the
- * currency. Returns null when the text is not an amount, or not one of this currency.
- */
-export function parseAmount(text: string, currency: string): number | null {
-  const digits = minorDigits(currency)
-  const typed = text
-    .trim()
-    .replace(/[\u00a0\u202f]/g, ' ')
-    .replace(/’/g, "'")
-
-  // `1.284` can be read both ways. It groups thousands, except where three decimals are what the currency has.
-  const threeDigitsAreDecimals = digits >= 3 && /^\d+[.,]\d{3}$/.test(typed)
-  const match = (threeDigitsAreDecimals ? null : GROUPED.exec(typed)) ?? UNGROUPED.exec(typed)
-  const { whole, fraction = '' } = match?.groups ?? {}
-  if (whole === undefined || fraction.length > digits) return null
-  const amount = Number(whole.replace(/\D/g, '') + fraction.padEnd(digits, '0'))
-  return Number.isSafeInteger(amount) ? amount : null
-}
-
 /** As a text, the amount is formatted exactly; divided into a number, a large one would lose its last digits. */
 function exactly(amount: number, digits: number): Intl.StringNumericLiteral {
   assertWhole(amount, 'the amount')

@@ -68,7 +68,7 @@ type CategoryListProps = {
 function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded, onChanged }: CategoryListProps) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const { country, currency, vatRegistered } = settings
+  const { country, currency, taxMode, vatRegistered } = settings
   const toast = useToast()
   const errorText = useErrorText()
   const [changedId, setChangedId] = useState<string | null>(null)
@@ -93,7 +93,8 @@ function CategoryList({ categories, limits, settings, isAdmin, isAdding, onAdded
   /** What stops the review at an expense of a category, although it has an account. */
   function warningsOf(category: Category): string[] {
     const isInvalid = notValidIn(country, [category.account, category.vatAccount]).length > 0
-    const lacksVat = lacksVatAccount(category, category.vatRecoveryPercent ?? 100, vatRegistered)
+    const claims = vatRegistered && taxMode !== 'printed'
+    const lacksVat = lacksVatAccount(category, category.vatRecoveryPercent ?? 100, claims)
     return [
       ...(isInvalid ? [t('configure.accounting.accounts.french')] : []),
       ...(lacksVat ? [t('configure.accounting.accounts.vatMissing')] : []),

@@ -25,6 +25,9 @@ export function Lines({ label, ticks = false, actions = false, children }: Lines
   )
 }
 
+/** An amount with more characters than `CHF 100’991.04` leaves no room for a name beside it on a phone. */
+const LONGEST_BESIDE = 14
+
 type LineProps = {
   /** The id of the item, by which the focus finds its line. */
   id: string
@@ -65,8 +68,9 @@ export function Line({
   const { t } = useTranslation()
   const locale = useLocale()
   const select = t('expenses.home.lines.select', { name })
+  const sum = amount === null ? '' : formatAmount(amount, currency, locale)
   return (
-    <li className={styles.line} {...{ [ITEM]: id }}>
+    <li className={styles.line} data-long={sum.length > LONGEST_BESIDE || undefined} {...{ [ITEM]: id }}>
       {onTick && (
         <Checkbox
           className={styles.tick}
@@ -93,7 +97,7 @@ export function Line({
           ))}
         </small>
       )}
-      <strong className={styles.amount}>{amount !== null && formatAmount(amount, currency, locale)}</strong>
+      <strong className={styles.amount}>{sum}</strong>
       {action && <span className={styles.action}>{action}</span>}
     </li>
   )

@@ -1,6 +1,7 @@
 import { COUNTRIES, currencyOf, isCurrencyCode, latestDay, todayIn } from '@reimbear/core'
 import { expect, test } from 'vitest'
 import {
+  asking,
   blankForm,
   changesBetween,
   contentOf,
@@ -13,6 +14,7 @@ import {
   linesOf,
   parsePercent,
   problemsOf,
+  type Question,
   textOf,
 } from './form.ts'
 import { heldOf } from './held.ts'
@@ -269,4 +271,78 @@ test('what the server holds is told without what a form would propose', () => {
   const unsplit: Expense = { ...STORED, country: 'CH', currency: 'CHF', rateSource: 'same', taxes: [], lines: [] }
   expect(heldOf(unsplit, SWISS)).toMatchObject({ lines: [], taxes: undefined, chargedAmount: undefined })
   expect(heldOf(STORED, SWISS)).toEqual(contentOf(formOf(STORED, SWISS), SWISS))
+})
+
+// Japan, by the rates of the company: https://www.nta.go.jp/english/taxes/consumption_tax/01.htm
+const JAPANESE: FormContext = { ...SWISS, home: 'JP', taxMode: 'rates', companyCurrency: 'JPY', standardRate: null }
+
+test('a company that keeps its taxes as printed has them so at home too, and no lines', () => {
+  const american: FormContext = { ...SWISS, home: 'US', taxMode: 'printed', companyCurrency: 'USD', standardRate: null }
+  const taxes = [{ key: 0, label: 'Sales Tax', rate: '8.875', amount: 382 }]
+  const spent = { ...blankForm('US', 'USD'), amount: 4690, taxes }
+  expect(problemsOf(spent, american)).toEqual({})
+  expect(leftOut(spent, american)).toEqual([])
+  expect(contentOf(spent, american)).toMatchObject({
+    lines: undefined,
+    taxes: [{ label: 'Sales Tax', rate: null, amount: 382 }],
+  })
+  // Before the country is known, no rate is asked for either.
+  expect(contentOf({ ...spent, country: null }, american)).toMatchObject({ lines: undefined })
+  expect(leftOut({ ...blankForm('US', 'USD'), merchant: 'Diner' }, american)).toEqual([])
+})
+
+test('a rate above 30% is a slip of the keyboard where we know the rates, and can be right elsewhere', () => {
+  const lines = [line(0, 4000)]
+  expect(problemsOf(form({ amount: 1000, lines }), SWISS)).toEqual({ lines: 'rateTooHigh' })
+  expect(problemsOf({ ...blankForm('JP', 'JPY'), amount: 1000, lines }, JAPANESE)).toEqual({})
+  const above = { ...blankForm('JP', 'JPY'), amount: 1000, lines: [line(0, 10_001)] }
+  expect(problemsOf(above, JAPANESE)).toEqual({ lines: 'rateTooHigh' })
+})
+
+test('an expense from before the company had rates gets the lines that its taxes explain, and saves them as new', () => {
+  const taxes = [{ label: 'Tax', rate: 1000, amount: 100 }]
+  const stored: Expense = {
+    ...{ ...STORED, country: 'JP', currency: 'JPY', currencyDigits: 0, amount: 1100, tip: null, taxes },
+    lines: [{ vatRate: 0, gross: 1100, vat: 0 }],
+  }
+  const opened = formOf(stored, JAPANESE)
+  expect(opened.lines).toEqual([{ key: 0, rate: 1000, gross: 1100, vat: 'calculated' }])
+  // JPY 1,100 at 10% holds 100.
+  expect(changesBetween(heldOf(stored, JAPANESE), contentOf(opened, JAPANESE))).toMatchObject({
+    lines: [{ vatRate: 1000, gross: 1100, vat: 100 }],
+  })
+  // Nobody chose the line at 0% that stands beside the taxes: whoever chooses it now has to send it.
+  const without = { ...opened, lines: [line(0, 0)] }
+  expect(changesBetween(heldOf(stored, JAPANESE), contentOf(without, JAPANESE)).lines).toEqual([
+    { vatRate: 0, gross: 1100, vat: 0 },
+  ])
+  // A tax without a rate explains nothing.
+  const unexplained = { ...stored, taxes: [{ label: 'Tax', rate: null, amount: 100 }] }
+  expect(formOf(unexplained, JAPANESE).lines).toEqual([{ key: 0, rate: null, gross: null, vat: 'calculated' }])
+})
+
+test('while a field asks which amount is meant, its part is left out and what the server holds of it stays', () => {
+  const held = heldOf({ ...STORED, country: 'US' }, SWISS)
+  const asked = (part: Question['part'], parts: Partial<Form>) => ({
+    ...formOf(STORED, SWISS),
+    ...parts,
+    ...asking(part, 'x', true)(form()),
+  })
+  const tip = asked('tip', { tip: null })
+  expect(problemsOf(tip, SWISS)).toEqual({ tip: 'twoAmounts' })
+  expect(leftOut(tip, SWISS)).toEqual(['tip'])
+  expect(contentOf(tip, SWISS, held).tip).toBe(1000)
+  expect(contentOf(asked('companyAmount', { charged: null }), SWISS, held).chargedAmount).toBe(5300)
+  expect(contentOf(asked('taxes', { taxes: [] }), SWISS, held).taxes).toEqual(held.taxes)
+
+  // Each field asks for itself.
+  const two = { ...form(), ...asking('lines', '1 vat', true)({ ...form(), ...asking('lines', '0 vat', true)(form()) }) }
+  expect(two.questions).toHaveLength(2)
+  expect(asking('lines', '0 vat', false)(two).questions).toEqual([{ part: 'lines', field: '1 vat' }])
+})
+
+test('the VAT that is asked about is not replaced by the one of the rate', () => {
+  const home = { ...form({ amount: 6210 }), ...asking('lines', '0 vat', true)(form()) }
+  expect(problemsOf(home, SWISS)).toEqual({ lines: 'twoAmounts' })
+  expect(contentOf(home, SWISS).lines).toEqual([])
 })

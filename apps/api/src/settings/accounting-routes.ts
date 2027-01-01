@@ -1,21 +1,33 @@
-import { type AnyCountry, can, DISTANCE_UNITS, TAX_MODES } from '@reimbear/core'
+import { type AnyCountry, can, DISTANCE_UNITS, TAX_MODES, type TaxMode } from '@reimbear/core'
 import { retentionYears, rulesOf } from '@reimbear/countries'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { TOLD_TO_OTHERS } from '../auth/person-limits.ts'
+import type { Rule } from '../auth/still-allowed.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
-import { accountingSettings, expense, memberView, receipt, report, reportSubmission } from '../db/expense-schema.ts'
+import {
+  accountingSettings,
+  expense,
+  expenseLine,
+  memberView,
+  receipt,
+  report,
+  reportSubmission,
+} from '../db/expense-schema.ts'
+import { companySettings } from '../db/schema.ts'
 import { recordSettingChange } from '../db/setting-changes.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError, refusal } from '../errors.ts'
+import { askForRates, lockUnsentAtHome } from '../expenses/printed.ts'
 import { uuid } from '../id-schema.ts'
 import type { AccountingSettings } from '../reports/shapes.ts'
 import { changeSettings, differences, tellApprovalRulesChanged } from './change.ts'
 import { exportFormatSchema, readExportFormat, type SentFormat } from './export-format.ts'
 import { amount, answer, closed, flag, listOf, nullable, optionalLine, seesAccounts, text } from './schemas.ts'
 import { accountingOf, inForce } from './service.ts'
+import type { CompanySettings } from './starter.ts'
 
 const ACCOUNT_LENGTH = 50
 const NAME_LENGTH = 100
@@ -24,6 +36,7 @@ type Body = Partial<{
   secondApprovalAbove: number | null
   secondApproverId: string | null
   retentionYears: number
+  taxMode: TaxMode
   vatRegistered: boolean
   employeesAccount: string | null
   employeesAccountName: string | null
@@ -45,6 +58,7 @@ const body = {
     secondApprovalAbove: nullable(amount),
     secondApproverId: nullable(uuid),
     retentionYears: { type: 'integer', minimum: 1, maximum: 30 },
+    taxMode: { type: 'string', enum: TAX_MODES },
     vatRegistered: flag,
     employeesAccount: nullable(text),
     employeesAccountName: nullable(text),
@@ -113,11 +127,14 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
     {
       config: { access: 'member', personLimit: TOLD_TO_OTHERS },
       schema: {
-        summary: 'Changes the approval and the retention, as an administrator, or the accounting, as an accountant',
+        summary:
+          'Changes the approval and the retention, as an administrator, the accounting, as an accountant, or how taxes ' +
+          'are written down, as either',
         body,
         response: {
           200: settingsAnswer,
           403: refusal('FORBIDDEN'),
+          409: refusal('RATES_IN_USE'),
           422: refusal('APPROVER_NOT_ALLOWED', 'RETENTION_TOO_SHORT'),
         },
       },
@@ -136,14 +153,18 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
         exportFormat: sent.exportFormat ? readExportFormat(sent.exportFormat) : sent.exportFormat,
         siren: sent.siren,
       }
+      const { taxMode, ...others } = sent
       const needed = new Set(
-        Object.keys(sent).map((field) => (ADMIN_FIELDS.has(field) ? 'settings.manage' : 'report.review')),
+        Object.keys(others).map((field) => (ADMIN_FIELDS.has(field) ? 'settings.manage' : 'report.review')),
       )
+
+      const allowed: Rule = (may) =>
+        [...needed].every(may) && (taxMode === undefined || may('settings.manage') || may('report.review'))
 
       return changeSettings(
         deps,
         member,
-        (may) => [...needed].every(may),
+        allowed,
         async (tx, { stored, company }) => {
           const changes = [
             { area: 'approval', change: differences(stored, approval) },
@@ -158,6 +179,7 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
           if (years != null && years < (retentionYears(company.country) ?? 0))
             throw new ApiError(422, 'RETENTION_TOO_SHORT')
 
+          if (taxMode !== undefined) await changeTaxMode(tx, company, taxMode)
           const after = { ...approvalChange, ...retentionChange, ...accountsChange }
           if (Object.keys(after).length > 0) {
             await tx
@@ -165,14 +187,15 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
               .set({ ...after, updatedAt: new Date() })
               .where(eq(accountingSettings.companyId, member.companyId))
           }
-          const settings = inForce({ ...stored, ...after }, company)
+          const settings = inForce({ ...stored, ...after }, { ...company, taxMode: taxMode ?? company.taxMode })
           // Without a period until now, no receipt has a last day. Each gets one with the first period.
           const yearsBefore = inForce(stored, company).retentionYears ?? 0
           if (settings.retentionYears !== null && settings.retentionYears > yearsBefore) {
             await keepLonger(tx, member.companyId, settings.retentionYears)
           }
           if (approvalChange) await tellApprovalRulesChanged(tx, deps, member)
-          for (const { area, change } of changes) {
+          const taxes = { area: 'accounts', change: differences({ taxMode: company.taxMode }, { taxMode }) } as const
+          for (const { area, change } of [...changes, taxes]) {
             if (change) {
               await recordSettingChange(tx, deps, {
                 companyId: member.companyId,
@@ -183,6 +206,13 @@ export function accountingRoutes(app: FastifyInstance, deps: Deps): void {
             }
           }
           return shown(settings, seesAccounts(member))
+        },
+        async (tx, company) => {
+          // Whoever may not change it holds nobody up. Whether they still may is asked again under the lock.
+          const isToRates = taxMode === 'rates' && company.taxMode !== 'rates'
+          if (isToRates && allowed((permission) => can(member.roles, permission))) {
+            await lockUnsentAtHome(tx, member.companyId, company.country)
+          }
         },
       )
     },
@@ -211,6 +241,35 @@ function shown(settings: AccountingSettings, withAccounts: boolean) {
 function countryRules(country: AnyCountry) {
   const { checked, sources } = rulesOf(country)
   return { checked, retentionYears: retentionYears(country), sources }
+}
+
+/**
+ * Changes how the taxes at home are written down, for what is written from now on.
+ *
+ * To rates, at any time: most companies learn only later that they get tax back. What was sent says by itself how it was
+ * written, in the submission that is kept: it is approved, corrected, booked and exported as before. What was not sent,
+ * or comes back, asks its owner for the rates, also where no tax was typed: as printed, that cost nothing and may only
+ * mean that nobody looked.
+ *
+ * To as printed, only while no expense has a rate. Its VAT would otherwise still be claimed back at the review, or be
+ * lost without a word. A company that claims nothing back any more says so with `vatRegistered`: everything is then cost.
+ */
+async function changeTaxMode(
+  tx: Tx,
+  { companyId, country, taxMode: before }: CompanySettings,
+  taxMode: TaxMode,
+): Promise<void> {
+  if (taxMode === before) return
+  if (taxMode === 'printed') {
+    const [byRate] = await tx
+      .select({ id: expense.id })
+      .from(expenseLine)
+      .innerJoin(expense, and(eq(expense.companyId, expenseLine.companyId), eq(expense.id, expenseLine.expenseId)))
+      .where(and(eq(expenseLine.companyId, companyId), ne(expenseLine.vatRate, 0), isNull(expense.withdrawnAt)))
+      .limit(1)
+    if (byRate) throw new ApiError(409, 'RATES_IN_USE')
+  } else await askForRates(tx, companyId, country)
+  await tx.update(companySettings).set({ taxMode }).where(eq(companySettings.companyId, companyId))
 }
 
 /** The second approver is someone of the company who can approve now. Whether they still can is asked at each report. */

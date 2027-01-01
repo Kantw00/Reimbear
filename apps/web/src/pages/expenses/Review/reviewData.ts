@@ -72,6 +72,15 @@ export function marksOf({ findings, doubts }: Expense): Map<string, Mark> {
   return marks
 }
 
+/**
+ * Whether 0 for this line means that no rate is known: the purchase was sent while the company kept its taxes as printed,
+ * and accounting has entered a rate for none of its other lines since. The exported files say the same.
+ */
+export const isUnasked = ({ kind, report, lines }: Expense, { position }: BookingLine): boolean =>
+  report.sentAsPrinted === true &&
+  kind === 'purchase' &&
+  lines.every((line) => line.position === position || line.vatRate === 0)
+
 export const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
 
 export const vatOf = (expenses: readonly Expense[]) =>

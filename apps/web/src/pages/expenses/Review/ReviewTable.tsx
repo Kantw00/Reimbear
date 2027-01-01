@@ -7,7 +7,7 @@ import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useChecked } from './checked.ts'
 import { ExpenseComments } from './ExpenseComments.tsx'
 import { ExpenseDetails } from './ExpenseDetails.tsx'
-import { type Category, ExpenseRows } from './ExpenseRows.tsx'
+import { type Category, ExpenseRows, type Home } from './ExpenseRows.tsx'
 import { NothingToReview } from './NothingToReview.tsx'
 import { COLUMN_COUNT, ReportNote, ReportRow } from './ReportRow.tsx'
 import { ReverseDialog } from './ReverseDialog.tsx'
@@ -25,8 +25,8 @@ type ReviewTableProps = {
   state: ShownState
   /** The days of the expenses, or null for all. */
   days: { from: string; to: string } | null
-  /** The country of the company. */
-  home: string | null
+  /** The country of the company, and how it writes down the taxes there. */
+  home: Home | null
   categories: readonly Category[]
   projects: readonly { id: string; name: string; archived: boolean }[]
 }

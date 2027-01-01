@@ -1,11 +1,12 @@
 import { formatAmount } from '@reimbear/core'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { saveFile } from '../../../api/download.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { Alert, Button, EmptyState, Select, Skeleton, Spinner, Table } from '../../../components/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
+import { CompanyCountry } from '../../../i18n/locale.ts'
 import { writePercent } from '../../../i18n/percent.ts'
 import listStyles from '../configure/configure.module.css'
 import { type ForeignTax, taxesFile } from './foreignTaxesFile.ts'
@@ -13,7 +14,7 @@ import { type Period, periodsUntil, writePeriod } from './periods.ts'
 import styles from './Review.module.css'
 import { sum } from './reviewData.ts'
 
-/** What a claim for a refund abroad asks for: the taxes of each country, apart from the VAT of the company. */
+/** What a claim for a refund asks for: the taxes as printed of each country, apart from the VAT of the company. */
 export function ForeignTaxes({ today }: { today: Date }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -25,12 +26,14 @@ export function ForeignTaxes({ today }: { today: Date }) {
     () => api.GET('/api/review/foreign-taxes', { params: { query: { from, to } } }),
     [from, to],
   )
+  const home = useContext(CompanyCountry)
   const countries = new Intl.DisplayNames(locale, { type: 'region' })
   const taxes = data?.taxes ?? []
   // One table for each country and currency: amounts of two currencies have no total.
   const tables = [...Map.groupBy(taxes, ({ country, currency }) => `${country} ${currency}`)]
   const inUnion = taxes.some((tax) => tax.inUnion)
-  const elsewhere = taxes.some((tax) => !tax.inUnion)
+  const elsewhere = taxes.some((tax) => !tax.inUnion && (home === null || tax.country !== home))
+  const atHome = home !== null && taxes.some((tax) => tax.country === home)
 
   const download = () => {
     const name = (key: 'country' | 'currency' | 'tax' | 'ratePercent' | 'expenses' | 'amount') =>
@@ -44,7 +47,7 @@ export function ForeignTaxes({ today }: { today: Date }) {
       name('amount'),
     ]
     const file = new Blob([taxesFile(taxes, headers)], { type: 'text/csv;charset=utf-8' })
-    void saveFile(new Response(file), `foreign-taxes-${period.id}.csv`)
+    void saveFile(new Response(file), `taxes-paid-${period.id}.csv`)
   }
 
   function content() {
@@ -75,6 +78,11 @@ export function ForeignTaxes({ today }: { today: Date }) {
             }
           />
         ))}
+        {atHome && (
+          <p className={styles.foot}>
+            {t('accounting.review.foreign.atHome', { country: countries.of(home) ?? home })}
+          </p>
+        )}
         {inUnion && <p className={styles.foot}>{t('accounting.review.foreign.inUnion')}</p>}
         {elsewhere && (
           <p className={styles.foot}>

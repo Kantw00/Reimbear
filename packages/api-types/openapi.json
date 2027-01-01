@@ -11139,7 +11139,7 @@
         }
       },
       "patch": {
-        "summary": "Changes the approval and the retention, as an administrator, or the accounting, as an accountant",
+        "summary": "Changes the approval and the retention, as an administrator, the accounting, as an accountant, or how taxes are written down, as either",
         "requestBody": {
           "required": true,
           "content": {
@@ -11168,6 +11168,13 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 30
+                  },
+                  "taxMode": {
+                    "type": "string",
+                    "enum": [
+                      "rates",
+                      "printed"
+                    ]
                   },
                   "vatRegistered": {
                     "type": "boolean"
@@ -11476,6 +11483,27 @@
                       "type": "string",
                       "enum": [
                         "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATES_IN_USE"
                       ]
                     }
                   }
@@ -19659,6 +19687,31 @@
                                           }
                                         }
                                       }
+                                    },
+                                    "official": {
+                                      "type": "object",
+                                      "properties": {
+                                        "rate": {
+                                          "type": "string"
+                                        },
+                                        "day": {
+                                          "type": "string",
+                                          "format": "date"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ecb",
+                                            "ec-monthly"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "rate",
+                                        "day",
+                                        "source"
+                                      ],
+                                      "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                                     }
                                   }
                                 },
@@ -20359,6 +20412,31 @@
                                     }
                                   }
                                 }
+                              },
+                              "official": {
+                                "type": "object",
+                                "properties": {
+                                  "rate": {
+                                    "type": "string"
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ecb",
+                                      "ec-monthly"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "rate",
+                                  "day",
+                                  "source"
+                                ],
+                                "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                               }
                             }
                           },
@@ -20749,6 +20827,31 @@
                                     }
                                   }
                                 }
+                              },
+                              "official": {
+                                "type": "object",
+                                "properties": {
+                                  "rate": {
+                                    "type": "string"
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ecb",
+                                      "ec-monthly"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "rate",
+                                  "day",
+                                  "source"
+                                ],
+                                "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                               }
                             }
                           },
@@ -21238,6 +21341,31 @@
                                     }
                                   }
                                 }
+                              },
+                              "official": {
+                                "type": "object",
+                                "properties": {
+                                  "rate": {
+                                    "type": "string"
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ecb",
+                                      "ec-monthly"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "rate",
+                                  "day",
+                                  "source"
+                                ],
+                                "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                               }
                             }
                           },
@@ -21887,6 +22015,31 @@
                                     }
                                   }
                                 }
+                              },
+                              "official": {
+                                "type": "object",
+                                "properties": {
+                                  "rate": {
+                                    "type": "string"
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ecb",
+                                      "ec-monthly"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "rate",
+                                  "day",
+                                  "source"
+                                ],
+                                "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                               }
                             }
                           },
@@ -27097,6 +27250,31 @@
                                           "sent"
                                         ]
                                       }
+                                    },
+                                    "official": {
+                                      "type": "object",
+                                      "properties": {
+                                        "rate": {
+                                          "type": "string"
+                                        },
+                                        "day": {
+                                          "type": "string",
+                                          "format": "date"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ecb",
+                                            "ec-monthly"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "rate",
+                                        "day",
+                                        "source"
+                                      ],
+                                      "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                                     }
                                   },
                                   "required": [
@@ -28207,6 +28385,31 @@
                                     "sent"
                                   ]
                                 }
+                              },
+                              "official": {
+                                "type": "object",
+                                "properties": {
+                                  "rate": {
+                                    "type": "string"
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ecb",
+                                      "ec-monthly"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "rate",
+                                  "day",
+                                  "source"
+                                ],
+                                "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                               }
                             },
                             "required": [
@@ -28885,6 +29088,31 @@
                                           "sent"
                                         ]
                                       }
+                                    },
+                                    "official": {
+                                      "type": "object",
+                                      "properties": {
+                                        "rate": {
+                                          "type": "string"
+                                        },
+                                        "day": {
+                                          "type": "string",
+                                          "format": "date"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ecb",
+                                            "ec-monthly"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "rate",
+                                        "day",
+                                        "source"
+                                      ],
+                                      "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                                     }
                                   },
                                   "required": [
@@ -29876,6 +30104,10 @@
                               "amount": {
                                 "type": "integer",
                                 "description": "What all of them come to, in the currency of the company"
+                              },
+                              "sentAsPrinted": {
+                                "type": "boolean",
+                                "description": "There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known"
                               }
                             },
                             "required": [
@@ -30210,6 +30442,31 @@
                                           "sent"
                                         ]
                                       }
+                                    },
+                                    "official": {
+                                      "type": "object",
+                                      "properties": {
+                                        "rate": {
+                                          "type": "string"
+                                        },
+                                        "day": {
+                                          "type": "string",
+                                          "format": "date"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ecb",
+                                            "ec-monthly"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "rate",
+                                        "day",
+                                        "source"
+                                      ],
+                                      "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                                     }
                                   },
                                   "required": [
@@ -30731,6 +30988,10 @@
                         "amount": {
                           "type": "integer",
                           "description": "What all of them come to, in the currency of the company"
+                        },
+                        "sentAsPrinted": {
+                          "type": "boolean",
+                          "description": "There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known"
                         }
                       },
                       "required": [
@@ -31065,6 +31326,31 @@
                                     "sent"
                                   ]
                                 }
+                              },
+                              "official": {
+                                "type": "object",
+                                "properties": {
+                                  "rate": {
+                                    "type": "string"
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ecb",
+                                      "ec-monthly"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "rate",
+                                  "day",
+                                  "source"
+                                ],
+                                "description": "For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank (ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day"
                               }
                             },
                             "required": [

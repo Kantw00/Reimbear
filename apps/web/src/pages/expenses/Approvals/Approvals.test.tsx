@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
-import type { Waiting } from './reports.ts'
+import type { SentExpense, Waiting } from './reports.ts'
 import {
   answersFor,
   BERN,
@@ -870,3 +870,58 @@ test('a long list says at its top what has to be looked at, and keeps what is ti
   expect(covered()).toBe('')
   height.mockRestore()
 })
+
+test.each([
+  [
+    { rate: '0.0166', rateSource: 'ec-monthly', rateDay: '2026-02-01', findings: [] },
+    /^Paid as EGP\s1,000\.00, at CHF\s0\.0166, the monthly rate of the European Commission for February 2026\.$/,
+  ],
+  [
+    {
+      ...{ rate: '0.03', rateSource: 'typed' },
+      findings: [
+        {
+          ...{ kind: 'charged-far-from-rate', level: 'warn', rule: null, otherExpenseId: null, explanation: null },
+          detail: { fields: [], official: { rate: '0.0166', day: '2026-02-01', source: 'ec-monthly' } },
+        },
+      ],
+    },
+    /away from the monthly rate of the European Commission for February 2026\./,
+  ],
+] satisfies [Partial<SentExpense>, RegExp][])(
+  'a monthly rate has its month, also as what an amount is far from',
+  async (paid, text) => {
+    const cairo = expenseOf({ currency: 'EGP', amount: 100_000, companyAmount: 1660, ...paid })
+    open(
+      [bern],
+      { [`GET /api/reports/${BERN}`]: () => json(whole(bern, { expenses: [cairo] })) },
+      `/approvals?report=${BERN}`,
+    )
+    expect(await screen.findByText(text)).toBeInTheDocument()
+  },
+)
+
+test.each([
+  ['KWD', '1.284', 1_300, /KWD\s1\.284/],
+  ['EUR', '1284.00', 130_000, /EUR\s1,284\.00/],
+])(
+  'what was read in %s is the decimal text of the server, and nobody has to guess it',
+  async (currency, read, sent, shown) => {
+    const souk = expenseOf({
+      ...{ currency, amount: sent, companyAmount: 4000, rate: null, rateSource: 'card' },
+      findings: [
+        {
+          ...{ kind: 'differs-from-reading', level: 'warn', rule: null, otherExpenseId: null, explanation: null },
+          detail: { fields: [{ field: 'amount', read, sent: read }] },
+        },
+      ],
+    })
+    open(
+      [bern],
+      { [`GET /api/reports/${BERN}`]: () => json(whole(bern, { expenses: [souk] })) },
+      `/approvals?report=${BERN}`,
+    )
+    await heading('Bern customer day')
+    await waitFor(() => expect(main()).toHaveTextContent(shown))
+  },
+)

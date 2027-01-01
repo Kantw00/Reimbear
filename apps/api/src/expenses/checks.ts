@@ -1,4 +1,12 @@
-import { type CheckedExpense, checkExpense, type ExpenseRule, todayIn, vatFits } from '@reimbear/core'
+import {
+  type CheckedExpense,
+  checkExpense,
+  type ExpenseRule,
+  isCountry,
+  keepsTaxesAsPrinted,
+  todayIn,
+  vatFits,
+} from '@reimbear/core'
 import { isKnownRate } from '@reimbear/countries'
 import { and, eq, inArray } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
@@ -23,11 +31,17 @@ const FRENCH_INVOICE_WITHOUT_NAME = 150_00
 /**
  * The names of the fields that an expense still needs before it can be submitted. `companyAmount` is missing without a
  * rate, and when the amount converts to zero: the person then types what they were charged. Whether attendees are needed
- * is in the category: see `categoriesWithAttendees`.
+ * is in the category: see `categoriesWithAttendees`. An expense that was written down as printed before the company had
+ * rates still needs its lines: `settings` say so.
  */
-export function missingOf({ row, lines, trip }: FullExpense, needsAttendees = false): string[] {
+export function missingOf(
+  { row, lines, taxes, trip }: FullExpense,
+  needsAttendees = false,
+  settings?: Pick<AccountingSettings, 'country' | 'taxMode'>,
+): string[] {
   if (row.kind === 'reversal') return []
   const { spentOn, merchant, categoryId, country, currency, amount, companyAmount, attendees } = row
+  const isPrinted = settings !== undefined && taxes.length > 0 && !keepsTaxesAsPrinted(country, settings)
   const isConvertible = spentOn !== null && currency !== null && amount !== null
   const needs: Record<string, boolean> = {
     spentOn: spentOn === null,
@@ -38,7 +52,7 @@ export function missingOf({ row, lines, trip }: FullExpense, needsAttendees = fa
     currency: currency === null,
     amount: amount === null,
     companyAmount: companyAmount === null && isConvertible,
-    lines: lines.length === 0 && amount !== null && country !== null,
+    lines: (lines.length === 0 || isPrinted) && amount !== null && country !== null,
     attendees: needsAttendees && attendees.length === 0,
   }
   return Object.keys(needs).filter((field) => needs[field])
@@ -88,8 +102,9 @@ export async function findingsOf(
       continue
     }
     const flags = await flagsOf(tx, settings, full)
-    const ofReading = readingFindings(full, settings.country, areReceiptsRead)
-    findings.set(full.row.id, [...broken, ...flags.map(flagged), ...ofReading])
+    const byRate = settings.taxMode === 'printed' ? null : settings.country
+    const ofReading = readingFindings(full, byRate, areReceiptsRead)
+    findings.set(full.row.id, [...broken, ...flags, ...ofReading])
   }
   return findings
 }
@@ -154,9 +169,13 @@ const flagged = (kind: ExpenseFlag): Finding => ({
   explanation: null,
 })
 
-async function flagsOf(tx: Tx, settings: AccountingSettings, full: FullExpense): Promise<ExpenseFlag[]> {
+async function flagsOf(tx: Tx, settings: AccountingSettings, full: FullExpense): Promise<Finding[]> {
   const ownRate = await judgeOwnRate(tx, { row: full.row, companyCurrency: settings.currency })
-  return [...(ownRate ? [ownRate] : []), ...(await vatFlags(tx, settings, full))]
+  const ofRate = ownRate && {
+    ...flagged(ownRate.kind),
+    ...('official' in ownRate && { detail: { fields: [], official: ownRate.official } }),
+  }
+  return [...(ofRate ? [ofRate] : []), ...(await vatFlags(tx, settings, full)).map(flagged)]
 }
 
 /**
@@ -169,18 +188,30 @@ function isVatRight(lines: FullExpense['lines'], tip: number): boolean {
   return tip > 0 && others.length === 0 && vatFits(wrong.gross - tip, wrong.vat, wrong.vatRate)
 }
 
-/** VAT is looked at in the company's own country only. Elsewhere, taxes are kept as printed. */
-async function vatFlags(tx: Tx, settings: AccountingSettings, { row, lines }: FullExpense): Promise<ExpenseFlag[]> {
-  if (row.country !== settings.country || lines.length === 0) return []
+/**
+ * VAT is looked at where it is written down by rate: in the company's own country, unless the company keeps its taxes as
+ * printed. Where we have no rules, the rates are those that the company entered, and they are unknown only for a day
+ * that has none.
+ */
+async function vatFlags(
+  tx: Tx,
+  settings: AccountingSettings,
+  { row, lines, taxes }: FullExpense,
+): Promise<ExpenseFlag[]> {
+  if (row.country === null || keepsTaxesAsPrinted(row.country, settings)) return []
+  if (lines.length === 0 || taxes.length > 0) return []
   const flags: ExpenseFlag[] = []
   if (!isVatRight(lines, row.tip ?? 0)) flags.push('vat-differs')
   const day = row.spentOn
   if (day !== null) {
     const { country, own } = await vatRatesFor(tx, settings, day)
-    if (country === null) flags.push('rates-unknown')
+    const isKnown = isCountry(settings.country) ? country !== null : own.length > 0
+    if (!isKnown) flags.push('rates-unknown')
     else {
       const isUsual = (rate: number) =>
-        isKnownRate(settings.country, day, rate) || own.some((other) => other.rate === rate)
+        own.some((other) => other.rate === rate) ||
+        // Zero always can be printed: every country exempts some purchases.
+        (country === null ? rate === 0 : isKnownRate(settings.country, day, rate))
       if (!lines.every(({ vatRate }) => isUsual(vatRate))) flags.push('unusual-rate')
     }
   }

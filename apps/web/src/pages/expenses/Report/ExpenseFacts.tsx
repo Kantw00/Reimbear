@@ -1,6 +1,7 @@
 import { formatPriceIn } from '@reimbear/core'
 import type { ReactNode } from 'react'
 import { Badge } from '../../../components/index.ts'
+import { writeRateDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { handFields, readAmount, readTaxes } from './changedFields.ts'
 import styles from './ExpenseFacts.module.css'
@@ -62,7 +63,8 @@ export function ExpenseFacts({ expense, names, currency: companyCurrency }: Expe
 
   function rateText(): string | null {
     if (rate === null || currency === null || rateSource === null || rateSource === 'same') return null
-    const day = rateDay === null ? '' : words.dayOf(rateDay)
+    const day =
+      rateDay === null ? '' : writeRateDay({ source: rateSource, day: rateDay }, locale, { year: 'unless-this-one' })
     const price = (value: string, of: string) => formatPriceIn(value, of, locale, { least: 0, most: 10 })
     return t('reports.facts.rateOf', {
       from: price('1', currency),

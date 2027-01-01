@@ -23,7 +23,7 @@ function useQuery(): [URLSearchParams, (query: Record<string, string>) => void] 
   return [new URLSearchParams(search), set]
 }
 
-/** The approved expenses, for accounting to check, and the taxes of other countries. The address says what is shown. */
+/** The approved expenses, for accounting to check, and the taxes that were kept as printed. The address says what is shown. */
 export function Review() {
   const { t } = useTranslation()
   const [query, setQuery] = useQuery()
@@ -116,7 +116,7 @@ function Expenses() {
         key={`${state} ${period?.id}`}
         state={state}
         days={period ?? null}
-        home={settings.data?.country ?? null}
+        home={settings.data}
         categories={categories.data?.categories ?? []}
         projects={projects.data?.projects ?? []}
       />

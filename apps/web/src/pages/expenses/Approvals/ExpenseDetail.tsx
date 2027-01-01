@@ -4,7 +4,7 @@ import { api } from '../../../api/client.ts'
 import { useErrorText } from '../../../api/errors.ts'
 import { useApi, usePolling } from '../../../api/useApi.ts'
 import { Alert, Badge, Skeleton } from '../../../components/index.ts'
-import { Findings, ReceiptView } from '../../../expenses/index.ts'
+import { Findings, fitted, ReceiptView } from '../../../expenses/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Approvals.module.css'
 import { useFlagWord } from './Flags.tsx'
@@ -43,7 +43,11 @@ export function ExpenseDetail({ found, expense, currency, names, children }: Exp
     <section aria-labelledby="expense" className={styles.detail}>
       <div ref={found} className={styles.found}>
         <h2 id="expense">{name}</h2>
-        {companyAmount !== null && <p className={styles.sum}>{money(companyAmount, currency)}</p>}
+        {companyAmount !== null && (
+          <p className={styles.sum} style={fitted(money(companyAmount, currency))}>
+            {money(companyAmount, currency)}
+          </p>
+        )}
         {amount !== null && expense.currency !== null && expense.currency !== currency && (
           <Paid expense={expense} amount={amount} currency={expense.currency} companyCurrency={currency} />
         )}
@@ -94,7 +98,7 @@ type PaidProps = { expense: SentExpense; amount: number; currency: string; compa
 /** What was paid in another currency, and what turned it into that of the company. */
 function Paid({ expense, amount, currency, companyCurrency }: PaidProps) {
   const { t } = useTranslation()
-  const { money, day, exchange } = useWriting()
+  const { money, rateDay: writeRateDay, exchange } = useWriting()
   const { rate, rateSource, rateDay } = expense
   // A card says what it charged, and no rate.
   const isKnown = rateSource !== null && rateSource !== 'same' && (rate !== null || rateSource === 'card')
@@ -104,7 +108,7 @@ function Paid({ expense, amount, currency, companyCurrency }: PaidProps) {
       {t(`approvals.expense.paid.${source}`, {
         amount: money(amount, currency),
         rate: rate === null ? '' : exchange(rate, companyCurrency),
-        day: rateDay === null ? '' : day(rateDay),
+        day: rateDay === null ? '' : writeRateDay(rateSource, rateDay),
       })}
     </p>
   )

@@ -246,6 +246,7 @@
     "accounts": {
       "title": "Conti delle categorie",
       "text": "I conti, le quote e la spunta qui sotto valgono per ogni spesa non ancora verificata, approvata o no. Una spesa verificata mantiene ciò con cui è stata registrata, anche nella prossima esportazione. La quota è la parte dell’IVA che si recupera. Il resto è registrato con la spesa. L’IVA di un altro Paese non si recupera mai. Verifichi una volta le quote proposte per la Sua azienda.",
+      "textPrinted": "I conti qui sotto valgono per ogni spesa non ancora verificata, approvata o no. Una spesa verificata mantiene ciò con cui è stata registrata, anche nella prossima esportazione.",
       "registered": "L’azienda recupera l’IVA",
       "registeredHint": "Tolga la spunta se non è registrata ai fini IVA. In tal caso non si recupera nulla, qualunque siano le quote.",
       "archivedText": "Non si possono più scegliere, ma una spesa inviata in precedenza deve ancora essere registrata.",
@@ -267,6 +268,19 @@
       "frenchText": "{{accounts}}: in Francia un numero di conto inizia con tre cifre. La verifica si ferma a un conto simile.",
       "inUse": "{{categories}}: inserisca il numero e il nome del conto. È già in uso: si può sostituire, ma non lasciare vuoto.",
       "shareWrong": "{{categories}}: inserisca una quota da 0 a 100."
+    },
+    "taxes": {
+      "title": "Come si annotano le imposte",
+      "printed": "Come le stampa il giustificativo, con nome e importo. Restano nel costo e non si recupera nulla. Ciò che la Sua azienda può recuperare, lo chiede al di fuori di Reimbear.",
+      "rates": "Per aliquota: un’imposta su ogni riga di una spesa. Le quote qui sotto dicono quanto se ne recupera.",
+      "toRates": "Inserire le imposte per aliquota",
+      "toPrinted": "Tenere le imposte come stampate",
+      "toRatesTitle": "Inserire d’ora in poi le imposte per aliquota?",
+      "toRatesText": "È per un’azienda che recupera l’imposta, in un Paese con una sola imposta su ogni articolo. Ciò che è già stato inviato resta com’è. Per una spesa non ancora inviata, o che torna indietro, chi l’ha fatta controlla di nuovo l’aliquota. Inserisca poi le Sue aliquote e controlli la quota che recupera per ogni categoria. È 0, a meno che la Sua azienda non ne abbia già inserita una.",
+      "toPrintedTitle": "Tenere d’ora in poi le imposte come stampate?",
+      "toPrintedText": "Le imposte si inseriscono allora come le stampa il giustificativo, e restano tutte nel costo. È possibile solo finché nessuna spesa ha un’aliquota.",
+      "nowRates": "Le imposte si inseriscono ora per aliquota. Aggiunga adesso le Sue aliquote.",
+      "nowPrinted": "Le imposte si tengono ora come stampate."
     },
     "vat": {
       "title": "Aliquote IVA",
@@ -292,7 +306,7 @@
       "nameHint": "Si vede accanto all’aliquota.",
       "nameMissing": "Dia un nome all’aliquota.",
       "rate": "Aliquota, in percentuale",
-      "rateWrong": "Inserisca un’aliquota tra 0 e 30.",
+      "rateWrong": "Inserisca un’aliquota tra 0 e {{most}}.",
       "from": "Primo giorno",
       "fromMissing": "Inserisca il primo giorno.",
       "until": "Ultimo giorno",

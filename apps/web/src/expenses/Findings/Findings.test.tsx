@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
-import { applyLanguage, LANGUAGES, type Language } from '../../i18n/index.ts'
+import { applyLanguage, i18n, LANGUAGES, type Language } from '../../i18n/index.ts'
 import { CompanyDistanceUnit } from '../../i18n/locale.ts'
 import refusals from '../../i18n/locales/en/refusals.json' with { type: 'json' }
 import { Findings, FindingsMark } from './Findings.tsx'
@@ -69,4 +69,27 @@ test('a company that counts in kilometres reads of them as before', async () => 
   await act(() => applyLanguage('de'))
   render(<Findings findings={[{ kind: 'new-vehicle', level: 'warn' }]} />)
   expect(screen.getByRole('listitem')).toHaveTextContent('seine Kilometer werden ab null gezählt')
+})
+
+test.each([
+  ['en', 'the rate of the European Central Bank for 24 December 2026', 'the European Commission for December 2026'],
+  [
+    'de',
+    'vom Kurs der Europäischen Zentralbank vom 24. Dezember 2026',
+    'der Europäischen Kommission für Dezember 2026',
+  ],
+  ['fr', 'du cours de la Banque centrale européenne du 24 décembre 2026', 'la Commission européenne (décembre 2026)'],
+  ['it', 'dal cambio della Banca centrale europea del 24 dicembre 2026', 'della Commissione europea (dicembre 2026)'],
+])('in %s, an amount far from the rate says whose rate that is, and of when', async (language, bank, commission) => {
+  await i18n.changeLanguage(language)
+  const far = { kind: 'charged-far-from-rate', level: 'warn' } as const
+  const { rerender } = render(
+    <Findings findings={[{ ...far, detail: { official: { source: 'ecb', day: '2026-12-24' } } }]} />,
+  )
+  expect(screen.getByRole('listitem')).toHaveTextContent(bank)
+  rerender(<Findings findings={[{ ...far, detail: { official: { source: 'ec-monthly', day: '2026-12-01' } } }]} />)
+  expect(screen.getByRole('listitem')).toHaveTextContent(commission)
+  // What was sent before the server kept it names both sources.
+  rerender(<Findings findings={[far]} />)
+  expect(screen.getByRole('listitem')).toHaveTextContent(/5\s?%.*(Commission|Kommission)/)
 })

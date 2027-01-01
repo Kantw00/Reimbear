@@ -1,4 +1,4 @@
-import { isCurrencyCode, minorDigits } from '@reimbear/core'
+import { isAnyCountry, isCountry, isCurrencyCode, minorDigits } from '@reimbear/core'
 import { z } from 'zod'
 import { EXPENSE_KINDS, type Field, type ReceiptFields, type Tax } from './types.ts'
 
@@ -98,7 +98,9 @@ export function parseAnswer(text: string): { isReceipt: boolean; fields: Receipt
   // doubted.
   const decimals = isKnown ? minorDigits(currency) : 2
   const amount = <T>(value: T | null, certain: boolean) => toField(value, certain && isKnown)
-  const taxes = toTaxes(taxLines.value, decimals)
+  // No country that we have rules for has a rate that we cannot keep, so there it was misread. Elsewhere it is usual.
+  const hasFineRates = isAnyCountry(country.value) && !isCountry(country.value)
+  const taxes = toTaxes(taxLines.value, decimals, hasFineRates)
   const monthDay = answer.date.value === null ? toMonthDay(answer.month_day) : null
 
   return {
@@ -141,15 +143,18 @@ function cut<T extends string | null>(text: T, length: number): T | string {
   return text.slice(0, length).replace(/[\ud800-\udbff]$/, '')
 }
 
-/** A rate that cannot be kept leaves a doubt, but the amount beside it stays: it is what the accounts need. */
-function toTaxes(lines: AcceptedTax[] | null, decimals: number) {
+/**
+ * A rate that cannot be read leaves a doubt, and so does one that is finer than what we keep where no tax has such a
+ * rate. The amount beside it stays: it is what the accounts need.
+ */
+function toTaxes(lines: AcceptedTax[] | null, decimals: number, hasFineRates: boolean) {
   const taxes: Tax[] = []
   let certain = lines !== null && lines.length <= MOST_TAXES
   for (const { label, rate: percentage, amount: text } of lines?.slice(0, MOST_TAXES) ?? []) {
     const amount = toUnits(text, decimals)
     if (amount === null) return { value: null, certain: false }
     const rate = toUnits(percentage ?? null, 2)
-    if (rate === null && percentage !== null) certain = false
+    if (rate === null && percentage !== null && !(hasFineRates && percentage !== undefined)) certain = false
     taxes.push({ label: cut(label, LONGEST.label), rate, amount })
   }
   return { value: lines && taxes, certain }

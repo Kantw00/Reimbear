@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Inteso come {{amount}}",
       "unclear": "Questo non è un importo in {{currency}}. Lo scriva così: {{example}}.",
+      "negative": "Qui un importo non può essere inferiore a zero. Lo inserisca senza il segno meno, come {{example}}.",
+      "which": "Quale importo intende?",
+      "unanswered": "«{{text}}» si può leggere come due importi. Scelga quello che intende.",
       "none": "Ancora nessun importo",
       "paid": "pagato"
     },
@@ -43,6 +46,10 @@
       "reimbursed": "Rimborsata"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio della Banca centrale europea del {{day}}. Lo confronti con l’estratto conto della carta.",
+        "ec-monthly": "L’importo addebitato, o il cambio inserito, si discosta di oltre il {{most}} dal cambio mensile della Commissione europea ({{day}}). Lo confronti con l’estratto conto della carta."
+      },
       "label": "Che cosa è stato rilevato",
       "block": "Da correggere",
       "warn": "Da controllare",
@@ -269,17 +276,18 @@
       "ec-monthly": "{{rate}}, Commissione europea, {{day}}",
       "typed": "{{rate}}, il tasso che ha pagato",
       "card": "Dal Suo estratto conto della carta. È ciò che Le viene rimborsato.",
-      "none": "Per {{currency}} non esiste un tasso ufficiale in quel giorno. Il Suo estratto conto della carta indica quanto è costato, e la contabilità vede che non è stato possibile alcun confronto.",
+      "none": "Né la Banca centrale europea né la Commissione europea ha un tasso per {{currency}} in quel giorno. Il Suo estratto conto della carta indica quanto è costato, e la contabilità vede che non è stato possibile alcun confronto.",
       "working": "L’importo è in fase di calcolo.",
       "later": "Il tasso è quello del giorno del pagamento. Inserisca la data e l’importo.",
       "useCard": "Usare l’importo addebitato sulla carta",
       "cardLabel": "Addebitato sulla mia carta, in {{currency}}",
       "cash": "Pagato in contanti? Inserisca quanto Le sono costate le banconote al cambio.",
-      "official": "Usare il tasso ufficiale"
+      "official": "Usare il tasso pubblicato"
     },
     "dropped": {
       "vat": "Ha cambiato il paese, quindi l’IVA è stata tolta: {{lines}}. Inserisca le imposte come sono stampate.",
       "taxes": "Ha cambiato il paese, quindi queste imposte sono state tolte: {{taxes}}. Controlli l’aliquota IVA.",
+      "byRate": "La Sua azienda inserisce ora le imposte per aliquota, quindi queste sono state tolte: {{taxes}}. Controlli l’aliquota IVA.",
       "charged": "L’importo addebitato sulla Sua carta, {{amount}}, è stato tolto, perché l’importo o la valuta è cambiato. Lo inserisca di nuovo se necessario."
     },
     "vat": {
@@ -340,6 +348,7 @@
       "none": "Nessuna nota spese, inviarla da sola"
     },
     "problems": {
+      "twoAmounts": "Un importo si può leggere in due modi. Scelga quello che intende.",
       "dateInFuture": "Questa data è nel futuro. Inserisca il giorno in cui il denaro è stato speso.",
       "linesUnfinished": "Scelga un’aliquota per ogni riga e inserisca l’importo pagato a quell’aliquota.",
       "linesTooHigh": "Gli importi delle aliquote superano il totale. Li corregga, o corregga il totale.",

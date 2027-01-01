@@ -20,6 +20,7 @@ import {
 } from '../db/expense-schema.ts'
 import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
+import { sentAsPrinted } from '../expenses/printed.ts'
 import { shownDistance } from '../mileage/distance.ts'
 import { IS_TRIP_OF_EXPENSE } from '../reports/load.ts'
 import type { Finding } from '../reports/shapes.ts'
@@ -149,6 +150,7 @@ export async function reviewRows(tx: Tx, deps: Deps, companyId: string, ids: rea
   const reportIds = [...new Set(rows.map(({ report }) => report.id))]
   const wholes = await wholesOf(tx, companyId, reportIds)
   const reversed = await reversedAmong(tx, companyId, reportIds)
+  const printed = await sentAsPrinted(tx, reportIds)
 
   const linesOf = Map.groupBy(lines, ({ expenseId }) => expenseId)
   const taxesOf = Map.groupBy(taxes, ({ expenseId }) => expenseId)
@@ -174,6 +176,7 @@ export async function reviewRows(tx: Tx, deps: Deps, companyId: string, ids: rea
           reversed: reversed.has(report.id),
           submittedAt: report.submittedAt?.toISOString() ?? null,
           ...(wholes.get(report.id) ?? { expenses: 0, amount: 0 }),
+          ...(printed.has(report.id) && { sentAsPrinted: true }),
         },
         owner: { userId: row.ownerId, name: ownerName },
         id,

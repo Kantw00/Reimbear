@@ -1,12 +1,15 @@
-import { type ReactNode, useId, useState } from 'react'
+import { isTwoAmounts } from '@reimbear/core'
+import { type ReactNode, type RefObject, useId, useRef, useState } from 'react'
 import { Trans } from 'react-i18next'
 import { Link } from 'react-router'
 import { useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, useToast } from '../../../components/index.ts'
+import { AmountQuestion, useReadAmount } from '../../../expenses/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { Section } from '../configure/ConfigurePage.tsx'
 import listStyles from '../configure/configure.module.css'
+import { typedAmount } from '../configure/format.ts'
 import { LevelChoice, type LevelOrOff, LevelWord } from '../configure/LevelChoice.tsx'
 import { SaveBar } from '../configure/SaveBar.tsx'
 import { SureDialog } from '../configure/SureDialog.tsx'
@@ -59,11 +62,13 @@ export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingR
   /** The rules that say all there is to know about them. */
   const [opened, setOpened] = useState<readonly RuleKind[]>([])
   const listId = useId()
+  const readAmount = useReadAmount()
+  const amountField = useRef<HTMLInputElement>(null)
   /** What the administrator changed and has not saved. */
   const changes = keepSent(typed, refused, saved)
   const draft = withChanges(saved, changes)
   const changed = changedIn(draft, saved)
-  const wrong = isAsked ? wrongIn(draft, currency) : []
+  const wrong = isAsked ? wrongIn(draft) : []
 
   function settle() {
     setChanges({})
@@ -73,7 +78,7 @@ export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingR
 
   function save() {
     setAsked(true)
-    if (wrongIn(draft, currency).length > 0) return
+    if (wrongIn(draft).length > 0) return
     const days = fewDaysIn(draft, changed)
     if (days === null) void write()
     else setDoubt(t('configure.rules.late.few', { count: days }))
@@ -87,7 +92,7 @@ export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingR
     setSaving(true)
     const found: typeof refused = []
     for (const kind of changed) {
-      const code = await saveRule(kind, draft, { rules, currency, newId: newIds[kind] })
+      const code = await saveRule(kind, draft, { rules, newId: newIds[kind] })
       if (code !== null) found.push({ kind, code, sent: draft, changes })
     }
     await onChanged()
@@ -97,6 +102,15 @@ export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingR
     setNewIds(freshIds())
     toast.show({ kind: 'success', message: t('configure.rules.saved') })
   }
+
+  function typeAmount(amount: string) {
+    // What the page wrote itself leaves no doubt.
+    setChanges({ ...changes, amount, meant: amount === saved.amount ? saved.meant : readAmount(amount, currency) })
+  }
+  const amountProblem = () =>
+    isTwoAmounts(draft.meant)
+      ? t('expenses.parts.amount.unanswered', { text: draft.amount.trim() })
+      : t('configure.rules.receipt.wrong')
 
   const setLevel = (kind: RuleKind, level: LevelOrOff) =>
     setChanges({ ...changes, levels: { ...changes.levels, [kind]: level } })
@@ -128,8 +142,9 @@ export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingR
             <Short
               label={t('configure.rules.receipt.amount')}
               value={draft.amount}
-              error={wrong.includes('receipt-required') ? t('configure.rules.receipt.wrong') : undefined}
-              onChange={(amount) => setChanges({ ...changes, amount })}
+              error={wrong.includes('receipt-required') ? amountProblem() : undefined}
+              onChange={typeAmount}
+              field={amountField}
             />
           ) : (
             <Plain>{draft.amount}</Plain>
@@ -175,6 +190,18 @@ export function SpendingRules({ rules, currency, isAdmin, onChanged }: SpendingR
               <h3>{name}</h3>
               <div className={styles.sentence}>
                 <span>{sentence[kind]}</span>
+                {kind === 'receipt-required' && (
+                  <AmountQuestion
+                    id={`${listId}question`}
+                    className={styles.question}
+                    between={isTwoAmounts(draft.meant) ? draft.meant : null}
+                    currency={currency}
+                    onAnswer={(meant) => {
+                      setChanges({ ...changes, amount: typedAmount(meant, currency, locale), meant })
+                      amountField.current?.focus()
+                    }}
+                  />
+                )}
                 {more[kind] !== undefined && (
                   <TextButton
                     aria-label={t('configure.rules.moreOf', { action: t('configure.rules.more'), rule: name })}
@@ -251,14 +278,16 @@ type ShortProps = {
   value: string
   error: string | undefined
   onChange: (value: string) => void
+  field?: RefObject<HTMLInputElement | null>
 }
 
 /** A number inside a sentence. */
-function Short({ label, value, error, onChange }: ShortProps) {
+function Short({ label, value, error, onChange, field }: ShortProps) {
   const errorId = useId()
   return (
     <>
       <input
+        ref={field}
         className={styles.short}
         aria-label={label}
         aria-invalid={error !== undefined || undefined}

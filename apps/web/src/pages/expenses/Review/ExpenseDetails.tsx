@@ -184,7 +184,7 @@ function Facts({ expense, currency }: { expense: Expense; currency: string }) {
   )
 }
 
-/** At home the VAT is in the lines. In another country the taxes are as printed. */
+/** By rate, the VAT is in the lines. Elsewhere the taxes are as printed. */
 function writeTaxes({ lines, taxes, currency }: Expense, locale: RegionalLocale): string {
   if (currency === null) return ''
   const parts =

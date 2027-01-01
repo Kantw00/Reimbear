@@ -6,8 +6,9 @@ import type { Deps } from '../deps.ts'
 import { accountingOf } from '../settings/service.ts'
 
 /**
- * The taxes paid in other countries, as a claim for their refund lists them: added up by country, currency, label and
- * rate, over the days of the expenses. Only what was reviewed counts: until then, a report can still go back.
+ * The taxes that were kept as printed, as a claim for their refund lists them: those paid in other countries, and those at
+ * home when the company keeps them so. They are added up by country, currency, label and rate, over the days of the
+ * expenses. Only what was reviewed counts: until then, a report can still go back.
  */
 export async function foreignTaxes(deps: Deps, companyId: string, { from, to }: { from?: string; to?: string }) {
   return withCompany(deps.db, companyId, async (tx) => {

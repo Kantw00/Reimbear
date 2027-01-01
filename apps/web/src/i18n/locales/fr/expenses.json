@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Compris comme {{amount}}",
       "unclear": "Ce n’est pas un montant en {{currency}}. Saisissez-le comme {{example}}.",
+      "negative": "Ici, un montant ne peut pas être inférieur à zéro. Saisissez-le sans le signe moins, comme {{example}}.",
+      "which": "De quel montant s’agit-il ?",
+      "unanswered": "« {{text}} » peut désigner deux montants. Choisissez le bon.",
       "none": "Pas encore de montant",
       "paid": "payé"
     },
@@ -43,6 +46,10 @@
       "reimbursed": "Remboursée"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "Le montant débité, ou le cours saisi, s’écarte de plus de {{most}} du cours de la Banque centrale européenne du {{day}}. Comparez-le avec le relevé de la carte.",
+        "ec-monthly": "Le montant débité, ou le cours saisi, s’écarte de plus de {{most}} du cours mensuel de la Commission européenne ({{day}}). Comparez-le avec le relevé de la carte."
+      },
       "label": "Ce qui a été relevé",
       "block": "À corriger",
       "warn": "À vérifier",
@@ -269,17 +276,18 @@
       "ec-monthly": "{{rate}}, Commission européenne, {{day}}",
       "typed": "{{rate}}, le taux que vous avez payé",
       "card": "D’après votre relevé de carte. C’est ce qui vous est remboursé.",
-      "none": "Il n’existe pas de taux officiel pour {{currency}} ce jour-là. Votre relevé de carte indique ce que cela a coûté, et la comptabilité voit que rien n’a pu être comparé.",
+      "none": "Ni la Banque centrale européenne ni la Commission européenne n’a de taux pour {{currency}} ce jour-là. Votre relevé de carte indique ce que cela a coûté, et la comptabilité voit que rien n’a pu être comparé.",
       "working": "Le montant est en cours de calcul.",
       "later": "Le taux est celui du jour du paiement. Saisissez la date et le montant.",
       "useCard": "Utiliser le montant débité de ma carte",
       "cardLabel": "Montant débité de ma carte, en {{currency}}",
       "cash": "Payé en espèces ? Saisissez ce que les billets vous ont coûté au change.",
-      "official": "Utiliser le taux officiel"
+      "official": "Utiliser le taux publié"
     },
     "dropped": {
       "vat": "Vous avez changé le pays, la TVA a donc été retirée : {{lines}}. Saisissez les taxes telles qu’elles sont imprimées.",
       "taxes": "Vous avez changé le pays, ces taxes ont donc été retirées : {{taxes}}. Vérifiez le taux de TVA.",
+      "byRate": "Votre entreprise saisit désormais les taxes par taux, celles-ci ont donc été retirées : {{taxes}}. Vérifiez le taux de TVA.",
       "charged": "Le montant débité de votre carte, {{amount}}, a été retiré, car le montant ou la devise a changé. Saisissez-le à nouveau si nécessaire."
     },
     "vat": {
@@ -340,6 +348,7 @@
       "none": "Aucune note de frais, l’envoyer seule"
     },
     "problems": {
+      "twoAmounts": "Un montant peut se lire de deux façons. Choisissez le bon.",
       "dateInFuture": "Cette date est dans le futur. Saisissez le jour où l’argent a été dépensé.",
       "linesUnfinished": "Choisissez un taux pour chaque ligne et saisissez le montant payé à ce taux.",
       "linesTooHigh": "Les montants par taux dépassent le total. Corrigez-les, ou corrigez le total.",

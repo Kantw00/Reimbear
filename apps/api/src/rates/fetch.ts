@@ -1,4 +1,4 @@
-import { and, eq, inArray, max, min } from 'drizzle-orm'
+import { and, eq, inArray, max, min, sql } from 'drizzle-orm'
 import { request } from 'undici'
 import type { PeriodicTask } from '../background.ts'
 import type { Db } from '../db/client.ts'
@@ -6,7 +6,7 @@ import { exchangeRate } from '../db/expense-schema.ts'
 import type { Deps } from '../deps.ts'
 import { errorCode } from '../error-code.ts'
 import { parseEcb } from './ecb.ts'
-import { parseInforEuro } from './inforeuro.ts'
+import { parseInforEuro, RENAMED } from './inforeuro.ts'
 import {
   addDays,
   FIRST_DAY,
@@ -117,7 +117,11 @@ export function ratesFetcher(db: Db, get: (url: string) => Promise<Answer>): () 
     await store(db, 'ec-monthly', parseInforEuro(text, month.slice(0, 7)))
   }
 
+  let isNamed = false
   return async () => {
+    if (!isNamed) await nameStored(db)
+    isNamed = true
+
     const wanted = [...wantedDays]
     const failures = [await attempt('ecb', 'ecb', refreshEcb)]
 
@@ -170,6 +174,20 @@ async function store(db: Db, source: Rate['source'], published: readonly Publish
       await tx.insert(exchangeRate).values(some).onConflictDoNothing()
     }
   })
+}
+
+/**
+ * Gives the months that version 1.0 stored their rates under the code of ISO 4217 too. A month that is stored is never
+ * fetched again, so a currency with another name in the file would have no rate for the past.
+ */
+async function nameStored(db: Db): Promise<void> {
+  for (const [name, currency] of Object.entries(RENAMED)) {
+    await db.execute(sql`
+      insert into ref.exchange_rate (source, day, currency, per_euro, fetched_at)
+      select source, day, ${currency}, per_euro, fetched_at
+      from ref.exchange_rate where source = 'ec-monthly' and currency = ${name}
+      on conflict do nothing`)
+  }
 }
 
 /** The last day from Monday to Friday before a day. */

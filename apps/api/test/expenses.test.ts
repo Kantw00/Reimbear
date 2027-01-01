@@ -260,6 +260,9 @@ describe('the amount in the currency of the company', () => {
     const far = await ada.buy({ ...dinner, chargedAmount: 9800 })
     expect(far.body).toMatchObject({ companyAmount: 9800, ...card })
     expect(kindsOf(far)).toEqual(['charged-far-from-rate'])
+    // With the rate that it was compared with, and who published it.
+    const official = { rate: '0.9249', day: '2026-12-24', source: 'ecb' }
+    expect(far.body.findings[0]?.detail).toEqual({ fields: [], official })
     const back = await ada.change(far.body.id, { version: 1, chargedAmount: null })
     expect(back.body).toMatchObject({ companyAmount: 9249, rateSource: 'ecb', findings: [] })
   })
@@ -409,7 +412,9 @@ test('a wrong currency and one without an official rate are flagged', async () =
   await seedRates(superDb, 'ec-monthly', '2026-12-01', { EGP: '55.9', CHF: '0.93' })
   const cairo = { country: 'EG', currency: 'EGP', amount: 10_000 }
   expect((await eve.buy(cairo)).body).toMatchObject({ companyAmount: 179, rateSource: 'ec-monthly' })
-  expect(kindsOf(await eve.buy({ ...cairo, chargedAmount: 10_000 }))).toEqual(['charged-far-from-rate'])
+  const far = await eve.buy({ ...cairo, chargedAmount: 10_000 })
+  expect(kindsOf(far)).toEqual(['charged-far-from-rate'])
+  expect(far.body.findings[0]?.detail).toMatchObject({ official: { day: '2026-12-01', source: 'ec-monthly' } })
   expect(kindsOf(await eve.buy({ ...cairo, amount: 9_000, typedRate: '1' }))).toEqual(['charged-far-from-rate'])
   expect(kindsOf(await eve.buy({ ...cairo, amount: 8_000, typedRate: '0.018' }))).toEqual([])
 

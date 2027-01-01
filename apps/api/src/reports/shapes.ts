@@ -21,6 +21,7 @@ import type {
   ReportStepRow,
 } from '../db/expense-schema.ts'
 import type { Locale } from '../jobs/email.ts'
+import type { Rate } from '../rates/rates.ts'
 
 // What the areas of the business code hand to one another. Types only.
 
@@ -61,9 +62,11 @@ export type Finding = {
   rule: ExpenseRule | PolicyRule | null
   /**
    * For the three flags of a reading, and for `distance-changed`. `typed-by-hand` has none when nothing was read. For the
-   * two kinds of the policy, `fields` is empty and `policy` says what was compared.
+   * two kinds of the policy, `fields` is empty and `policy` says what was compared. `official` is for
+   * `charged-far-from-rate`, without fields: the rate that was compared, and who published it. What was sent before
+   * version 1.1 lacks it.
    */
-  detail?: { fields: ChangedField[]; policy?: PolicyDetail }
+  detail?: { fields: ChangedField[]; policy?: PolicyDetail; official?: Rate }
   otherExpenseId: string | null
   explanation: string | null
 }
@@ -106,7 +109,8 @@ export type BookedExpense = {
   project: string | null
   original: { amount: number; currency: string } | null
   lines: {
-    vatRate: number
+    /** Null where no rate is known: see `bookedLines`. */
+    vatRate: number | null
     gross: number
     vat: number
     recoverable: number

@@ -1,4 +1,4 @@
-import { parseAmount } from '@reimbear/core'
+import { isCountry, parseAmount } from '@reimbear/core'
 import { type FormEvent, useId, useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { codeOf, useErrorText } from '../../../api/errors.ts'
@@ -15,6 +15,7 @@ import {
   TextField,
   useToast,
 } from '../../../components/index.ts'
+import { highestRate } from '../../../expenses/highestRate.ts'
 import { DateField } from '../../../expenses/index.ts'
 import { writeDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
@@ -26,12 +27,12 @@ import { SureDialog } from '../configure/SureDialog.tsx'
 import { TextButton } from '../configure/TextButton.tsx'
 import type { OwnVatRate, VatRates as Rates } from '../configure/types.ts'
 
-type VatRatesProps = { asked: ReturnType<typeof useApi<Rates>>; readOnly: boolean }
+type VatRatesProps = { asked: ReturnType<typeof useApi<Rates>>; country: string; readOnly: boolean }
 
 type Line = { key: string; name: string; rate: number; own: OwnVatRate | null }
 
 /** The VAT rates that a person can choose at home: the official ones of today, and those that the company adds. */
-export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesProps) {
+export function VatRates({ asked: { data, code, reload }, country, readOnly }: VatRatesProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const toast = useToast()
@@ -116,7 +117,8 @@ export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesPr
         </Alert>
       )}
       {data === null && code === null && <Skeleton lines={3} height="2.25rem" />}
-      {data && data.country === null && <p>{t('configure.accounting.vat.unknown')}</p>}
+      {/* Where we have no rules, the text above says so, and there are no official ones to miss. */}
+      {data && data.country === null && isCountry(country) && <p>{t('configure.accounting.vat.unknown')}</p>}
       {lines.length > 0 && (
         <Table
           className={listStyles.list}
@@ -127,7 +129,7 @@ export function VatRates({ asked: { data, code, reload }, readOnly }: VatRatesPr
           columns={columns}
         />
       )}
-      {isAdding && <RateDialog onClose={() => setAdding(false)} onChanged={reload} />}
+      {isAdding && <RateDialog country={country} onClose={() => setAdding(false)} onChanged={reload} />}
       {removed && (
         <RemovalDialog
           rate={removed}
@@ -185,14 +187,11 @@ function RemovalDialog({ rate: { id, label, rate }, onClose, onRemoved }: Remova
   )
 }
 
-/** The highest rate that the server takes, in hundredths of a percent. */
-const HIGHEST = 3000
-
 /** Reads a rate in percent, with two decimals at most, into hundredths of a percent. */
-function readRate(text: string): number | null {
+function readRate(text: string, highest: number): number | null {
   // The euro has the two decimals that a rate has.
   const rate = parseAmount(text.replace('%', ''), 'EUR')
-  return rate !== null && rate <= HIGHEST ? rate : null
+  return typeof rate === 'number' && rate <= highest ? rate : null
 }
 
 /** Whether the country has this rate on a day. When that cannot be asked, nobody is held back. */
@@ -201,7 +200,9 @@ async function isOfficialOn(rate: number, day: string): Promise<boolean> {
   return data?.country ? [data.country.standard, ...data.country.reduced].includes(rate) : false
 }
 
-function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: () => Promise<void> }) {
+type RateDialogProps = { country: string; onClose: () => void; onChanged: () => Promise<void> }
+
+function RateDialog({ country, onClose, onChanged }: RateDialogProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const toast = useToast()
@@ -219,8 +220,12 @@ function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: ()
   const [doubt, setDoubt] = useState<string | null>(null)
   const [isSaving, setSaving] = useState(false)
 
-  const label = name.trim()
-  const rate = readRate(text)
+  // Beside official rates, one of the company needs a name to be told from them. Alone, it is the tax.
+  const isNameNeeded = isCountry(country)
+  const usualName = t('expenses.form.vat.legend')
+  const label = name.trim() || (isNameNeeded ? '' : usualName)
+  const highest = highestRate(country)
+  const rate = readRate(text, highest)
   const isBackwards = from !== null && until !== null && until < from
   const isRateThere = refusal === 'RATE_EXISTS'
 
@@ -276,7 +281,8 @@ function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: ()
         {refusal !== null && !isRateThere && <Alert kind="danger">{errorText(refusal)}</Alert>}
         <TextField
           label={t('configure.accounting.vat.name')}
-          hint={t('configure.accounting.vat.nameHint')}
+          hint={t('configure.accounting.vat.nameHint', { name: usualName })}
+          optional={!isNameNeeded}
           maxLength={100}
           value={name}
           error={isAsked && label === '' ? t('configure.accounting.vat.nameMissing') : undefined}
@@ -289,7 +295,7 @@ function RateDialog({ onClose, onChanged }: { onClose: () => void; onChanged: ()
           value={text}
           error={
             isAsked && rate === null
-              ? t('configure.accounting.vat.rateWrong')
+              ? t('configure.accounting.vat.rateWrong', { most: highest / 100 })
               : isRateThere
                 ? errorText(refusal)
                 : undefined

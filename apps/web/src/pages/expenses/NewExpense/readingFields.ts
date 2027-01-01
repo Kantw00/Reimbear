@@ -6,12 +6,13 @@ import {
   isCurrencyCode,
   linesOfTaxes,
   type RegionalLocale,
+  type TaxMode,
 } from '@reimbear/core'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
 import {
   type Form,
   type FormContext,
-  isAbroad,
+  isAsPrinted,
   LABEL_LENGTH,
   type LineDraft,
   linesOf,
@@ -31,6 +32,8 @@ export type FormField = ReadField | 'merchantLatin'
 
 export type FillContext = {
   home: string
+  /** As in `FormContext`. */
+  taxMode?: TaxMode | undefined
   companyCurrency: string
   locale: RegionalLocale
   categories: readonly { id: string; archived: boolean }[]
@@ -133,11 +136,12 @@ function propose(read: ReadingFields, form: Form, isOpen: (name: FormField) => b
 
 const isSame = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other)
 
-/** The taxes that were read: as lines of VAT at home, and as they are printed abroad. Null when they do not fit. */
-function taxesFrom(read: ReadingFields, form: Form, { home, locale }: FillContext): Partial<Form> | null {
+/** The taxes that were read: as lines of VAT by rate, or as they are printed. Null when they do not fit. */
+function taxesFrom(read: ReadingFields, form: Form, context: FillContext): Partial<Form> | null {
+  const { locale } = context
   const { value: taxes } = read.taxes
   if (taxes === null || taxes.some(({ rate, amount }) => amount < 0 || (rate !== null && rate < 0))) return null
-  if (isAbroad(form.country, home)) {
+  if (isAsPrinted(form.country, context)) {
     if (taxes.length === 0 || taxes.length > MOST_ROWS) return null
     return {
       taxes: taxes.map(({ label, rate, amount }, key) => ({
@@ -174,7 +178,8 @@ const hasNoLine = ({ lines }: Form) =>
 const hasNoTax = ({ taxes }: Form) =>
   taxes.every(({ label, rate, amount }) => label.trim() === '' && rate.trim() === '' && amount === null)
 
-function emptyFields(form: Form, { home, companyCurrency }: FillContext): Record<FormField, boolean> {
+function emptyFields(form: Form, context: FillContext): Record<FormField, boolean> {
+  const { home, companyCurrency } = context
   return {
     merchant: textOf(form.merchant) === null,
     merchantLatin: textOf(form.merchantLatin) === null,
@@ -185,7 +190,7 @@ function emptyFields(form: Form, { home, companyCurrency }: FillContext): Record
     currency:
       (form.currency === null || form.currency === companyCurrency) && form.amount === null && form.tip === null,
     total: form.amount === null,
-    taxes: isAbroad(form.country, home) ? hasNoTax(form) : hasNoLine(form),
+    taxes: isAsPrinted(form.country, context) ? hasNoTax(form) : hasNoLine(form),
     tip: form.tip === null,
     kind: form.categoryId === null,
   }
@@ -206,18 +211,19 @@ export type Comparison = Record<FormField, Compared>
 export function compare(
   read: ReadingFields,
   form: Form,
-  { home, standardRate }: Pick<FormContext, 'home' | 'standardRate'>,
+  context: Pick<FormContext, 'home' | 'taxMode' | 'standardRate'>,
 ): Comparison {
   const of = (value: unknown, readValue: unknown): Compared =>
     value === readValue ? 'same' : value === null ? 'empty' : 'other'
   const readTaxes = read.taxes.value ?? []
-  const taxes = isAbroad(form.country, home)
+  const taxes = isAsPrinted(form.country, context)
     ? hasNoTax(form)
       ? null
       : named(form.taxes) === named(readTaxes)
     : hasNoLine(form)
       ? null
-      : sorted(linesOf(form, standardRate).map(({ vat }) => vat)) === sorted(readTaxes.map(({ amount }) => amount))
+      : sorted(linesOf(form, context.standardRate).map(({ vat }) => vat)) ===
+        sorted(readTaxes.map(({ amount }) => amount))
   return {
     merchant: of(textOf(form.merchant), read.merchant.value),
     merchantLatin: of(textOf(form.merchantLatin), read.merchantLatin),
@@ -233,11 +239,11 @@ export function compare(
   }
 }
 
-/** Taxes as a text, to compare them: with their names abroad, where they are kept as they are printed. */
+/** Taxes as a text, to compare them: with their names where they are kept as they are printed. */
 const named = (taxes: readonly { label: string; amount: number | null }[]) =>
   taxes.flatMap(({ label, amount }) => (amount === null ? [] : [`${label.trim()} ${amount}`])).join()
 
-/** At home by amount alone: the names are not kept, and a line without VAT is on no receipt. */
+/** By rate, by amount alone: the names are not kept, and a line without VAT is on no receipt. */
 const sorted = (amounts: readonly (number | null)[]) =>
   amounts
     .map((amount) => amount ?? 0)

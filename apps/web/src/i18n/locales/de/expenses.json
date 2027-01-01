@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Verstanden als {{amount}}",
       "unclear": "Das ist kein Betrag in {{currency}}. Geben Sie ihn so ein: {{example}}.",
+      "negative": "Ein Betrag kann hier nicht unter null liegen. Geben Sie ihn ohne Minuszeichen ein, zum Beispiel {{example}}.",
+      "which": "Welchen Betrag meinen Sie?",
+      "unanswered": "«{{text}}» kann zwei Beträge bedeuten. Wählen Sie den richtigen.",
       "none": "Noch kein Betrag",
       "paid": "bezahlt"
     },
@@ -43,6 +46,10 @@
       "reimbursed": "Erstattet"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom Kurs der Europäischen Zentralbank vom {{day}} ab. Vergleichen Sie ihn mit der Kartenabrechnung.",
+        "ec-monthly": "Der belastete Betrag oder der eingegebene Kurs weicht um mehr als {{most}} vom Monatskurs der Europäischen Kommission für {{day}} ab. Vergleichen Sie ihn mit der Kartenabrechnung."
+      },
       "label": "Was aufgefallen ist",
       "block": "Zu korrigieren",
       "warn": "Zu prüfen",
@@ -269,17 +276,18 @@
       "ec-monthly": "{{rate}}, Europäische Kommission, {{day}}",
       "typed": "{{rate}}, der Kurs, den Sie bezahlt haben",
       "card": "Von Ihrer Kartenabrechnung. Diesen Betrag erhalten Sie zurück.",
-      "none": "Für {{currency}} gibt es an diesem Tag keinen amtlichen Kurs. Ihre Kartenabrechnung zeigt, was es gekostet hat, und die Buchhaltung sieht, dass nichts verglichen werden konnte.",
+      "none": "Weder die Europäische Zentralbank noch die Europäische Kommission hat für {{currency}} an diesem Tag einen Kurs. Ihre Kartenabrechnung zeigt, was es gekostet hat, und die Buchhaltung sieht, dass nichts verglichen werden konnte.",
       "working": "Der Betrag wird berechnet.",
       "later": "Es gilt der Kurs des Tages, an dem Sie bezahlt haben. Geben Sie Datum und Betrag ein.",
       "useCard": "Belasteten Kartenbetrag verwenden",
       "cardLabel": "Meiner Karte belastet, in {{currency}}",
       "cash": "Bar bezahlt? Geben Sie ein, was die Noten Sie beim Wechseln gekostet haben.",
-      "official": "Amtlichen Kurs verwenden"
+      "official": "Veröffentlichten Kurs verwenden"
     },
     "dropped": {
       "vat": "Sie haben das Land geändert, deshalb wurde die Mehrwertsteuer entfernt: {{lines}}. Geben Sie die Steuern so ein, wie sie gedruckt sind.",
       "taxes": "Sie haben das Land geändert, deshalb wurden diese Steuern entfernt: {{taxes}}. Prüfen Sie den Mehrwertsteuersatz.",
+      "byRate": "Ihr Unternehmen erfasst Steuern jetzt nach Satz, deshalb wurden diese entfernt: {{taxes}}. Prüfen Sie den Mehrwertsteuersatz.",
       "charged": "Der Ihrer Karte belastete Betrag, {{amount}}, wurde entfernt, weil sich Betrag oder Währung geändert hat. Geben Sie ihn bei Bedarf erneut ein."
     },
     "vat": {
@@ -340,6 +348,7 @@
       "none": "Keine Spesenabrechnung, einzeln senden"
     },
     "problems": {
+      "twoAmounts": "Ein Betrag kann zweierlei bedeuten. Wählen Sie den richtigen.",
       "dateInFuture": "Dieses Datum liegt in der Zukunft. Geben Sie den Tag ein, an dem das Geld ausgegeben wurde.",
       "linesUnfinished": "Wählen Sie für jede Zeile einen Satz und geben Sie den dazu bezahlten Betrag ein.",
       "linesTooHigh": "Die Beträge der Sätze sind höher als das Total. Korrigieren Sie sie oder das Total.",

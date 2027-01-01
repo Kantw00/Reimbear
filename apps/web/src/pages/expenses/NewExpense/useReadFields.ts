@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { Reading, ReadingFields } from '../../../expenses/reading/useReading.ts'
 import { fieldAt } from './fieldAt.ts'
-import type { Form, FormContext, ReadField } from './form.ts'
+import { asking, type Form, type FormContext, type Question, type ReadField } from './form.ts'
 import {
   type Comparison,
   compare,
@@ -24,6 +24,8 @@ export type ReadFields = {
   confirm: (name: ReadField) => void
   /** Changes the form where this field is. A change by hand settles a doubt, like a confirmation. */
   edit: (name: FormField, patch: (now: Form) => Partial<Form>) => void
+  /** Says that an amount in the form begins to ask what it means, or no longer does. That settles no doubt. */
+  ask: (part: Question['part'], field: string, isAsking: boolean) => void
   /**
    * To call as soon as something is typed at a place of the form, whether or not it can be read yet. Nothing is filled
    * in there any more. It settles no doubt, which only a value does.
@@ -109,6 +111,7 @@ export function useReadFields({ draft, reading, context }: Options): ReadFields 
     isConfirmed: (name) => isDoubtful(name) && form.confirmed.includes(name),
     confirm: (name) => change((now) => settling([name], now)),
     edit,
+    ask: (part, field, isAsking) => change(asking(part, field, isAsking)),
     hold: (place) => {
       // A list tells its choice in a second event, and drawing it again before that would undo the choice.
       const name = place instanceof HTMLInputElement ? fieldAt(place) : null

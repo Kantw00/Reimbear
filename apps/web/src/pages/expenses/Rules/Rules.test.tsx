@@ -436,3 +436,32 @@ test('an address that names the period of the receipts leads to it', async () =>
   renderApp('/settings/rules#retention')
   await waitFor(() => expect(screen.getByRole('heading', { name: 'How long receipts are kept' })).toHaveFocus())
 })
+
+test('in dinars, an amount that can mean two is asked about before anything is saved', async () => {
+  const company = acme()
+  Object.assign(company.settings, { currency: 'KWD' })
+  // The page writes it as 12.500, and leaves no doubt about that.
+  Object.assign(company.rules[0] ?? {}, { amount: 12_500, currency: 'KWD' })
+  const { user, sent } = await open(['admin'], company)
+  const amount = screen.getByLabelText('Amount from which a receipt is needed')
+  const question = () => screen.queryByRole('group', { name: 'Which amount do you mean?' })
+  expect(amount).toHaveValue('12.500')
+  expect(question()).not.toBeInTheDocument()
+  await user.click(rule('Probable duplicate').getByRole('radio', { name: 'Warns' }))
+
+  await user.clear(amount)
+  await user.type(amount, '1,284')
+  expect(question()).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Save rules' }))
+  expect(amount).toHaveAccessibleDescription(/“1,284” can be read as two amounts/)
+  expect(sent()).toEqual([])
+  expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+
+  await user.click(screen.getByRole('button', { name: /^KWD\s1\.284$/ }))
+  expect(amount).toHaveFocus()
+  expect(amount).toHaveValue('1.284')
+  expect(question()).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Save rules' }))
+  await waitFor(() => expect(sent()).toHaveLength(2))
+  expect(sent()[0]?.body).toEqual({ amount: 1_284, expectedAmount: 12_500, expectedLevel: 'warn' })
+})

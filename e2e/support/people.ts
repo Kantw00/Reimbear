@@ -94,9 +94,18 @@ export async function join(
   return person
 }
 
-/** Makes a company beside the first one, administered by somebody who has an account already. Gives its id. */
-export async function foundAnother(person: Person, name: string, country: Country = 'FR'): Promise<string> {
-  const { id } = await answerOf<{ id: string }>(person.ask('POST', '/api/companies', { name, country, locale: 'en' }))
+/**
+ * Makes a company beside the first one, administered by somebody who has an account already. Gives its id. Its currency
+ * is that of its country, unless said.
+ */
+export async function foundAnother(
+  person: Person,
+  name: string,
+  country: Country = 'FR',
+  currency?: string,
+): Promise<string> {
+  const company = { name, country, locale: 'en', ...(currency !== undefined && { currency }) }
+  const { id } = await answerOf<{ id: string }>(person.ask('POST', '/api/companies', company))
   return id
 }
 

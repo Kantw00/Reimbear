@@ -1,3 +1,4 @@
+import { isCountry } from '@reimbear/core'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../../api/client.ts'
@@ -20,7 +21,7 @@ import {
   type Expense,
   type FormContext,
   hasLikelyYear,
-  isAbroad,
+  isAsPrinted,
   leftOut,
   type PartWithProblem,
   problemsOf,
@@ -40,6 +41,7 @@ import { useIsSlow, useLeaving } from './useLeaving.ts'
 import { useReadFields } from './useReadFields.ts'
 import { useReceipt } from './useReceipt.ts'
 import { type ErrorOf, useSending } from './useSending.ts'
+import { useWayOfTaxes } from './useWayOfTaxes.ts'
 import { VatLines, type VatRates } from './VatLines.tsx'
 import { WhatApproversSee } from './WhatApproversSee.tsx'
 import { WhoTookPart } from './WhoTookPart.tsx'
@@ -50,6 +52,7 @@ const PART_NAMES = {
   merchantLatin: 'expenses.form.latin',
   spentOn: 'expenses.form.date',
   amount: 'expenses.form.amount',
+  companyAmount: 'expenses.form.converted.cardLabel',
   lines: 'expenses.form.vat.legend',
   taxes: 'expenses.form.taxes.legend',
   tip: 'expenses.form.tip.label',
@@ -99,6 +102,7 @@ export function OwnExpense({
   const draft = useDraft(id, stored, context)
   const { form, expense, change, save } = draft
   setDay(form.spentOn)
+  const readWay = useWayOfTaxes(draft, lists.taxMode, formLists.reload)
 
   const keepReceipt = useCallback(
     (receiptId: string) => {
@@ -135,6 +139,9 @@ export function OwnExpense({
     draft,
     problems,
     companyCurrency: lists.companyCurrency,
+    home: lists.home,
+    taxMode: lists.taxMode,
+    readWay,
     heldIn,
     target,
     onSaved: () => {
@@ -149,7 +156,9 @@ export function OwnExpense({
 
   // What was typed and stays on this page: the server would not take it yet, or has no place for it.
   const isInHand = sending.outcome === null && expense?.kind !== 'mileage'
-  const unsaved = isInHand ? leftOut(form, context).map((part) => t(PART_NAMES[part])) : []
+  const unsaved = isInHand
+    ? leftOut(form, context).map((part) => t(PART_NAMES[part], { currency: lists.companyCurrency }))
+    : []
   if (isInHand && sending.hasReasons) unsaved.push(t('expenses.form.save.reason'))
   const isFileAway = isInHand && receipt.state !== 'none'
   const path = EXPENSE_PATHS.expense.replace(':id', id)
@@ -268,7 +277,7 @@ export function OwnExpense({
       <ReadingNotice reading={reading} status={reader.status} onFill={readFields.fill} isFilled={readFields.isFilled} />
       <div className={styles.grid} inert={sending.isSending}>
         <PaidFields draft={draft} context={context} reading={readFields} recent={formLists.recent} error={error} />
-        {isAbroad(form.country, context.home) ? (
+        {isAsPrinted(form.country, context) ? (
           <ForeignTaxes
             form={form}
             context={context}
@@ -467,6 +476,12 @@ export function OwnExpense({
   )
 }
 
+/** Where we have no rules, a single rate that the company entered is the usual one. Of several, a person chooses. */
+function onlyRate(home: string, rates: VatRates | null): number | null {
+  const [first, ...others] = rates?.own ?? []
+  return isCountry(home) || others.length > 0 ? null : (first?.rate ?? null)
+}
+
 /** What the form depends on. The VAT rates are those of the day of the receipt, or of today while it has none. */
 function useContextOf(lists: Lists) {
   const [spentOn, setSpentOn] = useState<string | null>(null)
@@ -476,7 +491,7 @@ function useContextOf(lists: Lists) {
   const { data } = useApi(() => api.GET('/api/vat-rates', { params: { query: { day } } }), [day])
   if (data !== null && data !== rates) setRates(data)
   const context = useMemo<FormContext>(
-    () => ({ ...lists, standardRate: rates?.country?.standard ?? null }),
+    () => ({ ...lists, standardRate: rates?.country?.standard ?? onlyRate(lists.home, rates) }),
     [lists, rates],
   )
   const setDay = (next: string | null) => {

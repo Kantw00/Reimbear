@@ -19,18 +19,21 @@ export type Current = { stored: StoredSettings; company: CompanySettings }
  * row of its settings, so what `change` reads first is still true when it writes: a name that is free stays free.
  *
  * The guard read the roles before the transaction began, and they can have been taken away since. They are read again
- * under the lock and once the change is recorded, and `allowed` decides on them.
+ * under the lock and once the change is recorded, and `allowed` decides on them. `before` runs ahead of the lock, for a
+ * change that also writes to what others lock before the settings.
  */
 export async function changeSettings<T>(
   deps: Deps,
   member: Member,
   allowed: Rule,
   change: (tx: Tx, current: Current) => Promise<T>,
+  before?: (tx: Tx, company: CompanySettings) => Promise<void>,
 ): Promise<T> {
   const { companyId } = member
   const result = await withCompany(deps.db, companyId, async (tx) => {
     const company = await companyOf(tx, companyId)
     await settingsOf(tx, company)
+    await before?.(tx, company)
     const [stored] = await tx
       .select()
       .from(accountingSettings)
@@ -38,7 +41,7 @@ export async function changeSettings<T>(
       .for('no key update')
     if (!stored) throw new Error('The accounting settings were not found')
     await stillAllowed(tx, member, allowed)
-    const changed = await change(tx, { stored, company })
+    const changed = await change(tx, { stored, company: await companyOf(tx, companyId) })
     // What records the change is last, and may have waited for the activity log.
     await stillAllowed(tx, member, allowed)
     return changed

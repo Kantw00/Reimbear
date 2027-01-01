@@ -89,3 +89,12 @@ test.each<[string, Case]>([
 ])('nothing is saved without a look when %s', (_when, one) => {
   expect(readOf(one)).toBeNull()
 })
+
+test('at home too, a company that keeps its taxes as printed gets them with their names', () => {
+  const taxes = [{ label: 'Sales Tax', rate: null, amount: 90 }]
+  const values = { country: 'US', currency: 'USD', taxes }
+  const home = { country: 'US', taxMode: 'printed' as const, owed: { amount: 0, currency: 'USD' } }
+  const read = readOf({ expense: { country: 'US', currency: 'USD' }, values, home })
+  expect(read).toMatchObject({ taxes })
+  expect(read).not.toHaveProperty('lines')
+})

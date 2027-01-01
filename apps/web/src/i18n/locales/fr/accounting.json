@@ -2,7 +2,7 @@
   "review": {
     "tabs": {
       "lines": "Dépenses",
-      "foreign": "Taxes étrangères"
+      "foreign": "Taxes payées"
     },
     "shown": "Afficher",
     "states": {
@@ -56,6 +56,7 @@
     "noAccountName": "(sans nom)",
     "noVatAccount": "pas de compte de TVA",
     "noVat": "Sans TVA",
+    "rateUnknown": "Non connu",
     "foreignTax": "Étranger",
     "onPart": "sur {{amount}}",
     "recovered": "{{percent}} récupérés",
@@ -77,7 +78,7 @@
     "restUnknown": "Reimbear n’a pas pu chercher la suite de cette note de frais : elle est peut-être à la page suivante.",
     "partHere": "Affichées ici : {{shown}} dépenses sur {{all}}. Le montant est celui de toute la note de frais.",
     "partOfPeriod": "Les autres ne sont pas de la période choisie, ou sont sur une autre page.",
-    "foot": "Une taxe payée dans un autre pays fait partie du coût. Elle n’est pas dans la colonne TVA, mais figure sous Taxes étrangères une fois vérifiée.",
+    "foot": "Une taxe payée dans un autre pays fait partie du coût. Elle n’est pas dans la colonne TVA, mais figure sous Taxes payées une fois vérifiée.",
     "selected": "Sélection",
     "noneSelected": "Rien de sélectionné",
     "chosen_one": "{{count}} dépense",
@@ -215,6 +216,7 @@
       "ratePercent": "Taux en pour cent",
       "expenses": "Dépenses",
       "amount": "Taxe payée",
+      "atHome": "Le pays de votre entreprise est ici : {{country}}. Votre comptable peut vous dire ce qu’elle peut y récupérer.",
       "inUnion": "Dans l’Union européenne, une entreprise d’un État membre demande ce remboursement auprès de l’administration fiscale de son propre pays.",
       "elsewhere": "Pour les autres pays, demandez à leur administration fiscale si elle rembourse ces taxes, et comment.",
       "onlyElsewhere": "Demandez à l’administration fiscale de chaque pays si elle rembourse ces taxes à une entreprise du vôtre, et comment.",
@@ -231,6 +233,7 @@
   },
   "export": {
     "intro": "Ce qui est vérifié devient des écritures pour votre logiciel de comptabilité.",
+    "taxesInCost": "Les taxes sont dans le coût. Ce que votre entreprise peut récupérer, elle le demande en dehors de Reimbear.",
     "retry": "Réessayer",
     "cancel": "Annuler",
     "settings": "Ouvrir les paramètres de comptabilité",

@@ -2,7 +2,7 @@ import { convert } from '@reimbear/core'
 import type { Tx } from '../db/client.ts'
 import type { ExpenseRow } from '../db/expense-schema.ts'
 import { ApiError } from '../errors.ts'
-import { rateFor } from '../rates/rates.ts'
+import { type Rate, rateFor } from '../rates/rates.ts'
 
 /** The largest amount that the database takes, in the smallest unit of a currency. */
 export const MAX_AMOUNT = 10_000_000_000_000
@@ -52,18 +52,21 @@ function convertOrRefuse(amount: number, from: string, to: string, rate: string)
   return converted
 }
 
+/** What is odd about an amount that the person converted, with the official rate that it is far from. */
+export type OwnRateFlag = { kind: 'charged-far-from-rate'; official: Rate } | { kind: 'rate-not-verified' }
+
 /** What an amount that the person converted is, beside the official rate of its day. */
 export async function judgeOwnRate(
   tx: Tx,
   { row, companyCurrency }: { row: ExpenseRow; companyCurrency: string },
-): Promise<'charged-far-from-rate' | 'rate-not-verified' | null> {
+): Promise<OwnRateFlag | null> {
   const { amount, currency, companyAmount, spentOn: day, rateSource } = row
   if (rateSource !== 'card' && rateSource !== 'typed') return null
   if (amount === null || currency === null || companyAmount === null || day === null) return null
   const official = await rateFor(tx, { from: currency, to: companyCurrency, day })
-  if (!official) return 'rate-not-verified'
+  if (!official) return { kind: 'rate-not-verified' }
   return isFar(companyAmount, convert(amount, currency, companyCurrency, official.rate))
-    ? 'charged-far-from-rate'
+    ? { kind: 'charged-far-from-rate', official }
     : null
 }
 

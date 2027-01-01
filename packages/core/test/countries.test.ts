@@ -13,6 +13,7 @@ import {
   isCountry,
   isCountryCode,
   isCurrencyInForce,
+  keepsTaxesAsPrinted,
   taxModeOf,
 } from '../src/index.ts'
 
@@ -112,4 +113,13 @@ test('a currency is proposed wherever there are shops, and it is one of today', 
 test('a company starts in miles where people drive in miles, and with its taxes as printed where we know none', () => {
   expect(ANY_COUNTRY_CODES.filter((code) => distanceUnitOf(code) === 'mile')).toEqual(['GB', 'LR', 'MM', 'US'])
   expect(ANY_COUNTRY_CODES.filter((code) => taxModeOf(code) === 'rates')).toEqual(COUNTRY_CODES)
+})
+
+test('the taxes of a purchase are kept as printed abroad, and at home where the company keeps them so', () => {
+  const byRate = { country: 'JP', taxMode: 'rates' } as const
+  expect([null, 'JP', 'CH'].map((country) => keepsTaxesAsPrinted(country, byRate))).toEqual([false, false, true])
+  const printed = { country: 'US', taxMode: 'printed' } as const
+  expect([null, 'US', 'CH'].map((country) => keepsTaxesAsPrinted(country, printed))).toEqual([true, true, true])
+  // A server of version 1.0 does not say how: it has rates.
+  expect(['CH', 'US'].map((country) => keepsTaxesAsPrinted(country, { country: 'CH' }))).toEqual([false, true])
 })

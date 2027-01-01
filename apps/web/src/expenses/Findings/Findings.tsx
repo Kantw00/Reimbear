@@ -1,6 +1,7 @@
 import type { Level } from '@reimbear/core'
 import { classNames } from '../../components/classNames.ts'
 import { Badge } from '../../components/index.ts'
+import { writeRateDay } from '../../i18n/days.ts'
 import { useDistanceUnit, useLocale, useTranslation } from '../../i18n/index.ts'
 import expenses from '../../i18n/locales/en/expenses.json' with { type: 'json' }
 import refusals from '../../i18n/locales/en/refusals.json' with { type: 'json' }
@@ -18,6 +19,8 @@ type Finding = {
   level: Level
   /** What the owner of the expense wrote about it. */
   explanation?: string | null
+  /** The official rate that an amount is far from, and who published it. */
+  detail?: { official?: { source: 'ecb' | 'ec-monthly'; day: string } }
 }
 
 type FindingsProps = { findings: readonly Finding[]; className?: string | undefined }
@@ -37,28 +40,30 @@ export function Findings({ findings, className }: FindingsProps) {
   const locale = useLocale()
   const unit = useDistanceUnit()
   if (findings.length === 0) return null
-  const sorted = [...blocking(findings), ...findings.filter(({ level }) => level === 'warn')]
-
-  function words(kind: string): string {
+  const textOf = ({ kind, detail }: Finding) => {
     if (unit === 'mile' && isInMiles(kind)) return t(`expenses.parts.findings.inMiles.${kind}`)
     if (!isKnown(kind)) return t('expenses.parts.findings.other')
-    return t(`refusals.findings.${kind}`, { most: writePercent(FAR_FROM_RATE, locale) })
+    const most = writePercent(FAR_FROM_RATE, locale)
+    const official = kind === 'charged-far-from-rate' ? detail?.official : undefined
+    return official
+      ? t(`expenses.parts.findings.farFrom.${official.source}`, { most, day: writeRateDay(official, locale) })
+      : t(`refusals.findings.${kind}`, { most })
   }
-
+  const sorted = [...blocking(findings), ...findings.filter(({ level }) => level === 'warn')]
   return (
     <ul className={classNames(styles.findings, className)} aria-label={t('expenses.parts.findings.label')}>
-      {sorted.map(({ kind, level, explanation }, index) => (
+      {sorted.map((finding, index) => (
         // The same rule can speak twice, of two other expenses, and nothing here has a state of its own.
         // biome-ignore lint/suspicious/noArrayIndexKey: see above
-        <li key={index} className={styles[level]}>
-          {level === 'block' ? <RefuseIcon size={18} /> : <WarningIcon size={18} />}
+        <li key={index} className={styles[finding.level]}>
+          {finding.level === 'block' ? <RefuseIcon size={18} /> : <WarningIcon size={18} />}
           <div>
             <p>
-              <strong>{t(`expenses.parts.findings.${level}`)}</strong> {words(kind)}
+              <strong>{t(`expenses.parts.findings.${finding.level}`)}</strong> {textOf(finding)}
             </p>
-            {explanation && (
+            {finding.explanation && (
               <p className={styles.explanation}>
-                {t('expenses.parts.findings.explanation')}: <q>{explanation}</q>
+                {t('expenses.parts.findings.explanation')}: <q>{finding.explanation}</q>
               </p>
             )}
           </div>

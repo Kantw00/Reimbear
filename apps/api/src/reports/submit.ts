@@ -129,7 +129,7 @@ export async function prepare(
   const ids = rows.map(({ id }) => id)
   const settings = await heldAccountingOf(tx, companyId)
   for (const row of rows) await renewRate(tx, settings, row)
-  await requireComplete(tx, companyId, await partsOf(tx, companyId, await readRows(tx, companyId, ids)))
+  await requireComplete(tx, settings, await partsOf(tx, companyId, await readRows(tx, companyId, ids)))
   const flags = await fixMileage(tx, deps, companyId, ids)
 
   const fixed = await readRows(tx, companyId, ids)
@@ -206,7 +206,7 @@ export async function send(
     ).map((each) => [each.id, each]),
   )
   const asSent = expenses.map((full) => ({ ...full, row: rows.get(full.row.id) ?? full.row }))
-  const text = canonicalJson(sentContent({ row: { ...row, title }, expenses: asSent }, receipts))
+  const text = canonicalJson(sentContent({ row: { ...row, title }, expenses: asSent }, receipts, settings.taxMode))
   await tx.insert(reportSubmission).values({
     companyId,
     reportId,
@@ -263,10 +263,13 @@ async function renewRate(tx: Tx, { currency: companyCurrency }: AccountingSettin
     .where(and(eq(expense.companyId, row.companyId), eq(expense.id, row.id)))
 }
 
-async function requireComplete(tx: Tx, companyId: string, expenses: readonly FullExpense[]): Promise<void> {
-  const withAttendees = await categoriesWithAttendees(tx, companyId)
+async function requireComplete(tx: Tx, settings: AccountingSettings, expenses: readonly FullExpense[]): Promise<void> {
+  const withAttendees = await categoriesWithAttendees(tx, settings.companyId)
   const incomplete = expenses
-    .map((full) => ({ id: full.row.id, missing: missingOf(full, withAttendees.has(full.row.categoryId ?? '')) }))
+    .map((full) => ({
+      id: full.row.id,
+      missing: missingOf(full, withAttendees.has(full.row.categoryId ?? ''), settings),
+    }))
     .filter(({ missing }) => missing.length > 0)
   if (incomplete.length > 0) throw new ApiError(422, 'EXPENSES_INCOMPLETE', { expenses: incomplete })
 }

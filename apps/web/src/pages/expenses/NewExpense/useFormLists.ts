@@ -20,10 +20,11 @@ export function useFormLists() {
   const needed = [settings, categories, projects]
   const lists = useMemo(() => {
     if (!settings.data || !categories.data || !projects.data) return null
-    const { country, currency } = settings.data
+    const { country, currency, taxMode } = settings.data
     const found = categories.data.categories.toSorted((a, b) => a.position - b.position)
     return {
       home: country,
+      taxMode,
       companyCurrency: currency,
       locale,
       /** Where the company is. It decides which VAT rates a form without a date offers. */

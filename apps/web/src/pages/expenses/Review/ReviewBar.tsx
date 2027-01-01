@@ -4,6 +4,7 @@ import { useCoveredEdge } from '../../../components/useCoveredEdge.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import styles from './Review.module.css'
 import { type Group, isCut, sum, vatOf } from './reviewData.ts'
+import { COVERS } from './useRoom.ts'
 
 type ReviewBarProps = {
   /** The reports that are ticked. */
@@ -28,7 +29,7 @@ export function ReviewBar({ chosen, toCheck, money, isBusy, isCompleting, onSend
   const isPart = chosen.some(isCut)
   const vat = money(vatOf(chosen.flatMap(({ expenses }) => expenses)))
   return (
-    <div ref={bar} className={styles.bar}>
+    <div ref={bar} className={styles.bar} {...{ [COVERS]: '' }}>
       <output aria-label={t('accounting.review.selected')}>
         {chosen.length === 0 ? (
           t('accounting.review.noneSelected')

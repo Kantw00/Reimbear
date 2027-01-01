@@ -2,6 +2,7 @@ import { formatAmount } from '@reimbear/core'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { PATHS } from '../../../app/paths.ts'
+import { fitted } from '../../../expenses/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { useTheme } from '../../../theme/ThemeProvider.tsx'
 import type { Home, ListedReport } from './load.ts'
@@ -33,7 +34,11 @@ export function Owed({ owed: { amount, currency }, account, underWay }: OwedProp
       style={{ '--field': primary, '--on-field': onPrimary } as CSSProperties}
     >
       <h2 id="owed">{t('expenses.home.owed.title')}</h2>
-      {isOwed && <p className={styles.sum}>{write(amount)}</p>}
+      {isOwed && (
+        <p className={styles.sum} style={fitted(write(amount))}>
+          {write(amount)}
+        </p>
+      )}
       {(isOwed || takenBack.length > 0) && (
         <p>
           {amount > 0 && <WhereItGoes account={account} />}

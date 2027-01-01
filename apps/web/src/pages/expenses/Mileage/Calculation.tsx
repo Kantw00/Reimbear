@@ -7,6 +7,7 @@ import { useErrorText } from '../../../api/errors.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, Button, Skeleton } from '../../../components/index.ts'
+import { fitted } from '../../../expenses/index.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Calculation.module.css'
 import { Paper } from './Paper.tsx'
@@ -59,6 +60,7 @@ export function Calculation({ way, distance, spentOn, vehicle, settings, option,
     })
   }
 
+  const sum = estimate && formatAmount(estimate.amount, estimate.currency, locale)
   return (
     <section aria-label={t('expenses.mileage.slip.label')} className={styles.result}>
       <Paper>
@@ -75,8 +77,12 @@ export function Calculation({ way, distance, spentOn, vehicle, settings, option,
             />
           )}
           {loading && <Skeleton lines={2} />}
-          <output aria-label={t('expenses.mileage.slip.amount')} className={estimate ? styles.amount : undefined}>
-            {estimate && formatAmount(estimate.amount, estimate.currency, locale)}
+          <output
+            aria-label={t('expenses.mileage.slip.amount')}
+            className={estimate ? styles.amount : undefined}
+            style={sum === null ? undefined : fitted(sum)}
+          >
+            {sum}
             {loading && <Skeleton shape="block" height="2.375rem" width="70%" />}
             {!estimate && !loading && code === null && t('expenses.mileage.slip.waiting')}
           </output>

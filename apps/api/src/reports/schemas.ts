@@ -1,7 +1,7 @@
 import { report, reportStep, ruleFinding } from '../db/expense-schema.ts'
 import { expense } from '../expenses/schemas.ts'
 import { uuid } from '../id-schema.ts'
-import { answer, closed, flag, level, listOf, nullable, text } from '../settings/schemas.ts'
+import { answer, closed, comparedRate, flag, level, listOf, nullable, text } from '../settings/schemas.ts'
 import { REPORT_ACTIONS } from './read.ts'
 import { RETURNS } from './whereabouts.ts'
 
@@ -60,7 +60,10 @@ const foundParts = {
 }
 const maybeFound = {
   detail: {
-    ...answer({ fields: listOf(answer({ field: text, read: nullable(text), sent: text })) }),
+    ...answer(
+      { fields: listOf(answer({ field: text, read: nullable(text), sent: text })) },
+      { official: comparedRate },
+    ),
     description:
       'For the flags of a reading: each field that the person changed or typed, what was read and what was sent',
   },

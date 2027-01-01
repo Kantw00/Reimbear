@@ -2,7 +2,7 @@
   "review": {
     "tabs": {
       "lines": "Expenses",
-      "foreign": "Foreign taxes"
+      "foreign": "Taxes paid"
     },
     "shown": "Show",
     "states": {
@@ -56,6 +56,7 @@
     "noAccountName": "(without a name)",
     "noVatAccount": "no VAT account",
     "noVat": "No VAT",
+    "rateUnknown": "Not known",
     "foreignTax": "Foreign tax",
     "onPart": "on {{amount}}",
     "recovered": "{{percent}} recovered",
@@ -77,7 +78,7 @@
     "restUnknown": "Reimbear could not look for the rest of this report: it may be on the next page.",
     "partHere": "Shown here: {{shown}} of {{all}} expenses. The amount is that of the whole report.",
     "partOfPeriod": "The others are not of the chosen period, or are on another page.",
-    "foot": "Tax paid in another country is part of the cost. It is not in the VAT column, but listed under Foreign taxes once it is reviewed.",
+    "foot": "Tax paid in another country is part of the cost. It is not in the VAT column, but listed under Taxes paid once it is reviewed.",
     "selected": "Selected",
     "noneSelected": "Nothing selected",
     "chosen_one": "{{count}} expense",
@@ -215,6 +216,7 @@
       "ratePercent": "Rate in percent",
       "expenses": "Expenses",
       "amount": "Tax paid",
+      "atHome": "{{country}} is the country of your company. Your accountant can tell you what it may claim back there.",
       "inUnion": "In the European Union, a company of a member state asks for these through the tax office of its own country.",
       "elsewhere": "For the other countries, ask their tax office whether it gives these taxes back, and how.",
       "onlyElsewhere": "Ask the tax office of each country whether it gives these taxes back to a company from yours, and how.",
@@ -231,6 +233,7 @@
   },
   "export": {
     "intro": "What is reviewed becomes entries for your accounting software.",
+    "taxesInCost": "Taxes are in the cost. What your company may claim back, it claims outside Reimbear.",
     "retry": "Try again",
     "cancel": "Cancel",
     "settings": "Open the accounting settings",

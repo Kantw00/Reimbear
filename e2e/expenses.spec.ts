@@ -1,4 +1,4 @@
-import type { Response } from '@playwright/test'
+import type { Locator, Response } from '@playwright/test'
 import { EXPENSE_PATHS } from '../apps/web/src/app/expense-paths.ts'
 import type { Role } from '../packages/core/src/index.ts'
 import { deviations, EURO } from '../packages/payments/test/structure.ts'
@@ -8,7 +8,7 @@ import * as steps from './support/expenses.ts'
 import { PLACES } from './support/maps.ts'
 import { addressOf, LEFT_OUT, makeTheRest, objectsOf, REQUESTS, requestsOfApi } from './support/other-company.ts'
 import { checkedPaths, checkPage, emailFor, emailsFor, fillInSignIn, openFromMenu, reach } from './support/pages.ts'
-import { answerOf, foundAnother, foundCompany, join, type Person } from './support/people.ts'
+import { answerOf, foundAnother, foundCompany, join, newId, type Person } from './support/people.ts'
 import { pictureOf, SPENT_ON } from './support/receipts.ts'
 import { expect, test } from './support/test.ts'
 import { isFor, leadsSomewhere, linksOf, MENU, walkMenu } from './support/walk.ts'
@@ -369,6 +369,128 @@ test('with 50 people and 5,000 expenses, no page takes more than a second', asyn
     }
   }
   expect(Object.entries(times).filter(([, time]) => time > 1_000)).toEqual([])
+})
+
+test('a large amount fits on a phone, and one in dinars that can mean two is asked about', async () => {
+  const { page } = eve
+  const hotel = (currency: string, amount: number) =>
+    ({ merchant: 'Hotel', spentOn: SPENT_ON, country: 'FR', currency, amount }) as const
+  /** An expense of Eve in a company of its own, which keeps its accounts in this currency. */
+  const buyIn = async (currency: string, amount: number) => {
+    const company = await foundAnother(eve, `Accounts in ${currency}`, 'FR', currency)
+    const body = { id: newId(), ...hotel(currency, amount) }
+    const { id } = await answerOf<{ id: string }>(eve.ask('POST', '/api/expenses', body, company))
+    return { id, company }
+  }
+  // IDR 12,345,678,901.00 on its own line, and in large figures as the total of a report.
+  const { id, company } = await buyIn('IDR', 1_234_567_890_100)
+  const report = { id: newId(), title: 'Jakarta', expenseIds: [id] }
+  await answerOf(eve.ask('POST', '/api/reports', report, company))
+  await page.goto(`/reports/${report.id}?company=${company}`)
+  await reach(page, 'Jakarta')
+  await expect(page.getByText('IDR 12,345,678,901.00').first()).toBeVisible()
+  await checkPage(page, 'Jakarta')
+
+  // In the list, the name has room beside the action: the amount stands under it.
+  await answerOf(
+    eve.ask(
+      'POST',
+      '/api/expenses',
+      { ...hotel('IDR', 1_234_567_890_100), id: newId(), merchant: 'Hotel Borobudur' },
+      company,
+    ),
+  )
+  await page.goto(`/?company=${company}`)
+  await page.setViewportSize({ width: 360, height: 740 })
+  const name = page
+    .getByRole('list', { name: 'What waits for you' })
+    .getByRole('link', { name: 'Hotel Borobudur', exact: true })
+  await expect(name).toBeVisible()
+  expect(await name.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0)
+  await checkPage(page, 'My expenses')
+
+  const kuwait = await buyIn('KWD', 1_284)
+  await page.goto(`/expenses/${kuwait.id}?company=${kuwait.company}`)
+  const amount = page.getByLabel('Amount', { exact: true })
+  // What the page wrote itself leaves no doubt.
+  await expect(amount).toHaveValue('1.284')
+  await expect(page.getByText('Which amount do you mean?')).toHaveCount(0)
+  await amount.fill('1,284')
+  await expect(page.getByRole('group', { name: 'Which amount do you mean?' })).toBeVisible()
+  await checkPage(page, 'Edit expense')
+  await amount.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(amount).toBeFocused()
+  await expect(amount).toHaveValue('1284.000')
+  await expect(page.getByText('Understood as KWD 1,284.000')).toBeVisible()
+  await expect(page.getByText(/^Saved/)).toBeVisible()
+  const saved = await answerOf<{ amount: number }>(
+    eve.ask('GET', `/api/expenses/${kuwait.id}`, undefined, kuwait.company),
+  )
+  expect(saved.amount).toBe(1_284_000)
+})
+
+test('the answers of a question on the last line of the review are not under the bar', async ({ browser }) => {
+  const { page } = eve
+  const company = await foundAnother(eve, 'Books in dinars', 'FR', 'KWD')
+  const { members } = await answerOf<{ members: { id: string }[] }>(eve.ask('GET', '/api/members', undefined, company))
+  const roles: Role[] = ['admin', 'manager', 'accountant']
+  await answerOf(eve.ask('PATCH', `/api/members/${members[0]?.id}`, { roles }, company))
+  const sami = await join(
+    browser,
+    { ...eve, companyId: company },
+    { name: 'Sami Books', email: 'sami@boreal.test', roles: ['employee'] },
+  )
+  const { categories } = await answerOf<{ categories: { id: string; name: string }[] }>(
+    sami.ask('GET', '/api/categories'),
+  )
+  const paid = { merchant: 'Hotel', spentOn: SPENT_ON, country: 'FR', currency: 'KWD', amount: 30_000 }
+  const { id, version } = await answerOf<{ id: string; version: number }>(
+    sami.ask('POST', '/api/expenses', {
+      ...{ id: newId(), ...paid, categoryId: categories.find(({ name }) => name === 'Hotel')?.id },
+      lines: [{ vatRate: 1000, gross: 30_000, vat: 2_727 }],
+    }),
+  )
+  const { results } = await answerOf<{ results: { code: string | null }[] }>(
+    sami.ask('POST', '/api/expenses/submit', { expenses: [{ id, version }], explanations: [] }),
+  )
+  expect(results.map(({ code }) => code)).toEqual([null])
+  const { reports } = await answerOf<{ reports: { id: string; version: number }[] }>(
+    eve.ask('GET', '/api/approvals', undefined, company),
+  )
+  for (const report of reports) {
+    await answerOf(eve.ask('POST', `/api/approvals/${report.id}/approve`, { version: report.version }, company))
+  }
+
+  /** Whether the middle of a control is the control itself, and not something that lies over it. */
+  const isOnTop = (control: Locator) =>
+    control.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    })
+  await page.goto(`/review?company=${company}`)
+  for (const [width, typed, one, other] of [
+    [1280, '1,284', 'KWD 1.284', 'KWD 1,284.000'],
+    [360, '1,300', 'KWD 1.300', 'KWD 1,300.000'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 })
+    await page.getByRole('button', { name: /^VAT of Hotel/ }).click()
+    await page.getByLabel('VAT of Hotel, in KWD').fill(typed)
+    const answers = [one, other].map((name) => page.getByRole('button', { name, exact: true }))
+    for (const answer of answers) expect(await isOnTop(answer), `${typed} at ${width} pixels`).toBe(true)
+    // Also once the person went elsewhere, which adds what is wrong.
+    await page.getByRole('heading', { level: 1 }).click()
+    const unanswered = page.getByText(`“${typed}” can be read as two amounts`)
+    await expect(unanswered).toBeVisible()
+    for (const shown of [unanswered, ...answers]) expect(await isOnTop(shown), `${typed}, left`).toBe(true)
+    await checkPage(page, 'Review')
+    await page.setViewportSize({ width, height: 740 })
+    await answers[0]?.click()
+    await expect(page.getByRole('button', { name: `VAT of Hotel: ${one.replace('KWD ', '')}` })).toBeVisible()
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
 })
 
 test('every page of the expenses has been checked', async () => {

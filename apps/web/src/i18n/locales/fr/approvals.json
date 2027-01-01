@@ -90,7 +90,7 @@
     "paid": {
       "plain": "Payé {{amount}}.",
       "ecb": "Payé {{amount}}, au cours de {{rate}} du {{day}}, publié par la Banque centrale européenne.",
-      "ec-monthly": "Payé {{amount}}, au cours de {{rate}}, cours mensuel de la Commission européenne.",
+      "ec-monthly": "Payé {{amount}}, au cours de {{rate}}, cours mensuel de la Commission européenne ({{day}}).",
       "card": "Payé {{amount}}. C’est le montant débité de la carte qui compte.",
       "typed": "Payé {{amount}}, au cours de {{rate}}, saisi à la main."
     },

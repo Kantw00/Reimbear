@@ -1,4 +1,4 @@
-import { type ExpenseRule, inUnit, NO_FACTS, timeZoneOf, todayIn } from '@reimbear/core'
+import { type ExpenseRule, inUnit, isCountry, NO_FACTS, type TaxMode, timeZoneOf, todayIn } from '@reimbear/core'
 import type { ReceiptFields } from '@reimbear/reading'
 import { and, asc, eq, getTableColumns, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
@@ -28,6 +28,7 @@ import {
 } from '../db/expense-schema.ts'
 import { companySettings } from '../db/schema.ts'
 import type { Deps } from '../deps.ts'
+import { sentAsPrinted } from '../expenses/printed.ts'
 import { approvalsOf, viewOf } from './access.ts'
 import type { BookedExpense, Finding, FullExpense, FullReport } from './shapes.ts'
 
@@ -190,6 +191,8 @@ type AsJson<Row> = {
 /** What `report_submission.content` holds. */
 export type SentContent = {
   title: string
+  /** Only where the company kept its taxes as printed then. Without it, it had rates. */
+  taxMode?: 'printed'
   expenses: (Omit<FullExpense, 'row'> & { row: AsJson<ExpenseRow>; receiptSha256: string | null })[]
 }
 
@@ -200,9 +203,11 @@ export type SentContent = {
 export function sentContent(
   { row: { title }, expenses }: Pick<FullReport, 'row' | 'expenses'>,
   receipts: ReadonlyMap<string, Buffer>,
+  taxMode: TaxMode = 'rates',
 ): SentContent {
   return {
     title,
+    ...(taxMode === 'printed' && { taxMode }),
     expenses: expenses.map(({ row: stored, ...rest }) => {
       const row = shownColumns(stored)
       const sha256 = row.receiptId === null ? null : receipts.get(row.receiptId)
@@ -289,7 +294,9 @@ async function loadSent(tx: Tx, now: ReportRow, round: number, approvals: readon
 
 /**
  * The expenses of reviewed reports as they were booked: by the number of the report, then by day. What the lines, the
- * category and the settings say today plays no part.
+ * category and the settings say today plays no part. What was sent while the taxes were kept as printed has no rate: the
+ * 0% of its line says only that nothing is claimed back, unless accounting entered a rate since. Nor has a purchase
+ * abroad, but in the countries with rules it keeps the 0% that their files always had.
  */
 export async function bookedLines(tx: Tx, reportIds: readonly string[]): Promise<BookedExpense[]> {
   if (reportIds.length === 0) return []
@@ -320,12 +327,16 @@ export async function bookedLines(tx: Tx, reportIds: readonly string[]): Promise
     .where(inReports)
     .orderBy(asc(expenseLine.position))
   const linesOf = Map.groupBy(lines, ({ expenseId }) => expenseId)
+  const printed = await sentAsPrinted(tx, reportIds)
 
   return expenses.map(({ row, reviewedAt, companyCurrency, ownerName, company, project, from, to }) => {
     const { amount, currency } = row
     const [first, ...others] = (linesOf.get(row.id) ?? []).map(bookedLine)
     if (!first) throw notBooked()
     const isForeign = currency !== companyCurrency
+    const isAbroad = row.country !== null && row.country !== company.country
+    const wasPrinted = printed.has(known(row.reportId)) || (isAbroad && !isCountry(company.country))
+    const hasNoRate = wasPrinted && [first, ...others].every(({ vatRate }) => vatRate === 0)
     return {
       expenseId: row.id,
       reportId: known(row.reportId),
@@ -338,7 +349,7 @@ export async function bookedLines(tx: Tx, reportIds: readonly string[]): Promise
       receiptId: row.receiptId,
       project,
       original: isForeign ? { amount: known(amount), currency: known(currency) } : null,
-      lines: [first, ...others],
+      lines: [first, ...others].map((line) => (hasNoRate ? { ...line, vatRate: null } : line)),
     }
   })
 }

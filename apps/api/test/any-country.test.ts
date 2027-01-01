@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { AnyCountry, Role, TimeZone } from '@reimbear/core'
+import { type AnyCountry, isCountry, type Role, type TimeZone } from '@reimbear/core'
 import { and, eq, type SQL, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, onTestFinished, test } from 'vitest'
 import openapi from '../../../packages/api-types/openapi.json' with { type: 'json' }
@@ -114,7 +114,9 @@ const dayIn = (timeZone: string, days = 0) => {
 const lunch = (place: Place, input: object = {}) => ({
   id: randomUUID(),
   ...{ spentOn: dayIn(place.timeZone), merchant: 'Lunch', country: place.country, currency: place.currency },
-  ...{ amount: 4650, lines: [{ vatRate: 0, gross: 4650 }], ...input },
+  // Where we have no rules, a company starts with its taxes as printed.
+  ...{ amount: 4650, ...(isCountry(place.country) ? { lines: [{ vatRate: 0, gross: 4650 }] } : { taxes: [] }) },
+  ...input,
 })
 
 /** Sends a photo as a receipt of Olga, and returns its id. */
@@ -272,7 +274,7 @@ describe.each(PLACES)('a company in %s', (_, place) => {
     const company = await companyIn(place)
     const { ada, olga, alan, marc } = company
     const home = lunch(place)
-    const abroad = lunch(place, { country: 'DE', currency: place.currency, lines: undefined, taxes: [] })
+    const abroad = lunch(place, { country: 'DE', currency: place.currency })
     const reportId = await submitted(company, home, abroad)
     await must(marc.send('POST', `/approvals/${reportId}/approve`, await versionOf(reportId)))
     const lines = await superDb.select().from(expenseLine).where(eq(expenseLine.companyId, company.id))
@@ -339,7 +341,7 @@ describe.each(PLACES)('a company in %s', (_, place) => {
   test('gives a receipt no last day at its review either', async () => {
     const company = await companyIn(place)
     const receiptId = await receiptOf(company)
-    await reviewed(company, lunch(place, { receiptId, lines: [{ vatRate: 1000, gross: 4650 }] }))
+    await reviewed(company, lunch(place, { receiptId, taxes: [{ label: 'Tax', rate: 1000, amount: 423 }] }))
     expect(await lastDayOf(receiptId)).toBeNull()
     // Of a tax that nobody said comes back, nothing is claimed.
     const lines = await superDb.select().from(expenseLine).where(eq(expenseLine.companyId, company.id))
@@ -644,13 +646,13 @@ describe('two companies', () => {
 })
 
 test('a company writes its own rates of taxes, up to all of the price', async () => {
-  const { alan, olga } = await companyIn(NAIROBI)
+  const { alan, olga } = await companyIn({ ...NAIROBI, taxMode: 'rates' })
   const from = dayIn(NAIROBI.timeZone, -1)
   const add = (rate: number) => alan.send('POST', '/vat-rates', { id: randomUUID(), rate, label: `At ${rate}`, from })
   expect(await add(1600)).toMatchObject({ status: 201 })
   expect(await add(10_000)).toMatchObject({ status: 201 })
   expect(await add(10_001)).toEqual({ status: 400, body: { code: 'INVALID_REQUEST' } })
-  const spent = lunch(NAIROBI, { lines: [{ vatRate: 10_000, gross: 4650 }] })
+  const spent = lunch(NAIROBI, { taxes: undefined, lines: [{ vatRate: 10_000, gross: 4650 }] })
   expect(await olga.send('POST', '/expenses', spent)).toMatchObject({ status: 201 })
 })
 

@@ -2,6 +2,7 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { readPreference, writePreference } from '../preferences.ts'
 import { numbersInTexts } from './numbers.ts'
+import { replacedBy, withoutVat } from './taxWords.ts'
 
 /** The interface languages, each under the name it gives itself. */
 export const LANGUAGES = { en: 'English', fr: 'Français', de: 'Deutsch', it: 'Italiano' } as const
@@ -53,15 +54,24 @@ function catalogueOf(language: Language): Messages {
   return catalogue
 }
 
+/**
+ * The texts of a language, and the same for a company in a country that we have no rules for: its tax may have another
+ * name than VAT, and `noRules.json` holds the few texts that have to say something else there, by the same keys.
+ */
+function textsOf(language: Language) {
+  const { noRules, ...translation } = catalogueOf(language)
+  return { translation, noRules: withoutVat(replacedBy(translation, noRules as Messages), language) }
+}
+
 void i18n
   .use(numbersInTexts)
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: catalogueOf('en') },
-      fr: { translation: catalogueOf('fr') },
-      de: { translation: catalogueOf('de') },
-      it: { translation: catalogueOf('it') },
+      en: textsOf('en'),
+      fr: textsOf('fr'),
+      de: textsOf('de'),
+      it: textsOf('it'),
     },
     lng: detectLanguage(readPreference(PREFERENCE), navigator.languages),
     fallbackLng: 'en',

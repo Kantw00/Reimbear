@@ -114,12 +114,10 @@ describe('parseAmount', () => {
     expect(parseAmount(text, 'EUR')).toBe(amount)
   })
 
-  test('one separator before exactly three digits groups thousands, unless the currency has three decimals', () => {
+  test('one separator before exactly three digits groups thousands, where no currency with three decimals leaves a doubt', () => {
     expect(parseAmount('1.284', 'EUR')).toBe(128_400)
     expect(parseAmount('1,284', 'EUR')).toBe(128_400)
     expect(parseAmount('1.284', 'JPY')).toBe(1_284)
-    expect(parseAmount('1.284', 'KWD')).toBe(1_284)
-    expect(parseAmount('1,284', 'KWD')).toBe(1_284)
     expect(parseAmount("1'284", 'KWD')).toBe(1_284_000)
     expect(parseAmount('1.234.567', 'KWD')).toBe(1_234_567_000)
   })

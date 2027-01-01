@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { isAnyCountry, isCurrencyCode, latestDay, minorDigits, vatOf } from '@reimbear/core'
+import { isAnyCountry, isCurrencyCode, keepsTaxesAsPrinted, latestDay, minorDigits, vatOf } from '@reimbear/core'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { category, type ExpenseRow, type expense, project, receipt } from '../db/expense-schema.ts'
@@ -204,9 +204,11 @@ function checkDecimals(
 ): void {
   if (row.currency === null || currency === row.currency) return
   if (currency !== null && minorDigits(currency) === minorDigits(row.currency)) return
-  // The line of a purchase abroad is written by the server, and what goes with the country does not stay.
-  const keepsLines = lines.length > 0 && !isAbroad(settings, row.country) && !isAbroad(settings, country)
-  const keepsTaxes = taxes.length > 0 && country !== settings.country
+  // The line of a purchase whose taxes are as printed is written by the server, and what goes with the country does not
+  // stay.
+  const isByRate = [row.country, country].every((one) => !keepsTaxesAsPrinted(one, settings)) && taxes.length === 0
+  const keepsLines = lines.length > 0 && isByRate
+  const keepsTaxes = taxes.length > 0 && (country === null || keepsTaxesAsPrinted(country, settings))
   if (
     (input.amount === undefined && row.amount !== null) ||
     (input.tip === undefined && row.tip !== null) ||
@@ -271,7 +273,11 @@ function withoutRemoved(said: OwnRate | null, { chargedAmount, typedRate }: Expe
 
 /**
  * The lines and the taxes. At home, the person gives the lines. In another country they give the taxes, and the server
- * writes the one line of the cost. While the country is not known, either can be given.
+ * writes the one line of the cost. So it does at home for a company that keeps its taxes as printed. While the country is
+ * not known, either can be given.
+ *
+ * An expense that was written down as printed before the company had rates has taxes at home. Its one line is not what
+ * anyone chose, so it goes with them.
  */
 function splitWith(
   settings: AccountingSettings,
@@ -279,12 +285,13 @@ function splitWith(
   stored: FullExpense | null,
   { country, amount }: Columns,
 ): { lines: Line[]; taxes: Tax[]; droppedLines: Line[]; droppedTaxes: Tax[] } {
-  const linesBefore = isAbroad(settings, stored?.row.country ?? null) ? [] : (stored?.lines ?? []).map(lineOf)
   const taxesBefore = (stored?.taxes ?? []).map(taxOf)
+  const wasPrinted = taxesBefore.length > 0 || keepsTaxesAsPrinted(stored?.row.country ?? null, settings)
+  const linesBefore = wasPrinted ? [] : (stored?.lines ?? []).map(lineOf)
   const lines = input.lines?.map(lineWithVat) ?? linesBefore
   const taxes = input.taxes?.map((tax) => ({ ...tax, label: nameWithin(tax.label, LABEL_LENGTH) })) ?? taxesBefore
 
-  if (isAbroad(settings, country)) {
+  if (keepsTaxesAsPrinted(country, settings)) {
     if (input.lines?.length) throw new ApiError(422, 'TAXES_IN_WRONG_PLACE')
     checkTaxes(taxes, amount)
     const cost = amount === null ? [] : [{ vatRate: 0, gross: amount, vat: 0 }]
@@ -299,10 +306,6 @@ function splitWith(
   if (input.taxes?.length) throw new ApiError(422, 'TAXES_IN_WRONG_PLACE')
   checkLines(lines, amount)
   return { lines, taxes: [], droppedLines: [], droppedTaxes: taxes }
-}
-
-function isAbroad(settings: AccountingSettings, country: string | null): boolean {
-  return country !== null && country !== settings.country
 }
 
 function droppedOf(lines: Line[], taxes: Tax[], rate: OwnRate | null): Dropped | null {

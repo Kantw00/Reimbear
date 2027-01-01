@@ -3,6 +3,9 @@
     "amount": {
       "understood": "Understood as {{amount}}",
       "unclear": "This is not an amount in {{currency}}. Type it like {{example}}.",
+      "negative": "An amount cannot be below zero here. Type it without the minus sign, like {{example}}.",
+      "which": "Which amount do you mean?",
+      "unanswered": "“{{text}}” can be read as two amounts. Choose the one that you mean.",
       "none": "No amount yet",
       "paid": "paid"
     },
@@ -43,6 +46,10 @@
       "reimbursed": "Reimbursed"
     },
     "findings": {
+      "farFrom": {
+        "ecb": "The amount charged, or the rate typed, is more than {{most}} away from the rate of the European Central Bank for {{day}}. Compare it with the card statement.",
+        "ec-monthly": "The amount charged, or the rate typed, is more than {{most}} away from the monthly rate of the European Commission for {{day}}. Compare it with the card statement."
+      },
       "label": "What was found",
       "block": "To correct",
       "warn": "To check",
@@ -269,17 +276,18 @@
       "ec-monthly": "{{rate}}, European Commission, {{day}}",
       "typed": "{{rate}}, the rate that you paid",
       "card": "From your card statement. This is what you get back.",
-      "none": "No official rate exists for {{currency}} on this day. Your card statement says what it cost, and accounting sees that nothing could be compared.",
+      "none": "Neither the European Central Bank nor the European Commission has a rate for {{currency}} on this day. Your card statement says what it cost, and accounting sees that nothing could be compared.",
       "working": "The amount is being worked out.",
       "later": "The rate is that of the day when you paid. Enter the date and the amount.",
       "useCard": "Use what my card was charged",
       "cardLabel": "What my card was charged, in {{currency}}",
       "cash": "Paid in cash? Type what the notes cost you at the exchange.",
-      "official": "Use the official rate"
+      "official": "Use the published rate"
     },
     "dropped": {
       "vat": "You changed the country, so the VAT was taken out: {{lines}}. Enter the taxes as they are printed.",
       "taxes": "You changed the country, so these taxes were taken out: {{taxes}}. Check the VAT rate.",
+      "byRate": "Your company now enters taxes by rate, so these taxes were taken out: {{taxes}}. Check the VAT rate.",
       "charged": "What your card was charged, {{amount}}, was taken out, because the amount or the currency changed. Enter it again if you need it."
     },
     "vat": {
@@ -340,6 +348,7 @@
       "none": "No report, send it on its own"
     },
     "problems": {
+      "twoAmounts": "One amount can be read in two ways. Choose the one that you mean.",
       "dateInFuture": "This date is in the future. Enter the day when the money was spent.",
       "linesUnfinished": "Choose a rate for each line, and type the amount paid at it.",
       "linesTooHigh": "The amounts of the rates are higher than the total. Correct them, or correct the total.",

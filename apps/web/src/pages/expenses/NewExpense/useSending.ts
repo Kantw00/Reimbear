@@ -1,9 +1,10 @@
-import { formatNumber } from '@reimbear/core'
+import { formatNumber, type TaxMode } from '@reimbear/core'
 import { useEffect, useRef, useState } from 'react'
 import { codeOf } from '../../../api/errors.ts'
+import { highestRate } from '../../../expenses/highestRate.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import { writePercent } from '../../../i18n/percent.ts'
-import { type Expense, HIGHEST_VAT_RATE, type Problem, type Problems, textOf } from './form.ts'
+import { type Expense, type Problem, type Problems, textOf } from './form.ts'
 import { type Explained, explainedOf, type Reasons, saidOf } from './reasons.ts'
 import { sendAlone } from './reportRoutes.ts'
 import type { Draft } from './useDraft.ts'
@@ -30,7 +31,7 @@ type Part = (typeof ORDER)[number]
 const FIRST: readonly Part[] = ['merchant', 'spentOn', 'amount', 'categoryId']
 
 /** Each problem that is only one once the person says that they are done. */
-const UNFINISHED: readonly string[] = ['yearUnclear', 'linesUnfinished', 'taxesUnfinished', 'rateUnclear']
+const UNFINISHED: readonly string[] = ['twoAmounts', 'yearUnclear', 'linesUnfinished', 'taxesUnfinished', 'rateUnclear']
 
 /** The part where a refusal of the server is put right. */
 const PLACES: Record<string, Part> = {
@@ -46,6 +47,11 @@ type SendingOptions = {
   draft: Draft
   problems: Problems
   companyCurrency: string
+  /** The country of the company. */
+  home: string
+  /** How the company writes down the taxes there, as far as this page knows, and how to ask again. */
+  taxMode: TaxMode
+  readWay: () => Promise<void>
   /** The draft report that the expense is in, or nothing. */
   heldIn: string
   /** The report that is chosen, or nothing to send the expense on its own. */
@@ -55,7 +61,8 @@ type SendingOptions = {
 }
 
 /** Lets the expense go: on its own, or into a report. What keeps it here is said beside the field, which gets the focus. */
-export function useSending({ id, draft, problems, companyCurrency, heldIn, target, onSaved }: SendingOptions) {
+export function useSending(options: SendingOptions) {
+  const { id, draft, problems, companyCurrency, home, taxMode, readWay, heldIn, target, onSaved } = options
   const { t } = useTranslation()
   const locale = useLocale()
   const { form, expense } = draft
@@ -74,8 +81,10 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
   useEffect(() => {
     // While the expense is being sent its fields are out of reach.
     if (aim === null || isSending) return
-    const place = root.current?.querySelector<HTMLElement>(`[data-field="${aim.part}"]`)
-    const control = place?.querySelector<HTMLElement>('input, select, textarea')
+    const placeOf = (part: string) => root.current?.querySelector<HTMLElement>(`[data-field="${part}"]`)
+    const place = placeOf(aim.part) ?? placeOf('status')
+    const control =
+      place?.querySelector<HTMLElement>('[data-asks]') ?? place?.querySelector<HTMLElement>('input, select, textarea')
     ;(control ?? place)?.focus()
   }, [aim, isSending])
 
@@ -84,10 +93,17 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
   /** What was typed here, or else what was said the last time. */
   const reasonFor = (kind: Explained, found = findings): string => reasons[kind] ?? saidOf(found, kind)
 
-  function ask(parts: readonly string[]) {
-    setAsked(parts)
-    const first = ORDER.find((part) => parts.includes(part))
+  function ask(missing: readonly string[], wrong: readonly string[] = []) {
+    // Without what the card was charged, the published rate counts. That is missing only when the server says so.
+    setAsked([...missing, ...wrong.filter((part) => part !== 'companyAmount')])
+    const first = ORDER.find((part) => missing.includes(part) || wrong.includes(part))
     setAim({ part: first ?? 'status' })
+  }
+
+  /** Asks for what the server misses. Only once the company has rates does it miss the lines, which then have a place. */
+  async function askForMissing(missing: readonly string[], wrong: readonly string[] = []) {
+    if (missing.includes('lines') && taxMode === 'printed') await readWay()
+    ask(missing, wrong)
   }
 
   async function leave(): Promise<void> {
@@ -96,8 +112,8 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
     if (saved === null) return setAim({ part: 'status' })
     const wrong = Object.keys(problems)
     const isStaying = target !== '' && target === saved.reportId
-    const missing = isStaying ? wrong : [...wrong, ...saved.missing]
-    if (missing.length > 0) return ask(missing)
+    const missing = isStaying ? [] : saved.missing
+    if (wrong.length + missing.length > 0) return askForMissing(missing, wrong)
     if (isStaying) return onSaved()
     if (target !== '') {
       const moved = await draft.save(target)
@@ -129,7 +145,7 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
       setOutcome({ kind: 'sent', expense: sent, reportId: result.reportId })
       return
     }
-    if (result?.code === 'EXPENSES_INCOMPLETE' && result.missing) return ask(result.missing)
+    if (result?.code === 'EXPENSES_INCOMPLETE' && result.missing) return askForMissing(result.missing)
     if (result?.code === 'RULE_BLOCKS' && result.findings) {
       const found = result.findings.map(({ kind, level }) => ({ kind, level, otherExpenseId: null, explanation: null }))
       setStopped({ of: sent, findings: found })
@@ -148,7 +164,10 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
     setSending(false)
   }
 
-  const code = draft.state === 'failed' ? draft.code : refused?.of === expense ? (refused?.code ?? null) : null
+  /** The server misses the lines, and the form still has no place for them: the settings could not be read again. */
+  const hasNoPlace = !isSending && taxMode === 'printed' && asked?.includes('lines') === true
+  const refusal = refused?.of === expense ? (refused?.code ?? null) : null
+  const code = draft.state === 'failed' ? draft.code : (refusal ?? (hasNoPlace ? 'TAXES_IN_WRONG_PLACE' : null))
 
   function isEmpty(part: string): boolean {
     if (part === 'merchant') return textOf(form.merchant) === null
@@ -164,7 +183,7 @@ export function useSending({ id, draft, problems, companyCurrency, heldIn, targe
     if (problem && (asked !== null || !UNFINISHED.includes(problem)))
       return t(`expenses.form.problems.${problem}`, {
         example: formatNumber(8.25, locale),
-        most: writePercent(HIGHEST_VAT_RATE, locale),
+        most: writePercent(highestRate(home), locale),
       })
     if (part === 'merchantLatin' || part === 'taxes' || part === 'tip') return undefined
     // What is missing in the lines is there as soon as they fit, and the server has them.

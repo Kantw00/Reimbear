@@ -246,6 +246,7 @@
     "accounts": {
       "title": "Konten der Kategorien",
       "text": "Die Konten, die Anteile und das Häkchen unten gelten für jede Ausgabe, die noch nicht geprüft ist, ob genehmigt oder nicht. Geprüfte Ausgaben bleiben, wie sie verbucht wurden, auch im nächsten Export. Der Anteil ist der Teil der MWST, den Sie zurückfordern. Der Rest wird mit der Ausgabe verbucht. MWST eines anderen Landes wird nie zurückgefordert. Prüfen Sie die vorgeschlagenen Anteile einmal für Ihr Unternehmen.",
+      "textPrinted": "Die Konten unten gelten für jede Ausgabe, die noch nicht geprüft ist, ob genehmigt oder nicht. Geprüfte Ausgaben bleiben, wie sie verbucht wurden, auch im nächsten Export.",
       "registered": "Das Unternehmen fordert MWST zurück",
       "registeredHint": "Entfernen Sie das Häkchen, wenn es nicht MWST-pflichtig ist. Dann wird nichts zurückgefordert, was auch immer die Anteile sagen.",
       "archivedText": "Sie stehen nicht mehr zur Wahl, aber eine früher gesendete Ausgabe muss noch verbucht werden.",
@@ -267,6 +268,19 @@
       "frenchText": "{{accounts}}: In Frankreich beginnt eine Kontonummer mit drei Ziffern. Die Prüfung bleibt bei einem solchen Konto stehen.",
       "inUse": "{{categories}}: Geben Sie Nummer und Namen des Kontos ein. Es wird schon verwendet und kann ersetzt, aber nicht leer gelassen werden.",
       "shareWrong": "{{categories}}: Geben Sie einen Anteil von 0 bis 100 ein."
+    },
+    "taxes": {
+      "title": "Wie Steuern erfasst werden",
+      "printed": "So, wie der Beleg sie druckt, mit Name und Betrag. Sie bleiben in den Kosten, und nichts wird zurückgefordert. Was Ihr Unternehmen zurückfordern darf, fordert es ausserhalb von Reimbear zurück.",
+      "rates": "Nach Satz: eine Steuer auf jeder Zeile einer Ausgabe. Die Anteile unten sagen, wie viel davon zurückgefordert wird.",
+      "toRates": "Steuern nach Satz erfassen",
+      "toPrinted": "Steuern wie gedruckt führen",
+      "toRatesTitle": "Steuern ab jetzt nach Satz erfassen?",
+      "toRatesText": "Das ist für ein Unternehmen, das Steuer zurückerhält, in einem Land mit einer einzigen Steuer auf jedem Artikel. Was schon gesendet ist, bleibt, wie es ist. Bei einer Ausgabe, die noch nicht gesendet ist oder zurückkommt, prüft die Person, der sie gehört, den Satz neu. Erfassen Sie danach Ihre Sätze und prüfen Sie für jede Kategorie den Anteil, den Sie zurückfordern. Er ist 0, sofern Ihr Unternehmen nicht schon früher einen erfasst hat.",
+      "toPrintedTitle": "Steuern ab jetzt wie gedruckt führen?",
+      "toPrintedText": "Die Steuern werden dann so eingegeben, wie der Beleg sie druckt, und alle bleiben in den Kosten. Das geht nur, solange keine Ausgabe einen Satz hat.",
+      "nowRates": "Steuern werden jetzt nach Satz erfasst. Fügen Sie nun Ihre Sätze hinzu.",
+      "nowPrinted": "Steuern werden jetzt wie gedruckt geführt."
     },
     "vat": {
       "title": "MWST-Sätze",
@@ -292,7 +306,7 @@
       "nameHint": "Er steht neben dem Satz.",
       "nameMissing": "Geben Sie dem Satz einen Namen.",
       "rate": "Satz, in Prozent",
-      "rateWrong": "Geben Sie einen Satz zwischen 0 und 30 ein.",
+      "rateWrong": "Geben Sie einen Satz zwischen 0 und {{most}} ein.",
       "from": "Erster Tag",
       "fromMissing": "Geben Sie den ersten Tag ein.",
       "until": "Letzter Tag",

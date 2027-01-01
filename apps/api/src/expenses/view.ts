@@ -17,6 +17,7 @@ import {
 import { companySettings } from '../db/schema.ts'
 import type { Deps } from '../deps.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
+import { accountingOf } from '../settings/service.ts'
 import { categoriesWithAttendees, findingsOf, hideOthers, missingOf } from './checks.ts'
 
 /** An expense as its owner sees it. */
@@ -49,10 +50,16 @@ export async function viewsOf(
   const found = new Map([...sent, ...judged])
   const findings = await hideOthers(tx, { companyId, userId }, found)
   const withAttendees = await categoriesWithAttendees(tx, companyId)
+  const settings = await accountingOf(tx, deps, companyId)
   return parts.map((part) => ({
     ...part,
     findings: findings.get(part.row.id) ?? [],
-    missing: missingOf(part, part.row.categoryId !== null && withAttendees.has(part.row.categoryId)),
+    missing: missingOf(
+      part,
+      part.row.categoryId !== null && withAttendees.has(part.row.categoryId),
+      // What was sent stays as it was written, whatever the company has chosen since.
+      sent.has(part.row.id) ? undefined : settings,
+    ),
   }))
 }
 

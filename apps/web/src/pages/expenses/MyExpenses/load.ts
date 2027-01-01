@@ -1,5 +1,5 @@
 import type { paths } from '@reimbear/api-types'
-import type { ReportState } from '@reimbear/core'
+import type { ReportState, TaxMode } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
 
@@ -35,6 +35,8 @@ export type Home = {
   categories: ReadonlyMap<string, Category>
   /** The country of the company, which says what becomes of the taxes of a receipt that was read. */
   country: string | null
+  /** How it writes down the taxes at home. */
+  taxMode?: TaxMode | undefined
   account: Answered<'/api/bank-account'> | null
   /** Whether receipts are read at all. */
   isReading: boolean
@@ -160,6 +162,7 @@ export async function loadHome(): Promise<Answer<Home>> {
         receipts,
         categories: new Map((categories.data?.categories ?? []).map((category) => [category.id, category])),
         country: company.data?.country ?? null,
+        taxMode: company.data?.taxMode,
         account: account.data ?? null,
         isReading: on,
         isKeyMissing: !on && keyOf === 'company' && keyEnd === null,

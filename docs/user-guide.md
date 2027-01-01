@@ -56,7 +56,9 @@ What you type is saved as you go. To finish another day, press "Save for later".
 
 **Something bought on the internet.** Add the invoice of the shop as a PDF, or a screenshot of the order or of the email that confirms it. A long page can be one long screenshot: Reimbear cuts it into pages, so that it can be read. If the shop gives you an invoice, prefer it, because accounting may need it to recover the VAT.
 
-**Another currency.** Enter the amount as it is printed. Reimbear converts it at the official rate of that day. If your card was charged something else, press "Use what my card was charged" and type that amount: it is what you get back.
+**Another currency.** Enter the amount as it is printed. Reimbear converts it at an official rate, and names who published it. Between about 30 currencies, among them the euro, the Swiss franc, the US dollar and the yen, that is the European Central Bank, with its rate of that day, or of its last working day before. For any other it is the European Commission, with its rate of that month. When neither has a rate, type what your card was charged. If your card was charged something else, press "Use what my card was charged" and type that amount: it is what you get back.
+
+**Three decimals.** Seven currencies have them, such as the Kuwaiti and the Tunisian dinar. There, `1,284` can mean 1.284 or 1284. Reimbear asks "Which amount do you mean?" under the field, and saves neither before you choose one. Type `1284`, or all three decimals of `1284.000`, and it does not ask.
 
 **Another country.** Enter its taxes as they are printed.
 
@@ -158,8 +160,8 @@ A mark is a question, not an accusation.
 | "Receipt missing" | The person says how it was lost |
 | "Late" | More days passed than the company allows |
 | "Maybe twice" | The same file, or the same day, amount and merchant, is there already |
-| "Far from the rate" | What the card was charged is not close to the official rate |
-| "Rate not checked" | There was no official exchange rate to compare with. Look at the card statement |
+| "Far from the rate" | What the card was charged is more than 5% away from the official rate. The mark names it: that of the European Central Bank for a day, or that of the European Commission for a month |
+| "Rate not checked" | Neither the European Central Bank nor the European Commission had a rate to compare with. Look at the card statement |
 | "VAT to check" | The VAT does not fit the amount |
 | "Unusual VAT rate" | The country did not have this rate on that day |
 | "VAT rates unknown" | Reimbear does not know the rates of that day, so it could not check |
@@ -280,7 +282,7 @@ If nothing more is owed to that person, Reimbear cannot get the money back: sett
 
 ### VAT of other countries
 
-It is part of the cost, and never on your VAT account. Some countries give it back to a company that asks. In "Review", the tab "Foreign taxes" adds it up by country and rate for what you have reviewed. Choose the period and press "Download the list". In the European Union, the claim goes through the tax office of your own country. Reimbear does not file it for you.
+It is part of the cost, and never on your VAT account. Some countries give it back to a company that asks. In "Review", the tab "Taxes paid" adds it up by country and rate for what you have reviewed. Choose the period and press "Download the list". In the European Union, the claim goes through the tax office of your own country. Reimbear does not file it for you.
 
 ## Whoever administers
 

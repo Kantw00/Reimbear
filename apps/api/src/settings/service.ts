@@ -20,16 +20,16 @@ export async function accountingOf(tx: Tx, _deps: Deps, companyId: string): Prom
  * Take it before anything is recorded in the activity log, which a change of the settings takes after this row.
  */
 export async function heldAccountingOf(tx: Tx, companyId: string): Promise<AccountingSettings> {
-  const company = await companyOf(tx, companyId)
   // They are made at their first use.
-  await settingsOf(tx, company)
+  await settingsOf(tx, await companyOf(tx, companyId))
   const [stored] = await tx
     .select()
     .from(accountingSettings)
     .where(eq(accountingSettings.companyId, companyId))
     .for('share')
   if (!stored) throw new Error('The accounting settings were not found')
-  return inForce(stored, company)
+  // Read again: how taxes are written down changes under the same lock, and this one may have waited for it.
+  return inForce(stored, await companyOf(tx, companyId))
 }
 
 /** The settings with the period that is kept, chosen by the company or else that of its country. */

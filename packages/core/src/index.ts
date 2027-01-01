@@ -16,7 +16,6 @@ export {
   isCurrencyCode,
   isCurrencyInForce,
   minorDigits,
-  parseAmount,
 } from './money.ts'
 export { formatNumber, formatPrice, formatPriceIn } from './numbers.ts'
 export * from './policy.ts'
@@ -29,5 +28,6 @@ export * from './roles.ts'
 export * from './rules.ts'
 export * from './spreadsheet.ts'
 export * from './time-zones.ts'
+export * from './typed-amounts.ts'
 export * from './vat.ts'
 export * from './workflow.ts'

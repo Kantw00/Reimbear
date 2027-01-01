@@ -11,7 +11,7 @@ import type { Deps } from '../deps.ts'
 import { ApiError, sqlstateOf } from '../errors.ts'
 import { deleteReceiptOf } from '../receipts/delete.ts'
 import { type ListedReceipt, listedReceipts } from '../receipts/listed.ts'
-import { accountingOf } from '../settings/service.ts'
+import { heldAccountingOf } from '../settings/service.ts'
 import {
   type Content,
   type Dropped,
@@ -106,7 +106,7 @@ async function create(
     const created = await createOnce(tx, { table: expense, id, ownerId }, async (tx) => {
       await requirePlaceForExpense(tx, companyId, ownerId)
       await lockDrafts(tx, member, { from: null, to: reportId })
-      const settings = await accountingOf(tx, deps, companyId)
+      const settings = await heldAccountingOf(tx, companyId)
       const { columns, lines, taxes } = await purchaseWith(tx, { settings, ownerId }, input, null)
       await tx.insert(expense).values({ id, companyId, ownerId, reportId, kind: 'purchase', ...columns })
       await insertLines(tx, companyId, id, lines)
@@ -133,7 +133,8 @@ export async function changeExpense(
     const [stored] = await partsOf(tx, companyId, [row])
     if (!stored) throw new Error('The parts of the expense were not read')
 
-    const settings = await accountingOf(tx, deps, companyId)
+    // Held, like for a new one: how taxes are written down does not change between this and the writing.
+    const settings = await heldAccountingOf(tx, companyId)
     const content = stored.trip
       ? await tripWith(tx, input, stored)
       : await purchaseWith(tx, { settings, ownerId }, input, stored)

@@ -130,6 +130,7 @@ export function PaidFields({ draft, context, reading, recent, error }: PaidField
           currency={currency}
           value={form.amount}
           onChange={(amount) => edit('total', () => ({ amount }))}
+          onAsk={(isAsking) => reading.ask('amount', 'total', isAsking)}
           error={error('amount')}
         />
         <ReadMark

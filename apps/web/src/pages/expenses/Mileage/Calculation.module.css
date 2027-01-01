@@ -9,6 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--rb-space-4);
+  container-type: inline-size;
 }
 
 .slip h2 {
@@ -44,7 +45,8 @@
 }
 
 .amount {
-  font-size: 2.125rem;
+  /* A character is about half as wide as it is high. */
+  font-size: min(2.125rem, 100cqi / (var(--characters) * 0.5));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;

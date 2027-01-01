@@ -188,3 +188,18 @@ describe('an expense beside what was read on its receipt', () => {
     ])
   })
 })
+
+test('at home too, a company that keeps its taxes as printed has them compared as they are printed', () => {
+  // New York City: 8.875%, which has no place among our rates. https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf
+  const taxes = [{ label: 'Sales Tax', rate: null, amount: 379 }]
+  const spent = {
+    ...{ row: { country: 'US' }, lines: [{ vatRate: 0, gross: 4650, vat: 0 }], taxes },
+    reading: { country: { value: 'US', certain: true }, taxes: { value: taxes, certain: true } },
+  }
+  expect(readingFindings(sent(spent), null, true)).toEqual([])
+  const [finding] = readingFindings(sent({ ...spent, taxes: [] }), null, true)
+  expect(finding).toMatchObject({
+    kind: 'differs-from-reading',
+    detail: { fields: [{ field: 'taxes', read: '3.79', sent: '' }] },
+  })
+})

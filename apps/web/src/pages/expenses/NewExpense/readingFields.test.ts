@@ -166,3 +166,16 @@ test('the rate that the form proposes by itself was not typed by anyone', () => 
   const typed = blank({ amount: 10810, lines: [{ key: 0, rate: 260, gross: null, vat: 'calculated' }] })
   expect(compare(read, typed, context).taxes).toBe('other')
 })
+
+test('a company that keeps its taxes as printed has them so from a receipt at home', () => {
+  const hands = { touched: new Set<FormField>(), filled: new Set<FormField>(), busy: null }
+  const american = { ...context, home: 'US', taxMode: 'printed' as const, companyCurrency: 'USD' }
+  const start = blankForm('US', 'USD')
+  const { patch } = proposalOf(NEW_YORK, start, hands, american)
+  expect(patch).not.toHaveProperty('lines')
+  expect(patch.taxes).toMatchObject([
+    { label: 'State tax', rate: '4', amount: 212 },
+    { label: 'City tax', rate: '', amount: 239 },
+  ])
+  expect(compare(NEW_YORK, { ...start, ...patch }, american).taxes).toBe('same')
+})

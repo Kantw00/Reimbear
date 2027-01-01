@@ -1,6 +1,6 @@
 import { bookLines, vatOf } from '@reimbear/core'
 import { buildCsv, buildFec, type CsvFormat, type Entry, entriesOf, isFrenchAccount } from '@reimbear/exports'
-import { type Draft, shareOf } from './draft.ts'
+import { claimsBack, type Draft, shareOf } from './draft.ts'
 
 /** Stands where an account is missing. No export is ever written with it: this is only the example of the page. */
 export const MISSING = '…'
@@ -19,8 +19,8 @@ export const examplesOf = ({ rows }: Draft): Example[] =>
 
 type Around = {
   currency: string
-  /** The standard VAT rate of the country, in hundredths of a percent. */
-  vatRate: number
+  /** The usual VAT rate, in hundredths of a percent. Null where taxes are kept as printed, without a rate. */
+  vatRate: number | null
   today: string
   person: { id: string; name: string }
 }
@@ -29,8 +29,8 @@ const orMissing = (text: string) => text.trim() || MISSING
 
 /** Books an example as the server books an expense that was reviewed today. */
 export function entryOf({ row, gross }: Example, draft: Draft, { currency, vatRate, today, person }: Around): Entry {
-  const { vat } = vatOf(gross, vatRate)
-  const recoveryPercent = draft.vatRegistered ? (shareOf(row) ?? 0) : 0
+  const { vat } = vatOf(gross, vatRate ?? 0)
+  const recoveryPercent = claimsBack(draft) ? (shareOf(row) ?? 0) : 0
   const [booked] = bookLines({ amount: gross, companyAmount: gross, lines: [{ gross, vat, recoveryPercent }] })
   const recoverable = booked?.recoverable ?? 0
   const cost = {

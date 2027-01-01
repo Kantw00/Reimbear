@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useErrorText } from '../../../api/errors.ts'
 import { EXPENSE_PATHS } from '../../../app/expense-paths.ts'
 import { Alert, Button, Stamp } from '../../../components/index.ts'
+import { fitted } from '../../../expenses/index.ts'
 import { useTranslation } from '../../../i18n/index.ts'
 import { DeleteDialog, ExplainDialog, explanationKey, ReasonDialog, RenameDialog } from './dialogs.tsx'
 import { editPath, reportPath } from './links.ts'
@@ -42,11 +43,14 @@ export function NextStep({ report, isOwn, actions }: NextStepProps) {
   // What was taken back is no longer money that the person gets.
   const isMoneyBack = isOwn && report.reversedBy === null
   const heading = isReversal ? 'deducted' : !isMoneyBack ? 'any' : isGiven ? 'youGot' : 'youGet'
+  const sum = money(isReversal ? -report.total : report.total, currency)
   return (
     <div ref={panel} tabIndex={-1} className={styles.total}>
       {state === 'approved' && <Stamp size={72} className={styles.stamp} />}
       <h2>{t(`reports.total.${heading}`)}</h2>
-      <p className={styles.sum}>{money(isReversal ? -report.total : report.total, currency)}</p>
+      <p className={styles.sum} style={fitted(sum)}>
+        {sum}
+      </p>
       {!isAlone && report.totals.length > 0 && <Totals report={report} />}
       <Where report={report} isOwn={isOwn} />
       <Buttons report={report} actions={actions} />

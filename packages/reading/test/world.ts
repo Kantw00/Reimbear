@@ -139,7 +139,7 @@ export const WORLD: Example[] = [
       date: sure('2026-12-05'),
       currency: sure('USD'),
       total: sure(8710),
-      taxes: { value: [{ label: 'Sales Tax', rate: null, amount: 710 }], certain: false },
+      taxes: sure([{ label: 'Sales Tax', rate: null, amount: 710 }]),
       tip: sure(0),
       kind: { value: null, certain: false },
       language: 'en',

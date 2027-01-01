@@ -2,7 +2,7 @@
   "review": {
     "tabs": {
       "lines": "Spese",
-      "foreign": "Imposte estere"
+      "foreign": "Imposte pagate"
     },
     "shown": "Mostra",
     "states": {
@@ -56,6 +56,7 @@
     "noAccountName": "(senza nome)",
     "noVatAccount": "nessun conto IVA",
     "noVat": "Senza IVA",
+    "rateUnknown": "Non nota",
     "foreignTax": "Estero",
     "onPart": "su {{amount}}",
     "recovered": "{{percent}} recuperato",
@@ -77,7 +78,7 @@
     "restUnknown": "Reimbear non ha potuto cercare il resto di questa nota spese: forse è nella pagina successiva.",
     "partHere": "Mostrate qui: {{shown}} spese su {{all}}. L’importo è quello di tutta la nota spese.",
     "partOfPeriod": "Le altre non sono del periodo scelto, o sono in un’altra pagina.",
-    "foot": "Un’imposta pagata in un altro Paese fa parte del costo. Non è nella colonna IVA, ma compare in Imposte estere una volta verificata.",
+    "foot": "Un’imposta pagata in un altro Paese fa parte del costo. Non è nella colonna IVA, ma compare in Imposte pagate una volta verificata.",
     "selected": "Selezione",
     "noneSelected": "Nessuna selezione",
     "chosen_one": "{{count}} spesa",
@@ -215,6 +216,7 @@
       "ratePercent": "Aliquota in percento",
       "expenses": "Spese",
       "amount": "Imposta pagata",
+      "atHome": "Il Paese della Sua azienda è qui: {{country}}. Il Suo contabile può dirLe che cosa può recuperare lì.",
       "inUnion": "Nell’Unione europea, un’azienda di uno Stato membro chiede questo rimborso tramite l’amministrazione fiscale del proprio Paese.",
       "elsewhere": "Per gli altri Paesi, chieda alla loro amministrazione fiscale se rimborsa queste imposte, e come.",
       "onlyElsewhere": "Chieda all’amministrazione fiscale di ogni Paese se rimborsa queste imposte a un’azienda del Suo, e come.",
@@ -231,6 +233,7 @@
   },
   "export": {
     "intro": "Ciò che è verificato diventa scritture per il Suo software di contabilità.",
+    "taxesInCost": "Le imposte sono nel costo. Ciò che la Sua azienda può recuperare, lo chiede al di fuori di Reimbear.",
     "retry": "Riprovare",
     "cancel": "Annullare",
     "settings": "Aprire le impostazioni contabili",

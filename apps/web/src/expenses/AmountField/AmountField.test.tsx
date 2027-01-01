@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { axeViolations } from '../../../test/axe.ts'
 import { i18n } from '../../i18n/index.ts'
+import { CompanyCountry } from '../../i18n/locale.ts'
 import { AmountField } from './AmountField.tsx'
 
 type FormProps = { start?: number | null; currency?: string; error?: string; onChange?: (value: number | null) => void }
@@ -125,4 +126,120 @@ test('it has the keys of a number, and the error of the form comes first', async
   expect(field()).toHaveAttribute('inputmode', 'decimal')
   expect(screen.getByRole('alert')).toHaveTextContent('The lines do not add up.')
   expect(await axeViolations(container)).toEqual([])
+})
+
+const answer = (name: RegExp) => screen.getByRole('button', { name })
+const question = () => screen.queryByRole('group', { name: 'Which amount do you mean?' })
+
+test.each([
+  ['1,284', /^KWD\s1\.284$/, 1_284, '1.284'],
+  ['1,284', /^KWD\s1,284\.000$/, 1_284_000, '1284.000'],
+  ['12.500', /^KWD\s12,500\.000$/, 12_500_000, '12500.000'],
+])('%s in dinars is asked about, and %s is taken only once it is chosen', async (typed, choice, amount, written) => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  const { container } = render(<Form currency="KWD" onChange={onChange} />)
+  await user.type(field(), typed)
+  expect(onChange).toHaveBeenLastCalledWith(null)
+  expect(question()).toBeInTheDocument()
+  // It is announced, because its place was there before.
+  expect(question()?.parentElement).toHaveAttribute('aria-live', 'polite')
+  expect(description()).not.toContain('Understood as')
+  expect(await axeViolations(container)).toEqual([])
+
+  await user.click(answer(choice))
+  expect(onChange).toHaveBeenLastCalledWith(amount)
+  expect(question()).not.toBeInTheDocument()
+  expect(field()).toHaveValue(written)
+  expect(field()).toHaveFocus()
+  await user.tab()
+  expect(field()).toBeValid()
+})
+
+test('the question is answered with the keyboard alone', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  render(<Form currency="KWD" onChange={onChange} />)
+  await user.type(field(), '1,284')
+  await user.tab()
+  expect(answer(/^KWD\s1\.284$/)).toHaveFocus()
+  // Going to the answers is not leaving the field.
+  expect(field()).toBeValid()
+  await user.tab()
+  await user.keyboard('{Enter}')
+  expect(onChange).toHaveBeenLastCalledWith(1_284_000)
+  expect(field()).toHaveFocus()
+})
+
+test('whoever goes on without an answer is told, and the form is not given an amount', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  render(<Form start={500} currency="KWD" onChange={onChange} />)
+  await user.clear(field())
+  await user.type(field(), '1,284')
+  await user.tab()
+  await user.tab()
+  await user.tab()
+  expect(screen.getByRole('alert')).toHaveTextContent('“1,284” can be read as two amounts.')
+  expect(field()).toBeInvalid()
+  expect(question()).toBeInTheDocument()
+  expect(onChange).toHaveBeenLastCalledWith(null)
+})
+
+test('the question comes before what the form says of an empty field', async () => {
+  const user = userEvent.setup()
+  render(<Form currency="KWD" error="Enter an amount." />)
+  await user.type(field(), '1,284')
+  expect(screen.getByRole('alert')).toHaveTextContent('“1,284” can be read as two amounts.')
+})
+
+test('nothing is asked about an amount that the app wrote itself', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  const { rerender } = render(<Form start={1_284} currency="KWD" onChange={onChange} />)
+  expect(field()).toHaveValue('1.284')
+  expect(question()).not.toBeInTheDocument()
+  expect(description()).toContain('KWD 1.284')
+  await user.click(field())
+  await user.tab()
+  expect(onChange).not.toHaveBeenCalled()
+
+  // Its meaning stays when the currency changes: 1.284 is no amount in euros, and not 1284 of them.
+  rerender(<Form start={1_284} currency="EUR" onChange={onChange} />)
+  expect(onChange).toHaveBeenLastCalledWith(null)
+  rerender(<Form start={1_284} currency="TND" onChange={onChange} />)
+  expect(onChange).toHaveBeenLastCalledWith(1_284)
+})
+
+test('a text that was clear is asked about once the currency has three decimals', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  const { rerender } = render(<Form currency="EUR" onChange={onChange} />)
+  await user.type(field(), '1,284')
+  expect(onChange).toHaveBeenLastCalledWith(128_400)
+  rerender(<Form currency="KWD" onChange={onChange} />)
+  expect(onChange).toHaveBeenLastCalledWith(null)
+  expect(question()).toBeInTheDocument()
+})
+
+test('an amount below zero is refused in words of its own', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  render(<Form currency="EUR" onChange={onChange} />)
+  await user.type(field(), '-46.50')
+  await user.tab()
+  expect(onChange).not.toHaveBeenCalledWith(expect.any(Number))
+  expect(screen.getByRole('alert')).toHaveTextContent('An amount cannot be below zero here.')
+})
+
+test('a company in India can group its digits as people do there, in any currency', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  render(
+    <CompanyCountry value="IN">
+      <Form currency="USD" onChange={onChange} />
+    </CompanyCountry>,
+  )
+  await user.type(field(), '1,23,456.00')
+  expect(onChange).toHaveBeenLastCalledWith(12_345_600)
 })

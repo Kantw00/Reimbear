@@ -32,6 +32,18 @@ export const answer = (properties: Record<string, object>, optional: Record<stri
   required: Object.keys(properties),
 })
 
+/** The official rate of exchange that an amount was compared with. */
+export const comparedRate = {
+  ...answer({
+    rate: { type: 'string' },
+    day: { type: 'string', format: 'date' },
+    source: { type: 'string', enum: ['ecb', 'ec-monthly'] },
+  }),
+  description:
+    'For charged-far-from-rate: the official rate of exchange that was compared. That of the European Central Bank ' +
+    '(ecb) is of its day, that of the European Commission (ec-monthly) of the month that begins on its day',
+}
+
 export const listOf = (items: object) => ({ type: 'array', items })
 export const idParams = closed({ id: uuid }, ['id'])
 export const noContent = { type: 'null', description: 'Done' } as const

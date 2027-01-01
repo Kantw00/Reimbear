@@ -12,6 +12,18 @@ export type DistanceUnit = (typeof DISTANCE_UNITS)[number]
 export const TAX_MODES = ['rates', 'printed'] as const
 export type TaxMode = (typeof TAX_MODES)[number]
 
+/**
+ * Whether the taxes of a purchase are kept as the receipt prints them, all of it cost: abroad always, and at home when
+ * the company writes them down so. A country that is not known yet counts as home. A server from before the two ways
+ * names none, and has rates.
+ */
+export function keepsTaxesAsPrinted(
+  country: string | null,
+  company: { country: string; taxMode?: TaxMode | undefined },
+): boolean {
+  return company.taxMode === 'printed' || (country !== null && country !== company.country)
+}
+
 /** Where people count the way by road in miles. */
 const COUNTRIES_IN_MILES: ReadonlySet<AnyCountry> = new Set(['GB', 'LR', 'MM', 'US'])
 

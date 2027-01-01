@@ -38,6 +38,16 @@
   align-items: center;
 }
 
+.sentence > :has(> .question) {
+  /* Under the sentence, and before the button beside it for the Tab key. */
+  order: 1;
+  flex-basis: 100%;
+}
+
+.sentence .question {
+  margin-block: 0 var(--rb-space-3);
+}
+
 .more {
   grid-row: 2;
   grid-column: 2 / -1;

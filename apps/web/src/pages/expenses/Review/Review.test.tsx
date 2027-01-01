@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
@@ -844,4 +844,110 @@ test('how many entries there are is written as a company of Switzerland writes i
   expect(await screen.findByRole('button', { name: 'Alle 1’200' })).toBeVisible()
   // The menu says it too.
   expect(await screen.findByRole('link', { name: /^Prüfung 1’200/ })).toBeVisible()
+})
+
+test('what was sent as printed has no known rate until accounting enters one, and is never called "No tax"', async () => {
+  const settings = { country: 'JP', currency: 'JPY', timeZone: 'Asia/Tokyo', taxMode: 'rates' }
+  const atHome = { country: 'JP', currency: 'JPY', currencyDigits: 0 }
+  const line = (gross: number, more: object = {}) => lineOf(gross, 0, { vatRate: 0, ...more })
+  const before = { id: 'r-before', title: 'Kyoto', version: 2 }
+  const asPrinted = (expense: Expense) => ({ ...expense, report: { ...expense.report, sentAsPrinted: true } })
+  const noodles = asPrinted(expenseOf('e-noodles', 'Noodles', before, 1100, { ...atHome, lines: [line(1100)] }))
+  const trip = { from: 'Kyoto', to: 'Nara', metres: 42_000 }
+  const drive = { ...atHome, country: null, kind: 'mileage', trip, lines: [line(900)] }
+  const inParts = [line(1000, { vatRate: 800 }), line(200, { position: 2 })]
+  const expenses = [
+    noodles,
+    asPrinted(expenseOf('e-drive', 'Drive', before, 900, drive)),
+    asPrinted(expenseOf('e-parts', 'In parts', before, 1200, { ...atHome, lines: inParts })),
+    expenseOf('e-after', 'Stamps', { id: 'r-after', title: 'Post', version: 2 }, 500, {
+      ...atHome,
+      lines: [line(500)],
+    }),
+  ]
+  const corrected = { ...noodles, version: 4, lines: [lineOf(1100, 100, { vatRate: 1000 })] }
+  const { user } = await open(() => pageOf(expenses), {
+    'GET /api/companies/current': () => json(settings),
+    'GET /api/accounting-settings': () => json(settings),
+    'GET /api/vat-rates': () => json({ country: null, own: [{ rate: 1000 }, { rate: 800 }], ownOnOtherDays: [] }),
+    'PATCH /api/review/expenses/e-noodles': () => json(corrected),
+  })
+  await grid()
+  const rateOf = (id: string, position = 1) =>
+    document.querySelector(`[data-row="${id}:${position}"] [data-stop="rate"]`)?.textContent
+  await waitFor(() => expect(rateOf('e-noodles')).toMatch(/^Not known/))
+  // A trip has no tax, a line beside one with a rate has an answer, and so has what was sent by rate.
+  expect(rateOf('e-drive')).toMatch(/^No tax/)
+  expect(rateOf('e-parts', 2)).toMatch(/^No tax/)
+  expect(rateOf('e-after')).toMatch(/^No tax/)
+
+  await user.click(button('Tax rate of Noodles: Not known'))
+  const choice = screen.getByRole('combobox', { name: 'Tax rate of Noodles' })
+  await waitFor(() => expect(within(choice).getByRole('option', { name: '10%' })).toBeInTheDocument())
+  expect(within(choice).getByRole('option', { name: 'Not known' })).toBeInTheDocument()
+  expect(within(choice).queryByRole('option', { name: 'No tax' })).not.toBeInTheDocument()
+  await user.selectOptions(choice, '10%')
+  await waitFor(() => expect(rateOf('e-noodles')).toMatch(/^10%/))
+})
+
+describe('a VAT in dinars that can mean two amounts', () => {
+  const souk = expenseOf('e-souk', 'Souk Books', DINER, 5_000_000, {
+    ...{ currency: 'KWD', companyAmount: 1_500_000 },
+    lines: [lineOf(5_000_000, 12_500, { vatRate: 500 })],
+  })
+  const PATCH = 'PATCH /api/review/expenses/e-souk'
+  const opened = async () => {
+    const app = await open(() => pageOf([souk]), { [PATCH]: () => json(souk) })
+    await grid()
+    // What the page wrote itself is not asked about.
+    await app.user.click(button(/^VAT of Souk Books/))
+    expect(screen.queryByRole('group', { name: 'Which amount do you mean?' })).not.toBeInTheDocument()
+    const field = screen.getByRole('textbox', { name: 'VAT of Souk Books, in KWD' })
+    expect(field).toHaveValue('12.500')
+    return { ...app, field }
+  }
+  const saved = (sent: (key: string) => unknown[]) => sent(PATCH).map((body) => (body as typeof souk).lines[0]?.vat)
+
+  test('is asked about, and answered with the keyboard', async () => {
+    const { user, sent, field } = await opened()
+    await user.clear(field)
+    await user.type(field, '1,284{Enter}')
+    expect(screen.getByRole('button', { name: /^KWD\s1\.284$/ })).toHaveFocus()
+    expect(saved(sent)).toEqual([])
+    expect(await axeViolations(document.body, { wholePage: true })).toEqual([])
+    await user.tab()
+    await user.keyboard(' ')
+    await waitFor(() => expect(saved(sent)).toEqual([1_284_000]))
+    expect(button(/^VAT of Souk Books/)).toHaveFocus()
+  })
+
+  test('is asked about with the pointer, and nothing is saved by going elsewhere', async () => {
+    const { user, sent, field } = await opened()
+    await user.clear(field)
+    await user.type(field, '1,284')
+    await user.click(screen.getByRole('heading', { level: 1 }))
+    expect(field).toHaveAccessibleDescription(/“1,284” can be read as two amounts/)
+    expect(saved(sent)).toEqual([])
+    await user.click(screen.getByRole('button', { name: /^KWD\s1\.284$/ }))
+    await waitFor(() => expect(saved(sent)).toEqual([1_284]))
+  })
+
+  test('is left as it was with Escape, also from an answer', async () => {
+    const { user, sent, field } = await opened()
+    await user.clear(field)
+    await user.type(field, '1,284{Enter}')
+    await user.keyboard('{Escape}')
+    expect(button(/^VAT of Souk Books/)).toHaveFocus()
+    expect(saved(sent)).toEqual([])
+  })
+
+  test('is too high when the larger one is chosen and passes the amount', async () => {
+    const { user, sent, field } = await opened()
+    await user.clear(field)
+    await user.type(field, '12,500')
+    await user.click(screen.getByRole('button', { name: /^KWD\s12,500\.000$/ }))
+    expect(field).toHaveValue('12500.000')
+    expect(field).toHaveAccessibleDescription('Type an amount in KWD of at most 5,000.000.')
+    expect(saved(sent)).toEqual([])
+  })
 })

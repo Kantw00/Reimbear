@@ -52,6 +52,24 @@ describe('parseAnswer', () => {
     })
   })
 
+  it.each([
+    ['US', '8.875', true],
+    ['CA', '9.975', true],
+    ['FR', '8.875', false],
+    [null, '8.875', false],
+  ])('in the country %s, a rate of %s%% is no mistake of the reading: %s', (country, rate, certain) => {
+    const taxes = { value: [{ label: 'Tax', rate, amount: '7.10' }], certain: true }
+    expect(parse({ country: { value: country, certain: country !== null }, taxes })?.fields.taxes).toEqual({
+      value: [{ label: 'Tax', rate: null, amount: 710 }],
+      certain,
+    })
+  })
+
+  it('doubts a rate that cannot be read in any country', () => {
+    const taxes = { value: [{ label: 'Tax', rate: 'eight', amount: '7.10' }], certain: true }
+    expect(parse({ country: { value: 'US', certain: true }, taxes })?.fields.taxes.certain).toBe(false)
+  })
+
   it('accepts a tax whose rate is not printed', () => {
     const taxes = { value: [{ label: 'Tax', rate: null, amount: '7.10' }], certain: true }
     expect(parse({ taxes })?.fields.taxes).toEqual({

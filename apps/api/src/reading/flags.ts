@@ -16,9 +16,10 @@ type Compared = {
  * although the reading doubted them, and those where nothing was read. An expense whose receipt was not read at all is
  * typed by hand as a whole, and no field is named. Where receipts are not read, that is every expense, and says nothing:
  * no one could be approved together with others any more. A form starts with the country and the currency of the company,
- * so these two alone are nothing that anyone typed. `home` is that country.
+ * so these two alone are nothing that anyone typed. `home` is the country whose taxes are in the lines, by rate: that of
+ * the company, or null when it keeps them as printed.
  */
-export function readingFindings(full: FullExpense, home: string, areReceiptsRead: boolean): Finding[] {
+export function readingFindings(full: FullExpense, home: string | null, areReceiptsRead: boolean): Finding[] {
   const { row, reading } = full
   if (row.receiptId === null) return []
   const isStarted = [row.merchant, row.merchantLatin, row.spentOn, row.amount].some((value) => value !== null)
@@ -52,7 +53,7 @@ const flag = (kind: ExpenseFlag, fields?: ChangedField[]): Finding => ({
   explanation: null,
 })
 
-function compare(full: FullExpense, reading: ReceiptFields, home: string): Compared[] {
+function compare(full: FullExpense, reading: ReceiptFields, home: string | null): Compared[] {
   const { row } = full
   const { currency } = reading
   return [
@@ -98,8 +99,8 @@ function decimalText(amount: number | null, currency: string | null): string | n
   return `${amount < 0 ? '-' : ''}${whole}${digits === 0 ? '' : `.${units.slice(-digits)}`}`
 }
 
-/** At home the VAT is in the lines, which a draft can lack. In another country the taxes are as printed. */
-function sentTaxes({ row, lines, taxes }: FullExpense, home: string): string | null {
+/** By rate, the VAT is in the lines, which a draft can lack. Elsewhere the taxes are as printed. */
+function sentTaxes({ row, lines, taxes }: FullExpense, home: string | null): string | null {
   if (row.country === null || lines.length === 0) return null
   const sent = row.country === home ? lines.map(({ vatRate, vat }) => ({ rate: vatRate, amount: vat })) : taxes
   return taxText(sent, row.currency)

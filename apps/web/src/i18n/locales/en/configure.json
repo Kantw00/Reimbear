@@ -246,6 +246,7 @@
     "accounts": {
       "title": "Accounts of the categories",
       "text": "The accounts, the shares and the tick below count for every expense that is not reviewed yet, approved or not. Reviewed expenses keep what they were booked with, also in the next export. The share is the part of the VAT that you claim back. The rest is booked with the expense. VAT of another country is never claimed back. Check the proposed shares once for your company.",
+      "textPrinted": "The accounts below count for every expense that is not reviewed yet, approved or not. Reviewed expenses keep what they were booked with, also in the next export.",
       "registered": "The company claims VAT back",
       "registeredHint": "Take the tick away if it is not registered for VAT. Then nothing is claimed back, whatever the shares say.",
       "archivedText": "Nobody can choose them any more, but an expense that was sent before still has to be booked.",
@@ -267,6 +268,19 @@
       "frenchText": "{{accounts}}: in France, an account number starts with three digits. The review stops at such an account.",
       "inUse": "{{categories}}: enter the number and the name of the account. It is already in use, so it can be replaced but not left empty.",
       "shareWrong": "{{categories}}: enter a share from 0 to 100."
+    },
+    "taxes": {
+      "title": "How taxes are written down",
+      "printed": "As the receipt prints them, by name and amount. They stay in the cost, and nothing is claimed back. What your company may claim, it claims outside Reimbear.",
+      "rates": "By rate: one tax on each line of an expense. The shares below say how much of it is claimed back.",
+      "toRates": "Enter taxes by rate",
+      "toPrinted": "Keep taxes as printed",
+      "toRatesTitle": "Enter taxes by rate from now on?",
+      "toRatesText": "This is for a company that gets tax back, in a country with one tax on each article. What was sent already stays as it is. For an expense that is not sent yet, or that comes back, its owner checks the rate again. Afterwards, enter your rates and check how much of each category you claim back. It is 0 unless your company has entered a share before.",
+      "toPrintedTitle": "Keep taxes as printed from now on?",
+      "toPrintedText": "People then type the taxes as the receipt prints them, and all of them stay in the cost. This works only while no expense has a rate.",
+      "nowRates": "Taxes are now entered by rate. Add your rates next.",
+      "nowPrinted": "Taxes are now kept as printed."
     },
     "vat": {
       "title": "VAT rates",
@@ -292,7 +306,7 @@
       "nameHint": "People see it beside the rate.",
       "nameMissing": "Give the rate a name.",
       "rate": "Rate, in percent",
-      "rateWrong": "Enter a rate between 0 and 30.",
+      "rateWrong": "Enter a rate between 0 and {{most}}.",
       "from": "First day",
       "fromMissing": "Enter the first day.",
       "until": "Last day",

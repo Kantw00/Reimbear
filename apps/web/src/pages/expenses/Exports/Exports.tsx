@@ -37,6 +37,7 @@ export function Exports() {
         </Result>
       )}
       <Section title={t('accounting.export.ready.title')}>
+        {company.data?.taxMode === 'printed' && <p className={styles.muted}>{t('accounting.export.taxesInCost')}</p>}
         <Current asked={ready} isEmpty={ready.data?.months.length === 0}>
           {ready.data && (
             <ExportForm

@@ -1,6 +1,7 @@
-import { parseAmount, type RegionalLocale } from '@reimbear/core'
+import type { RegionalLocale } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
+import type { TypedAmount } from '../../../expenses/index.ts'
 import { typedAmount } from '../configure/format.ts'
 import type { LevelOrOff } from '../configure/LevelChoice.tsx'
 import type { SpendingRule } from '../configure/types.ts'
@@ -9,11 +10,19 @@ import type { SpendingRule } from '../configure/types.ts'
 export const KINDS = ['receipt-required', 'max-delay', 'duplicate'] as const
 export type RuleKind = (typeof KINDS)[number]
 
-/** The rules as they are on the page. The two numbers are what the administrator typed. */
-export type RuleDraft = { levels: Record<RuleKind, LevelOrOff>; amount: string; days: string }
+/**
+ * The rules as they are on the page. The two numbers are what the administrator typed. `meant` is what the text of the
+ * amount means: in a currency with three decimals, `1.284` alone does not say it.
+ */
+export type RuleDraft = { levels: Record<RuleKind, LevelOrOff>; amount: string; meant: TypedAmount; days: string }
 
 /** What the administrator changed of them. The rest follows the server, also when it is read again. */
-export type RuleChanges = { levels?: Partial<RuleDraft['levels']>; amount?: string; days?: string }
+export type RuleChanges = {
+  levels?: Partial<RuleDraft['levels']>
+  amount?: string
+  meant?: TypedAmount
+  days?: string
+}
 
 export const withChanges = (saved: RuleDraft, { levels, ...typed }: RuleChanges): RuleDraft => ({
   ...saved,
@@ -30,18 +39,21 @@ const ruleOf = (rules: readonly SpendingRule[], kind: RuleKind) => rules.find((r
 
 export function draftOf(rules: readonly SpendingRule[], { currency, locale }: Context): RuleDraft {
   const levelOf = (kind: RuleKind) => ruleOf(rules, kind)?.level ?? 'off'
+  const above = ruleOf(rules, 'receipt-required')?.amount ?? USUAL.amount
   return {
     levels: {
       'receipt-required': levelOf('receipt-required'),
       'max-delay': levelOf('max-delay'),
       duplicate: levelOf('duplicate'),
     },
-    amount: typedAmount(ruleOf(rules, 'receipt-required')?.amount ?? USUAL.amount, currency, locale),
+    amount: typedAmount(above, currency, locale),
+    meant: above,
     days: String(ruleOf(rules, 'max-delay')?.days ?? USUAL.days),
   }
 }
 
-export const readAmount = ({ amount }: RuleDraft, currency: string) => parseAmount(amount, currency)
+/** The amount that was typed, or null while it is none or can be two. */
+export const amountIn = ({ meant }: RuleDraft): number | null => (typeof meant === 'number' ? meant : null)
 
 export function readDays({ days }: RuleDraft): number | null {
   const read = /^\d{1,3}$/.test(days.trim()) ? Number(days) : 0
@@ -49,9 +61,9 @@ export function readDays({ days }: RuleDraft): number | null {
 }
 
 /** The rules that hold a number that is none. One that is off is not looked at. */
-export function wrongIn(draft: RuleDraft, currency: string): RuleKind[] {
+export function wrongIn(draft: RuleDraft): RuleKind[] {
   const isWrong: Record<RuleKind, boolean> = {
-    'receipt-required': readAmount(draft, currency) === null,
+    'receipt-required': amountIn(draft) === null,
     'max-delay': readDays(draft) === null,
     duplicate: false,
   }
@@ -90,7 +102,7 @@ export function keepSent(changes: RuleChanges, refused: readonly RefusedRule[], 
     const isLost = isOff || !changedIn(withChanges(saved, changedThen), saved).includes(kind)
     if (!OVERTAKEN.includes(code) || !isLost) continue
     kept = {
-      ...(kind === 'receipt-required' && { amount: sent.amount }),
+      ...(kind === 'receipt-required' && { amount: sent.amount, meant: sent.meant }),
       ...(kind === 'max-delay' && { days: sent.days }),
       ...kept,
       levels: { [kind]: sent.levels[kind], ...kept.levels },
@@ -128,7 +140,7 @@ export function fewDaysIn(draft: RuleDraft, changed: readonly RuleKind[]): numbe
 export async function saveRule(
   kind: RuleKind,
   draft: RuleDraft,
-  { rules, currency, newId }: { rules: readonly SpendingRule[]; currency: string; newId: string },
+  { rules, newId }: { rules: readonly SpendingRule[]; newId: string },
 ): Promise<string | null> {
   const saved = ruleOf(rules, kind)
   const level = draft.levels[kind]
@@ -137,7 +149,7 @@ export async function saveRule(
   }
   const number =
     kind === 'receipt-required'
-      ? { kind, amount: readAmount(draft, currency) ?? 0 }
+      ? { kind, amount: amountIn(draft) ?? 0 }
       : kind === 'max-delay'
         ? { kind, days: readDays(draft) ?? 0 }
         : { kind }

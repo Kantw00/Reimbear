@@ -13,7 +13,7 @@ import { SureDialog } from '../configure/SureDialog.tsx'
 import type { AccountingSettings, Category, SpendingRule } from '../configure/types.ts'
 import { OVERTAKEN } from '../Rules/ruleDraft.ts'
 import styles from './Categories.module.css'
-import { type CategoryFields, fieldsOf, NEW_CATEGORY, saveCategory, saveLimit } from './saveCategory.ts'
+import { type CategoryFields, fieldsOf, newCategory, saveCategory, saveLimit } from './saveCategory.ts'
 
 type Kind = keyof typeof configure.categories.kinds
 const KINDS: readonly Kind[] = [
@@ -37,7 +37,9 @@ type CategoryDialogProps = {
 export function CategoryDialog({ category, limit, settings, accountsOnly, onClose, onChanged }: CategoryDialogProps) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const { country, currency, vatRegistered } = settings
+  const { country, currency, taxMode, vatRegistered } = settings
+  /** Of taxes that are kept as printed, nothing is claimed back, so they have no account. */
+  const hasRates = taxMode !== 'printed'
   const toast = useToast()
   const errorText = useErrorText()
   const formId = useId()
@@ -48,7 +50,7 @@ export function CategoryDialog({ category, limit, settings, accountsOnly, onClos
   const [limitId] = useState(() => crypto.randomUUID())
   /** What the server holds. It moves on when the category was saved and its limit was not. */
   const [saved, setSaved] = useState(category ? fieldsOf(category) : null)
-  const [fields, setFields] = useState(saved ?? NEW_CATEGORY)
+  const [fields, setFields] = useState(saved ?? newCategory(country))
   const [recovery, setRecovery] = useState(String(fields.vatRecoveryPercent))
   const [amount, setAmount] = useState(limit?.amount ?? null)
   const [level, setLevel] = useState<Level>(limit?.level ?? 'warn')
@@ -62,7 +64,9 @@ export function CategoryDialog({ category, limit, settings, accountsOnly, onClos
 
   // A category without any account says so in the list, and can be saved so.
   const lacksVat =
-    !lacksAccount(fields) && lacksVatAccount(fields, isShare(recovery) ? Number(recovery) : 0, vatRegistered)
+    hasRates &&
+    !lacksAccount(fields) &&
+    lacksVatAccount(fields, isShare(recovery) ? Number(recovery) : 0, vatRegistered)
   const invalid = notValidIn(country, [fields.account, fields.vatAccount])
 
   const change = (part: Partial<CategoryFields>) => setFields({ ...fields, ...part })
@@ -114,7 +118,7 @@ export function CategoryDialog({ category, limit, settings, accountsOnly, onClos
       vatAccountName: orNull(fields.vatAccountName ?? ''),
       vatRecoveryPercent: Number(recovery),
     }
-    const code = await saveCategory(id, saved, wanted)
+    const code = await saveCategory(id, saved, wanted, country)
     if (code !== null) {
       setSaving(false)
       if (code !== 'NAME_TAKEN') return setRefusal({ text: errorText(code) })
@@ -214,16 +218,22 @@ export function CategoryDialog({ category, limit, settings, accountsOnly, onClos
           <div className={listStyles.pair}>
             <TextField {...text('account')} optional maxLength={50} />
             <TextField {...text('accountName')} optional maxLength={100} />
-            <TextField {...text('vatAccount')} optional maxLength={50} />
-            <TextField {...text('vatAccountName')} optional maxLength={100} />
+            {hasRates && (
+              <>
+                <TextField {...text('vatAccount')} optional maxLength={50} />
+                <TextField {...text('vatAccountName')} optional maxLength={100} />
+              </>
+            )}
           </div>
-          <TextField
-            label={t('configure.categories.form.recovery')}
-            inputMode="numeric"
-            value={recovery}
-            error={wrong.recovery}
-            onChange={(event) => setRecovery(event.target.value)}
-          />
+          {hasRates && (
+            <TextField
+              label={t('configure.categories.form.recovery')}
+              inputMode="numeric"
+              value={recovery}
+              error={wrong.recovery}
+              onChange={(event) => setRecovery(event.target.value)}
+            />
+          )}
           {lacksVat && (
             <p className={listStyles.warning}>
               <Badge tone="warning">{t('configure.accounting.accounts.vatMissing')}</Badge>

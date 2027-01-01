@@ -164,13 +164,18 @@
   gap: var(--rb-space-5);
 }
 
+.found {
+  container-type: inline-size;
+}
+
 .found h2 {
   font-size: var(--rb-font-size-section-title);
   overflow-wrap: anywhere;
 }
 
 .sum {
-  font-size: 2.375rem;
+  /* A character is about half as wide as it is high. */
+  font-size: min(2.375rem, 100cqi / (var(--characters) * 0.5));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;

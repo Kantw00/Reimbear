@@ -1,4 +1,4 @@
-import { type AnyCountry, bookLines } from '@reimbear/core'
+import { type AnyCountry, bookLines, keepsTaxesAsPrinted } from '@reimbear/core'
 import { isFrenchAccount } from '@reimbear/exports'
 import { asc, eq, sql } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
@@ -51,13 +51,14 @@ export async function chartOf(tx: Tx, companyId: string): Promise<Chart> {
 export function bookExpense(
   { amount, companyAmount, country, categoryId }: ExpenseRow,
   lines: readonly ExpenseLineRow[],
-  settings: Pick<AccountingSettings, 'country' | 'vatRegistered'>,
+  settings: Pick<AccountingSettings, 'country' | 'taxMode' | 'vatRegistered'>,
   { categories, names }: Chart,
 ): LineBooking[] {
   if (amount === null || companyAmount === null) throw new Error('An expense without an amount was submitted')
   const byDefault = categoryId === null ? undefined : categories.get(categoryId)
-  // The VAT of another country is asked back from that country, whatever the accountant or the category says.
-  const recovers = settings.vatRegistered && country === settings.country
+  // The VAT of another country is asked back from that country, and a tax that is kept as printed is cost, whatever the
+  // accountant or the category says.
+  const recovers = settings.vatRegistered && country !== null && !keepsTaxesAsPrinted(country, settings)
   const withPercent = lines.map((line) => ({
     ...line,
     recoveryPercent: recovers ? (line.recoveryPercent ?? byDefault?.vatRecoveryPercent ?? 0) : 0,

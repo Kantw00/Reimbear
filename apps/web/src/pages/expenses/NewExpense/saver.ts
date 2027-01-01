@@ -116,7 +116,7 @@ export function createSaver({ id, headers, stored, saved, current, context, tell
       if (data.version !== before.version) {
         const found = heldOf(data, context())
         if (!isSame(unsure.expected, found)) return fail('CHANGED_MEANWHILE')
-        accept(data, found, droppedBetween(before, data, unsure.sent, context().home))
+        accept(data, found, droppedBetween(before, data, unsure.sent, context()))
         held = data
       }
       unsure = null

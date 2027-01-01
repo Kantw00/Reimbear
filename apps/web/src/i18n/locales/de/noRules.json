@@ -1,0 +1,38 @@
+{
+  "accounting": {
+    "review": {
+      "foreignTax": "Wie gedruckt",
+      "foot": "Steuern wie gedruckt gehören zu den Kosten. Sie stehen nicht in der Spalte MWST, sondern nach der Prüfung unter Bezahlte Steuern.",
+      "foreign": {
+        "intro": "Diese Steuern gehören zu den Kosten, so wie Ihre Belege sie drucken. Was Ihr Unternehmen im Inland oder im Ausland zurückfordern darf, fordert es ausserhalb von Reimbear zurück. Das hier führt ein solcher Antrag auf.",
+        "none": "Keine Steuer in diesem Zeitraum",
+        "noneText": "Die Steuern, die auf Ihren Belegen stehen, erscheinen hier, sobald Sie die Ausgabe geprüft haben."
+      }
+    }
+  },
+  "configure": {
+    "accounting": {
+      "accounts": {
+        "text": "Die Konten, die Anteile und das Häkchen unten gelten für jede Ausgabe, die noch nicht geprüft ist, ob genehmigt oder nicht. Geprüfte Ausgaben bleiben, wie sie verbucht wurden, auch im nächsten Export. Der Anteil ist der Teil der MWST, den Sie zurückfordern. Jeder Anteil beginnt bei 0: Bis Sie einen erfassen, wird nichts zurückgefordert. Der Rest wird mit der Ausgabe verbucht. MWST eines anderen Landes wird nie zurückgefordert."
+      },
+      "vat": {
+        "text": "Reimbear hat keine Sätze für Ihr Land. Erfassen Sie jene, die auf Ihren Belegen stehen, jeden ab seinem ersten Tag. Ändert sich ein Satz, fügen Sie den neuen hinzu.",
+        "nameHint": "So, wie man sie kennt, etwa «Konsumsteuer». Ohne Namen steht dort «{{name}}»."
+      }
+    }
+  },
+  "expenses": {
+    "form": {
+      "taxes": {
+        "hint": "Wie auf dem Beleg gedruckt, oder leer, wenn es keine gibt. Sie gehören zu den Kosten, und die Buchhaltung führt sie getrennt nach Land."
+      }
+    }
+  },
+  "refusals": {
+    "TAXES_IN_WRONG_PLACE": "Die Steuern passen nicht zu der Art, wie Ihr Unternehmen sie erfasst. Diese hat sich vielleicht geändert. Prüfen Sie die Steuern hier, oder öffnen Sie die Ausgabe erneut.",
+    "findings": {
+      "unusual-rate": "Ihr Unternehmen hat diesen Mehrwertsteuersatz für diesen Tag nicht erfasst. Vergleichen Sie Satz und Datum mit dem Beleg.",
+      "rates-unknown": "Ihr Unternehmen hat für diesen Tag keinen Mehrwertsteuersatz erfasst, deshalb konnte dieser nicht geprüft werden. Vergleichen Sie Satz und Datum mit dem Beleg."
+    }
+  }
+}

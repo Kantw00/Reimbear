@@ -1,10 +1,10 @@
-import { formatAmount, formatPriceIn, type RegionalLocale } from '@reimbear/core'
+import { formatAmount, formatPriceIn } from '@reimbear/core'
 import { useState } from 'react'
 import { AmountField } from '../../../expenses/index.ts'
-import { writeDay } from '../../../i18n/days.ts'
+import { writeRateDay } from '../../../i18n/days.ts'
 import { useLocale, useTranslation } from '../../../i18n/index.ts'
 import styles from './Converted.module.css'
-import type { Expense, Form } from './form.ts'
+import { asking, type Expense, type Form } from './form.ts'
 import page from './NewExpense.module.css'
 import type { Change } from './useDraft.ts'
 
@@ -51,7 +51,7 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
         formatPriceIn(String(value), currency, locale, { significant: 6 })
       return t(`expenses.form.converted.${rateSource}`, {
         rate: `${write(units, paidIn)} = ${write(Number(rate) * units, companyCurrency)}`,
-        day: rateDay && dateIn(locale, rateDay, rateSource === 'ecb'),
+        day: rateDay && writeRateDay({ source: rateSource, day: rateDay }, locale),
       })
     }
     return t(isComplete ? 'expenses.form.converted.working' : 'expenses.form.converted.later')
@@ -73,6 +73,7 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
             currency={companyCurrency}
             value={form.charged}
             onChange={(charged) => change(() => ({ charged }))}
+            onAsk={(isAsking) => change(asking('companyAmount', 'charged', isAsking))}
             error={error}
           />
           {!hasNoRate && (
@@ -81,7 +82,8 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
               className={page.textButton}
               onClick={() => {
                 setAsksCard(false)
-                change(() => ({ charged: null }))
+                // With its question, whose message would keep the field here.
+                change((now) => ({ charged: null, ...asking('companyAmount', 'charged', false)(now) }))
               }}
             >
               {t('expenses.form.converted.official')}
@@ -95,10 +97,4 @@ export function Converted({ form, paidIn, expense, companyCurrency, change, erro
       )}
     </div>
   )
-}
-
-/** The European Central Bank gives a rate for a day, the European Commission one for a month. */
-function dateIn(locale: RegionalLocale, day: string, isDay: boolean): string {
-  if (isDay) return writeDay(day, locale)
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(day))
 }

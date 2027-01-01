@@ -1,3 +1,4 @@
+import { isCountry } from '@reimbear/core'
 import { useState } from 'react'
 import { api } from '../../../api/client.ts'
 import { companyDay } from '../../../api/companyTime.ts'
@@ -24,6 +25,7 @@ import {
   wrongIn,
 } from './draft.ts'
 import { ExportFile } from './ExportFile.tsx'
+import { TaxMode } from './TaxMode.tsx'
 import { VatRates } from './VatRates.tsx'
 
 /** The accounts, the VAT and the format of the exports. */
@@ -84,6 +86,8 @@ function Content({ settings, categories, isAccountant, onChanged }: ContentProps
   const invalid = invalidIn(draft, settings.country)
   const savedMissing = missingIn(saved)
   const readOnly = !isAccountant
+  const { asPrinted } = draft
+  const usualRate = vatRates.data?.country?.standard ?? vatRates.data?.own[0]?.rate
 
   function settle() {
     setEdits(NO_EDITS)
@@ -129,6 +133,8 @@ function Content({ settings, categories, isAccountant, onChanged }: ContentProps
           {t('configure.accounting.missingText')}
         </Alert>
       )}
+      {/* In a country with rules, the taxes go by its rates, and there is nothing to decide. */}
+      {(!isCountry(settings.country) || asPrinted) && <TaxMode mode={settings.taxMode} onChanged={onChanged} />}
       <CategoryAccounts
         draft={draft}
         missing={missing.withoutVatAccount}
@@ -145,7 +151,7 @@ function Content({ settings, categories, isAccountant, onChanged }: ContentProps
         onVatName={(account, name) => setEdits((now) => ({ ...now, vatNames: { ...now.vatNames, [account]: name } }))}
         onRegistered={(vatRegistered) => setEdits((now) => ({ ...now, vatRegistered }))}
       />
-      <VatRates asked={vatRates} readOnly={readOnly} />
+      {!asPrinted && <VatRates asked={vatRates} country={settings.country} readOnly={readOnly} />}
       <Section
         id="journal"
         title={t('configure.accounting.journal.title')}
@@ -173,7 +179,7 @@ function Content({ settings, categories, isAccountant, onChanged }: ContentProps
         draft={draft}
         country={settings.country}
         currency={settings.currency}
-        vatRate={vatRates.data?.country?.standard ?? 0}
+        vatRate={asPrinted ? null : (usualRate ?? (isCountry(settings.country) ? 0 : null))}
         today={day}
         isSirenWrong={wrong.siren}
         readOnly={readOnly}

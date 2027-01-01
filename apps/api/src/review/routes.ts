@@ -12,6 +12,7 @@ import {
   amount,
   answer,
   closed,
+  comparedRate,
   day,
   flag,
   type IdParams,
@@ -53,7 +54,7 @@ const finding = answer(
     otherExpenseId: { ...nullable(text), description: 'The other expense of a duplicate, once it was sent' },
     explanation: nullable(text),
   },
-  { detail: answer({ fields: listOf(changedField) }) },
+  { detail: answer({ fields: listOf(changedField) }, { official: comparedRate }) },
 )
 
 const booked = {
@@ -81,19 +82,28 @@ const line = answer({
   problems,
 })
 const row = answer({
-  report: answer({
-    id: text,
-    number,
-    title: text,
-    single: flag,
-    state,
-    version: number,
-    reversesId: nullable(text),
-    reversed: { ...flag, description: 'Whether another report takes this one back, wherever that one is' },
-    submittedAt: nullable({ type: 'string', format: 'date-time' }),
-    expenses: { ...number, description: 'Of the whole report, also those that the filter or the page leaves out' },
-    amount: { ...number, description: 'What all of them come to, in the currency of the company' },
-  }),
+  report: answer(
+    {
+      id: text,
+      number,
+      title: text,
+      single: flag,
+      state,
+      version: number,
+      reversesId: nullable(text),
+      reversed: { ...flag, description: 'Whether another report takes this one back, wherever that one is' },
+      submittedAt: nullable({ type: 'string', format: 'date-time' }),
+      expenses: { ...number, description: 'Of the whole report, also those that the filter or the page leaves out' },
+      amount: { ...number, description: 'What all of them come to, in the currency of the company' },
+    },
+    {
+      sentAsPrinted: {
+        ...flag,
+        description:
+          'There, and true, when the company kept its taxes as printed as the report was sent. Nobody was asked for a rate: where all lines of a purchase have 0, its rate is not known',
+      },
+    },
+  ),
   owner: answer({ userId: text, name: text }),
   id: text,
   version: number,

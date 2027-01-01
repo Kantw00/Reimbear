@@ -159,8 +159,30 @@
 }
 
 .flag {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
   padding: 0.0625rem 0.5rem;
+  text-overflow: ellipsis;
   vertical-align: middle;
+}
+
+/* A large amount takes a line of its own under the name, which is then read whole. */
+@container (width < 32rem) {
+  .line[data-long] {
+    grid-template-areas:
+      "tick name action"
+      "tick amount action"
+      "tick second action"
+      "tick paid action";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .line[data-long] :is(.amount, .paid) {
+    justify-content: flex-start;
+    padding-inline-start: 0;
+    text-align: start;
+  }
 }
 
 /* One line. The day and what is missing share the middle. */
