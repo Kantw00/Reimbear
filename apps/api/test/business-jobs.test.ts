@@ -165,8 +165,16 @@ test('a reading is tried again after 30, 120 and 600 seconds, and its handler kn
     // A failed job gets its wait in a second statement.
     await expect.poll(async () => (await waitingJob())?.wait).toBe([30, 120, 600][attempt - 1])
     waits.push(Number((await waitingJob())?.wait))
-    await superDb.execute(sql`update pgboss.job set start_after = now()`)
-    await expect.poll(() => seen.length).toBe(attempt + 1)
+    // The first wait is there after the first statement already, and the second one would put it back after this test
+    // took it away. So the wait of this attempt, and no later one, is taken away until a worker has the job.
+    await expect
+      .poll(async () => {
+        await superDb.execute(
+          sql`update pgboss.job set start_after = now() where state = 'retry' and retry_count = ${attempt - 1}`,
+        )
+        return seen.length
+      })
+      .toBe(attempt + 1)
   }
   await expect.poll(async () => (await storedJobs())[0]?.state).toBe('failed')
   expect(waits).toEqual([30, 120, 600])
