@@ -1,82 +1,8 @@
-.rules {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) auto;
-  column-gap: var(--rb-space-4);
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--rb-border);
-  list-style: none;
-}
-
-/* One line for each rule, as high as its choice. Its words take a second one only where the page is narrow. */
-.rules li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  min-height: 2.875rem;
-  border-bottom: 1px solid var(--rb-border);
-}
-
-.rules h3,
 .countryPart h3,
 .topics h3 {
   font-size: var(--rb-font-size-body);
   line-height: 1.4;
   letter-spacing: 0;
-}
-
-.rules li > :last-child {
-  grid-row: 1;
-  grid-column: 3;
-}
-
-.sentence {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--rb-space-4);
-  align-items: center;
-}
-
-.sentence > :has(> .question) {
-  /* Under the sentence, and before the button beside it for the Tab key. */
-  order: 1;
-  flex-basis: 100%;
-}
-
-.sentence .question {
-  margin-block: 0 var(--rb-space-3);
-}
-
-.more {
-  grid-row: 2;
-  grid-column: 2 / -1;
-  max-width: 44rem;
-  padding-block-end: var(--rb-space-3);
-  color: var(--rb-text-muted);
-}
-
-.short {
-  width: 5rem;
-  height: 2.25rem;
-  margin-inline: 0.125rem;
-  padding: 0 var(--rb-space-2);
-  border: var(--rb-line-width) solid var(--rb-text);
-  border-radius: var(--rb-radius-small);
-  background: var(--rb-background);
-  color: var(--rb-text);
-  font-weight: 700;
-  text-align: center;
-}
-
-.short[aria-invalid="true"] {
-  border-color: var(--rb-danger);
-  background: var(--rb-danger-background);
-}
-
-.error {
-  color: var(--rb-danger);
-  font-size: var(--rb-font-size-small);
 }
 
 .countryPart {
@@ -150,25 +76,6 @@
 }
 
 @media (max-width: 45rem) {
-  .rules {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rules li {
-    gap: var(--rb-space-2);
-    padding-block: var(--rb-space-3);
-  }
-
-  .more,
-  .rules li > :last-child {
-    grid-row: auto;
-    grid-column: 1;
-  }
-
-  .more {
-    padding-block-end: 0;
-  }
-
   .topics > li {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;

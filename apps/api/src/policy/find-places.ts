@@ -43,6 +43,13 @@ export function named(place: PolicyPlace & { country: string }, language: Langua
   return { country, city: name, cityId, region, countryName: nameOfCountry(country, language) }
 }
 
+/**
+ * The name of a stored city in a language. One without a number, or that the list of cities does not have any more,
+ * keeps the name that it got.
+ */
+export const cityNamed = ({ city, cityId }: PolicyPlace, language: Language): string | null =>
+  (cityId === null ? null : cityById(cityId)?.names[language]) ?? city
+
 function nameOfCountry(country: string, language: Language): string {
   return new Intl.DisplayNames(language, { type: 'region' }).of(country) ?? country
 }

@@ -3,7 +3,7 @@ import type { Language } from '@reimbear/places'
 import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import type { Member } from '../auth/guard.ts'
-import { SETTINGS } from '../auth/person-limits.ts'
+import { PLACE_LISTS, SETTINGS } from '../auth/person-limits.ts'
 import { memberOf } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
 import { category, team } from '../db/expense-schema.ts'
@@ -13,6 +13,7 @@ import { refusal } from '../errors.ts'
 import { answer, type IdParams, idParams, noContent, text } from '../settings/schemas.ts'
 import { accountingOf } from '../settings/service.ts'
 import { levelOf } from './changed.ts'
+import { examplePolicy } from './example.ts'
 import {
   addException,
   changeException,
@@ -20,8 +21,19 @@ import {
   type NewException,
   removeException,
 } from './exceptions.ts'
-import { named } from './find-places.ts'
-import { addPlace, changePlace, removePlace, takeList } from './places.ts'
+import { cityNamed, named } from './find-places.ts'
+import { readOfficialList, regionOf, takeOfficialList, undoOfficialList } from './official.ts'
+import {
+  addPlace,
+  changePlace,
+  type ListedPlace,
+  type PastedLine,
+  readLines,
+  removePlace,
+  removePlaces,
+  type TakenPlace,
+  takeList,
+} from './places.ts'
 import * as schema from './schemas.ts'
 import { type SentSheet, saveSheet } from './sheet.ts'
 import { type Sheet, type StoredException, type StoredPlace, storedPolicy, teamOf } from './stored.ts'
@@ -29,6 +41,8 @@ import { languageFor, tripRoutes } from './trip-routes.ts'
 import { whomToAsk } from './whom-to-ask.ts'
 
 const mayChange = ({ roles }: Member) => can(roles, 'settings.manage')
+/** Whoever reviews expenses has to know what counts for each team. */
+const readsTeams = (member: Member) => mayChange(member) || can(member.roles, 'report.review')
 const changes = { access: 'settings.manage', personLimit: SETTINGS } as const
 const forbidden = refusal('FORBIDDEN')
 const made = { 200: answer({ id: text }), 201: answer({ id: text }) }
@@ -37,6 +51,7 @@ const made = { 200: answer({ id: text }), 201: answer({ id: text }) }
 export async function policyRoutes(app: FastifyInstance, deps: Deps): Promise<void> {
   sheetRoutes(app, deps)
   placeRoutes(app, deps)
+  listRoutes(app, deps)
   exceptionRoutes(app, deps)
   tripRoutes(app, deps)
 }
@@ -87,7 +102,7 @@ function sheetRoutes(app: FastifyInstance, deps: Deps): void {
 }
 
 function placeRoutes(app: FastifyInstance, deps: Deps): void {
-  app.get(
+  app.get<{ Querystring: { language?: Language } }>(
     '/api/policy/places',
     {
       config: { access: 'member' },
@@ -95,6 +110,7 @@ function placeRoutes(app: FastifyInstance, deps: Deps): void {
         summary:
           'Lists the amounts for a night in a hotel: everywhere else first, then by country. Whoever may not change ' +
           'them sees none while the rule is off',
+        querystring: schema.policyQuery,
         response: { 200: schema.places },
       },
     },
@@ -103,7 +119,15 @@ function placeRoutes(app: FastifyInstance, deps: Deps): void {
       return withCompany(deps.db, member.companyId, async (tx) => {
         const { currency } = await accountingOf(tx, deps, member.companyId)
         const { sheet, places } = await storedPolicy(tx, member.companyId)
-        return { currency, places: mayChange(member) || sheet.hotels.level !== null ? places : [] }
+        const shown = mayChange(member) || sheet.hotels.level !== null ? places : []
+        const language = await languageFor(tx, member, request.query.language)
+        return {
+          currency,
+          places: shown.map((place) => {
+            const region = regionOf(place.cityId)
+            return { ...place, city: cityNamed(place, language), ...(region && { region }) }
+          }),
+        }
       })
     },
   )
@@ -129,17 +153,19 @@ function placeRoutes(app: FastifyInstance, deps: Deps): void {
     },
   )
 
-  app.put<{ Body: { mode: 'add' | 'replace'; places: Omit<StoredPlace, 'id'>[] } }>(
+  app.put<{ Body: { mode: 'add' | 'replace'; places: ListedPlace[] } }>(
     '/api/policy/places',
     {
       config: changes,
       schema: {
-        summary: 'Takes a whole list of places with their amounts. Those that are not in it stay',
+        summary:
+          'Takes a whole list of places with their amounts, if each is still as it was seen. Those that are not in ' +
+          'it stay',
         body: schema.placeList,
         response: {
           200: schema.listOutcome,
           403: forbidden,
-          409: refusal('LIMIT_REACHED'),
+          409: schema.namedRefusal('CHANGED_MEANWHILE', 'LIMIT_REACHED'),
           422: schema.namedRefusal('UNKNOWN_COUNTRY', 'AMOUNT_INVALID', 'PLACE_INVALID', 'PLACE_TWICE'),
         },
       },
@@ -187,6 +213,93 @@ function placeRoutes(app: FastifyInstance, deps: Deps): void {
       await removePlace(deps, memberOf(request), { ...request.query, id: request.params.id })
       return reply.code(204).send()
     },
+  )
+}
+
+/** What helps to write many amounts at once: an example, the official list, and a list from a spreadsheet. */
+function listRoutes(app: FastifyInstance, deps: Deps): void {
+  app.get(
+    '/api/policy/example',
+    {
+      config: { access: 'settings.manage' },
+      schema: {
+        summary: 'Gives a whole policy to start from, in the currency of the company. Nothing of it is stored',
+        response: { 200: schema.example },
+      },
+    },
+    async (request) => examplePolicy(deps, memberOf(request)),
+  )
+
+  app.post<{ Body: { language: Language; lines: PastedLine[] } }>(
+    '/api/policy/places/read',
+    {
+      config: { access: 'settings.manage', personLimit: PLACE_LISTS },
+      schema: {
+        summary: 'Finds the places that the lines of a spreadsheet name, and changes nothing',
+        body: schema.pastedLines,
+        response: { 200: schema.readLines, 403: forbidden, 429: refusal('RATE_LIMITED') },
+      },
+    },
+    async (request) => ({ lines: await readLines(deps, memberOf(request), request.body) }),
+  )
+
+  app.post<{ Body: { places: { id: string; expectedAmount: number }[] } }>(
+    '/api/policy/places/remove',
+    {
+      config: changes,
+      schema: {
+        summary: 'Removes many places at once, if the amount of each is still the expected one',
+        body: schema.placeRemoval,
+        response: { 200: schema.removed, 403: forbidden, 409: refusal('CHANGED_MEANWHILE') },
+      },
+    },
+    async (request) => removePlaces(deps, memberOf(request), request.body.places),
+  )
+
+  app.get<{ Querystring: { language: Language } }>(
+    '/api/policy/official-nights',
+    {
+      config: { access: 'settings.manage' },
+      schema: {
+        summary:
+          'Gives the amounts for hotel nights that the German Finance Ministry publishes for tax purposes, in the ' +
+          'currency of the company and beside what it has',
+        querystring: schema.inLanguage,
+        response: { 200: schema.officialList, 404: refusal('RATE_UNKNOWN') },
+      },
+    },
+    async (request) => readOfficialList(deps, memberOf(request), request.query.language),
+  )
+
+  app.post<{ Body: { mode: 'add' | 'replace'; language: Language; rate: string } }>(
+    '/api/policy/official-nights',
+    {
+      config: changes,
+      schema: {
+        summary: 'Takes these amounts over, if the exchange rate is still the one that was seen',
+        body: schema.officialTaking,
+        response: {
+          200: schema.officialOutcome,
+          403: forbidden,
+          404: refusal('RATE_UNKNOWN'),
+          409: refusal('CHANGED_MEANWHILE', 'LIMIT_REACHED'),
+        },
+      },
+    },
+    async (request) => takeOfficialList(deps, memberOf(request), request.body),
+  )
+
+  app.post<{ Body: { places: TakenPlace[] } }>(
+    '/api/policy/official-nights/undo',
+    {
+      config: changes,
+      schema: {
+        summary: 'Undoes that, but for the places that somebody changed or removed since',
+        body: schema.takenPlaces,
+        response: { 200: schema.undone, 403: forbidden },
+      },
+    },
+    async (request) => undoOfficialList(deps, memberOf(request), request.body.places),
   )
 }
 
@@ -261,6 +374,7 @@ async function policyAnswer(tx: Tx, deps: Deps, member: Member, language?: Langu
   const { currency, timeZone, distanceUnit } = await accountingOf(tx, deps, companyId)
   const { row, version, sheet, places, exceptions } = await storedPolicy(tx, companyId)
   const isWriter = mayChange(member)
+  const inLanguage = await languageFor(tx, member, language)
   const categories = await tx
     .select({ id: category.id, name: category.name, archived: sql<boolean>`${category.archivedAt} is not null` })
     .from(category)
@@ -271,7 +385,9 @@ async function policyAnswer(tx: Tx, deps: Deps, member: Member, language?: Langu
   const isRead = (each: StoredException) => isWriter || (levelOf(sheet, each) !== null && !isArchived(each.categoryId))
   const ofTeam = ({ id, name }: { id: string; name: string }) => ({
     ...{ id, name },
-    exceptions: exceptions.filter((each) => each.teamId === id && isRead(each)),
+    exceptions: exceptions
+      .filter((each) => each.teamId === id && isRead(each))
+      .map((each) => ({ ...each, city: cityNamed(each, inLanguage) })),
   })
   const own = await teamOf(tx, member)
   const elsewhere = places.find((place) => place.country === null)
@@ -287,10 +403,11 @@ async function policyAnswer(tx: Tx, deps: Deps, member: Member, language?: Langu
     },
     categories: categories.filter(({ id }) => rules.limits.some(({ categoryId }) => categoryId === id)),
     team: own && ofTeam(own),
-    from: sheet.city && named(sheet.city, await languageFor(tx, member, language)).city,
+    from: sheet.city && named(sheet.city, inLanguage).city,
     distanceUnit,
     ask: hasBlocking(rules) ? await whomToAsk(tx, member.userId) : null,
-    ...(isWriter && { version, teams: (await teamsOf(tx, companyId)).map(ofTeam) }),
+    ...(isWriter && { version }),
+    ...(readsTeams(member) && { teams: (await teamsOf(tx, companyId)).map(ofTeam) }),
   }
 }
 

@@ -15,7 +15,12 @@ export const EXPENSE_PATHS = {
   exports: '/exports',
   payments: '/payments',
   categories: '/settings/categories',
+  /** The expense policy as it is written. It had only the rules for every expense when it got this address. */
   rules: '/settings/rules',
+  policyPlaces: '/settings/rules/hotels',
+  policyPaste: '/settings/rules/hotels/paste',
+  policyOfficial: '/settings/rules/hotels/official',
+  policyTeams: '/settings/rules/teams',
   accounting: '/settings/accounting',
   mileageRates: '/settings/mileage',
   people: '/settings/people',
@@ -42,6 +47,10 @@ export const EXPENSE_NEEDS = {
   payments: ['payment.prepare'],
   categories: ['settings.manage', 'report.review'],
   rules: ['settings.manage', 'report.review'],
+  policyPlaces: ['settings.manage', 'report.review'],
+  policyPaste: ['settings.manage'],
+  policyOfficial: ['settings.manage'],
+  policyTeams: ['settings.manage', 'report.review'],
   accounting: ['settings.manage', 'report.review'],
   // Administrators, accountants and managers.
   mileageRates: ['mileage-rate.manage'],

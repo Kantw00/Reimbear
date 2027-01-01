@@ -1,0 +1,64 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-5);
+  padding-bottom: var(--rb-space-6);
+}
+
+.head > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+}
+
+.head h2 {
+  font-size: var(--rb-font-size-page-title);
+}
+
+.head > div:first-child p,
+.quiet {
+  color: var(--rb-text-muted);
+}
+
+.rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.definition {
+  color: var(--rb-text-muted);
+  font-size: 1.0625rem;
+  line-height: 2.25rem;
+}
+
+.never {
+  margin: 0;
+  padding-block-start: 0.5rem;
+  padding-inline-start: 1.25rem;
+  line-height: 1.8;
+}
+
+.own {
+  padding-block-start: 0.5rem;
+  max-width: 34rem;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  /* Its lines and paragraphs are those of the company, as on the page that everybody reads. */
+  white-space: pre-line;
+}
+
+/* What is only an example until it is saved stands on a note of its own. */
+.example {
+  max-width: 38rem;
+  padding: var(--rb-space-2) var(--rb-space-3);
+  border-inline-start: 3px solid var(--rb-highlight);
+  font-size: var(--rb-font-size-small);
+}
+
+.night {
+  display: grid;
+  gap: var(--rb-space-2);
+  padding-block-end: var(--rb-space-3);
+}

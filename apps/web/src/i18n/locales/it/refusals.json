@@ -210,6 +210,10 @@
     },
     "payment": {
       "TOO_MANY": "È troppo per un solo pagamento: comprende al massimo {{reports}} note spese. Scelga meno persone, poi faccia un secondo pagamento."
+    },
+    "policy": {
+      "LIMIT_REACHED": "Possono essere al massimo 2000. Tolga ciò che non Le serve più, poi riprovi.",
+      "CHANGED_MEANWHILE": "Nel frattempo qualcun altro l’ha modificato. Guardi che cosa c’è ora, poi riprovi."
     }
   },
   "RATE_IN_THE_PAST": "Solo un amministratore può definire un’indennità per un giorno passato. Scelga oggi o un giorno successivo, oppure si rivolga a un amministratore.",

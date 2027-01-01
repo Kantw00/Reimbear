@@ -210,6 +210,10 @@
     },
     "payment": {
       "TOO_MANY": "C’est trop pour un seul paiement : il prend au plus {{reports}} notes de frais. Choisissez moins de personnes, puis faites un second paiement."
+    },
+    "policy": {
+      "LIMIT_REACHED": "Il peut y en avoir 2000 au plus. Retirez ce dont vous n’avez plus besoin, puis réessayez.",
+      "CHANGED_MEANWHILE": "Quelqu’un d’autre a changé cela entre-temps. Regardez ce qui s’y trouve maintenant, puis réessayez."
     }
   },
   "RATE_IN_THE_PAST": "Seul un administrateur peut définir une indemnité pour un jour passé. Choisissez aujourd’hui ou une date ultérieure, ou adressez-vous à un administrateur.",

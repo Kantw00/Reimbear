@@ -1,0 +1,182 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2);
+  padding-bottom: var(--rb-space-5);
+}
+
+.head h2 {
+  font-size: var(--rb-font-size-page-title);
+}
+
+.head p {
+  max-width: 38rem;
+  color: var(--rb-text-muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table caption {
+  padding: 0;
+}
+
+.table :is(th, td) {
+  padding: 0;
+  font-weight: 400;
+  text-align: start;
+}
+
+.table tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--rb-border);
+}
+
+.table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.table .rule {
+  grid-column: 1 / -1;
+  padding-block: var(--rb-space-4) var(--rb-space-3);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.everybody,
+.team {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.table .everybody {
+  padding-inline-end: var(--rb-space-3);
+}
+
+/* What counts for the team is filled in on the sheet, as the numbers of the policy are. */
+.table .team {
+  padding: var(--rb-space-3) var(--rb-space-4);
+  border-bottom: 2px solid var(--rb-text);
+  background: var(--rb-highlight);
+}
+
+.who {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.value {
+  font-size: 1.1875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.team .value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.per {
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--rb-space-4);
+  justify-content: flex-end;
+  padding-block: var(--rb-space-1);
+}
+
+.rest {
+  padding-top: var(--rb-space-5);
+  border-top: 1px solid var(--rb-border);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+/* Another team starts well below the one before it. */
+.next + .next {
+  margin-top: var(--rb-space-7);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-4);
+}
+
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--rb-space-4);
+  justify-content: space-between;
+  padding: var(--rb-space-3) var(--rb-space-4);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-highlight);
+}
+
+@container (min-width: 40rem) {
+  .table tr {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 8.5rem;
+    column-gap: var(--rb-space-4);
+  }
+
+  .table thead {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .table thead th {
+    padding-bottom: var(--rb-space-2);
+    color: var(--rb-text-muted);
+    font-size: var(--rb-font-size-small);
+  }
+
+  .table .teamName {
+    padding-inline-start: var(--rb-space-4);
+  }
+
+  .table tbody tr {
+    min-height: 6rem;
+    padding-block: var(--rb-space-2);
+  }
+
+  .table .rule {
+    grid-column: auto;
+    align-content: center;
+    padding-block: 0;
+  }
+
+  .table .actions {
+    grid-column: auto;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  .who {
+    display: none;
+  }
+}
+
+.off {
+  display: block;
+  color: var(--rb-text-muted);
+  font-size: var(--rb-font-size-small);
+  font-weight: 400;
+}

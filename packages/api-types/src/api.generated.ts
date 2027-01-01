@@ -6929,7 +6929,7 @@ export interface paths {
                             } | null;
                             /** @description For whoever may change the policy */
                             version?: number;
-                            /** @description The same of every team, for whoever may change the policy */
+                            /** @description The same of every team, for whoever may change the policy and for accounting */
                             teams?: {
                                 id: string;
                                 name: string;
@@ -7268,7 +7268,7 @@ export interface paths {
                             } | null;
                             /** @description For whoever may change the policy */
                             version?: number;
-                            /** @description The same of every team, for whoever may change the policy */
+                            /** @description The same of every team, for whoever may change the policy and for accounting */
                             teams?: {
                                 id: string;
                                 name: string;
@@ -7348,7 +7348,10 @@ export interface paths {
         /** Lists the amounts for a night in a hotel: everywhere else first, then by country. Whoever may not change them sees none while the rule is off */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description That of the names. Without it, the one of the account */
+                    language?: "en" | "fr" | "de" | "it";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -7369,13 +7372,18 @@ export interface paths {
                                 city: string | null;
                                 cityId: number | null;
                                 amount: number;
+                                /**
+                                 * @description The region of the official list that the city is in. Its cities have one amount there
+                                 * @enum {string}
+                                 */
+                                region?: "paris-region" | "canary-islands";
                             }[];
                         };
                     };
                 };
             };
         };
-        /** Takes a whole list of places with their amounts. Those that are not in it stay */
+        /** Takes a whole list of places with their amounts, if each is still as it was seen. Those that are not in it stay */
         put: {
             parameters: {
                 query?: never;
@@ -7399,6 +7407,8 @@ export interface paths {
                             cityId: number | null;
                             /** @description A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule */
                             amount: number;
+                            /** @description The amount that was seen there, and null where there was none. When another one is there now, nothing of the list is taken. Without it, nobody compares */
+                            expectedAmount?: number | null;
                         }[];
                     };
                 };
@@ -7440,7 +7450,9 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "LIMIT_REACHED";
+                            code: "CHANGED_MEANWHILE" | "LIMIT_REACHED";
+                            /** @description Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere` */
+                            what?: string[];
                         };
                     };
                 };
@@ -7693,6 +7705,605 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/policy/example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gives a whole policy to start from, in the currency of the company. Nothing of it is stored */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            currency: string;
+                            rules: {
+                                meals: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For one person. The line without a country is for everywhere, and counts where a country has no amount. A country whose four amounts are null is not kept */
+                                    amounts: {
+                                        country: string | null;
+                                        breakfast: number | null;
+                                        lunch: number | null;
+                                        dinner: number | null;
+                                        day: number | null;
+                                    }[];
+                                };
+                                guests: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    /** @description For each person at the table */
+                                    amount: number | null;
+                                };
+                                hotels: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                hotelBooking: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    days: number | null;
+                                };
+                                shortFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                longFlight: {
+                                    /**
+                                     * @description It never blocks: the ticket is bought. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "economy" | "premium-economy" | "business" | "first" | null;
+                                };
+                                /** @description A flight is long above this distance in a straight line. Within Europe it never is */
+                                longFlightFromKm: number;
+                                /** @description Where the company is */
+                                city: {
+                                    country: string;
+                                    city: string;
+                                    /** @description The number of the city in the list of cities. Null for one that was typed */
+                                    cityId: number | null;
+                                } | null;
+                                train: {
+                                    /**
+                                     * @description It is only read. Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | null;
+                                    /** @enum {string|null} */
+                                    travelClass: "second" | "first" | null;
+                                };
+                                limits: {
+                                    /** Format: uuid */
+                                    categoryId: string;
+                                    /** @enum {string} */
+                                    unit: "expense" | "person" | "day" | "month" | "year";
+                                    amount: number;
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                }[];
+                                receipt: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    above: number | null;
+                                };
+                                delay: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                    days: number | null;
+                                };
+                                duplicate: {
+                                    /**
+                                     * @description Null when the rule is off
+                                     * @enum {string|null}
+                                     */
+                                    level: "inform" | "warn" | "block" | null;
+                                };
+                                neverPaid: string[];
+                                words: string | null;
+                            };
+                            nights: {
+                                elsewhere: number | null;
+                            };
+                            /** @description Where the amounts for meals come from. Null without an exchange rate: there are none then */
+                            meals: {
+                                /** @description The one whose amounts these are */
+                                country: string;
+                                isConverted: boolean;
+                                source: {
+                                    publisher: string;
+                                    title: string;
+                                    reference: string | null;
+                                    /** Format: date */
+                                    date: string;
+                                    /** Format: date */
+                                    validFrom: string | null;
+                                    url: string;
+                                };
+                                /** @description By what an amount for a day was split into meals */
+                                splitBy: {
+                                    publisher: string;
+                                    title: string;
+                                    reference: string | null;
+                                    /** Format: date */
+                                    date: string;
+                                    /** Format: date */
+                                    validFrom: string | null;
+                                    url: string;
+                                } | null;
+                            } | null;
+                            /** @description Where the amount for a night comes from. Null: it is a round number */
+                            nightsFrom: {
+                                publisher: string;
+                                title: string;
+                                reference: string | null;
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                validFrom: string | null;
+                                url: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/places/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finds the places that the lines of a spreadsheet name, and changes nothing */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description The one in which cities are named
+                         * @enum {string}
+                         */
+                        language: "en" | "fr" | "de" | "it";
+                        /** @description A country by its name in one of the four languages or by its code. An empty city is the whole country */
+                        lines: {
+                            city: string;
+                            country: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            lines: {
+                                /**
+                                 * @description Why the line is no place: one of its parts, or a line before it that is about the same place
+                                 * @enum {string|null}
+                                 */
+                                problem: "country" | "city" | "twice" | null;
+                                country: string | null;
+                                city: string | null;
+                                /** @description Null for a city that the list of cities does not have */
+                                cityId: number | null;
+                                /** @description The amount that the company has there */
+                                current: number | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/places/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Removes many places at once, if the amount of each is still the expected one */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        places: {
+                            /** Format: uuid */
+                            id: string;
+                            expectedAmount: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many were there */
+                            removed: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/official-nights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gives the amounts for hotel nights that the German Finance Ministry publishes for tax purposes, in the currency of the company and beside what it has */
+        get: {
+            parameters: {
+                query: {
+                    /** @description The one in which cities are named */
+                    language: "en" | "fr" | "de" | "it";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            source: {
+                                publisher: string;
+                                title: string;
+                                reference: string | null;
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                validFrom: string | null;
+                                url: string;
+                            };
+                            currency: string;
+                            rate: {
+                                /** @description What a euro is worth in the currency of the company */
+                                rate: string;
+                                /** Format: date */
+                                day: string;
+                                /** @enum {string} */
+                                source: "same" | "ecb" | "ec-monthly";
+                            };
+                            nights: {
+                                country: string;
+                                city: string | null;
+                                cityId: number | null;
+                                /**
+                                 * @description The region of the official list that the city is in. Its cities have one amount there
+                                 * @enum {string|null}
+                                 */
+                                region: "paris-region" | "canary-islands" | null;
+                                /** @description In cents, as it was published */
+                                euros: number;
+                                /** @description In the currency of the company, rounded */
+                                amount: number;
+                                /** @description The amount that the company has for this place */
+                                current: number | null;
+                                /** @description Whether the company has an amount that counts there: for the place, or for its whole country */
+                                isCovered: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_UNKNOWN";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Takes these amounts over, if the exchange rate is still the one that was seen */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Only where the company has no amount that counts, or also in place of its amounts
+                         * @enum {string}
+                         */
+                        mode: "add" | "replace";
+                        /**
+                         * @description The one in which cities are named
+                         * @enum {string}
+                         */
+                        language: "en" | "fr" | "de" | "it";
+                        /** @description The one that was read with the list */
+                        rate: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many are new */
+                            added: number;
+                            /** @description How many have another amount now */
+                            changed: number;
+                            /** @description How many are as before */
+                            unchanged: number;
+                            /** @description The places that are new or have another amount now, by which this can be undone */
+                            taken: {
+                                id: string;
+                                /** @description The amount that was there. Null for a place that is new */
+                                before: number | null;
+                                amount: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "RATE_UNKNOWN";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "CHANGED_MEANWHILE" | "LIMIT_REACHED";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/policy/official-nights/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undoes that, but for the places that somebody changed or removed since */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description As they were answered when the list was taken over */
+                        places: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description The amount that was there. Null for a place that is new */
+                            before: number | null;
+                            amount: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description How many are as before the list */
+                            undone: number;
+                            /** @description How many stay, because somebody changed or removed them since */
+                            left: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "FORBIDDEN";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/policy/exceptions": {

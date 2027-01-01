@@ -15,6 +15,7 @@
     "usedAgain": "{{name}} can be chosen again.",
     "levels": {
       "off": "Off",
+      "inform": "Informs",
       "warn": "Warns",
       "block": "Blocks"
     },
@@ -75,7 +76,13 @@
     "missingText": "The review stops at an expense of such a category. An accountant gives each one a number and a name.",
     "noAccount": "No account yet",
     "noLimit": "No limit",
-    "limit": "{{amount}} per expense",
+    "limit": {
+      "expense": "{{amount}} per expense",
+      "person": "{{amount}} per person",
+      "day": "{{amount}} per day",
+      "month": "{{amount}} per month",
+      "year": "{{amount}} per year"
+    },
     "empty": "There is no category yet. People need at least one to send an expense.",
     "form": {
       "name": "Name",
@@ -83,9 +90,6 @@
       "kind": "Kind of receipt",
       "kindHint": "This category is proposed when a receipt of this kind is read.",
       "kindNone": "None: people choose it themselves",
-      "limit": "Limit for one expense",
-      "limitWrong": "This is not an amount. Correct it, or leave the field empty for no limit.",
-      "level": "Above the limit",
       "attendees": "Ask who was there",
       "attendeesHint": "An expense of this category cannot be sent without the names.",
       "accounts": "For the accounts",
@@ -97,9 +101,7 @@
       "vatAccountName": "Name of the VAT account",
       "vatMissing": "VAT is claimed back, but the VAT account or its name is empty. Enter both, or set the share to 0.",
       "recovery": "VAT you claim back, in percent",
-      "recoveryWrong": "Enter a whole number from 0 to 100.",
-      "limitNotSaved": "The category is saved, but its limit is not.",
-      "limitShut": "Nobody can send an expense of the category {{name}} any more: its limit is 0, and it blocks. For no limit, leave the field empty."
+      "recoveryWrong": "Enter a whole number from 0 to 100."
     },
     "kinds": {
       "meal": "Meal",
@@ -133,29 +135,18 @@
       "codeHint": "As your accounting software knows it.",
       "nameMissing": "Enter the name of the project.",
       "saved": "Project saved: {{name}}."
-    }
+    },
+    "limitWhere": "The limit of a category is part of the policy, under “Other limits”.",
+    "limitLink": "Open the policy"
   },
   "rules": {
-    "intro": "What Reimbear checks on every expense. What is already sent keeps the rules of its day.",
-    "title": "Rules for every expense",
-    "explain": "Every expense can be saved. A rule that warns lets it through and shows it to the manager. A rule that blocks holds the expense back: until it is corrected, it cannot be sent, alone or in a report.",
     "readOnly": "An administrator sets these rules.",
-    "limits": "A limit for one category is set with the category itself.",
-    "limitsLink": "Open the categories",
-    "more": "More",
-    "moreOf": "{{action}}: {{rule}}",
     "receipt": {
       "name": "Missing receipt",
-      "text": "An expense above {{currency}} <amount/> needs a receipt.",
-      "more": "Trips by car never need a receipt. Whoever lost one says how, and the approver decides.",
-      "amount": "Amount from which a receipt is needed",
-      "wrong": "Enter an amount, such as 20 or 0."
+      "more": "Trips by car never need a receipt. Whoever lost one says how, and the approver decides."
     },
     "late": {
       "name": "Late expense",
-      "text": "An expense is late after <days/> days.",
-      "days": "Days before an expense is late",
-      "wrong": "Enter a number of days from 1 to 366.",
       "count_one": "{{count}} day",
       "count_other": "{{count}} days",
       "few_one": "Nobody can send an expense any more once it is older than {{count}} day. Whoever spent the money is then not paid back until an administrator changes this rule.",
@@ -163,12 +154,8 @@
     },
     "duplicate": {
       "name": "Probable duplicate",
-      "text": "Two expenses are probably the same one.",
       "more": "The same file is already in an expense of anyone in the company, or the same person has another expense with the same date, amount and merchant."
     },
-    "unsaved": "Your changes to the rules are not saved yet.",
-    "save": "Save rules",
-    "saved": "Rules saved. They count for everything that is not sent yet.",
     "country": {
       "title": "What Reimbear knows about your country",
       "fixed": "Set when the company was created. It cannot be changed.",

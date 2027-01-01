@@ -1,15 +1,28 @@
+import { randomUUID } from 'node:crypto'
 import { isSameCity, type PolicyPlace } from '@reimbear/core'
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { cityByName, type Language } from '@reimbear/places'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { notFound } from '../business/ids.ts'
 import type { Tx } from '../db/client.ts'
 import { policyAmount } from '../db/expense-schema.ts'
 import { recordSettingChange } from '../db/setting-changes.ts'
+import { withCompany } from '../db/with-company.ts'
 import type { Deps } from '../deps.ts'
 import { ApiError } from '../errors.ts'
 import { changeSettings, tellApprovalRulesChanged, wasMadeBy } from '../settings/change.ts'
 import { touchPolicy } from './changed.ts'
-import { isAmount, nameOf, type ReadPlace, readPlace, readPlaces, refuseAny, requireCountries } from './inputs.ts'
+import { countryNamed } from './country-names.ts'
+import {
+  canBeRead,
+  isAmount,
+  nameOf,
+  type ReadPlace,
+  readPlace,
+  readPlaces,
+  refuseAny,
+  requireCountries,
+} from './inputs.ts'
 import { type StoredPlace, type StoredPolicy, storedPolicy } from './stored.ts'
 
 // The amounts for a night in a hotel, by city and by country, and the one for everywhere else.
@@ -49,7 +62,7 @@ function placesOf<Place extends PolicyPlace>(places: readonly Place[]) {
  * The stored place that each line of a list is about. None is that of two lines: of two cities of one name, only one can
  * be the city that was typed, and the other is new. A number leaves no doubt, so all of them are looked for first.
  */
-function matchesOf<Line extends PolicyPlace>(places: readonly StoredPlace[], list: readonly Line[]) {
+export function matchesOf<Line extends PolicyPlace>(places: readonly StoredPlace[], list: readonly Line[]) {
   const { withNumberOf, withNameOf } = placesOf(places)
   const matches = new Map<Line, StoredPlace>()
   const taken = new Set<StoredPlace>()
@@ -89,10 +102,10 @@ async function changePlaces<T>(
 }
 type Log = { targetId?: string; before: unknown; after: unknown }
 
-const rowOf = (companyId: string, { id, amount, ...place }: ReadPlace & { id?: string; amount: number }) => ({
-  ...(id !== undefined && { id }),
-  ...{ companyId, subject: 'night' as const, amount },
-  ...place,
+type PlaceRow = ReadPlace & { id: string; amount: number }
+const rowOf = (companyId: string, { id, amount, country, city, cityId, cityKey }: PlaceRow) => ({
+  ...{ id, companyId, subject: 'night' as const, amount },
+  ...{ country, city, cityId, cityKey },
 })
 const shown = ({ country, city, cityId, amount }: PolicyPlace & { amount: number }) => ({
   ...{ subject: 'night', country, city, cityId, amount },
@@ -162,24 +175,41 @@ function requireSeen({ amount }: StoredPlace, expected: number | undefined): voi
   if (expected !== undefined && expected !== amount) throw new ApiError(409, 'CHANGED_MEANWHILE')
 }
 
-export type ListOutcome = { added: number; changed: number; unchanged: number }
+/** A place that a list wrote: the amount that was there, or null for one that is new, and the one that is there now. */
+export type TakenPlace = { id: string; before: number | null; amount: number }
+export type ListOutcome = { added: number; changed: number; unchanged: number; taken: TakenPlace[] }
+
+export type ListedPlace = NewPlace & {
+  /** The amount that the person saw there, and null where they saw none. */
+  expectedAmount?: number | null | undefined
+}
+
+type List = {
+  mode: 'add' | 'replace'
+  places: readonly ListedPlace[]
+  /** Where the list comes from, for the history. A list without one was typed or pasted. */
+  source?: string
+  /** Leaves out lines by what the company has. */
+  choose?: <Line extends PolicyPlace>(lines: Line[], places: readonly StoredPlace[]) => Line[]
+}
 
 /**
  * Takes a whole list. A place that the company has already keeps its amount with `add`, and gets that of the list with
- * `replace`. Those that are not in the list always stay.
+ * `replace`. Those that are not in the list always stay. When a place is not as the person saw it, nothing is changed,
+ * and the answer names it.
  */
 export async function takeList(
   deps: Deps,
   member: Member,
-  { mode, places: sent }: { mode: 'add' | 'replace'; places: readonly NewPlace[] },
+  { mode, places: sent, source, choose = (lines) => lines }: List,
 ): Promise<ListOutcome> {
   const { companyId } = member
   requireCountries(sent.map(({ country }) => country))
   refuseAny('AMOUNT_INVALID', sent.filter(({ amount }) => !isAmount(amount)).map(nameOf))
   const read = readPlaces(sent)
-  const list = sent.flatMap(({ amount }, index) => {
+  const list = sent.flatMap(({ amount, expectedAmount }, index) => {
     const place = read[index]
-    return place ? [{ ...place, amount }] : []
+    return place ? [{ ...place, amount, expectedAmount }] : []
   })
   const seen = placesOf<PolicyPlace>([])
   const twice = list.filter((place) => {
@@ -189,9 +219,16 @@ export async function takeList(
   })
   refuseAny('PLACE_TWICE', twice.map(nameOf))
   return changePlaces(deps, member, async (tx, { places }) => {
-    const matches = matchesOf(places, list)
-    const added = list.filter((line) => !matches.has(line))
-    const changed = list.flatMap((line) => {
+    const lines = choose(list, places)
+    const matches = matchesOf(places, lines)
+    const overtaken = lines.filter((line) => {
+      const now = matches.get(line)?.amount ?? null
+      // One that has the amount already is what was wanted, such as when an answer was lost.
+      return line.expectedAmount !== undefined && now !== line.expectedAmount && now !== line.amount
+    })
+    if (overtaken.length > 0) throw new ApiError(409, 'CHANGED_MEANWHILE', { what: overtaken.map(nameOf) })
+    const added = lines.flatMap((line) => (matches.has(line) ? [] : [{ ...line, id: randomUUID() }]))
+    const changed = lines.flatMap((line) => {
       const { amount } = line
       const before = matches.get(line)
       return mode === 'replace' && before && before.amount !== amount ? [{ before, amount }] : []
@@ -200,6 +237,10 @@ export async function takeList(
       added: added.length,
       changed: changed.length,
       unchanged: list.length - added.length - changed.length,
+      taken: [
+        ...added.map(({ id, amount }) => ({ id, before: null, amount })),
+        ...changed.map(({ before, amount }) => ({ id: before.id, before: before.amount, amount })),
+      ],
     }
     if (places.length + added.length > MOST_PLACES) throw new ApiError(409, 'LIMIT_REACHED')
     if (added.length + changed.length === 0) return { result: outcome }
@@ -208,23 +249,141 @@ export async function takeList(
       ...added.map((place) => rowOf(companyId, place)),
       ...changed.map(({ before, amount }) => rowOf(companyId, { ...readPlace(before), id: before.id, amount })),
     ]
-    for (let start = 0; start < rows.length; start += ROWS_AT_ONCE) {
-      await tx
-        .insert(policyAmount)
-        .values(rows.slice(start, start + ROWS_AT_ONCE))
-        .onConflictDoUpdate({
-          target: [policyAmount.companyId, policyAmount.id],
-          set: { amount: sql`excluded.amount` },
-        })
-    }
+    await writePlaces(tx, rows)
     return {
       result: outcome,
       log: {
         before: { places: changed.map(({ before }) => shown(before)) },
         after: {
+          ...(source !== undefined && { source }),
           places: [...changed.map(({ before, amount }) => shown({ ...before, amount })), ...added.map(shown)],
         },
       },
     }
   })
+}
+
+/** Writes many places at once: new ones, and the amounts of those that are there. */
+async function writePlaces(tx: Tx, rows: ReturnType<typeof rowOf>[]): Promise<void> {
+  for (let start = 0; start < rows.length; start += ROWS_AT_ONCE) {
+    await tx
+      .insert(policyAmount)
+      .values(rows.slice(start, start + ROWS_AT_ONCE))
+      .onConflictDoUpdate({
+        target: [policyAmount.companyId, policyAmount.id],
+        set: { amount: sql`excluded.amount` },
+      })
+  }
+}
+
+/**
+ * Takes a list out again that was taken over: what it added goes, and what it changed has its old amount back. What
+ * somebody changed or removed since stays as it is, and is only counted.
+ */
+export async function undoList(
+  deps: Deps,
+  member: Member,
+  { taken, source }: { taken: readonly TakenPlace[]; source: string },
+): Promise<{ undone: number; left: number }> {
+  const { companyId } = member
+  return changePlaces(deps, member, async (tx, { places }) => {
+    const byId = new Map(places.map((place) => [place.id, place]))
+    const gone: StoredPlace[] = []
+    const restored: { from: StoredPlace; to: StoredPlace }[] = []
+    let left = 0
+    for (const { id, before, amount } of new Map(taken.map((each) => [each.id.toLowerCase(), each])).values()) {
+      const place = byId.get(id.toLowerCase())
+      // Somebody undid it by hand, or an answer was lost.
+      if ((place?.amount ?? null) === before) continue
+      if (place?.amount !== amount) left += 1
+      else if (before === null) gone.push(place)
+      else restored.push({ from: place, to: { ...place, amount: before } })
+    }
+    const undone = gone.length + restored.length
+    if (undone === 0) return { result: { undone, left } }
+    if (gone.length > 0) await deletePlaces(tx, companyId, gone)
+    await writePlaces(
+      tx,
+      restored.map(({ to }) => rowOf(companyId, { ...readPlace(to), id: to.id, amount: to.amount })),
+    )
+    return {
+      result: { undone, left },
+      log: {
+        before: { places: [...restored.map(({ from }) => shown(from)), ...gone.map(shown)] },
+        after: { source, places: restored.map(({ to }) => shown(to)) },
+      },
+    }
+  })
+}
+
+async function deletePlaces(tx: Tx, companyId: string, places: readonly StoredPlace[]): Promise<void> {
+  const ids = places.map(({ id }) => id)
+  await tx
+    .delete(policyAmount)
+    .where(and(eq(policyAmount.companyId, companyId), inArray(policyAmount.id, ids), isNull(policyAmount.teamId)))
+}
+
+/** Removes many places at once, such as the cities of a region. Those that are gone already count too. */
+export async function removePlaces(
+  deps: Deps,
+  member: Member,
+  sent: readonly { id: string; expectedAmount: number }[],
+): Promise<{ removed: number }> {
+  return changePlaces(deps, member, async (tx, { places }) => {
+    const byId = new Map(places.map((place) => [place.id, place]))
+    const gone = sent.flatMap(({ id, expectedAmount }) => {
+      const place = byId.get(id.toLowerCase())
+      if (place) requireSeen(place, expectedAmount)
+      return place ? [place] : []
+    })
+    if (gone.length === 0) return { result: { removed: 0 } }
+    await deletePlaces(tx, member.companyId, gone)
+    return {
+      result: { removed: gone.length },
+      log: { before: { places: gone.map(shown) }, after: { places: [] } },
+    }
+  })
+}
+
+export type PastedLine = { country: string; city: string }
+type ReadLine = PolicyPlace & {
+  /** What keeps the line from being a place: its country or its city, or that a line before it is about the same place. */
+  problem: 'country' | 'city' | 'twice' | null
+  /** The amount that the company has there. */
+  current: number | null
+}
+
+/**
+ * Finds the places that the lines of a spreadsheet name: a country by its name or its code, and a city in the list of
+ * cities. A city that the list does not have stays as it was typed. Nothing is changed.
+ */
+export async function readLines(
+  deps: Deps,
+  { companyId }: Member,
+  { language, lines }: { language: Language; lines: readonly PastedLine[] },
+): Promise<ReadLine[]> {
+  const { places } = await withCompany(deps.db, companyId, (tx) => storedPolicy(tx, companyId))
+  const seen = placesOf<PolicyPlace>([])
+  const read = lines.map((line): Omit<ReadLine, 'current'> => {
+    const place = placeIn(line, language)
+    if (place.country === null) return { ...place, problem: 'country' }
+    if (!canBeRead(place)) return { ...place, problem: 'city' }
+    if (seen.find(place)) return { ...place, problem: 'twice' }
+    seen.add(place)
+    return { ...place, problem: null }
+  })
+  const matches = matchesOf(
+    places,
+    read.filter(({ problem }) => problem === null),
+  )
+  return read.map((line) => ({ ...line, current: matches.get(line)?.amount ?? null }))
+}
+
+function placeIn({ city: typed, country: named }: PastedLine, language: Language): PolicyPlace {
+  const city = typed.trim() || null
+  const country = countryNamed(named)
+  // A name that only one city in the world has needs no country.
+  const found = city !== null && (country !== null || named.trim() === '') ? cityByName(city, country) : null
+  if (found) return { country: found.country, city: found.names[language], cityId: found.id }
+  return { country, city, cityId: null }
 }

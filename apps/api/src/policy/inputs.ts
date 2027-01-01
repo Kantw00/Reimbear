@@ -48,6 +48,9 @@ function placeFrom({ country, city, cityId }: PolicyPlace): ReadPlace | null {
   return { country, city: name, cityId, cityKey }
 }
 
+/** Whether a place has a country that is known and a name that can be compared, if it has one. */
+export const canBeRead = (place: PolicyPlace): boolean => placeFrom(place) !== null
+
 /** How a refusal names a place: by its city as it was sent, else by its country. */
 export function nameOf({ city, country }: Pick<PolicyPlace, 'city' | 'country'>): string {
   const name = [...(city?.trim() ?? '')].slice(0, CITY_LENGTH).join('')

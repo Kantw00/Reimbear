@@ -244,6 +244,36 @@ test('the bank file pays what the reports say, and the person is told that they 
   await checkPage(emma.page, 'Lyon and Osaka')
 })
 
+test('an administrator writes what a hotel may cost, and for whom it is different', async () => {
+  const { page } = eve
+  await page.goto('/')
+  await openFromMenu(page, 'Policy and rules')
+  await page.getByRole('button', { name: /^City of the company: / }).click()
+  await page.getByRole('combobox', { name: 'City' }).fill('Lyon')
+  await page.getByRole('option', { name: /^Lyon/ }).first().click()
+  await page.getByRole('button', { name: 'Take this city' }).click()
+  // What is typed waits until the hotels are written.
+  await steps.writeNights(page)
+  await steps.pasteNights(page)
+  await steps.tryOfficialNights(eve)
+  await page.getByRole('link', { name: 'Policy and rules' }).last().click()
+  await expect(page.getByText(/^2 places, everywhere else EUR.120$/)).toBeVisible()
+  await expect(page.getByText('1 change is not saved yet.')).toBeVisible()
+  await page.getByRole('button', { name: /^A night in a hotel: / }).click()
+  await page.getByRole('radio', { name: 'Warns' }).check()
+  await page.getByRole('button', { name: 'Write something: In your own words' }).click()
+  await page.getByRole('textbox', { name: 'In your own words' }).fill('Ask first.\n\nThen book.')
+  await page.getByRole('button', { name: 'Done' }).click()
+  await steps.savePolicy(page)
+  // The paragraphs of the company stay paragraphs.
+  expect(await page.getByText('Then book.').innerText()).toBe('Ask first.\n\nThen book.')
+  await page.getByText('History', { exact: true }).click()
+  await expect(page.getByText(/^A night, Geneva: EUR.190\. New\.$/)).toBeVisible()
+  await checkPage(page, 'Policy and rules')
+  await page.getByRole('link', { name: /^Exceptions for a team/ }).click()
+  await checkPage(page, 'Exceptions for a team')
+})
+
 test('before a trip, somebody reads what it may cost, and when to book', async () => {
   const { version, rules } = await answerOf<{ version: number; rules: object }>(eve.ask('GET', '/api/policy'))
   const meals = { country: null, breakfast: 15_00, lunch: 25_00, dinner: 40_00, day: 75_00 }
@@ -598,7 +628,7 @@ test('the answers of a question on the last line of the review are not under the
 test('every page of the expenses has been checked', async () => {
   const paths: string[] = Object.values(EXPENSE_PATHS)
   for (const [person, name, heading] of [
-    [eve, 'Rules', 'Rules'],
+    [eve, 'Policy and rules', 'Policy and rules'],
     [eve, 'Mileage rates', 'Mileage rates'],
     [eve, 'Look', 'Look'],
     [emma, 'New expense', 'New expense'],

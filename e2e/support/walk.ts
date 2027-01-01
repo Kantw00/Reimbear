@@ -20,7 +20,10 @@ export const MENU: readonly Entry[] = [
   { name: 'Members', heading: 'Members', path: '/members', roles: ['admin'] },
   { name: 'Teams', heading: 'Teams', path: '/settings/people', roles: ['admin'] },
   { name: 'Categories', heading: 'Categories', path: '/settings/categories', roles: ['admin', 'accountant'] },
-  { name: 'Rules', heading: 'Rules', path: '/settings/rules', roles: ['admin', 'accountant'] },
+  {
+    ...{ name: 'Policy and rules', heading: 'Policy and rules', path: '/settings/rules' },
+    roles: ['admin', 'accountant'],
+  },
   { name: 'Accounting', heading: 'Accounting', path: '/settings/accounting', roles: ['admin', 'accountant'] },
   {
     ...{ name: 'Mileage rates', heading: 'Mileage rates', path: '/settings/mileage' },

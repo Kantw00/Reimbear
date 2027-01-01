@@ -1,8 +1,7 @@
-import { isCountry, type Level } from '@reimbear/core'
+import { isCountry } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
-import type { Category, SpendingRule } from '../configure/types.ts'
-import { changeRule, removeRule } from '../Rules/ruleDraft.ts'
+import type { Category } from '../configure/types.ts'
 
 /** What a person can change of a category. */
 export type CategoryFields = Pick<Category, 'name' | 'kind' | 'needsAttendees'> &
@@ -55,25 +54,4 @@ export async function saveCategory(
   if (Object.keys(changes).length === 0) return null
   const { error } = await api.PATCH('/api/categories/{id}', { params: { path: { id } }, body: changes })
   return error ? codeOf(error) : null
-}
-
-export type Limit = { amount: number; level: Level }
-
-/** Writes, changes or removes the limit of a category. Gives the code of a refusal. */
-export async function saveLimit(
-  { categoryId, newId }: { categoryId: string; newId: string },
-  saved: SpendingRule | undefined,
-  limit: Limit | null,
-): Promise<string | null> {
-  if (saved === undefined) {
-    if (limit === null) return null
-    const { error, response } = await api.POST('/api/rules', {
-      body: { id: newId, kind: 'limit', categoryId, ...limit },
-    })
-    if (error) return codeOf(error)
-    // As for the category: the server kept what an earlier try said.
-    return response.status === 200 ? changeRule(newId, limit) : null
-  }
-  if (limit === null) return removeRule(saved)
-  return changeRule(saved.id, changedFields<Limit>({ amount: saved.amount ?? 0, level: saved.level }, limit), saved)
 }

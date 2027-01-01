@@ -15,6 +15,7 @@
     "usedAgain": "Wieder wählbar: {{name}}.",
     "levels": {
       "off": "Aus",
+      "inform": "Informiert",
       "warn": "Warnt",
       "block": "Sperrt"
     },
@@ -75,7 +76,13 @@
     "missingText": "Die Prüfung bleibt bei einer Ausgabe einer solchen Kategorie stehen. Die Buchhaltung gibt jeder eine Nummer und einen Namen.",
     "noAccount": "Noch kein Konto",
     "noLimit": "Keine Limite",
-    "limit": "{{amount}} pro Ausgabe",
+    "limit": {
+      "expense": "{{amount}} pro Ausgabe",
+      "person": "{{amount}} pro Person",
+      "day": "{{amount}} pro Tag",
+      "month": "{{amount}} pro Monat",
+      "year": "{{amount}} pro Jahr"
+    },
     "empty": "Es gibt noch keine Kategorie. Um eine Ausgabe zu senden, braucht es mindestens eine.",
     "form": {
       "name": "Name",
@@ -83,9 +90,6 @@
       "kind": "Art des Belegs",
       "kindHint": "Diese Kategorie wird vorgeschlagen, wenn ein solcher Beleg gelesen wird.",
       "kindNone": "Keine: man wählt sie selbst",
-      "limit": "Limite für eine Ausgabe",
-      "limitWrong": "Das ist kein Betrag. Korrigieren Sie ihn oder lassen Sie das Feld leer, wenn es keine Limite gibt.",
-      "level": "Über der Limite",
       "attendees": "Fragen, wer dabei war",
       "attendeesHint": "Eine Ausgabe dieser Kategorie kann ohne die Namen nicht gesendet werden.",
       "accounts": "Für die Buchhaltung",
@@ -97,9 +101,7 @@
       "vatAccountName": "Name des MWST-Kontos",
       "vatMissing": "MWST wird zurückgefordert, aber das MWST-Konto oder sein Name ist leer. Erfassen Sie beides oder setzen Sie den Anteil auf 0.",
       "recovery": "Zurückgeforderte MWST, in Prozent",
-      "recoveryWrong": "Geben Sie eine ganze Zahl von 0 bis 100 ein.",
-      "limitNotSaved": "Die Kategorie ist gespeichert, aber ihre Limite nicht.",
-      "limitShut": "Niemand kann mehr eine Ausgabe der Kategorie {{name}} senden: Ihre Limite ist 0, und sie sperrt. Soll es keine Limite geben, lassen Sie das Feld leer."
+      "recoveryWrong": "Geben Sie eine ganze Zahl von 0 bis 100 ein."
     },
     "kinds": {
       "meal": "Verpflegung",
@@ -133,29 +135,18 @@
       "codeHint": "So, wie Ihre Buchhaltungssoftware es kennt.",
       "nameMissing": "Geben Sie den Namen des Projekts ein.",
       "saved": "Projekt gespeichert: {{name}}."
-    }
+    },
+    "limitWhere": "Die Limite einer Kategorie gehört zur Richtlinie, unter «Weitere Limiten».",
+    "limitLink": "Richtlinie öffnen"
   },
   "rules": {
-    "intro": "Was Reimbear bei jeder Ausgabe prüft. Was schon gesendet ist, behält die Regeln seines Tages.",
-    "title": "Regeln für jede Ausgabe",
-    "explain": "Jede Ausgabe kann gespeichert werden. Eine Regel, die warnt, lässt sie durch und zeigt sie der vorgesetzten Person. Eine Regel, die sperrt, hält die Ausgabe zurück: Bis sie korrigiert ist, kann sie nicht gesendet werden, weder allein noch in einer Spesenabrechnung.",
     "readOnly": "Die Administration legt diese Regeln fest.",
-    "limits": "Die Limite einer Kategorie wird bei der Kategorie selbst festgelegt.",
-    "limitsLink": "Kategorien öffnen",
-    "more": "Mehr",
-    "moreOf": "{{action}}: {{rule}}",
     "receipt": {
       "name": "Fehlender Beleg",
-      "text": "Eine Ausgabe über {{currency}} <amount/> braucht einen Beleg.",
-      "more": "Eine Autofahrt braucht nie einen Beleg. Wer einen verloren hat, sagt wie, und die genehmigende Person entscheidet.",
-      "amount": "Betrag, ab dem ein Beleg nötig ist",
-      "wrong": "Geben Sie einen Betrag ein, zum Beispiel 20 oder 0."
+      "more": "Eine Autofahrt braucht nie einen Beleg. Wer einen verloren hat, sagt wie, und die genehmigende Person entscheidet."
     },
     "late": {
       "name": "Späte Ausgabe",
-      "text": "Eine Ausgabe ist nach <days/> Tagen zu spät.",
-      "days": "Tage, bis eine Ausgabe zu spät ist",
-      "wrong": "Geben Sie eine Anzahl Tage von 1 bis 366 ein.",
       "count_one": "{{count}} Tag",
       "count_other": "{{count}} Tage",
       "few_one": "Niemand kann eine Ausgabe mehr senden, die älter als {{count}} Tag ist. Wer sie bezahlt hat, bekommt sie dann nicht erstattet, bis die Administration diese Regel ändert.",
@@ -163,12 +154,8 @@
     },
     "duplicate": {
       "name": "Mögliche Doppelerfassung",
-      "text": "Zwei Ausgaben sind wahrscheinlich dieselbe.",
       "more": "Dieselbe Datei steckt schon in einer Ausgabe des Unternehmens, oder dieselbe Person hat eine andere Ausgabe mit gleichem Datum, Betrag und Händler."
     },
-    "unsaved": "Ihre Änderungen an den Regeln sind noch nicht gespeichert.",
-    "save": "Regeln speichern",
-    "saved": "Regeln gespeichert. Sie gelten für alles, was noch nicht gesendet ist.",
     "country": {
       "title": "Was Reimbear über Ihr Land weiss",
       "fixed": "Bei der Erstellung des Unternehmens festgelegt. Es kann nicht geändert werden.",

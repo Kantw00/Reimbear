@@ -15,6 +15,7 @@
     "usedAgain": "On peut de nouveau choisir : {{name}}.",
     "levels": {
       "off": "Inactive",
+      "inform": "Informe",
       "warn": "Avertit",
       "block": "Bloque"
     },
@@ -75,7 +76,13 @@
     "missingText": "La vérification s’arrête à une dépense d’une telle catégorie. Un comptable donne à chacune un numéro et un nom.",
     "noAccount": "Pas encore de compte",
     "noLimit": "Sans limite",
-    "limit": "{{amount}} par dépense",
+    "limit": {
+      "expense": "{{amount}} par dépense",
+      "person": "{{amount}} par personne",
+      "day": "{{amount}} par jour",
+      "month": "{{amount}} par mois",
+      "year": "{{amount}} par an"
+    },
     "empty": "Il n’y a pas encore de catégorie. Il en faut au moins une pour envoyer une dépense.",
     "form": {
       "name": "Nom",
@@ -83,9 +90,6 @@
       "kind": "Type de justificatif",
       "kindHint": "Cette catégorie est proposée à la lecture d’un justificatif de ce type.",
       "kindNone": "Aucun : on la choisit soi-même",
-      "limit": "Limite pour une dépense",
-      "limitWrong": "Ce n’est pas un montant. Corrigez-le, ou laissez le champ vide pour ne pas fixer de limite.",
-      "level": "Au-dessus de la limite",
       "attendees": "Demander qui était présent",
       "attendeesHint": "Une dépense de cette catégorie ne peut pas être envoyée sans les noms.",
       "accounts": "Pour la comptabilité",
@@ -97,9 +101,7 @@
       "vatAccountName": "Nom du compte de TVA",
       "vatMissing": "La TVA est récupérée, mais le compte de TVA ou son nom est vide. Saisissez les deux, ou mettez la part à 0.",
       "recovery": "TVA récupérée, en pour cent",
-      "recoveryWrong": "Saisissez un nombre entier de 0 à 100.",
-      "limitNotSaved": "La catégorie est enregistrée, mais pas sa limite.",
-      "limitShut": "Plus personne ne peut envoyer une dépense de la catégorie {{name}} : sa limite est 0, et elle bloque. Pour ne pas avoir de limite, laissez le champ vide."
+      "recoveryWrong": "Saisissez un nombre entier de 0 à 100."
     },
     "kinds": {
       "meal": "Repas",
@@ -133,29 +135,18 @@
       "codeHint": "Tel que votre logiciel comptable le connaît.",
       "nameMissing": "Saisissez le nom du projet.",
       "saved": "Projet enregistré : {{name}}."
-    }
+    },
+    "limitWhere": "La limite d’une catégorie fait partie de la politique, sous « Autres limites ».",
+    "limitLink": "Ouvrir la politique"
   },
   "rules": {
-    "intro": "Ce que Reimbear vérifie pour chaque dépense. Ce qui est déjà envoyé garde les règles de son jour.",
-    "title": "Règles pour chaque dépense",
-    "explain": "Toute dépense peut être enregistrée. Une règle qui avertit la laisse passer et la signale au responsable. Une règle qui bloque retient la dépense : tant qu’elle n’est pas corrigée, elle ne peut pas être envoyée, ni seule ni dans une note de frais.",
     "readOnly": "Un administrateur fixe ces règles.",
-    "limits": "La limite d’une catégorie se fixe avec la catégorie elle-même.",
-    "limitsLink": "Ouvrir les catégories",
-    "more": "Détails",
-    "moreOf": "{{action}} : {{rule}}",
     "receipt": {
       "name": "Justificatif manquant",
-      "text": "Au-delà de {{currency}} <amount/>, il faut un justificatif.",
-      "more": "Un trajet en voiture n’exige jamais de justificatif. Qui en a perdu un explique comment, et l’approbateur décide.",
-      "amount": "Montant à partir duquel un justificatif est exigé",
-      "wrong": "Saisissez un montant, par exemple 20 ou 0."
+      "more": "Un trajet en voiture n’exige jamais de justificatif. Qui en a perdu un explique comment, et l’approbateur décide."
     },
     "late": {
       "name": "Dépense tardive",
-      "text": "Une dépense est tardive après <days/> jours.",
-      "days": "Nombre de jours avant qu’une dépense soit tardive",
-      "wrong": "Saisissez un nombre de jours de 1 à 366.",
       "count_one": "{{count}} jour",
       "count_other": "{{count}} jours",
       "few_one": "Plus personne ne peut envoyer une dépense qui a plus de {{count}} jour. La personne n’est alors pas remboursée tant qu’un administrateur n’a pas changé cette règle.",
@@ -163,12 +154,8 @@
     },
     "duplicate": {
       "name": "Doublon probable",
-      "text": "Deux dépenses sont probablement la même.",
       "more": "Le même fichier est déjà dans une dépense de l’entreprise, ou la même personne a une autre dépense à la même date, du même montant et chez le même commerçant."
     },
-    "unsaved": "Vos modifications des règles ne sont pas encore enregistrées.",
-    "save": "Enregistrer les règles",
-    "saved": "Règles enregistrées. Elles valent pour tout ce qui n’est pas encore envoyé.",
     "country": {
       "title": "Ce que Reimbear sait de votre pays",
       "fixed": "Fixé à la création de l’entreprise. Il ne peut pas être modifié.",

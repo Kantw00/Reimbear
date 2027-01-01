@@ -189,11 +189,11 @@ The installer writes them to `.env`, and asks before it replaces ports that you 
 
 The setup token works for the first company only: whoever has it afterwards can do nothing with it.
 
-Then go through the settings with your accountant: **Categories**, **Rules**, **Accounting** and **Mileage rates**. Reimbear names no account by itself. What else you enter depends on the country.
+Then go through the settings with your accountant: **Categories**, **Policy and rules**, **Accounting** and **Mileage rates**. Reimbear names no account by itself. What else you enter depends on the country.
 
 ### In the European Union and Switzerland
 
-Reimbear brings the VAT rates of the 28 countries, the official mileage rates where a country publishes one and the company keeps its accounts in the currency of that country, the years for which receipts are kept, and the file for the bank in euros and in Swiss francs. The VAT rates were read in official sources, the rest in public ones, not all of them official. No accountant has confirmed any of it yet. **Rules** shows the sources for your country.
+Reimbear brings the VAT rates of the 28 countries, the official mileage rates where a country publishes one and the company keeps its accounts in the currency of that country, the years for which receipts are kept, and the file for the bank in euros and in Swiss francs. The VAT rates were read in official sources, the rest in public ones, not all of them official. No accountant has confirmed any of it yet. **Policy and rules** shows the sources for your country.
 
 ### In every other country
 
@@ -203,7 +203,7 @@ Reimbear has no rules for these countries, and guesses none. It brings what is t
 |---|---|---|
 | Tax rates, and the share that you claim back. Only if your company gets tax back | **Accounting** | Taxes stay in the cost, as the receipt prints them |
 | What a kilometre or a mile pays. An administrator sets the first rate from the day of the oldest trip, because a trip needs a rate that counted on its day | **Mileage rates** | Nobody can enter a trip |
-| How long receipts are kept | **Rules** | Nothing that was sent is erased |
+| How long receipts are kept | **Policy and rules** | Nothing that was sent is erased |
 | The account that the company pays from, if you want the list | **Payments** | You pay each person yourself and mark it |
 
 **My expenses** shows an administrator which rates and which period are still missing. The choice between kilometres and miles is on the page **Company**.

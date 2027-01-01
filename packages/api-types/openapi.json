@@ -14322,7 +14322,7 @@
                           "exceptions"
                         ]
                       },
-                      "description": "The same of every team, for whoever may change the policy"
+                      "description": "The same of every team, for whoever may change the policy and for accounting"
                     }
                   },
                   "required": [
@@ -15669,7 +15669,7 @@
                           "exceptions"
                         ]
                       },
-                      "description": "The same of every team, for whoever may change the policy"
+                      "description": "The same of every team, for whoever may change the policy and for accounting"
                     }
                   },
                   "required": [
@@ -15770,6 +15770,23 @@
     "/api/policy/places": {
       "get": {
         "summary": "Lists the amounts for a night in a hotel: everywhere else first, then by country. Whoever may not change them sees none while the rule is off",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr",
+                "de",
+                "it"
+              ]
+            },
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "description": "That of the names. Without it, the one of the account"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -15809,6 +15826,14 @@
                           },
                           "amount": {
                             "type": "integer"
+                          },
+                          "region": {
+                            "type": "string",
+                            "enum": [
+                              "paris-region",
+                              "canary-islands"
+                            ],
+                            "description": "The region of the official list that the city is in. Its cities have one amount there"
                           }
                         },
                         "required": [
@@ -15999,7 +16024,7 @@
         }
       },
       "put": {
-        "summary": "Takes a whole list of places with their amounts. Those that are not in it stay",
+        "summary": "Takes a whole list of places with their amounts, if each is still as it was seen. Those that are not in it stay",
         "requestBody": {
           "required": true,
           "content": {
@@ -16047,6 +16072,15 @@
                         "amount": {
                           "type": "number",
                           "description": "A whole number from 0 to 10000000000000. Any other is refused with 422 and its place or its rule"
+                        },
+                        "expectedAmount": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000000000,
+                          "description": "The amount that was seen there, and null where there was none. When another one is there now, nothing of the list is taken. Without it, nobody compares"
                         }
                       },
                       "required": [
@@ -16132,8 +16166,16 @@
                     "code": {
                       "type": "string",
                       "enum": [
+                        "CHANGED_MEANWHILE",
                         "LIMIT_REACHED"
                       ]
+                    },
+                    "what": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Which of the values are meant: codes, ids, names of cities or of rules, or `everywhere`"
                     }
                   }
                 }
@@ -16408,6 +16450,1431 @@
                       "type": "string",
                       "enum": [
                         "CHANGED_MEANWHILE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policy/example": {
+      "get": {
+        "summary": "Gives a whole policy to start from, in the currency of the company. Nothing of it is stored",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rules": {
+                      "type": "object",
+                      "properties": {
+                        "meals": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                "block",
+                                null
+                              ],
+                              "description": "Null when the rule is off"
+                            },
+                            "amounts": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "country": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "pattern": "^[A-Z]{2}$"
+                                  },
+                                  "breakfast": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 10000000000000
+                                  },
+                                  "lunch": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 10000000000000
+                                  },
+                                  "dinner": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 10000000000000
+                                  },
+                                  "day": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 10000000000000
+                                  }
+                                },
+                                "required": [
+                                  "country",
+                                  "breakfast",
+                                  "lunch",
+                                  "dinner",
+                                  "day"
+                                ]
+                              },
+                              "maxItems": 300,
+                              "description": "For one person. The line without a country is for everywhere, and counts where a country has no amount. A country whose four amounts are null is not kept"
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "amounts"
+                          ]
+                        },
+                        "guests": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                "block",
+                                null
+                              ],
+                              "description": "Null when the rule is off"
+                            },
+                            "amount": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0,
+                              "maximum": 10000000000000,
+                              "description": "For each person at the table"
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "amount"
+                          ]
+                        },
+                        "hotels": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                "block",
+                                null
+                              ],
+                              "description": "Null when the rule is off"
+                            }
+                          },
+                          "required": [
+                            "level"
+                          ]
+                        },
+                        "hotelBooking": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                null
+                              ],
+                              "description": "It is only read. Null when the rule is off"
+                            },
+                            "days": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 366
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "days"
+                          ]
+                        },
+                        "shortFlight": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                null
+                              ],
+                              "description": "It never blocks: the ticket is bought. Null when the rule is off"
+                            },
+                            "days": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 366
+                            },
+                            "travelClass": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "economy",
+                                "premium-economy",
+                                "business",
+                                "first",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "days",
+                            "travelClass"
+                          ]
+                        },
+                        "longFlight": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                null
+                              ],
+                              "description": "It never blocks: the ticket is bought. Null when the rule is off"
+                            },
+                            "days": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 366
+                            },
+                            "travelClass": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "economy",
+                                "premium-economy",
+                                "business",
+                                "first",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "days",
+                            "travelClass"
+                          ]
+                        },
+                        "longFlightFromKm": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20100,
+                          "description": "A flight is long above this distance in a straight line. Within Europe it never is"
+                        },
+                        "city": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "country": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{2}$"
+                            },
+                            "city": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "cityId": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 2147483647,
+                              "description": "The number of the city in the list of cities. Null for one that was typed"
+                            }
+                          },
+                          "required": [
+                            "country",
+                            "city",
+                            "cityId"
+                          ],
+                          "description": "Where the company is"
+                        },
+                        "train": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                null
+                              ],
+                              "description": "It is only read. Null when the rule is off"
+                            },
+                            "travelClass": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "second",
+                                "first",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "travelClass"
+                          ]
+                        },
+                        "limits": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "categoryId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "maxLength": 36
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": [
+                                  "expense",
+                                  "person",
+                                  "day",
+                                  "month",
+                                  "year"
+                                ]
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10000000000000
+                              },
+                              "level": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "inform",
+                                  "warn",
+                                  "block",
+                                  null
+                                ],
+                                "description": "Null when the rule is off"
+                              }
+                            },
+                            "required": [
+                              "categoryId",
+                              "unit",
+                              "amount",
+                              "level"
+                            ]
+                          },
+                          "maxItems": 500
+                        },
+                        "receipt": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                "block",
+                                null
+                              ],
+                              "description": "Null when the rule is off"
+                            },
+                            "above": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0,
+                              "maximum": 10000000000000
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "above"
+                          ]
+                        },
+                        "delay": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                "block",
+                                null
+                              ],
+                              "description": "Null when the rule is off"
+                            },
+                            "days": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 366
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "days"
+                          ]
+                        },
+                        "duplicate": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "inform",
+                                "warn",
+                                "block",
+                                null
+                              ],
+                              "description": "Null when the rule is off"
+                            }
+                          },
+                          "required": [
+                            "level"
+                          ]
+                        },
+                        "neverPaid": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "maxItems": 50
+                        },
+                        "words": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 5000
+                        }
+                      },
+                      "required": [
+                        "meals",
+                        "guests",
+                        "hotels",
+                        "hotelBooking",
+                        "shortFlight",
+                        "longFlight",
+                        "longFlightFromKm",
+                        "city",
+                        "train",
+                        "limits",
+                        "receipt",
+                        "delay",
+                        "duplicate",
+                        "neverPaid",
+                        "words"
+                      ]
+                    },
+                    "nights": {
+                      "type": "object",
+                      "properties": {
+                        "elsewhere": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "elsewhere"
+                      ]
+                    },
+                    "meals": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "country": {
+                          "type": "string",
+                          "description": "The one whose amounts these are"
+                        },
+                        "isConverted": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "publisher": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "reference": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "date": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[12]"
+                            },
+                            "validFrom": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date",
+                              "pattern": "^[12]"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "publisher",
+                            "title",
+                            "reference",
+                            "date",
+                            "validFrom",
+                            "url"
+                          ]
+                        },
+                        "splitBy": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "publisher": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "reference": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "date": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[12]"
+                            },
+                            "validFrom": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date",
+                              "pattern": "^[12]"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "publisher",
+                            "title",
+                            "reference",
+                            "date",
+                            "validFrom",
+                            "url"
+                          ],
+                          "description": "By what an amount for a day was split into meals"
+                        }
+                      },
+                      "required": [
+                        "country",
+                        "isConverted",
+                        "source",
+                        "splitBy"
+                      ],
+                      "description": "Where the amounts for meals come from. Null without an exchange rate: there are none then"
+                    },
+                    "nightsFrom": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[12]"
+                        },
+                        "validFrom": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date",
+                          "pattern": "^[12]"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "date",
+                        "validFrom",
+                        "url"
+                      ],
+                      "description": "Where the amount for a night comes from. Null: it is a round number"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "rules",
+                    "nights",
+                    "meals",
+                    "nightsFrom"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policy/places/read": {
+      "post": {
+        "summary": "Finds the places that the lines of a spreadsheet name, and changes nothing",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "fr",
+                      "de",
+                      "it"
+                    ],
+                    "description": "The one in which cities are named"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "city": {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "country": {
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "description": "A country by its name in one of the four languages or by its code. An empty city is the whole country"
+                  }
+                },
+                "required": [
+                  "language",
+                  "lines"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "problem": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "country",
+                              "city",
+                              "twice",
+                              null
+                            ],
+                            "description": "Why the line is no place: one of its parts, or a line before it that is about the same place"
+                          },
+                          "country": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "city": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "cityId": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Null for a city that the list of cities does not have"
+                          },
+                          "current": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "The amount that the company has there"
+                          }
+                        },
+                        "required": [
+                          "problem",
+                          "country",
+                          "city",
+                          "cityId",
+                          "current"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "lines"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policy/places/remove": {
+      "post": {
+        "summary": "Removes many places at once, if the amount of each is still the expected one",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "places": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "maxLength": 36
+                        },
+                        "expectedAmount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000000000
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "expectedAmount"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 2000
+                  }
+                },
+                "required": [
+                  "places"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "integer",
+                      "description": "How many were there"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "CHANGED_MEANWHILE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policy/official-nights": {
+      "get": {
+        "summary": "Gives the amounts for hotel nights that the German Finance Ministry publishes for tax purposes, in the currency of the company and beside what it has",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr",
+                "de",
+                "it"
+              ]
+            },
+            "in": "query",
+            "name": "language",
+            "required": true,
+            "description": "The one in which cities are named"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[12]"
+                        },
+                        "validFrom": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date",
+                          "pattern": "^[12]"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "date",
+                        "validFrom",
+                        "url"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "object",
+                      "properties": {
+                        "rate": {
+                          "type": "string",
+                          "description": "What a euro is worth in the currency of the company"
+                        },
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[12]"
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "ecb",
+                            "ec-monthly"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "rate",
+                        "day",
+                        "source"
+                      ]
+                    },
+                    "nights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "country": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "cityId": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "region": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "paris-region",
+                              "canary-islands"
+                            ],
+                            "description": "The region of the official list that the city is in. Its cities have one amount there"
+                          },
+                          "euros": {
+                            "type": "integer",
+                            "description": "In cents, as it was published"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "description": "In the currency of the company, rounded"
+                          },
+                          "current": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "The amount that the company has for this place"
+                          },
+                          "isCovered": {
+                            "type": "boolean",
+                            "description": "Whether the company has an amount that counts there: for the place, or for its whole country"
+                          }
+                        },
+                        "required": [
+                          "country",
+                          "city",
+                          "cityId",
+                          "region",
+                          "euros",
+                          "amount",
+                          "current",
+                          "isCovered"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "currency",
+                    "rate",
+                    "nights"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_UNKNOWN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Takes these amounts over, if the exchange rate is still the one that was seen",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "add",
+                      "replace"
+                    ],
+                    "description": "Only where the company has no amount that counts, or also in place of its amounts"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "fr",
+                      "de",
+                      "it"
+                    ],
+                    "description": "The one in which cities are named"
+                  },
+                  "rate": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "description": "The one that was read with the list"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "language",
+                  "rate"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "integer",
+                      "description": "How many are new"
+                    },
+                    "changed": {
+                      "type": "integer",
+                      "description": "How many have another amount now"
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "description": "How many are as before"
+                    },
+                    "taken": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "before": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 10000000000000,
+                            "description": "The amount that was there. Null for a place that is new"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000000000000
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "before",
+                          "amount"
+                        ]
+                      },
+                      "description": "The places that are new or have another amount now, by which this can be undone"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "changed",
+                    "unchanged",
+                    "taken"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_UNKNOWN"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "CHANGED_MEANWHILE",
+                        "LIMIT_REACHED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policy/official-nights/undo": {
+      "post": {
+        "summary": "Undoes that, but for the places that somebody changed or removed since",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "places": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "maxLength": 36
+                        },
+                        "before": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000000000,
+                          "description": "The amount that was there. Null for a place that is new"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000000000
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "before",
+                        "amount"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "description": "As they were answered when the list was taken over"
+                  }
+                },
+                "required": [
+                  "places"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "undone": {
+                      "type": "integer",
+                      "description": "How many are as before the list"
+                    },
+                    "left": {
+                      "type": "integer",
+                      "description": "How many stay, because somebody changed or removed them since"
+                    }
+                  },
+                  "required": [
+                    "undone",
+                    "left"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN"
                       ]
                     }
                   }

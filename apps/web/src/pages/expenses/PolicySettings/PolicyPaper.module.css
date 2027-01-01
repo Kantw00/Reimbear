@@ -1,0 +1,55 @@
+/* On a phone the ground reaches the edges of the screen, so that the paper keeps the width that its lines need. */
+.stage {
+  margin-inline: calc(var(--rb-space-4) * -1);
+  padding: var(--rb-space-3) var(--rb-space-2) var(--rb-space-6);
+  background: var(--rb-highlight);
+}
+
+.shadow {
+  position: relative;
+}
+
+/* The shadow is a layer of its own, so that its opacity does not reach the paper. */
+.shadow::before {
+  position: absolute;
+  inset: 0.75rem 0.25rem 0;
+  background: var(--rb-scrim);
+  opacity: 0.18;
+  content: "";
+  filter: blur(0.625rem);
+}
+
+/* The lower edge is torn by a row of teeth cut out of the paper. */
+.sheet {
+  container-type: inline-size;
+  position: relative;
+  padding: var(--rb-space-5) var(--rb-space-4) calc(var(--rb-space-6) + 0.75rem);
+  background: var(--rb-background);
+  color: var(--rb-text);
+  mask:
+    conic-gradient(from -45deg at 50% 100%, var(--rb-text) 90deg, transparent 0) 50% 100% / 1.1875rem 0.59375rem
+    repeat-x,
+    linear-gradient(var(--rb-text) 0 0) 0 0 / 100% calc(100% - 0.5625rem) no-repeat;
+}
+
+@media (min-width: 45rem) {
+  .stage {
+    margin-inline: 0;
+    padding: var(--rb-space-6);
+    border-radius: var(--rb-radius);
+  }
+
+  .sheet {
+    padding: var(--rb-space-7) var(--rb-space-7) calc(var(--rb-space-7) + 0.75rem);
+  }
+}
+
+@media (min-width: 45rem) and (max-width: 64rem) {
+  .stage {
+    padding: var(--rb-space-4);
+  }
+
+  .sheet {
+    padding: var(--rb-space-6) var(--rb-space-5) calc(var(--rb-space-6) + 0.75rem);
+  }
+}

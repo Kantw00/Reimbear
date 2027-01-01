@@ -10,5 +10,11 @@
   "DELETE /api/policy/places/:id | settings.manage | - | 300/3600 person:settings",
   "POST /api/policy/exceptions | settings.manage | - | 300/3600 person:settings",
   "PATCH /api/policy/exceptions/:id | settings.manage | - | 300/3600 person:settings",
-  "DELETE /api/policy/exceptions/:id | settings.manage | - | 300/3600 person:settings"
+  "DELETE /api/policy/exceptions/:id | settings.manage | - | 300/3600 person:settings",
+  "GET /api/policy/example | settings.manage | -",
+  "POST /api/policy/places/read | settings.manage | - | 600/3600 person:place-lists",
+  "POST /api/policy/places/remove | settings.manage | - | 300/3600 person:settings",
+  "GET /api/policy/official-nights | settings.manage | -",
+  "POST /api/policy/official-nights | settings.manage | - | 300/3600 person:settings",
+  "POST /api/policy/official-nights/undo | settings.manage | - | 300/3600 person:settings"
 ]

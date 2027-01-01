@@ -247,12 +247,12 @@ test('a company in Tokyo pays a receipt with two rates, without decimals and wit
     await confirmed(page, 'Saved')
     await checkPage(page, 'Accounting')
     // Longer than the ten years that are usual elsewhere.
-    await openFromMenu(page, 'Rules')
+    await openFromMenu(page, 'Policy and rules')
     await page.getByRole('button', { name: 'Change: How long receipts are kept' }).click()
     await fill(page, 'Number of years', '11')
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
     await confirmed(page, 'Saved. Receipts are kept for 11 years.')
-    await checkPage(page, 'Rules')
+    await checkPage(page, 'Policy and rules')
   })
 
   await test.step('Yuki types a receipt with food to take away at 8% and a meal at 10%', async () => {

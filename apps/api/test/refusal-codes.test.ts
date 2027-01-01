@@ -62,7 +62,9 @@ const REFUSALS: Record<string, readonly string[]> = {
     ...['AMOUNT_INVALID', 'PLACE_INVALID', 'PLACE_TWICE'],
   ],
   'POST /policy/places': ['PLACE_EXISTS', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY'],
-  'PUT /policy/places': ['PLACE_TWICE', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY', 'AMOUNT_INVALID', 'PLACE_INVALID'],
+  'PUT /policy/places': [
+    ...['CHANGED_MEANWHILE', 'PLACE_TWICE', 'LIMIT_REACHED', 'UNKNOWN_COUNTRY', 'AMOUNT_INVALID', 'PLACE_INVALID'],
+  ],
   'PATCH /policy/places/{id}': ['CHANGED_MEANWHILE'],
   'DELETE /policy/places/{id}': ['CHANGED_MEANWHILE'],
   'POST /policy/exceptions': [

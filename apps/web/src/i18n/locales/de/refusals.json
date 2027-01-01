@@ -210,6 +210,10 @@
     },
     "payment": {
       "TOO_MANY": "Das ist zu viel für eine Zahlung: Sie fasst höchstens {{reports}} Spesenabrechnungen. Wählen Sie weniger Personen aus und machen Sie eine zweite Zahlung."
+    },
+    "policy": {
+      "LIMIT_REACHED": "Es können höchstens 2000 sein. Entfernen Sie, was Sie nicht mehr brauchen, und versuchen Sie es erneut.",
+      "CHANGED_MEANWHILE": "Jemand anderes hat das inzwischen geändert. Schauen Sie, was jetzt dort steht, und versuchen Sie es erneut."
     }
   },
   "RATE_IN_THE_PAST": "Einen Satz für einen vergangenen Tag kann nur die Administration festlegen. Wählen Sie heute oder einen späteren Tag, oder wenden Sie sich an die Administration.",

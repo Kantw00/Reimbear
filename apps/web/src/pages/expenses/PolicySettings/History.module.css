@@ -1,0 +1,57 @@
+.history summary {
+  display: flex;
+  gap: var(--rb-space-2);
+  align-items: center;
+  width: fit-content;
+  min-height: var(--rb-target-size);
+  cursor: pointer;
+}
+
+.history summary h2 {
+  font-size: var(--rb-font-size-section-title);
+}
+
+.history summary::-webkit-details-marker {
+  display: none;
+}
+
+.history summary svg {
+  transition: transform var(--rb-duration) var(--rb-ease);
+}
+
+.history[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.changes,
+.changes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes > li {
+  display: grid;
+  gap: var(--rb-space-1) var(--rb-space-5);
+  padding-block: var(--rb-space-3);
+  border-top: 1px solid var(--rb-border);
+}
+
+.changes + button {
+  margin-top: var(--rb-space-3);
+}
+
+.who {
+  color: var(--rb-text-muted);
+}
+
+.who strong {
+  display: block;
+  color: var(--rb-text);
+}
+
+@media (min-width: 45rem) {
+  .changes > li {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+}

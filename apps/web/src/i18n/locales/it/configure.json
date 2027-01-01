@@ -15,6 +15,7 @@
     "usedAgain": "Di nuovo disponibile: {{name}}.",
     "levels": {
       "off": "Non attiva",
+      "inform": "Informa",
       "warn": "Avvisa",
       "block": "Blocca"
     },
@@ -75,7 +76,13 @@
     "missingText": "La verifica si ferma a una spesa di una di queste categorie. Un contabile dà a ciascuna un numero e un nome.",
     "noAccount": "Ancora nessun conto",
     "noLimit": "Nessun limite",
-    "limit": "{{amount}} per spesa",
+    "limit": {
+      "expense": "{{amount}} per spesa",
+      "person": "{{amount}} a persona",
+      "day": "{{amount}} al giorno",
+      "month": "{{amount}} al mese",
+      "year": "{{amount}} all’anno"
+    },
     "empty": "Non c’è ancora nessuna categoria. Ne serve almeno una per inviare una spesa.",
     "form": {
       "name": "Nome",
@@ -83,9 +90,6 @@
       "kind": "Tipo di giustificativo",
       "kindHint": "Questa categoria è proposta quando si legge un giustificativo di questo tipo.",
       "kindNone": "Nessuno: si sceglie da sé",
-      "limit": "Limite per una spesa",
-      "limitWrong": "Questo non è un importo. Lo corregga, oppure lasci il campo vuoto per non avere limiti.",
-      "level": "Oltre il limite",
       "attendees": "Chiedere chi era presente",
       "attendeesHint": "Una spesa di questa categoria non si può inviare senza i nomi.",
       "accounts": "Per la contabilità",
@@ -97,9 +101,7 @@
       "vatAccountName": "Nome del conto IVA",
       "vatMissing": "L’IVA si recupera, ma il conto IVA o il suo nome è vuoto. Inserisca entrambi, oppure metta la quota a 0.",
       "recovery": "IVA recuperata, in percentuale",
-      "recoveryWrong": "Inserisca un numero intero da 0 a 100.",
-      "limitNotSaved": "La categoria è salvata, ma il suo limite no.",
-      "limitShut": "Nessuno può più inviare una spesa della categoria {{name}}: il suo limite è 0, e blocca. Per non avere un limite, lasci vuoto il campo."
+      "recoveryWrong": "Inserisca un numero intero da 0 a 100."
     },
     "kinds": {
       "meal": "Pasto",
@@ -133,29 +135,18 @@
       "codeHint": "Come lo conosce il Suo software contabile.",
       "nameMissing": "Inserisca il nome del progetto.",
       "saved": "Progetto salvato: {{name}}."
-    }
+    },
+    "limitWhere": "Il limite di una categoria fa parte della politica, sotto «Altri limiti».",
+    "limitLink": "Aprire la politica"
   },
   "rules": {
-    "intro": "Ciò che Reimbear controlla per ogni spesa. Ciò che è già inviato mantiene le regole del suo giorno.",
-    "title": "Regole per ogni spesa",
-    "explain": "Ogni spesa si può salvare. Una regola che avvisa la lascia passare e la segnala al responsabile. Una regola che blocca trattiene la spesa: finché non è corretta non si può inviare, né da sola né in una nota spese.",
     "readOnly": "Un amministratore stabilisce queste regole.",
-    "limits": "Il limite di una categoria si stabilisce con la categoria stessa.",
-    "limitsLink": "Aprire le categorie",
-    "more": "Dettagli",
-    "moreOf": "{{action}}: {{rule}}",
     "receipt": {
       "name": "Giustificativo mancante",
-      "text": "Oltre {{currency}} <amount/> serve un giustificativo.",
-      "more": "Un viaggio in auto non richiede mai un giustificativo. Chi lo ha perso spiega come, e chi approva decide.",
-      "amount": "Importo da cui serve un giustificativo",
-      "wrong": "Inserisca un importo, per esempio 20 o 0."
+      "more": "Un viaggio in auto non richiede mai un giustificativo. Chi lo ha perso spiega come, e chi approva decide."
     },
     "late": {
       "name": "Spesa in ritardo",
-      "text": "Una spesa è in ritardo dopo <days/> giorni.",
-      "days": "Giorni prima che una spesa sia in ritardo",
-      "wrong": "Inserisca un numero di giorni da 1 a 366.",
       "count_one": "{{count}} giorno",
       "count_other": "{{count}} giorni",
       "few_one": "Nessuno può più inviare una spesa di oltre {{count}} giorno fa. Chi l’ha pagata non viene rimborsato finché un amministratore non modifica questa regola.",
@@ -163,12 +154,8 @@
     },
     "duplicate": {
       "name": "Probabile doppione",
-      "text": "Due spese sono probabilmente la stessa.",
       "more": "Lo stesso file è già in una spesa dell’azienda, oppure la stessa persona ha un’altra spesa con la stessa data, lo stesso importo e lo stesso esercente."
     },
-    "unsaved": "Le Sue modifiche alle regole non sono ancora salvate.",
-    "save": "Salvare le regole",
-    "saved": "Regole salvate. Valgono per tutto ciò che non è ancora inviato.",
     "country": {
       "title": "Che cosa sa Reimbear del Suo Paese",
       "fixed": "Stabilito alla creazione dell’azienda. Non si può modificare.",

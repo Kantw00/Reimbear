@@ -9,5 +9,6 @@ export {
   officialNights,
   officialRows,
 } from './official-nights.ts'
+export { plain, plainForms } from './plain.ts'
 export { cityByCode, cityByName, searchCities } from './search.ts'
 export { mainCountryOf } from './territories.ts'

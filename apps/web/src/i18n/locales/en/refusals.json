@@ -210,6 +210,10 @@
     },
     "payment": {
       "TOO_MANY": "This is too much for one payment: it takes at most {{reports}} reports. Choose fewer people, then make a second payment."
+    },
+    "policy": {
+      "LIMIT_REACHED": "There can be 2000 of them at most. Remove what you no longer need, then try again.",
+      "CHANGED_MEANWHILE": "Someone else changed this meanwhile. Look at what stands there now, then try again."
     }
   },
   "RATE_IN_THE_PAST": "A rate for a day that has passed can only be set by an administrator. Choose today or a later day, or ask an administrator.",

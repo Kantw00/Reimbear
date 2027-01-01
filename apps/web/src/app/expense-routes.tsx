@@ -13,6 +13,10 @@ import { Notices } from '../pages/expenses/Notices/Notices.tsx'
 import { Payments } from '../pages/expenses/Payments/Payments.tsx'
 import { People } from '../pages/expenses/People/People.tsx'
 import { Policy } from '../pages/expenses/Policy/Policy.tsx'
+import { HotelPlaces } from '../pages/expenses/PolicySettings/HotelPlaces.tsx'
+import { OfficialNights } from '../pages/expenses/PolicySettings/OfficialNights.tsx'
+import { PastePlaces } from '../pages/expenses/PolicySettings/PastePlaces.tsx'
+import { TeamExceptions } from '../pages/expenses/PolicySettings/TeamExceptions.tsx'
 import { ReceiptReading } from '../pages/expenses/ReceiptReading/ReceiptReading.tsx'
 import { Report } from '../pages/expenses/Report/Report.tsx'
 import { Review } from '../pages/expenses/Review/Review.tsx'
@@ -34,6 +38,10 @@ const PAGES = {
   payments: Payments,
   categories: Categories,
   rules: Rules,
+  policyPlaces: HotelPlaces,
+  policyPaste: PastePlaces,
+  policyOfficial: OfficialNights,
+  policyTeams: TeamExceptions,
   accounting: Accounting,
   mileageRates: MileageRates,
   people: People,

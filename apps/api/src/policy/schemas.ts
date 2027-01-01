@@ -114,6 +114,7 @@ export const exception = answer({
   amount: nullable({ type: 'integer' }),
   travelClass: maybe(TRAVEL_CLASSES),
 })
+const rulesAnswer = answer(sheetProperties((properties) => answer(properties), amount))
 const teamExceptions = answer({ id: text, name: text, exceptions: listOf(exception) })
 
 const language = { ...oneOf(LANGUAGES), description: 'That of the names. Without it, the one of the account' }
@@ -131,7 +132,7 @@ export const policyAnswer = answer(
     changedOn: { ...nullable(day), description: 'The day of the last change' },
     currency: { ...text, description: 'That of the company. Every amount is in its smallest unit' },
     rules: {
-      ...answer(sheetProperties((properties) => answer(properties), amount)),
+      ...rulesAnswer,
       description: 'What counts for everybody. Whoever may not change it does not see what a rule that is off says',
     },
     nights: {
@@ -144,7 +145,10 @@ export const policyAnswer = answer(
   },
   {
     version: { ...version, description: 'For whoever may change the policy' },
-    teams: { ...listOf(teamExceptions), description: 'The same of every team, for whoever may change the policy' },
+    teams: {
+      ...listOf(teamExceptions),
+      description: 'The same of every team, for whoever may change the policy and for accounting',
+    },
   },
 )
 
@@ -156,16 +160,33 @@ const placeProperties = {
   amount: { type: 'integer' },
 }
 export const placeAnswer = answer({ id: text, ...placeProperties })
-export const places = answer({ currency: text, places: listOf(placeAnswer) })
+const region = {
+  type: 'string',
+  enum: ['paris-region', 'canary-islands'],
+  description: 'The region of the official list that the city is in. Its cities have one amount there',
+}
+export const places = answer({
+  currency: text,
+  places: listOf(answer({ id: text, ...placeProperties }, { region })),
+})
 export const newPlace = closed({ id: uuid, ...place }, ['id', ...Object.keys(place)])
 export const placeChange = closed({ amount, expectedAmount: amount }, ['amount'])
 export const seenPlace = closed({ expectedAmount: amount })
 /** A line of a list, of which a refusal names what is wrong. */
-const listedPlace = {
+const neededPlace = {
   country: { ...nullable(text), description: 'Its code of two letters. Null for everywhere else' },
   city: nullable(text),
   cityId,
   amount: namedAmount,
+}
+const listedPlace = {
+  ...neededPlace,
+  expectedAmount: {
+    ...nullable(amount),
+    description:
+      'The amount that was seen there, and null where there was none. When another one is there now, nothing of the ' +
+      'list is taken. Without it, nobody compares',
+  },
 }
 export const placeList = closed(
   {
@@ -173,15 +194,148 @@ export const placeList = closed(
       ...oneOf(['add', 'replace']),
       description: 'What happens to a place that is there already: it keeps its amount, or gets that of the list',
     },
-    places: { ...listOf(closed(listedPlace, Object.keys(listedPlace))), minItems: 1, maxItems: MOST_PLACES },
+    places: { ...listOf(closed(listedPlace, Object.keys(neededPlace))), minItems: 1, maxItems: MOST_PLACES },
   },
   ['mode', 'places'],
 )
 const count = (description: string) => ({ type: 'integer', description })
-export const listOutcome = answer({
+const outcome = {
   added: count('How many are new'),
   changed: count('How many have another amount now'),
   unchanged: count('How many are as before'),
+}
+export const listOutcome = answer(outcome)
+
+export const placeRemoval = closed(
+  {
+    places: {
+      ...listOf(closed({ id: uuid, expectedAmount: amount }, ['id', 'expectedAmount'])),
+      minItems: 1,
+      maxItems: MOST_PLACES,
+    },
+  },
+  ['places'],
+)
+export const removed = answer({ removed: count('How many were there') })
+
+const neededLanguage = { ...oneOf(LANGUAGES), description: 'The one in which cities are named' }
+/** A cell of a spreadsheet, as it was copied. */
+const cell = { type: 'string', maxLength: 200 }
+export const pastedLines = closed(
+  {
+    language: neededLanguage,
+    lines: {
+      ...listOf(closed({ city: cell, country: cell }, ['city', 'country'])),
+      minItems: 1,
+      maxItems: MOST_PLACES,
+      description:
+        'A country by its name in one of the four languages or by its code. An empty city is the whole country',
+    },
+  },
+  ['language', 'lines'],
+)
+export const readLines = answer({
+  lines: listOf(
+    answer({
+      problem: {
+        ...maybe(['country', 'city', 'twice']),
+        description: 'Why the line is no place: one of its parts, or a line before it that is about the same place',
+      },
+      country: nullable(text),
+      city: nullable(text),
+      cityId: {
+        ...nullable({ type: 'integer' }),
+        description: 'Null for a city that the list of cities does not have',
+      },
+      current: { ...nullable({ type: 'integer' }), description: 'The amount that the company has there' },
+    }),
+  ),
+})
+
+const source = answer({
+  publisher: text,
+  title: text,
+  reference: nullable(text),
+  date: day,
+  validFrom: nullable(day),
+  url: text,
+})
+const euroRate = answer({
+  rate: { ...text, description: 'What a euro is worth in the currency of the company' },
+  day,
+  source: oneOf(['same', 'ecb', 'ec-monthly']),
+})
+export const inLanguage = closed({ language: neededLanguage }, ['language'])
+export const officialList = answer({
+  source,
+  currency: text,
+  rate: euroRate,
+  nights: listOf(
+    answer({
+      ...{ country: text, city: nullable(text), cityId: nullable({ type: 'integer' }), region: nullable(region) },
+      euros: { type: 'integer', description: 'In cents, as it was published' },
+      amount: { type: 'integer', description: 'In the currency of the company, rounded' },
+      current: { ...nullable({ type: 'integer' }), description: 'The amount that the company has for this place' },
+      isCovered: {
+        ...flag,
+        description: 'Whether the company has an amount that counts there: for the place, or for its whole country',
+      },
+    }),
+  ),
+})
+export const officialTaking = closed(
+  {
+    mode: {
+      ...oneOf(['add', 'replace']),
+      description: 'Only where the company has no amount that counts, or also in place of its amounts',
+    },
+    language: neededLanguage,
+    rate: { type: 'string', maxLength: 40, description: 'The one that was read with the list' },
+  },
+  ['mode', 'language', 'rate'],
+)
+const before = { ...nullable(amount), description: 'The amount that was there. Null for a place that is new' }
+export const officialOutcome = answer({
+  ...outcome,
+  taken: {
+    ...listOf(answer({ id: text, before, amount })),
+    description: 'The places that are new or have another amount now, by which this can be undone',
+  },
+})
+export const takenPlaces = closed(
+  {
+    places: {
+      ...listOf(closed({ id: uuid, before, amount }, ['id', 'before', 'amount'])),
+      ...{ minItems: 1, maxItems: MOST_PLACES },
+      description: 'As they were answered when the list was taken over',
+    },
+  },
+  ['places'],
+)
+export const undone = answer({
+  undone: count('How many are as before the list'),
+  left: count('How many stay, because somebody changed or removed them since'),
+})
+
+export const example = answer({
+  currency: text,
+  rules: rulesAnswer,
+  nights: answer({ elsewhere: nullable({ type: 'integer' }) }),
+  meals: {
+    ...nullable(
+      answer({
+        country: { ...text, description: 'The one whose amounts these are' },
+        isConverted: flag,
+        source,
+        splitBy: { ...nullable(source), description: 'By what an amount for a day was split into meals' },
+      }),
+    ),
+    description: 'Where the amounts for meals come from. Null without an exchange rate: there are none then',
+  },
+  nightsFrom: {
+    ...nullable(source),
+    description: 'Where the amount for a night comes from. Null: it is a round number',
+  },
 })
 
 /** What each kind of exception needs, and nothing that it does not know. */

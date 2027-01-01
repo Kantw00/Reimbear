@@ -344,8 +344,8 @@ An administrator manages people and settings. The role alone neither approves ex
 2. **Invite those who decide.** Open "Members" and press "Invite". Start with your managers and your accountant, and give each the roles that they need. Two managers are better than one: a single one has nobody to approve their own expenses. Wait until they have accepted.
 3. **Make a team.** Open "Teams" and press "Make a team". Choose its manager and leave the tick at "Let new people enter this team": whoever joins later then has a manager without any set-up. The page also shows who still has no manager. Choose one for each, then press "Save choices": nothing is kept before.
 4. **Decide on a second approval.** On the same page, under "Second approval". It is off until you turn it on.
-5. **Go through the categories.** Open "Categories". The usual ones are there. Rename them, archive what you do not need, set a limit for one expense, and tick "Ask who was there" for meals with guests. Add your projects if you have any. The accounts are for your accountant, who can start now with [their own set-up](#set-it-up-once).
-6. **Set the rules.** Open "Rules". For a missing receipt, a late expense and a probable duplicate, choose "Off", "Warns" or "Blocks". To begin with, all three warn. Press "Save rules" at the end. Look at "How long receipts are kept" too: outside the European Union and Switzerland, you enter it yourself. If no official mileage rate counts for your company, set one under "Mileage rates", from [the day of the oldest trip](#mileage-rates).
+5. **Go through the categories.** Open "Categories". The usual ones are there. Rename them, archive what you do not need, and tick "Ask who was there" for meals with guests. Add your projects if you have any. The accounts are for your accountant, who can start now with [their own set-up](#set-it-up-once).
+6. **Write the policy.** Open "Policy and rules" and press "Start from an example". It is one sheet: what a meal, a night in a hotel and a flight may cost, limits for your categories under "Other limits", and the rules for a missing receipt, a late expense and a probable duplicate. Change the numbers, and choose for each rule whether it is "Off", "Informs", "Warns" or "Blocks". Under "Hotels by place" you can paste a list from a spreadsheet. Nobody else sees any of it before you press "Save the policy". Look at "How long receipts are kept" too: outside the European Union and Switzerland, you enter it yourself. If no official mileage rate counts for your company, set one under "Mileage rates", from [the day of the oldest trip](#mileage-rates).
 7. **Add the AI key.** Open "Receipt reading". See [below](#the-ai-key) what it costs and what leaves your server. Without a key everything works, but people type each receipt.
 8. **Have distances measured,** if your people drive. Open "Mileage rates" and find "Distance of trips". See [below](#the-distance-of-trips) how to get the key. Without it, people type the distance.
 9. **Give it your look.** Open "Look": name, logo and colours, on the sign-in page and in the app. Press "Publish", and everybody sees it.
@@ -355,7 +355,7 @@ An administrator manages people and settings. The role alone neither approves ex
 
 ### What Reimbear brings, and what you enter
 
-Reimbear brings what comes from a named source. The rest is entered by your company, and what nobody has entered is never guessed. "Rules" shows it for your country, under "What Reimbear knows about your country", with the sources.
+Reimbear brings what comes from a named source. The rest is entered by your company, and what nobody has entered is never guessed. "Policy and rules" shows it for your country, under "What Reimbear knows about your country", with the sources.
 
 | | European Union and Switzerland | Every other country |
 |---|---|---|
@@ -441,7 +441,7 @@ Whoever has several roles sees what each of them allows. Nobody sees the drafts 
 
 ### Old data and the legal period
 
-A receipt that was sent cannot be deleted before the end of a period, which is counted from the end of the year. "Rules" shows how many years that is.
+A receipt that was sent cannot be deleted before the end of a period, which is counted from the end of the year. "Policy and rules" shows how many years that is.
 
 - **In the European Union and Switzerland,** it is there from the start. You can choose a longer period, not a shorter one than the law asks for.
 - **In every other country,** you enter it, from 1 to 30 years, under "How long receipts are kept". Ask your accountant how many the law wants, and from which day it counts them. Choose one year more if your books do not close at the end of December, and one more if the law counts from the deadline of the tax return. In Japan, for example, the law can ask for ten years from that deadline: enter eleven if your books close at the end of December, and twelve if they do not. **Until you enter a period, nothing that was sent is erased.**
