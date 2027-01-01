@@ -26,8 +26,9 @@ export function policySubjectOf(kind: string | null): PolicySubject | null {
  * An expense, as the policy looks at it. `companyAmount` is in the currency of the company, with taxes and tip, and null
  * as long as nobody entered it. `country` is that of the city, or else that of the purchase.
  *
- * `elsewhere` is a city abroad that can be meant as well: somebody typed `Vienna` and paid in the United States, where
- * there is a town of that name.
+ * `alsoPossible` are the other places that can be meant, when nobody said which one it is: somebody typed `Vienna` and paid
+ * in the United States, where there is a town of that name, or the bill says `Frankfurt`, and the policy has an amount for
+ * Frankfurt am Main.
  */
 export type PolicyExpense = Pick<ExpenseFacts, 'meal' | 'people' | 'nights' | 'city' | 'cityId'> & {
   id: string
@@ -35,7 +36,7 @@ export type PolicyExpense = Pick<ExpenseFacts, 'meal' | 'people' | 'nights' | 'c
   category: string | null
   spentOn: string | null
   country: string | null
-  elsewhere?: PolicyPlace | null
+  alsoPossible?: readonly PolicyPlace[]
   companyAmount: number | null
 }
 
@@ -167,16 +168,21 @@ function hotelAnswers(policy: Policy, expense: PolicyExpense): AmountAnswer[] {
 }
 
 /**
- * The amount for a night. When a city abroad can be meant as well, it is the more generous one of the two, so that
- * neither guess is held against anybody. Where only one of them has an amount, nobody can say whether there is a limit.
+ * The amount for a night. When other places can be meant as well, it is the most generous one of them all, so that no
+ * guess is held against anybody. Where one of them has no amount, nobody can say whether there is a limit.
  */
 function nightFor(policy: Policy, expense: PolicyExpense): CountedAmount | 'unsure' | null {
   const here = amountFor(policy, 'night', placeOf(expense))
-  // An amount that the company entered for this very town leaves no doubt.
-  if (!expense.elsewhere || here?.by === 'city') return here
-  const there = amountFor(policy, 'night', expense.elsewhere)
-  if (here === null || there === null) return here === there ? null : 'unsure'
-  return there.amount > here.amount ? there : here
+  const possible = [
+    here,
+    ...(expense.alsoPossible ?? [])
+      // An amount that the company entered for this very town leaves no doubt about a city abroad.
+      .filter(({ country }) => here?.by !== 'city' || country === expense.country)
+      .map((place) => amountFor(policy, 'night', place)),
+  ]
+  const known = possible.filter((each) => each !== null)
+  if (known.length < possible.length) return known.length === 0 ? null : 'unsure'
+  return known.reduce((most, each) => (each.amount > most.amount ? each : most))
 }
 
 /** How much of `YYYY-MM-DD` two days of the same period share. */

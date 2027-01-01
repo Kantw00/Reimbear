@@ -394,7 +394,15 @@
         "currency": "Confirmer la devise",
         "taxes": "Confirmer les taxes",
         "tip": "Confirmer le pourboire",
-        "kind": "Confirmer la catégorie"
+        "kind": "Confirmer la catégorie",
+        "meal": "Confirmer le repas",
+        "city": "Confirmer la ville",
+        "nights": "Confirmer le nombre de nuits",
+        "travelsBy": "Confirmer le vol ou le train",
+        "fromCity": "Confirmer la ville de départ",
+        "toCity": "Confirmer la ville d’arrivée",
+        "bookedOn": "Confirmer le jour de la réservation",
+        "departsOn": "Confirmer le jour du départ"
       }
     },
     "waits": {

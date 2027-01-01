@@ -9,6 +9,7 @@ import {
   type TaxMode,
 } from '@reimbear/core'
 import type { ReadingFields } from '../../../expenses/reading/useReading.ts'
+import { compareFact, FACT_FIELDS, type FactField, factsFor, isBlank, type PolicyFacts, patchOf } from './facts.ts'
 import {
   type Form,
   type FormContext,
@@ -27,7 +28,10 @@ export const READ_FIELDS = ['merchant', 'country', 'date', 'total', 'currency', 
 /** As many lines or taxes as the server takes. */
 const MOST_ROWS = 10
 
-/** A field of the form that a reading has a value for. The name in Latin letters is never in doubt. */
+/**
+ * A field of the form that a reading has a value for. Of these, a `ReadField` waits for an answer when the reading was
+ * unsure of it. The facts for the policy are among them.
+ */
 export type FormField = ReadField | 'merchantLatin'
 
 export type FillContext = {
@@ -36,7 +40,9 @@ export type FillContext = {
   taxMode?: TaxMode | undefined
   companyCurrency: string
   locale: RegionalLocale
-  categories: readonly { id: string; archived: boolean }[]
+  categories: readonly { id: string; archived: boolean; kind?: string | null }[]
+  /** The facts that the policy of the company goes by: none without one, and null while that is not known. */
+  facts?: PolicyFacts | null
   asksWho: ReadonlySet<string>
   /** Whoever fills in the form: at the table, most of the time. */
   person: string | null
@@ -79,7 +85,7 @@ export function proposalOf(read: ReadingFields, form: Form, hands: Hands, contex
 }
 
 /** What a click on one value that was read puts in the form. */
-export function proposalFor(name: ReadField, read: ReadingFields, form: Form, context: FillContext): Proposal {
+export function proposalFor(name: FormField, read: ReadingFields, form: Form, context: FillContext): Proposal {
   // An amount is nothing without its currency, and the currency follows the country as when that is chosen by hand.
   const follows =
     name === 'total' || (name === 'country' && form.currency === (form.country && currencyOf(form.country)))
@@ -131,8 +137,18 @@ function propose(read: ReadingFields, form: Form, isOpen: (name: FormField) => b
     const asksWho = context.asksWho.has(categoryId) && form.attendees.length === 0 && context.person !== null
     put('kind', { categoryId, ...(asksWho && { attendees: [context.person as string] }) })
   }
+
+  const kind = kindOf(patch.categoryId ?? form.categoryId, context)
+  for (const name of context.facts ? factsFor(context.facts, kind) : []) {
+    const fact = patchOf(name, read.facts ?? {})
+    if (fact !== null && isOpen(name)) put(name, fact)
+  }
   return { patch, names }
 }
+
+/** What a category stands for, or null. */
+export const kindOf = (categoryId: string | null, { categories }: Pick<FillContext, 'categories'>): string | null =>
+  categories.find(({ id }) => id === categoryId)?.kind ?? null
 
 const isSame = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other)
 
@@ -193,8 +209,12 @@ function emptyFields(form: Form, context: FillContext): Record<FormField, boolea
     taxes: isAsPrinted(form.country, context) ? hasNoTax(form) : hasNoLine(form),
     tip: form.tip === null,
     kind: form.categoryId === null,
+    ...ofEachFact((name) => isBlank(form[name])),
   }
 }
+
+const ofEachFact = <Value>(of: (name: FactField) => Value) =>
+  Object.fromEntries(FACT_FIELDS.map((name) => [name, of(name)])) as Record<FactField, Value>
 
 /** An amount as it was read, in the currency of the receipt, whatever the form says. */
 export function amountRead(read: ReadingFields, amount: number, locale: RegionalLocale): string {
@@ -236,6 +256,7 @@ export function compare(
     tip: of(form.tip || null, read.tip.value || null),
     // The category is that of the company, and the receipt does not name it.
     kind: read.categoryId ? of(form.categoryId, read.categoryId) : 'same',
+    ...ofEachFact((name) => compareFact(name, form, read.facts)),
   }
 }
 

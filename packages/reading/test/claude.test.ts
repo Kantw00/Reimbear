@@ -72,11 +72,18 @@ describe('read', () => {
       date_printed: 'ข'.repeat(60),
       taxes: { ...taxes, certain: false },
       kind: { value: 'public-transport', certain: false },
+      time: '23:59',
+      stay: { city: 'ข'.repeat(44), nights: 366, certain: false },
+      journey: {
+        ...{ by: 'flight', from: 'ข'.repeat(44), to: 'ข'.repeat(44) },
+        ...{ departure: '2026-12-30', booked: '2026-12-20', certain: false },
+      },
     }
     const { provider, reader } = await start(message(JSON.stringify(answer)))
     expect((await reader.read([PHOTO], HINTS)).ok).toBe(true)
     const texts = [...JSON.stringify(answer).matchAll(/"([^"]*)"(?!:)/g)].map(([, text]) => text).join('')
-    expect(MAX_ANSWER_TOKENS).toBeGreaterThan(Buffer.byteLength(texts))
+    // What is not a text, such as the names of the fields, comes to about 300 tokens.
+    expect(MAX_ANSWER_TOKENS - 300).toBeGreaterThan(Buffer.byteLength(texts))
     expect(JSON.parse(provider.received[0]?.body ?? '').max_tokens).toBe(MAX_ANSWER_TOKENS)
   })
 
@@ -114,7 +121,8 @@ describe('read', () => {
     expect(body.output_config.format.type).toBe('json_schema')
     // The provider refuses a schema with more than 16 fields that can be of two types:
     // https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models
-    expect(JSON.stringify(body.output_config.format).match(/"anyOf"/g)?.length).toBeLessThanOrEqual(16)
+    // Three are left for later: what is added is plain, and empty where there is nothing.
+    expect(JSON.stringify(body.output_config.format).match(/"anyOf"/g)).toHaveLength(13)
 
     expect(request?.headers).toEqual({
       accept: 'application/json',
@@ -147,6 +155,30 @@ describe('read', () => {
     const { system, output_config } = JSON.parse(provider.received[0]?.body ?? '')
     expect(JSON.stringify(output_config.format)).toContain(JSON.stringify(EXPENSE_KINDS))
     for (const kind of EXPENSE_KINDS) expect(system).toMatch(new RegExp(`^  - ${kind}: .+`, 'm'))
+  })
+
+  it('asks that nothing of a traveller is written down', async () => {
+    const { provider, reader } = await start(good)
+    await reader.read([PHOTO], HINTS)
+    const { system, output_config } = JSON.parse(provider.received[0]?.body ?? '')
+    const rule = system.split('\n').find((line: string) => line.startsWith('Never write in any field'))
+    for (const each of [
+      'traveller',
+      'guest',
+      'ticket',
+      'booking',
+      'loyalty card',
+      'passport',
+      'seat',
+      'class',
+      'meal',
+    ]) {
+      expect(rule).toContain(each)
+    }
+    const { properties } = output_config.format.schema
+    expect(Object.keys(properties.stay.properties)).toEqual(['city', 'nights', 'certain'])
+    const ofJourney = ['by', 'from', 'to', 'departure', 'booked', 'certain']
+    expect(Object.keys(properties.journey.properties)).toEqual(ofJourney)
   })
 
   it('sends the pages of a receipt in their order, in one request', async () => {

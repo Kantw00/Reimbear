@@ -8,20 +8,24 @@ import {
   type Policy,
   type PolicyExpense,
   type PolicyFinding,
+  type PolicyPlace,
   policySubjectOf,
 } from '@reimbear/core'
+import { cityById, mainCountryOf } from '@reimbear/places'
+import type { ReadFacts } from '@reimbear/reading'
 import { and, between, eq, inArray, isNull, ne, notExists, or, type SQL, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { Tx } from '../db/client.ts'
 import { category, expense, report } from '../db/expense-schema.ts'
-import { cityOf } from '../expenses/facts.ts'
+import { canMean, cityOf, placeOf } from '../expenses/facts.ts'
 import { byDay } from '../mileage/submitted.ts'
 import type { Finding, FullExpense } from '../reports/shapes.ts'
 import { keptAmount, type PolicyAnswers } from './answers.ts'
 import { policyFor } from './stored.ts'
+import { usedFacts } from './used-facts.ts'
 
-/** What the policy says of an expense, null where no rule applies, and what of it is a finding. */
-type Judged = { answers: PolicyAnswers | null; findings: Finding[] }
+/** What the policy says of an expense, null where no rule applies, what of it is a finding, and which facts it goes by. */
+type Judged = { answers: PolicyAnswers | null; findings: Finding[]; usedFacts: (keyof ReadFacts)[] }
 
 /**
  * `sending`: the expenses are sent now, all at once, and only what was sent counts beside them. `draft`: they are shown
@@ -54,34 +58,58 @@ export async function judgeByPolicy(
   )
   const judging = expenses.map((full): Judging => {
     const kind = (full.row.categoryId !== null && kinds.get(full.row.categoryId)) || null
-    return { full, kind, expense: countedOf(full, kind) }
+    return { full, kind, expense: countedOf(policy, full, kind) }
   })
   const others = await othersOf(tx, { companyId, ownerId, policy }, judging, occasion)
   return new Map(
-    judging.map((each) => [each.full.row.id, judgedOf(policy, currency, each, othersBefore(each.expense, others))]),
+    judging.map((each) => [
+      each.full.row.id,
+      {
+        ...judgedOf(policy, currency, each, othersBefore(each.expense, others)),
+        usedFacts: usedFacts(policy, each.kind, each.full),
+      },
+    ]),
   )
 }
 
-function countedOf({ row, trip }: FullExpense, kind: string | null): Counted {
+function countedOf(policy: Policy, full: FullExpense, kind: string | null): Counted {
+  const { row, trip } = full
   const { id, categoryId, spentOn, companyAmount, createdAt, meal, people, nights } = row
-  const typed = { name: row.city, id: row.cityId }
-  const found = cityOf(typed, row.country)
-  // "Zurich" that was paid for in the Netherlands: the agency is there, or there is a village of that name. The list has
-  // no such village, so nobody could choose it: both are looked at.
-  const abroad = found === null ? cityOf(typed) : null
+  const subject = trip ? null : policySubjectOf(kind)
+  const { country, city, alsoPossible } = placeOf(full)
+  const open = subject === 'hotel' && row.cityId === null && city === null ? row.city : null
   return {
-    ...{ id, category: categoryId, spentOn, companyAmount, createdAt, meal, people, nights },
+    ...{ id, category: categoryId, spentOn, companyAmount, createdAt, meal, people, nights, country },
     city: row.city,
-    cityId: row.cityId ?? found?.id ?? null,
-    country: found?.country ?? row.country,
-    elsewhere: abroad && { country: abroad.country, city: row.city, cityId: abroad.id },
+    cityId: row.cityId ?? city?.id ?? null,
+    alsoPossible: [
+      ...alsoPossible,
+      ...(open === null ? [] : citiesCalled(policy, open, [country, ...alsoPossible.map((place) => place.country)])),
+    ],
     // A trip by car is no meal and no hotel, whatever its category.
-    subject: trip ? null : policySubjectOf(kind),
+    subject,
     isSent: false,
   }
 }
 
-function judgedOf(policy: Policy, currency: string, { full, kind, expense }: Judging, others: Counted[]): Judged {
+/** The cities with an amount for a night that can be meant by a name, in countries where the list does not tell which. */
+function citiesCalled(policy: Policy, name: string, countries: readonly (string | null)[]): PolicyPlace[] {
+  return [...policy.amounts, ...policy.exceptions].flatMap((each) => {
+    if (each.subject !== 'night' || each.city === null || each.country === null) return []
+    const { country, city, cityId } = each
+    // First what costs nothing: a policy can hold 2,000 cities.
+    if (!countries.includes(country) && !countries.includes(mainCountryOf(country))) return []
+    const listed = cityId === null ? null : cityById(cityId)
+    return canMean(name, [city, ...Object.values(listed?.names ?? {})]) ? [{ country, city, cityId }] : []
+  })
+}
+
+function judgedOf(
+  policy: Policy,
+  currency: string,
+  { full, kind, expense }: Judging,
+  others: Counted[],
+): Omit<Judged, 'usedFacts'> {
   const { row, trip } = full
   const amounts = checkAmounts(policy, expense, others)
     // A trip by car has none of the facts, so it is asked for none.

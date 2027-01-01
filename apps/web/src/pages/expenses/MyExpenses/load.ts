@@ -2,6 +2,7 @@ import type { paths } from '@reimbear/api-types'
 import type { ReportState, TaxMode } from '@reimbear/core'
 import { api } from '../../../api/client.ts'
 import { codeOf } from '../../../api/errors.ts'
+import { EVERY_FACT, factsOfPolicy, type PolicyFacts } from '../NewExpense/facts.ts'
 
 type Answered<Path extends keyof paths> = paths[Path] extends {
   get: { responses: { 200: { content: { 'application/json': infer Body } } } }
@@ -44,6 +45,8 @@ export type Home = {
   isKeyMissing: boolean
   /** Whether the company has an expense policy to read. */
   hasPolicy: boolean
+  /** The facts that a receipt fills in for it. */
+  policyFacts: PolicyFacts
 }
 
 type Answer<Data> = { data?: Data | undefined; error?: unknown }
@@ -170,6 +173,7 @@ export async function loadHome(): Promise<Answer<Home>> {
         isReading: on,
         isKeyMissing: !on && keyOf === 'company' && keyEnd === null,
         hasPolicy: policy.data?.isSet ?? false,
+        policyFacts: policy.data ? factsOfPolicy(policy.data) : EVERY_FACT,
       },
     }
   } catch (error) {

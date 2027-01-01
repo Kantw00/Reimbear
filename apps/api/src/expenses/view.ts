@@ -1,5 +1,5 @@
 import { inUnit } from '@reimbear/core'
-import type { ReceiptFields } from '@reimbear/reading'
+import type { KeptReading } from '@reimbear/reading'
 import { and, asc, desc, eq, inArray, isNull, ne, type SQL } from 'drizzle-orm'
 import type { Member } from '../auth/guard.ts'
 import { reading } from '../db/accounting-schema.ts'
@@ -129,7 +129,7 @@ export async function readingsOf(
   tx: Tx,
   companyId: string,
   receiptIds: readonly string[],
-): Promise<Map<string, ReceiptFields>> {
+): Promise<Map<string, KeptReading>> {
   if (receiptIds.length === 0) return new Map()
   const rows = await tx
     .selectDistinctOn([reading.receiptId], { receiptId: reading.receiptId, fields: reading.fields })
@@ -139,7 +139,7 @@ export async function readingsOf(
     )
     .orderBy(reading.receiptId, desc(reading.finishedAt), desc(reading.createdAt))
   // The server wrote them, from a reading that it had checked.
-  return new Map(rows.map(({ receiptId, fields }) => [receiptId, fields as ReceiptFields]))
+  return new Map(rows.map(({ receiptId, fields }) => [receiptId, fields as KeptReading]))
 }
 
 /** What is found now, with what the owner said of the same thing when the expense was last sent. */

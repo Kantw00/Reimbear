@@ -124,6 +124,16 @@ A test holds this. `apps/api/test/fixtures/` has, for each released version, a d
 
 While a version is not released, its own migrations can still change. From the day of the release they cannot.
 
+## The reading of receipts
+
+The tests play the provider, and cannot tell whether the real one takes our instructions and understands them. After a change of `packages/reading/src/claude.ts` or `schema.ts`, have the invented papers in `packages/reading/examples` read for real, with a key of your own. It costs less than a cent:
+
+```sh
+ANTHROPIC_API_KEY=... pnpm --filter @reimbear/reading try-examples
+```
+
+It names what came out otherwise than it has to, and ends with an error then. `try <picture>` shows all that is read on a receipt of yours. After a change of a paper, `draw-examples` draws the pictures again, with the browser of the [browser tests](#the-browser-tests).
+
 ## Checks
 
 ```sh

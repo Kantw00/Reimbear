@@ -2,7 +2,7 @@ import type { Role } from '@reimbear/core'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { json, mockApi } from '../../../../test/api-mock.ts'
+import { held, json, mockApi } from '../../../../test/api-mock.ts'
 import { axeViolations } from '../../../../test/axe.ts'
 import { renderApp } from '../../../../test/render-app.tsx'
 import { mockUploads } from '../../../../test/upload-mock.ts'
@@ -21,6 +21,7 @@ afterEach(() => {
 
 const uuid = (end: string) => `6f1a4b52-0c1e-4d3a-9a55-3f0f5f6f${end}`
 const [MEAL, RECEIPT, SHARPER, STORED] = ['0c01', '0f01', '0f02', '0a09'].map(uuid) as [string, string, string, string]
+const [HOTEL, TRAVEL] = ['0c11', '0c12'].map(uuid) as [string, string]
 const sure = <T,>(value: T) => ({ value, certain: true })
 
 const VIENNA: ReadingFields = {
@@ -58,6 +59,18 @@ type World = {
   isAsked?: Promise<void>
   /** That answer is a refusal. */
   isDown?: boolean
+  /** What the server says of the policy: there is none without this. */
+  policy?: () => Response | Promise<Response>
+}
+const FLIGHT = { level: 'warn', days: 7, travelClass: null }
+const POLICY = {
+  ...{ isSet: true, changedOn: null, currency: 'CHF', categories: [], team: null },
+  rules: {
+    meals: { level: 'warn', amounts: [{ country: null, breakfast: 2000, lunch: 3000, dinner: 4500, day: 8000 }] },
+    guests: { level: null, amount: null },
+    ...{ hotels: { level: 'warn' }, shortFlight: FLIGHT, longFlight: FLIGHT },
+  },
+  nights: { elsewhere: 18_000, places: 1 },
 }
 const ON: ReadingStatus = { on: true, provider: 'anthropic' }
 const RUNNING = { state: 'running', reason: null, fields: null }
@@ -81,8 +94,13 @@ function serve(world: World) {
     'GET /api/accounting-settings': () => json({ country: 'CH', currency: 'CHF' }),
     'GET /api/categories': () =>
       json({
-        categories: [{ id: MEAL, name: 'Meals', kind: 'meal', needsAttendees: true, position: 1, archived: false }],
+        categories: [
+          { id: MEAL, name: 'Meals', kind: 'meal', needsAttendees: true, position: 1, archived: false },
+          { id: HOTEL, name: 'Hotels', kind: 'hotel', needsAttendees: false, position: 2, archived: false },
+          { id: TRAVEL, name: 'Train and flight', kind: 'train', needsAttendees: false, position: 3, archived: false },
+        ],
       }),
+    ...(world.policy && { 'GET /api/policy': world.policy }),
     'GET /api/projects': () => json({ projects: [] }),
     'GET /api/rules': () => json({ rules: [] }),
     'GET /api/vat-rates': () => json({ country: { standard: 810, reduced: [380, 260] }, own: [], ownOnOtherDays: [] }),
@@ -466,4 +484,106 @@ test('whoever can add the missing key is led to it, and the others learn who can
   const notice = (await screen.findByText('Receipts are not read at the moment')).closest<HTMLElement>('[role=status]')
   expect(notice).toHaveTextContent(/An administrator of your company/)
   expect(within(notice as HTMLElement).queryByRole('link')).not.toBeInTheDocument()
+})
+
+/** What the server has of an expense whose receipt was read like this, once it is saved. */
+async function savedAfter(fields: ReadingFields, policy: World['policy'] = () => json(POLICY)) {
+  const world: World = { status: ON, reading: RUNNING, policy }
+  const { stored } = serve(world)
+  const { arrive, user, container } = await addReceipt()
+  await arrive()
+  world.reading = { ...DONE, fields }
+  await wait(2100)
+  await waitFor(() => expect(field('Amount')).toHaveValue('62.10'))
+  await wait(900)
+  await waitFor(() => expect(stored()).toMatchObject({ amount: 6210 }))
+  return { stored, user, container }
+}
+const unsure = <T,>(value: T) => ({ value, certain: false })
+/** The bill of a hotel in Vienna for two nights. */
+const stayIn = (facts: NonNullable<ReadingFields['facts']>): ReadingFields => ({
+  ...{ ...VIENNA, kind: sure('hotel' as const), categoryId: HOTEL },
+  facts,
+})
+const TWO_NIGHTS = { city: sure({ name: 'Vienna', id: 2761369 }), nights: sure(2) }
+const NOTHING_SAID = { ...{ meal: null, nights: null, city: null, cityId: null, travelsBy: null, fromCity: null } }
+
+test('the bill of a hotel fills in the city and the number of nights', async () => {
+  const { stored } = await savedAfter(stayIn(TWO_NIGHTS))
+  expect(field('Category')).toHaveDisplayValue('Hotels')
+  expect(stored()).toMatchObject({ ...NOTHING_SAID, city: 'Vienna', cityId: 2761369, nights: 2 })
+})
+
+test('a receipt with a time proposes the meal', async () => {
+  const { stored } = await savedAfter({ ...VIENNA, facts: { meal: sure('dinner' as const) } })
+  expect(stored()).toMatchObject({ ...NOTHING_SAID, meal: 'dinner' })
+})
+
+test('a flight ticket fills in from where, to where, the departure and the day of the booking', async () => {
+  const facts = {
+    travelsBy: sure('flight' as const),
+    ...{ fromCity: sure({ name: 'Geneva', id: 2660646 }), toCity: sure({ name: 'New York', id: 5128581 }) },
+    ...{ bookedOn: sure('2026-02-20'), departsOn: sure('2026-04-02') },
+  }
+  const { stored } = await savedAfter({ ...VIENNA, kind: sure('flight' as const), categoryId: TRAVEL, facts })
+  expect(stored()).toMatchObject({
+    ...{ travelsBy: 'flight', fromCity: 'Geneva', fromCityId: 2660646, toCity: 'New York', toCityId: 5128581 },
+    ...{ bookedOn: '2026-02-20', departsOn: '2026-04-02' },
+  })
+})
+
+test('a company without a policy hears nothing of these, and neither does a reading from before', async () => {
+  const facts = { meal: sure('dinner' as const) }
+  expect((await savedAfter({ ...VIENNA, facts }, () => json({ isSet: false }))).stored()).toMatchObject(NOTHING_SAID)
+})
+
+test('a receipt that was read before there were policies fills in what it always did', async () => {
+  expect((await savedAfter(VIENNA)).stored()).toMatchObject({ ...NOTHING_SAID, categoryId: MEAL })
+})
+
+test('a fact that was hard to read is confirmed before the expense can be sent', async () => {
+  const facts = { city: unsure({ name: 'Vienna', id: 2761369 }), nights: unsure(2) }
+  const { stored, user, container } = await savedAfter(stayIn(facts))
+  await user.click(button('Confirm the date'))
+  expect(button('Send')).toBeDisabled()
+  for (const value of ['Vienna', '2']) expect(screen.getByText(value, { selector: 'p > span' })).toBeInTheDocument()
+  expect(await axeViolations(container)).toEqual([])
+  await user.click(button('Confirm the city'))
+  expect(button('Send')).toBeDisabled()
+  await user.click(button('Confirm the number of nights'))
+  expect(button('Send')).toBeEnabled()
+  await wait(900)
+  await waitFor(() => expect(stored()).toMatchObject({ confirmedFields: ['date', 'city', 'nights'] }))
+})
+
+test('a policy that answers after the reading still has its facts filled in', async () => {
+  const late = held(() => json(POLICY))
+  const world: World = { status: ON, reading: RUNNING, policy: late.answer }
+  const { stored } = serve(world)
+  const { arrive } = await addReceipt()
+  await arrive()
+  world.reading = { ...DONE, fields: stayIn(TWO_NIGHTS) }
+  await wait(2100)
+  late.release()
+  await waitFor(() => expect(field('Amount')).toHaveValue('62.10'))
+  await wait(900)
+  await waitFor(() => expect(stored()).toMatchObject({ amount: 6210, city: 'Vienna', cityId: 2761369, nights: 2 }))
+})
+
+test('a policy that could not be asked for takes no fact out of the expense', async () => {
+  const { stored } = await savedAfter(stayIn(TWO_NIGHTS), () => json({ code: 'INTERNAL' }, 500))
+  expect(stored()).toMatchObject({ city: 'Vienna', cityId: 2761369, nights: 2 })
+})
+
+test('a doubtful fact is no question any more under a category that does not use it', async () => {
+  const facts = { city: unsure({ name: 'Vienna', id: 2761369 }), nights: sure(2) }
+  const { user } = await savedAfter(stayIn(facts))
+  await user.click(button('Confirm the date'))
+  expect(button('Confirm the city')).toBeInTheDocument()
+  await user.selectOptions(field('Category'), 'Train and flight')
+  expect(screen.queryByRole('button', { name: 'Confirm the city' })).not.toBeInTheDocument()
+  expect(button('Send')).toBeEnabled()
+  await user.selectOptions(field('Category'), 'Hotels')
+  expect(button('Confirm the city')).toBeInTheDocument()
+  expect(button('Send')).toBeDisabled()
 })

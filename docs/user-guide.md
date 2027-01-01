@@ -160,7 +160,7 @@ A mark is a question, not an accusation.
 
 | Mark | Why it is there |
 |---|---|
-| "Changed by hand" | A field is not what was read on the receipt. You see both |
+| "Changed by hand" | A field is not what was read on the receipt, or something was read that the policy needs and the person took it out. You see both |
 | "Hard to read" | The reading had a doubt, and the person confirmed the value |
 | "Typed by hand" | Your company has its receipts read, and nothing was read on this one: compare the fields with the receipt |
 | "Above the limit" | The category has a limit for one expense |
@@ -382,7 +382,7 @@ Both are on the page "Company", and can be changed.
 
 The key comes from Anthropic, the company whose AI reads the receipts. Create one for Reimbear alone, so that you can replace it at any time.
 
-- **What it costs:** about one US dollar for a thousand receipts of one page, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To begin with, Reimbear reads at most 50 receipts a day for each person, and stops at 10 million tokens a month, which is about 1,200 receipts of one page. Administrators are told at 80% and at 100%.
+- **What it costs:** about one US dollar for a thousand receipts of one page, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To begin with, Reimbear reads at most 50 receipts a day for each person, and stops at 10 million tokens a month, which is about 1,100 receipts of one page. Administrators are told at 80% and at 100%.
 - **What leaves your server:** the image of the receipt goes to Anthropic, an American company, up to its first five pages, with everything printed on it. That can include a name, an address or the last digits of a card. Reimbear adds nothing that was typed: no report, no guests, no comments, no bank account. Some countries have rules for sending personal data abroad: see [Personal data](personal-data.md#when-receipts-are-read-by-an-ai) before you add the key.
 - **What stays:** the key is stored encrypted and never shown again, except for its last four characters.
 - **If the key stops working,** the administrators get an email. People can still type their expenses.

@@ -103,7 +103,11 @@ const NEAREST_KIND: Partial<Record<ExpenseKind, ExpenseKind>> = {
  * The category that a company uses for a kind of expense, or else for the nearest kind. Null when it has neither: the
  * person then chooses. Of several, it is the first in the order of the company.
  */
-export async function categoryOfKind(tx: Tx, companyId: string, kind: ExpenseKind): Promise<string | null> {
+export async function categoryOfKind(
+  tx: Tx,
+  companyId: string,
+  kind: ExpenseKind,
+): Promise<{ id: string; kind: string | null } | null> {
   await settingsOf(tx, await companyOf(tx, companyId))
   const nearest = NEAREST_KIND[kind]
   const rows = await tx
@@ -117,6 +121,5 @@ export async function categoryOfKind(tx: Tx, companyId: string, kind: ExpenseKin
       ),
     )
     .orderBy(asc(category.position), asc(category.createdAt), asc(category.id))
-  const found = rows.find((row) => row.kind === kind) ?? rows[0]
-  return found?.id ?? null
+  return rows.find((row) => row.kind === kind) ?? rows[0] ?? null
 }

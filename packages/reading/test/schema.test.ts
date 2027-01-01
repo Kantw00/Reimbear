@@ -138,6 +138,121 @@ describe('parseAnswer', () => {
     })
   })
 
+  describe('reads what the policy of a company asks for', () => {
+    it('as nothing where the document does not show it, as in an answer from before', () => {
+      const fields = parse({})?.fields
+      for (const name of ['time', 'stay', 'journey']) expect(fields).not.toHaveProperty(name)
+      expect(parse({ time: undefined, stay: undefined, journey: undefined })).toEqual({
+        isReceipt: true,
+        fields: FIELDS,
+      })
+    })
+
+    it.each([
+      ['19:42', '19:42'],
+      ['9:05', '09:05'],
+      ['00:00', '00:00'],
+      ['19:42:11', '19:42'],
+      [' 19:42 ', '19:42'],
+      ['24:10', undefined],
+      ['7:42 PM', undefined],
+      ['19.42', undefined],
+      ['evening', undefined],
+    ])('a time of %j as %j', (time, expected) => {
+      expect(parse({ time })?.fields.time).toBe(expected)
+    })
+
+    it.each([
+      ['Zurich, CH', { name: 'Zurich', country: 'CH' }],
+      ['GVA', { name: 'GVA', country: null }],
+      ['Washington, D.C., US', { name: 'Washington, D.C.', country: 'US' }],
+      ['Zurich', { name: 'Zurich', country: null }],
+      // No country has this code.
+      ['Zurich, ZZ', { name: 'Zurich', country: null }],
+      ['x'.repeat(60), { name: 'x'.repeat(44), country: null }],
+      ['  ', null],
+    ])('the city %j', (city, expected) => {
+      expect(parse({ stay: { city, nights: 3, certain: true } })?.fields.stay).toEqual({
+        city: expected,
+        nights: 3,
+        certain: true,
+      })
+    })
+
+    it.each([
+      [1, 1, true],
+      [366, 366, true],
+      // None is printed: that is no doubt about the city.
+      [0, null, true],
+      [367, null, false],
+      [-1, null, false],
+      [1.5, null, false],
+    ])('%d nights as %j', (nights, expected, certain) => {
+      const stay = { city: 'Lisbon, PT', nights, certain: true }
+      expect(parse({ stay })?.fields.stay).toEqual({
+        city: { name: 'Lisbon', country: 'PT' },
+        nights: expected,
+        certain,
+      })
+    })
+
+    const FLIGHT = {
+      by: 'flight',
+      from: 'GVA',
+      to: 'New York, US',
+      departure: '2027-02-15',
+      booked: '2026-12-20',
+      certain: true,
+    }
+    const READ = {
+      by: 'flight',
+      from: { name: 'GVA', country: null },
+      to: { name: 'New York', country: 'US' },
+      departsOn: '2027-02-15',
+      bookedOn: '2026-12-20',
+      certain: true,
+    }
+    it.each([
+      ['a whole flight', {}, {}],
+      ['a train', { by: 'train' }, { by: 'train' }],
+      ['an invoice that names no booking', { booked: '' }, { bookedOn: null }],
+      ['a zone ticket', { from: '', to: '' }, { from: null, to: null }],
+      ['a doubt of the model', { certain: false }, { certain: false }],
+      ['a day that does not exist', { departure: '2027-02-30' }, { departsOn: null, certain: false }],
+      ['a day in words', { booked: '20 December' }, { bookedOn: null, certain: false }],
+      ['a year of two digits', { booked: '0026-12-20' }, { bookedOn: null, certain: false }],
+    ])('%s', (_, changes, expected) => {
+      expect(parse({ journey: { ...FLIGHT, ...changes } })?.fields.journey).toEqual({ ...READ, ...expected })
+    })
+
+    it('no journey in what is none, whatever stands beside it', () => {
+      expect(parse({ journey: { ...FLIGHT, by: 'none' } })?.fields).not.toHaveProperty('journey')
+    })
+
+    // The company has paid for the rest.
+    it.each([
+      ['a time that is a number', { time: 1942 }, {}],
+      ['no time', { time: null }, {}],
+      ['a stay that is a text', { stay: 'Zurich' }, {}],
+      ['a stay that is null', { stay: null }, {}],
+      ['a journey by boat', { journey: { ...FLIGHT, by: 'boat' } }, {}],
+      ['a journey that is a list', { journey: [FLIGHT] }, {}],
+      [
+        'nights that are a text',
+        { stay: { city: 'Zurich, CH', nights: 'three', certain: true } },
+        { stay: { city: { name: 'Zurich', country: 'CH' }, nights: null, certain: true } },
+      ],
+      [
+        'a stay without its certainty',
+        { stay: { city: 'Zurich, CH', nights: 2 } },
+        { stay: { city: { name: 'Zurich', country: 'CH' }, nights: 2, certain: false } },
+      ],
+      ['a destination that is null', { journey: { ...FLIGHT, to: null } }, { journey: { ...READ, to: null } }],
+    ])('without losing the reading: %s', (_, changes, expected) => {
+      expect(parse(changes)).toEqual({ isReceipt: true, fields: { ...FIELDS, ...expected } })
+    })
+  })
+
   it('tells a picture that is not a receipt', () => {
     expect(parse({ is_receipt: false })?.isReceipt).toBe(false)
   })

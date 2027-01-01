@@ -173,6 +173,38 @@ describe('reviewReading', () => {
     expect(doubts({ total: { value: null, certain: false } })).toEqual(['total'])
   })
 
+  // Today is 26 December 2026, and the receipt is of the 20th.
+  it.each([
+    ['booked before it leaves', '2026-12-01', '2027-02-15', true],
+    ['booked on the day of the receipt, for the same day', '2026-12-20', '2026-12-20', true],
+    ['without a day of the booking', null, '2027-02-15', true],
+    ['without any day', null, null, true],
+    ['long over', null, '2025-01-02', true],
+    ['booked after it left', '2026-12-10', '2026-12-09', false],
+    ['booked after its own invoice', '2026-12-21', '2027-02-15', false],
+    ['booked tomorrow', '2026-12-27', '2027-02-15', false],
+    ['that left three years ago', null, '2023-12-20', false],
+    ['three years from now', null, '2029-12-27', false],
+  ])('a journey %s', (_, bookedOn, departsOn, certain) => {
+    const journey = { by: 'flight', from: null, to: null, bookedOn, departsOn, certain: true } as const
+    expect(reviewReading({ ...FIELDS, journey }, HINTS).journey).toEqual({ ...journey, certain })
+    const doubted = { ...journey, certain: false }
+    expect(reviewReading({ ...FIELDS, journey: doubted }, HINTS).journey).toEqual(doubted)
+  })
+
+  // The usual misreading of a return ticket.
+  it.each([
+    [{ name: 'GVA', country: null }, { name: 'GVA', country: null }, false],
+    [{ name: 'Geneva', country: 'CH' }, { name: 'GENEVA', country: 'CH' }, false],
+    [{ name: 'Geneva', country: 'CH' }, { name: 'Geneva', country: null }, false],
+    [{ name: 'Geneva', country: 'CH' }, { name: 'Geneva', country: 'US' }, true],
+    [{ name: 'GVA', country: null }, { name: 'JFK', country: null }, true],
+    [{ name: 'GVA', country: null }, null, true],
+  ])('a journey from %o to %o', (from, to, certain) => {
+    const journey = { by: 'flight', from, to, bookedOn: null, departsOn: null, certain: true } as const
+    expect(reviewReading({ ...FIELDS, journey }, HINTS).journey).toEqual({ ...journey, certain })
+  })
+
   it('refuses a day of today that is not a date', () => {
     expect(() => reviewReading(FIELDS, { ...HINTS, today: '26/12/2026' })).toThrow('today')
   })

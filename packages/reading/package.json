@@ -5,6 +5,10 @@
   "description": "Reimbear receipt reading, through an AI provider and with the company's own API key",
   "license": "AGPL-3.0-only",
   "type": "module",
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -14,8 +18,10 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
+    "draw-examples": "node --conditions=development scripts/draw-examples.ts",
     "test": "vitest run",
     "try": "node --conditions=development scripts/try.ts",
+    "try-examples": "node --conditions=development scripts/try-examples.ts",
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {

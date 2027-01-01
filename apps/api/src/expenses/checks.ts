@@ -8,6 +8,7 @@ import {
   vatFits,
 } from '@reimbear/core'
 import { isKnownRate } from '@reimbear/countries'
+import type { ReadFacts } from '@reimbear/reading'
 import { and, eq, inArray } from 'drizzle-orm'
 import type { Tx } from '../db/client.ts'
 import { category, type ExpenseRow, expense } from '../db/expense-schema.ts'
@@ -69,8 +70,11 @@ export async function categoriesWithAttendees(tx: Tx, companyId: string): Promis
   return new Set(rows.map(({ id }) => id))
 }
 
-/** What is found in an expense, and what the policy says of it beside that. `policy` is null where none applies. */
-export type Judged = { findings: Finding[]; policy: PolicyAnswers | null }
+/**
+ * What is found in an expense, and what the policy says of it beside that. `policy` is null where none applies, and
+ * `usedFacts` are the facts by which a rule that warns or blocks goes.
+ */
+export type Judged = { findings: Finding[]; policy: PolicyAnswers | null; usedFacts: readonly (keyof ReadFacts)[] }
 
 /**
  * What the rules of the company, its policy and the flags say of these expenses of one person, by the id of the
@@ -112,15 +116,16 @@ export async function judge(
       ...brokenRules(full, hash, rules, { companyCurrency: settings.currency, submittedOn, others }),
       ...(said?.findings ?? []),
     ])
+    const usedFacts = said?.usedFacts ?? []
     const add = (flags: Finding[]) =>
-      all.set(full.row.id, { findings: [...broken, ...flags], policy: said?.answers ?? null })
+      all.set(full.row.id, { findings: [...broken, ...flags], policy: said?.answers ?? null, usedFacts })
     if (full.trip) {
       add(distanceFindings(full.trip, areTripsMeasured))
       continue
     }
     const flags = await flagsOf(tx, settings, full)
     const byRate = settings.taxMode === 'printed' ? null : settings.country
-    add([...flags, ...readingFindings(full, byRate, areReceiptsRead)])
+    add([...flags, ...readingFindings(full, byRate, areReceiptsRead, usedFacts)])
   }
   return all
 }

@@ -8,7 +8,7 @@ export const PRICES_READ_ON = '2026-12-26'
 export const DOLLARS_FOR_A_THOUSAND = 1
 
 /** What a receipt of one page takes at most: its image, the rules that go with it and an ordinary answer. */
-const TOKENS_OF_A_RECEIPT = 8_500
+const TOKENS_OF_A_RECEIPT = 9_200
 /** Most of the tokens of a reading are those of the image, which cost less than those of the answer. */
 const DOLLARS_FOR_A_TOKEN = 2 / 10_000_000
 

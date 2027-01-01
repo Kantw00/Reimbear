@@ -394,7 +394,15 @@
         "currency": "Währung bestätigen",
         "taxes": "Steuern bestätigen",
         "tip": "Trinkgeld bestätigen",
-        "kind": "Kategorie bestätigen"
+        "kind": "Kategorie bestätigen",
+        "meal": "Mahlzeit bestätigen",
+        "city": "Stadt bestätigen",
+        "nights": "Anzahl Nächte bestätigen",
+        "travelsBy": "Flug oder Zug bestätigen",
+        "fromCity": "Abreiseort bestätigen",
+        "toCity": "Zielort bestätigen",
+        "bookedOn": "Buchungstag bestätigen",
+        "departsOn": "Abreisetag bestätigen"
       }
     },
     "waits": {

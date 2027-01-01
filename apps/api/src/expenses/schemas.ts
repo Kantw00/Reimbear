@@ -2,6 +2,7 @@ import { HIGHEST_TAX_RATE } from '@reimbear/core'
 import { uuid } from '../id-schema.ts'
 import { measured, shownHundredths } from '../mileage/schemas.ts'
 import { ask, comparedByPolicy, policy, sentFacts, shownFacts } from '../policy/answer-schemas.ts'
+import { FACT_NAMES, READ_FIELDS } from '../reading/fields.ts'
 import { comparedRate } from '../settings/schemas.ts'
 import { MAX_AMOUNT } from './money.ts'
 
@@ -29,11 +30,8 @@ const integer = { type: 'integer' }
 const line = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength })
 /** In the smallest unit of a currency. */
 const amount = (minimum: number) => ({ type: 'integer', minimum, maximum: MAX_AMOUNT })
-/** The fields of a reading that can be doubtful. */
-const readField = {
-  type: 'string',
-  enum: ['merchant', 'country', 'date', 'total', 'currency', 'taxes', 'tip', 'kind'],
-}
+/** The fields of a reading that can be doubtful, and the facts for the policy, which have the names of an expense. */
+const readField = { type: 'string', enum: [...READ_FIELDS, ...FACT_NAMES] }
 
 const parts = {
   spentOn: orNull(day),

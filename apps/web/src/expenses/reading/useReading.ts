@@ -1,12 +1,12 @@
 import type { paths } from '@reimbear/api-types'
-import type { ReceiptFields } from '@reimbear/reading'
+import type { KeptReading } from '@reimbear/reading'
 import { useEffect, useState } from 'react'
 import { usePolling } from '../../api/useApi.ts'
 
 export type StoredReceipt = paths['/api/receipts/{id}']['get']['responses'][200]['content']['application/json']
 
 /** What was read, with the category of the company that stands for the kind of expense. */
-export type ReadingFields = ReceiptFields & { categoryId?: string | null }
+export type ReadingFields = KeptReading
 
 export type Reading = {
   /** `unread` for a receipt that nothing will read. `off` while there is nothing to say. */

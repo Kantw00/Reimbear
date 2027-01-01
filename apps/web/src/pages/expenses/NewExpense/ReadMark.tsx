@@ -15,7 +15,7 @@ type ReadMarkProps = {
 
 /**
  * Under a field: what was read on the receipt, once the field says something else, and the question to answer when the
- * reading was unsure. Whoever approves sees the same two values.
+ * reading was unsure. Whoever approves sees the same two values. The facts for the policy are fields like any other.
  */
 export function ReadMark({ name, reading, value, lang = null }: ReadMarkProps) {
   const { t } = useTranslation()

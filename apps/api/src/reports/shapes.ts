@@ -8,7 +8,7 @@ import type {
   TaxMode,
   TimeZone,
 } from '@reimbear/core'
-import type { ReceiptFields } from '@reimbear/reading'
+import type { KeptReading, ReadFacts } from '@reimbear/reading'
 import type {
   ApprovalRow,
   accountingSettings,
@@ -48,9 +48,20 @@ export type ExpenseFlag =
  * A field that a person changed, typed or confirmed. `read` is null when nothing was read. Amounts are decimal texts in
  * the currency of their side, such as `46.50`. Taxes are those of each rate, such as `2.6% 0.26, 8.1% 3.48`, and empty
  * when there is none. A distance is in metres, there and back when the way counts twice, and `read` is what was measured.
+ * The facts for the policy have the names that an expense has for them: a city is its name, with its region and country
+ * where both sides have the same one, and a number is in digits. `sent` is empty for one that was read and taken out.
  */
 export type ChangedField = {
-  field: 'merchant' | 'merchantLatin' | 'country' | 'spentOn' | 'currency' | 'amount' | 'taxes' | 'distance'
+  field:
+    | 'merchant'
+    | 'merchantLatin'
+    | 'country'
+    | 'spentOn'
+    | 'currency'
+    | 'amount'
+    | 'taxes'
+    | 'distance'
+    | keyof ReadFacts
   read: string | null
   sent: string
 }
@@ -76,7 +87,7 @@ export type FullExpense = {
   lines: ExpenseLineRow[]
   taxes: ExpenseTaxRow[]
   trip: MileageTripRow | null
-  reading: ReceiptFields | null
+  reading: KeptReading | null
   findings: Finding[]
 }
 

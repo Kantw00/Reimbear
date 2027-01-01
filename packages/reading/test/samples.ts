@@ -31,6 +31,9 @@ export const ANSWER = {
   tip: { value: '0', certain: true },
   kind: { value: 'meal', certain: true },
   language: 'fr',
+  time: '',
+  stay: { city: '', nights: 0, certain: true },
+  journey: { by: 'none', from: '', to: '', departure: '', booked: '', certain: true },
 }
 
 /** The same receipt, as the package returns it. */

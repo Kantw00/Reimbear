@@ -1,5 +1,5 @@
 import { type ExpenseFacts, inUnit, isCountry, NO_FACTS, type TaxMode, timeZoneOf, todayIn } from '@reimbear/core'
-import type { ReceiptFields } from '@reimbear/reading'
+import type { KeptReading } from '@reimbear/reading'
 import { and, asc, eq, getTableColumns, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { Member } from '../auth/guard.ts'
@@ -133,7 +133,7 @@ async function expensesOf(tx: Tx, { companyId, id, round, state }: ReportRow): P
     taxes: taxesOf.get(row.id) ?? [],
     // What is sent keeps its unit, and a draft has the one that the company counts in now.
     trip: trip && state === 'draft' ? inUnit(unit, trip) : trip,
-    reading: fields as ReceiptFields | null,
+    reading: fields as KeptReading | null,
     findings: (findingsOf.get(row.id) ?? []).map(({ kind, level, rule, detail, otherExpenseId, explanation }) => ({
       kind,
       level,

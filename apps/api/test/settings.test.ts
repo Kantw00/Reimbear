@@ -553,8 +553,8 @@ describe('categories', () => {
     await settingsOf(acme)
     const nameOf = (kind: Parameters<typeof categoryOfKind>[2]) =>
       acme.inside(async (tx) => {
-        const id = await categoryOfKind(tx, acme.id, kind)
-        if (id === null) return null
+        const id = (await categoryOfKind(tx, acme.id, kind))?.id
+        if (id === undefined) return null
         const [found] = await tx.select({ name: category.name }).from(category).where(eq(category.id, id))
         return found?.name
       })

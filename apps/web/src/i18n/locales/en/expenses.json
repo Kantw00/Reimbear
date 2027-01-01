@@ -394,7 +394,15 @@
         "currency": "Confirm the currency",
         "taxes": "Confirm the taxes",
         "tip": "Confirm the tip",
-        "kind": "Confirm the category"
+        "kind": "Confirm the category",
+        "meal": "Confirm the meal",
+        "city": "Confirm the city",
+        "nights": "Confirm the number of nights",
+        "travelsBy": "Confirm flight or train",
+        "fromCity": "Confirm the city of departure",
+        "toCity": "Confirm the destination",
+        "bookedOn": "Confirm the day of the booking",
+        "departsOn": "Confirm the day of departure"
       }
     },
     "waits": {

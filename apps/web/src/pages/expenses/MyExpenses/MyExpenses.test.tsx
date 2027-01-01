@@ -711,11 +711,25 @@ test('after expenses are put in a report, the focus is on the line of that repor
   await waitFor(() => expect(screen.getByRole('link', { name: 'Vienna' })).toHaveFocus())
 })
 
+const HOTELS = { ...PARKING, id: newId(), name: 'Hotels', kind: 'hotel' as const }
+const OFF = { level: null, days: null, travelClass: null }
+/** A policy with an amount for a night, and nothing else. */
+const WITH_HOTELS = {
+  ...{ isSet: true, changedOn: null, currency: 'CHF', categories: [], team: null },
+  rules: {
+    ...{ meals: { level: null, amounts: [] }, guests: { level: null, amount: null }, hotels: { level: 'warn' } },
+    ...{ shortFlight: OFF, longFlight: OFF },
+  },
+  nights: { elsewhere: 18_000, places: 0 },
+}
+
 test('a report with a field to confirm is opened, and one with a receipt being read waits for it', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   try {
     const doubtful = receiptOf({}, ['date', 'total'])
     const read = receiptOf()
+    const unsure = (value: unknown) => ({ value, certain: false })
+    const stay = receiptOf({}, [], { facts: { city: unsure({ name: 'Zug', id: null }), nights: unsure(3) } })
     // What the server says of an expense whose receipt is not read yet.
     const byHand = { kind: 'typed-by-hand', level: 'warn', otherExpenseId: null, explanation: null } as const
     const running = receiptOf({ reading: { state: 'running', reason: null, fields: null } })
@@ -730,15 +744,29 @@ test('a report with a field to confirm is opened, and one with a receipt being r
           title: 'Osaka',
           expenses: [expenseOf({ receiptId: doubtful.id, confirmedFields: ['date', 'total'] })],
         }),
+        // What was read for the policy is only asked about where the expense says it, and where the policy uses it.
+        reportOf({
+          title: 'Zug',
+          expenses: [
+            expenseOf({
+              ...{ receiptId: stay.id, categoryId: HOTELS.id, city: 'Zug', nights: 3 },
+              confirmedFields: ['city'],
+            }),
+            expenseOf({ receiptId: stay.id, categoryId: HOTELS.id }),
+            expenseOf({ receiptId: stay.id, categoryId: PARKING.id, city: 'Zug', nights: 3 }),
+          ],
+        }),
       ],
-      receipts: [doubtful, read, running],
+      receipts: [doubtful, read, running, stay],
+      categories: [PARKING, HOTELS],
     }
-    open(home)
+    open(home, { more: { 'GET /api/policy': () => json(WITH_HOTELS) } })
     const bern = await line(UNSENT, 'Bern')
     expect(bern).toHaveTextContent('2 fields to confirm')
     expect(bern).not.toHaveTextContent('ready to send')
     expect(within(bern).getByRole('link', { name: 'Open: Bern' })).toBeInTheDocument()
     expect(within(bern).queryByRole('button')).not.toBeInTheDocument()
+    expect(await line(UNSENT, 'Zug')).toHaveTextContent('1 field to confirm')
     const lyon = await line(UNSENT, 'Lyon')
     expect(lyon).toHaveTextContent('Being read')
     expect(within(lyon).queryByRole('button')).not.toBeInTheDocument()
@@ -802,6 +830,20 @@ test('a receipt that was read without a doubt is saved from its line, with what 
       taxes: [{ label: 'USt', rate: 2000, amount: 300 }],
     },
   ])
+})
+
+test('what was read for the policy is saved too while the policy cannot be asked for', async () => {
+  const facts = { city: { value: { name: 'Zug', id: null }, certain: true }, nights: { value: 3, certain: true } }
+  const receipt = receiptOf({}, [], { categoryId: HOTELS.id, facts })
+  const stay = untouchedOf(receipt.id)
+  const home: Home = { loose: [stay], receipts: [receipt], categories: [HOTELS] }
+  const isDown = { 'GET /api/policy': () => json({ code: 'INTERNAL' }, 500) }
+  const { calls } = open(home, { more: { ...AT_HOME, ...isDown, ...savingIn(home, stay) } })
+  const item = await line(WAITING, 'Parkhaus Steinbrücke')
+  await userEvent.setup().click(within(item).getByRole('button', { name: 'Save: Parkhaus Steinbrücke' }))
+  await waitFor(() =>
+    expect(calls.find(({ key }) => key.startsWith('PATCH'))?.body).toMatchObject({ city: 'Zug', nights: 3 }),
+  )
 })
 
 test('all that were read without a doubt are saved at once; one that is refused stays with its reason', async () => {

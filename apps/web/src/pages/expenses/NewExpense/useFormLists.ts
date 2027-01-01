@@ -4,6 +4,7 @@ import { api } from '../../../api/client.ts'
 import { companyDay } from '../../../api/companyTime.ts'
 import { useApi } from '../../../api/useApi.ts'
 import { useLocale } from '../../../i18n/index.ts'
+import { EVERY_FACT, factsOfPolicy } from './facts.ts'
 import { draftReports } from './reportRoutes.ts'
 
 /** What the form offers to choose from, and the rules that it tells before anything is typed. */
@@ -37,6 +38,12 @@ export function useFormLists() {
     }
   }, [settings.data, categories.data, projects.data, locale])
 
+  const isPolicyAsked = policy.data === null && policy.loading
+  const facts = useMemo(() => {
+    if (policy.data !== null) return factsOfPolicy(policy.data)
+    return isPolicyAsked ? null : EVERY_FACT
+  }, [policy.data, isPolicyAsked])
+
   return {
     lists,
     code: needed.find(({ code }) => code !== null)?.code ?? null,
@@ -44,6 +51,8 @@ export function useFormLists() {
     receiptRule: rules.data?.rules.find(({ kind }) => kind === 'receipt-required') ?? null,
     areRulesKnown: rules.data !== null,
     hasPolicy: policy.data?.isSet ?? false,
+    /** What a rule of the policy asks of an expense, as far as a receipt can tell it. Null while that is not known. */
+    facts,
     reports: reports.data?.reports.filter(({ single }) => !single) ?? [],
     reportsCode: reports.code,
     recent: recent.data?.expenses ?? [],

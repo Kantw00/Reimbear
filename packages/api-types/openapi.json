@@ -22808,7 +22808,15 @@
                         "currency",
                         "taxes",
                         "tip",
-                        "kind"
+                        "kind",
+                        "meal",
+                        "city",
+                        "nights",
+                        "travelsBy",
+                        "fromCity",
+                        "toCity",
+                        "bookedOn",
+                        "departsOn"
                       ]
                     },
                     "uniqueItems": true
@@ -26041,7 +26049,15 @@
                         "currency",
                         "taxes",
                         "tip",
-                        "kind"
+                        "kind",
+                        "meal",
+                        "city",
+                        "nights",
+                        "travelsBy",
+                        "fromCity",
+                        "toCity",
+                        "bookedOn",
+                        "departsOn"
                       ]
                     },
                     "uniqueItems": true

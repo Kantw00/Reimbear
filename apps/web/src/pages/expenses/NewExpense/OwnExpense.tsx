@@ -14,6 +14,7 @@ import { ReadingNotice } from '../../../expenses/reading/ReadingNotice.tsx'
 import type { Reader } from '../../../expenses/reading/useReader.ts'
 import { useReading } from '../../../expenses/reading/useReading.ts'
 import { useTranslation } from '../../../i18n/index.ts'
+import { DoubtedFacts } from './DoubtedFacts.tsx'
 import { FindingsAndReasons } from './FindingsAndReasons.tsx'
 import { ForeignTaxes } from './ForeignTaxes.tsx'
 import { isTypedInDate } from './fieldAt.ts'
@@ -128,7 +129,11 @@ export function OwnExpense({
     isOn: reader.status?.on ?? null,
     reload: receipt.reload,
   })
-  const readFields = useReadFields({ draft, reading, context: { ...context, ...lists, person: user?.name ?? null } })
+  const readFields = useReadFields({
+    draft,
+    reading,
+    context: { ...context, ...lists, facts: formLists.facts, person: user?.name ?? null },
+  })
   const problems = problemsOf(form, context)
   const [chosen, setChosen] = useState<string | null>(null)
   const heldIn = report && !report.single && report.id === expense?.reportId ? report.id : ''
@@ -312,6 +317,7 @@ export function OwnExpense({
               ))}
           </Select>
           <ReadMark name="kind" reading={readFields} value={null} />
+          <DoubtedFacts reading={readFields} />
         </div>
         <Select
           label={t('expenses.form.project')}

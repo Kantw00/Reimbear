@@ -187,7 +187,7 @@ describe('a hotel', () => {
 
   test('in a town that shares its name with a city abroad has the more generous amount of the two', () => {
     const inAustria = city('Vienna', 'AT', 2761369)
-    const expense = hotel({ ...city('Vienna', 'US'), elsewhere: inAustria, companyAmount: 20_001 })
+    const expense = hotel({ ...city('Vienna', 'US'), alsoPossible: [inAustria], companyAmount: 20_001 })
     const withVienna = (francs: number, exceptions: Policy['exceptions'] = []) =>
       answer(expense, [], { ...ACME, exceptions, amounts: [...ACME.amounts, amount('night', francs, inAustria)] })
     // 200 in the United States.
@@ -200,12 +200,27 @@ describe('a hotel', () => {
 
   test('in such a town is not checked when only one of the two has an amount', () => {
     const inAustria = city('Vienna', 'AT', 2761369)
-    const expense = hotel({ ...city('Vienna', 'US'), elsewhere: inAustria, companyAmount: 900_000 })
+    const expense = hotel({ ...city('Vienna', 'US'), alsoPossible: [inAustria], companyAmount: 900_000 })
     const answers = (place: PolicyPlace) => checkAmounts({ ...ACME, amounts: [amount('night', 200, place)] }, expense)
     const unsure = [{ rule: 'hotels', level: 'warn', missing: ['city'], allowed: [], above: null }]
     expect(answers(inAustria)).toEqual(unsure)
     expect(answers(country('US'))).toEqual(unsure)
     expect(answers(country('PT'))).toEqual([])
+  })
+
+  test('whose name can mean several places of one country has the most generous amount of them all', () => {
+    const [main, oder] = [city('Frankfurt am Main', 'DE', 2925533), city('Frankfurt (Oder)', 'DE', 2925535)]
+    const expense = hotel({ ...city('Frankfurt', 'DE'), alsoPossible: [main, oder], companyAmount: 20_000 })
+    const limits = (...nights: [number, PolicyPlace][]) =>
+      answer(expense, [], { ...ACME, amounts: nights.map((each) => amount('night', ...each)) }).allowed
+    expect(limits([30, country('DE')], [250, main], [90, oder])).toMatchObject([{ amount: 25_000, by: 'city' }])
+    expect(limits([30, country('DE')], [90, main], [250, oder])).toMatchObject([{ amount: 25_000, by: 'city' }])
+    expect(limits([300, country('DE')], [90, main], [250, oder])).toMatchObject([{ amount: 30_000, by: 'country' }])
+    // That the company has an amount for one of this very name says nothing of the other one.
+    const portlands = [city('Portland', 'US', 4975802), city('Portland', 'US', 5746545)] as const
+    const inPortland = hotel({ ...city('Portland', 'US'), alsoPossible: portlands, companyAmount: 20_000 })
+    const amounts = [amount('night', 90, portlands[0]), amount('night', 250, portlands[1])]
+    expect(answer(inPortland, [], { ...ACME, amounts }).allowed).toMatchObject([{ amount: 25_000 }])
   })
 
   test('is not judged by a rule that is off or has no amount', () => {

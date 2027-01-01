@@ -163,6 +163,7 @@ export function receiptOf(
         ),
         merchantLatin: null,
         categoryId: Object.hasOwn(values, 'categoryId') ? values.categoryId : PARKING.id,
+        ...(values.facts !== undefined && { facts: values.facts }),
       },
     },
     ...changes,

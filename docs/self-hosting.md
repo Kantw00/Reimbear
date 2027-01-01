@@ -216,7 +216,7 @@ Reimbear fills in an expense from the photo of its receipt, in any language and 
 
 An administrator enters the key on the page **Receipt reading**, where Reimbear tests it at once.
 
-**What it costs.** About $0.001 for a receipt, so $1 for 1,000 receipts, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To keep a mistake from costing much, Reimbear reads at most 10 million tokens a month for a company, which is well over 1,000 receipts, and 50 receipts a day for one person. The administrators are told when 80% of the month is used up.
+**What it costs.** About $0.001 for a receipt, so $1 for 1,000 receipts, at the prices of December 2026. Anthropic bills your company directly, and Reimbear adds nothing. To keep a mistake from costing much, Reimbear reads at most 10 million tokens a month for a company, which is about 1,100 receipts of one page, and 50 receipts a day for one person. The administrators are told when 80% of the month is used up.
 
 **What leaves your server.** The image of the receipt, without the metadata of the photo, and nothing else about the person or the company. As with any request, Anthropic also sees the address of your server and whose key it is. Anthropic is an American company and stores data in the United States, which the law of your country may have conditions for. It does not serve every country either. [Personal data](personal-data.md#when-receipts-are-read-by-an-ai) says what to check before you add the key. No receipt of a person is read before that person was told so.
 
@@ -460,7 +460,7 @@ The same place links to the licences of the software by others that Reimbear hol
 
 One installation can hold several companies, each closed to the others. A person can belong to more than one, with a single account. The web app has no page to create a second company yet: that takes `SIGNUPS=open` and a request to the API.
 
-Whoever hosts several companies can give one AI key for all of them, and pay for all of them. The companies then neither see nor change the key, nor how much is read: 50 receipts a day for each person, and `READING_TOKENS_PER_COMPANY` tokens a month for each company. That is 10 million if `.env` does not say otherwise, which is about 1,200 receipts of one page. Set a spending limit in the Claude Console too.
+Whoever hosts several companies can give one AI key for all of them, and pay for all of them. The companies then neither see nor change the key, nor how much is read: 50 receipts a day for each person, and `READING_TOKENS_PER_COMPANY` tokens a month for each company. That is 10 million if `.env` does not say otherwise, which is about 1,100 receipts of one page. Set a spending limit in the Claude Console too.
 
 1. Put the key in a file of the `secrets` folder. Run this command, paste the key, press Enter, then Ctrl-D:
 

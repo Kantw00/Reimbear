@@ -348,3 +348,13 @@ test('the VAT that is asked about is not replaced by the one of the rate', () =>
   expect(problemsOf(home, SWISS)).toEqual({ lines: 'twoAmounts' })
   expect(contentOf(home, SWISS).lines).toEqual([])
 })
+
+test('a city goes to the server with its number, also when only one of the two is another one', () => {
+  const at = (city: string | null, cityId: number | null) => contentOf(form({ city, cityId }), SWISS)
+  const geneva = { city: 'Geneva', cityId: 2660646 }
+  expect(changesBetween(at(null, null), at('Geneva', 2660646))).toEqual(geneva)
+  // Without its number, the server would take a new name for a city that was typed.
+  expect(changesBetween(at('Genève', 2660646), at('Geneva', 2660646))).toEqual(geneva)
+  expect(changesBetween(at('Geneva', null), at('Geneva', 2660646))).toEqual(geneva)
+  expect(changesBetween(at('Geneva', 2660646), at(null, null))).toEqual({ city: null, cityId: null })
+})

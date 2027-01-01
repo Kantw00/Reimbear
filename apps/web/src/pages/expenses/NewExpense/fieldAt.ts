@@ -1,3 +1,4 @@
+import { FACT_FIELDS } from './facts.ts'
 import type { FormField } from './readingFields.ts'
 
 /** The fields of the form by the name of the part of the page that holds them. */
@@ -12,6 +13,7 @@ const PARTS: Partial<Record<string, FormField>> = {
   taxes: 'taxes',
   tip: 'tip',
   categoryId: 'kind',
+  ...Object.fromEntries(FACT_FIELDS.map((name) => [name, name])),
 }
 
 /** The field that a place to type or to choose belongs to, or null for anything else on the page. */

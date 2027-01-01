@@ -9,6 +9,7 @@ import {
   vatOf,
 } from '@reimbear/core'
 import { highestRate } from '../../../expenses/highestRate.ts'
+import { CITY_PAIRS, type FormFacts, factsIn, noFacts } from './facts.ts'
 
 export type Expense = paths['/api/expenses/{id}']['get']['responses'][200]['content']['application/json']
 export type Dropped = NonNullable<
@@ -41,7 +42,7 @@ export type TaxDraft = { key: number; label: string; rate: string; amount: numbe
 export type Question = { part: 'amount' | 'companyAmount' | 'lines' | 'taxes' | 'tip'; field: string }
 
 /** An expense in the hands of its owner. Amounts are in the smallest unit of the currency. */
-export type Form = {
+export type Form = FormFacts & {
   merchant: string
   merchantLatin: string
   spentOn: string | null
@@ -80,9 +81,11 @@ export type FormContext = {
 
 /**
  * What the server is sent. A part that is undefined does not belong to the expense as it is now. What an expense says for
- * the policy is not asked here, so it is left out and stays as it was.
+ * the policy and no receipt can tell is not asked here, so it is left out and stays as it was.
  */
-export type Content = { [Key in Exclude<keyof Changes, keyof ExpenseFacts>]-?: Changes[Key] | undefined }
+export type Content = {
+  [Key in Exclude<keyof Changes, Exclude<keyof ExpenseFacts, keyof FormFacts>>]-?: Changes[Key] | undefined
+}
 
 export type Problem =
   | 'webAddress'
@@ -138,6 +141,7 @@ export function blankForm(home: string, companyCurrency: string): Form {
     receiptId: null,
     confirmed: [],
     questions: [],
+    ...noFacts,
   }
 }
 
@@ -182,6 +186,7 @@ export function formOf(expense: Expense, context: Pick<FormContext, 'home' | 'ta
     receiptId: expense.receiptId,
     confirmed: expense.confirmedFields as ReadField[],
     questions: [],
+    ...factsIn(expense),
   }
 }
 
@@ -404,6 +409,7 @@ export function contentOf(form: Form, context: FormContext, held: Content | null
     ),
     receiptId: form.receiptId,
     confirmedFields: form.confirmed,
+    ...factsIn(form),
   }
 }
 
@@ -427,6 +433,7 @@ export function changesBetween(from: Content, to: Content): Changes {
     (key) => to[key] !== undefined && JSON.stringify(from[key]) !== JSON.stringify(to[key]),
   )
   const sent = new Set<keyof Content>(keys.includes('currency') ? [...keys, ...AMOUNTS] : keys)
+  for (const pair of CITY_PAIRS) if (pair.some((key) => sent.has(key))) for (const key of pair) sent.add(key)
   return Object.fromEntries([...sent].filter((key) => to[key] !== undefined).map((key) => [key, to[key]]))
 }
 

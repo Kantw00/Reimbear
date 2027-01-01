@@ -10421,7 +10421,7 @@ export interface paths {
                         attendees?: string[];
                         /** Format: uuid */
                         receiptId?: string | null;
-                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind" | "meal" | "city" | "nights" | "travelsBy" | "fromCity" | "toCity" | "bookedOn" | "departsOn")[];
                         /** Format: uuid */
                         reportId?: string | null;
                         /** @enum {string|null} */
@@ -11286,7 +11286,7 @@ export interface paths {
                         attendees?: string[];
                         /** Format: uuid */
                         receiptId?: string | null;
-                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind")[];
+                        confirmedFields?: ("merchant" | "country" | "date" | "total" | "currency" | "taxes" | "tip" | "kind" | "meal" | "city" | "nights" | "travelsBy" | "fromCity" | "toCity" | "bookedOn" | "departsOn")[];
                         /** Format: uuid */
                         reportId?: string | null;
                         /** @enum {string|null} */

@@ -1,4 +1,5 @@
-import type { ReceiptFields } from '@reimbear/reading'
+import type { KeptReading } from '@reimbear/reading'
+import { factsAsked, isBlank } from '../NewExpense/facts.ts'
 import { type ContentRead, contentRead } from './contentRead.ts'
 import type { Draft, Expense, Home, ListedReport, Receipt } from './load.ts'
 
@@ -11,8 +12,7 @@ export type ReadingNow =
   /** `doubts` are the fields that the person has to confirm. */
   | { state: 'done'; fields: FieldsRead; doubts: number }
 
-/** With the category that the server found for the kind. */
-type FieldsRead = ReceiptFields & { categoryId?: string | null }
+type FieldsRead = KeptReading
 
 export type Item =
   /** A report or an expense that came back, with the words of whoever returned it. */
@@ -36,7 +36,7 @@ const READ_FIELDS = ['merchant', 'country', 'date', 'total', 'currency', 'taxes'
 
 /** Puts what is with the person where the page shows it. */
 export function sortOut(home: Home): Sorted {
-  const { loose, drafts, receipts, isReading } = home
+  const { loose, drafts } = home
   const waiting: Item[] = []
   const reports: OwnReport[] = []
   const own = loose.map((expense) => ({ expense, reportId: null as string | null }))
@@ -50,7 +50,7 @@ export function sortOut(home: Home): Sorted {
     else {
       const expenses = report.expenses.map((each) => ({
         ...{ expense: each, reportId: report.id },
-        reading: readingOf(each, receipts, isReading),
+        reading: readingOf(each, home),
       }))
       reports.push({
         ...{ report, expenses },
@@ -59,7 +59,7 @@ export function sortOut(home: Home): Sorted {
       })
     }
   }
-  const all = own.map((each) => ({ ...each, reading: readingOf(each.expense, receipts, isReading) }))
+  const all = own.map((each) => ({ ...each, reading: readingOf(each.expense, home) }))
   const unfinished = all.filter(({ expense, reading }) => expense.missing.length > 0 || doubtsOf(reading) > 0)
   const order = [...unfinished.filter(isRunning), ...unfinished.filter((each) => !isRunning(each))]
   return {
@@ -81,7 +81,7 @@ export function isBeingRead({ reading, preview }: Receipt, isReading: boolean): 
   return reading.state === 'waiting' || reading.state === 'running'
 }
 
-function readingOf(expense: Expense, receipts: ReadonlyMap<string, Receipt>, isReading: boolean): ReadingNow {
+function readingOf(expense: Expense, { receipts, isReading, categories, policyFacts }: Home): ReadingNow {
   const receipt = expense.receiptId === null ? undefined : receipts.get(expense.receiptId)
   if (!receipt) return { state: 'none' }
   if (isBeingRead(receipt, isReading)) return { state: 'running' }
@@ -92,7 +92,14 @@ function readingOf(expense: Expense, receipts: ReadonlyMap<string, Receipt>, isR
   const fields = reading.fields as FieldsRead
   const isDoubtful = (name: (typeof READ_FIELDS)[number]) =>
     !fields[name].certain && fields[name].value !== null && !expense.confirmedFields.includes(name)
-  return { state: 'done', fields, doubts: READ_FIELDS.filter(isDoubtful).length }
+  // A fact for the policy is only asked about in an expense that says one, under a category that it counts for.
+  const kind = (expense.categoryId !== null && categories.get(expense.categoryId)?.kind) || null
+  const asked = factsAsked(policyFacts, { kind, travelsBy: expense.travelsBy, read: fields.facts })
+  const doubtfulFacts = asked.filter(
+    (name) =>
+      fields.facts?.[name]?.certain === false && !isBlank(expense[name]) && !expense.confirmedFields.includes(name),
+  )
+  return { state: 'done', fields, doubts: READ_FIELDS.filter(isDoubtful).length + doubtfulFacts.length }
 }
 
 /** The names of an expense, as the server names one that is sent on its own. Null while nobody knows. */
